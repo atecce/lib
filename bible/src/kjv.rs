@@ -33625,7 +33625,7 @@ pub const fn word(book: Name) -> &'static [&'static [&'static str]] {
 // this basically exists for the Swift type Dictionary
 // Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.
 pub fn get_word() -> HashMap::<Name, Vec<Vec<String>>> {
-    name::BIBLE.into_iter().map(|book| {
+    name::bible::BOOKS.into_iter().map(|book| {
         (book, word(book).iter().map(|verses| {
             verses.iter().map(|verse| verse.to_string()).collect()
         }).collect())
