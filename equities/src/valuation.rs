@@ -36,6 +36,15 @@ pub struct Market {
     pub return_on_equity: Option<f64>,
     /// The same net income over market cap: the inverse of the P/E ratio.
     pub earnings_yield: Option<f64>,
+    /// The model (VALUATION.md 2): the cost of equity that day (the 10-year
+    /// Treasury yield plus EQUITY_PREMIUM), the persistence of the company's
+    /// excess return as estimated from its annual reports filed by then
+    /// (`persistence`), the price-to-book Ohlson's model gives them
+    /// (`ohlson_price_to_book`), and the market's over it, less 1.
+    pub cost_of_equity: Option<f64>,
+    pub persistence: Option<f64>,
+    pub fair_price_to_book: Option<f64>,
+    pub model_premium: Option<f64>,
 }
 
 /// How many of the company's shares one traded share represents, for US
@@ -114,11 +123,27 @@ fn trailing_net_income(items: &[Reported], ticker: Ticker) -> Vec<(NaiveDate, f6
 /// Daily market values for `ticker`, from its closes (in dollars: US
 /// listings), its splits (the days it split, each the new shares per old)
 /// and its reported items, read in filing order.
-pub fn market(ticker: Ticker, closes: &Series, splits: &Series, items: &[Reported]) -> Vec<Market> {
+pub fn market(ticker: Ticker, closes: &Series, splits: &Series, items: &[Reported], ten_year: &Series) -> Vec<Market> {
     let shares = as_first_reported(items, ticker, Item::SharesOutstanding);
     let equity = as_first_reported(items, ticker, Item::StockholdersEquity);
     let income = trailing_net_income(items, ticker);
     let usd_equity = |d: NaiveDate| equity.iter().find(|e| e.currency == Currency::USD && e.date == d).map(|e| e.val);
+    // The cost of equity on a day: the 10-year yield then (percent, within a
+    // month) plus the premium.
+    let cost = |day: NaiveDate| ten_year.at(day)
+        .filter(|(d, _)| (day - *d).num_days() <= 31)
+        .map(|(_, y)| y / 100.0 + EQUITY_PREMIUM);
+    // Each fiscal year's excess return, known from its annual report's
+    // filing: net income over the book a year before, less r at year end.
+    let years: Vec<(NaiveDate, NaiveDate, f64)> = first_reported(items, ticker, Item::NetIncome, Period::TwelveMonths)
+        .into_iter().filter(|y| y.currency == Currency::USD)
+        .filter_map(|y| {
+            let before = equity.iter()
+                .find(|e| e.currency == Currency::USD && (y.date - e.date).num_days().abs_diff(365) <= 10)?;
+            (before.val > 0.0).then_some(())?;
+            Some((y.date, known(y), y.val / before.val - cost(y.date)?))
+        })
+        .collect();
     let mut out = Vec::new();
     let mut cover = 0;          // index into shares of the cover in effect
     let mut split_since = 1.0;  // splits since that cover
@@ -149,15 +174,27 @@ pub fn market(ticker: Ticker, closes: &Series, splits: &Series, items: &[Reporte
             let avg = year_before.map(|b| (now + b) / 2.0).unwrap_or(now);
             (avg > 0.0).then(|| ni / avg)
         });
+        let price_to_book = book.filter(|b| b.val > 0.0).map(|b| market_cap / b.val);
+        let cost_of_equity = cost(day);
+        let known_years: Vec<(NaiveDate, f64)> = years.iter().filter(|y| y.1 <= day).map(|y| (y.0, y.2)).collect();
+        let omega = persistence(&known_years);
+        let fair_price_to_book = match (return_on_equity, cost_of_equity, omega) {
+            (Some(roe), Some(r), Some(w)) => ohlson_price_to_book(roe, r, w).filter(|f| *f > 0.0),
+            _ => None,
+        };
         out.push(Market {
             ticker,
             date: day,
             currency: Currency::USD,
             close,
             market_cap,
-            price_to_book: book.filter(|b| b.val > 0.0).map(|b| market_cap / b.val),
+            price_to_book,
             return_on_equity,
             earnings_yield: ttm.map(|(_, ni)| ni / market_cap),
+            cost_of_equity,
+            persistence: omega,
+            fair_price_to_book,
+            model_premium: price_to_book.zip(fair_price_to_book).map(|(m, f)| m / f - 1.0),
         });
     }
     out
@@ -167,6 +204,31 @@ pub fn market(ticker: Ticker, closes: &Series, splits: &Series, items: &[Reporte
 // what price-to-book a company's profitability justifies, and how long the
 // market's price says its excess profitability lasts. Rates are fractions
 // (ROE 0.25, r 0.09).
+
+/// The equity premium over the 10-year Treasury yield in the cost of equity
+/// (r = the yield + this): constant for now, near the long-run implied
+/// premium (CAPITAL.md, "The equity premium"); to be estimated from the
+/// market's own price of risk.
+pub const EQUITY_PREMIUM: f64 = 0.04;
+
+/// How much of a company's excess return survives a year: Ohlson's ω,
+/// regressed through the origin on consecutive years (`years`: fiscal year
+/// end, ROE − r), ω = Σ e(t)·e(t+1) / Σ e(t)², from at least three pairs of
+/// years 300 to 430 days apart; clamped to [0, 0.99], where the model is
+/// defined. None with fewer pairs.
+pub fn persistence(years: &[(NaiveDate, f64)]) -> Option<f64> {
+    let mut sorted = years.to_vec();
+    sorted.sort_by_key(|y| y.0);
+    let (mut num, mut den, mut pairs) = (0.0, 0.0, 0);
+    for w in sorted.windows(2) {
+        let gap = (w[1].0 - w[0].0).num_days();
+        if !(300..=430).contains(&gap) { continue }
+        num += w[0].1 * w[1].1;
+        den += w[0].1 * w[0].1;
+        pairs += 1;
+    }
+    (pairs >= 3 && den > 0.0).then(|| (num / den).clamp(0.0, 0.99))
+}
 
 /// Justified price-to-book with constant ROE and book growing at `g` < `r`
 /// (VALUATION.md 2, the Gordon model in book terms): (ROE − g) / (r − g).
@@ -200,6 +262,20 @@ pub fn implied_persistence(price_to_book: f64, roe: f64, r: f64) -> Option<f64> 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn persistence_is_the_decay_of_excess_returns() {
+        let y = |year| NaiveDate::from_ymd_opt(year, 12, 31).unwrap();
+        // Halving each year: ω = 0.5.
+        let halving = [(y(2020), 0.16), (y(2021), 0.08), (y(2022), 0.04), (y(2023), 0.02)];
+        assert!((persistence(&halving).unwrap() - 0.5).abs() < 1e-12);
+        // Two pairs only: too few.
+        assert_eq!(persistence(&halving[..3]), None);
+        // A gap of two years is no pair.
+        assert_eq!(persistence(&[(y(2018), 0.1), (y(2020), 0.1), (y(2021), 0.1), (y(2022), 0.1)]), None);
+        // Lasting, or growing: at most 0.99.
+        assert_eq!(persistence(&[(y(2020), 0.1), (y(2021), 0.2), (y(2022), 0.4), (y(2023), 0.8)]), Some(0.99));
+    }
 
     #[test]
     fn the_models_and_their_inverse() {
@@ -242,7 +318,7 @@ mod tests {
             ("2022-08-25", 300.0, 3.0),   // the split
             ("2022-10-17", 330.0, 1.0),
         ];
-        let m = { let (closes, splits) = prices(&rows); market(Ticker::TSLA, &closes, &splits, &items) };
+        let m = { let (closes, splits) = prices(&rows); market(Ticker::TSLA, &closes, &splits, &items, &Series::default()) };
         let caps: Vec<f64> = m.iter().map(|m| m.market_cap).collect();
         assert_eq!(caps, [900_000.0, 900_000.0, 990_000.0]);
         assert_eq!(m[0].price_to_book, Some(30.0));
@@ -264,7 +340,7 @@ mod tests {
             Reported { val: 100.0, ..filed("2024-12-31", "2025-04-17") },
         ];
         let rows = [("2025-02-03", 1_000.0, 1.0), ("2025-04-17", 1_000.0, 1.0)];
-        let m = { let (closes, splits) = prices(&rows); market(Ticker::TSLA, &closes, &splits, &items) };
+        let m = { let (closes, splits) = prices(&rows); market(Ticker::TSLA, &closes, &splits, &items, &Series::default()) };
         let pb: Vec<Option<f64>> = m.iter().map(|m| m.price_to_book).collect();
         // February: 2023's book; from the filing day, 2024's.
         assert_eq!(pb, [Some(10.0), Some(5.0)]);
