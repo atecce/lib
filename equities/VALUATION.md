@@ -438,6 +438,37 @@ year, $`E_t - r\,B_{t-1}`$, retained or paid out. Shiller's bound and Black's
 factor of two ("Noise", 1986) are both testable against them: how far
 $`M - B`$ wanders from the present value of residual income later earned.
 
+### The model, estimated each day (2026-11-28)
+
+The market table now carries the model of section 2 each trading day, from
+what was known that day (`equities::valuation::market`):
+
+- $`r_t`$ is the 10-year Treasury yield on day $`t`$ (FRED DGS10) plus a
+  constant equity premium of 4%, near the long-run implied premium
+  (CAPITAL.md). A premium estimated from the market's own price of risk is
+  the next step.
+- $`\omega_t`$ is regressed through the origin on consecutive fiscal years'
+  excess returns $`e_y = E_y / B_{y-1} - r_y`$, counting a year only once
+  its annual report was filed:
+  $`\omega = \sum e_y\, e_{y+1} \,/\, \sum e_y^2`$, from at least three
+  pairs, clamped to $`[0, 0.99]`$.
+- The fair price-to-book is Ohlson's with no other information,
+  $`1 + \frac{\omega}{R - \omega}(\mathrm{ROE} - r)`$, with ROE over the last
+  four quarters; the market over it, less 1, is the model premium.
+
+The first read, yearly averages of the premium: GM and JPMorgan swing around
+zero (GM from +59% in 2018 to −34% in 2023; JPMorgan from −36% in 2020 to
++61% now), as the model fits companies whose excess profit fades. Nvidia's
+rose to +2,065% in 2023 and fell to +142% as its profit caught up with its
+price: a deviation and its closing. Apple's stays between +71% and +232%
+for twelve years, and Microsoft's and Coca-Cola's are as high: with
+$`\nu = 0`$ and $`\omega < 1`$ the model has no growth, so a company that
+compounds its book at a high return looks permanently dear. That premium is
+the market's other information $`\nu`$, or its growth, which this model
+doesn't estimate; telling the two apart (premium that reverts, as Shiller's
+bound would have it, against premium that persists, as Ohlson's $`\nu`$)
+is the test.
+
 ## 8. Entrepreneurial anomalies: persistent residual income
 
 Notes from 2026-11-23, after `FORECASTING.md`'s outlier scan. Run across
