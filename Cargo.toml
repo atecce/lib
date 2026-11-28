@@ -11,14 +11,12 @@ name = "lib"
 bible = { path = "bible" }
 daemon = { path = "daemon" }
 greece = { path = "greece" }
-# Pure accounting (no IO), exported to the apps through uniffi.
-equities = { path = "equities" }
 name = { path = "name" }
 uniffi = { version = "0.31", features = ["cli"] }
 
 [workspace]
 resolver = "3" # TODO(atec): why 3
-members = ["bible", "daemon", "edgar", "edinet", "equities", "equities/api", "equities/backtest", "equities/store", "equities/tiingo", "fred", "greece", "gutenberg", "mops", "name", "plaid", "scrape", "shakespeare"]
+members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespeare"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse
 # whole filings in tests and examples). Workspace crates stay
