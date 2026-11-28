@@ -43,7 +43,7 @@ work=$LIB/target/library-worktree
 git worktree remove --force $work 2>/dev/null || rm -rf $work
 git worktree add -q --detach $work $sha
 trap 'git -C $LIB worktree remove --force $work 2>/dev/null || true' EXIT
-(cd $work && CARGO_TARGET_DIR=$LIB/target cargo swift package -p macos@14 ios@17 -n Equities -y -r --no-default-features)
+(cd $work && CARGO_TARGET_DIR=$LIB/target cargo swift package -p macos@14 ios@17 -n Equities -y -r --no-default-features --swift-tools-version 5.9)
 
 framework=$(cd $work/Equities && ls -d *.xcframework | head -1)
 module=${framework%.xcframework}
