@@ -163,9 +163,58 @@ pub fn market(ticker: Ticker, closes: &Series, splits: &Series, items: &[Reporte
     out
 }
 
+// The models of VALUATION.md, per unit of book value, for the apps (uniffi):
+// what price-to-book a company's profitability justifies, and how long the
+// market's price says its excess profitability lasts. Rates are fractions
+// (ROE 0.25, r 0.09).
+
+/// Justified price-to-book with constant ROE and book growing at `g` < `r`
+/// (VALUATION.md 2, the Gordon model in book terms): (ROE − g) / (r − g).
+/// None when `g` ≥ `r`.
+#[uniffi::export]
+pub fn justified_price_to_book(roe: f64, r: f64, g: f64) -> Option<f64> {
+    (g < r).then(|| (roe - g) / (r - g))
+}
+
+/// Price-to-book in Ohlson's model with no other information (VALUATION.md
+/// 2): M/B = 1 + ω/(R − ω) · (ROE − r), R = 1 + r, abnormal earnings per unit
+/// of book (last year's book taken as this year's). `omega` is how much of
+/// the excess over r survives each year: 0 gone next year, near 1 lasting.
+/// None when ω ≥ R.
+#[uniffi::export]
+pub fn ohlson_price_to_book(roe: f64, r: f64, omega: f64) -> Option<f64> {
+    let big_r = 1.0 + r;
+    (omega < big_r).then(|| 1.0 + omega / (big_r - omega) * (roe - r))
+}
+
+/// The persistence the price implies (VALUATION.md 8): ω = R (m − 1) /
+/// ((ROE − r) + (m − 1)), m the price-to-book: the inverse of
+/// `ohlson_price_to_book`. Meaningful only where ROE > r and m > 1 (a
+/// company earning its keep and priced above book); None otherwise.
+#[uniffi::export]
+pub fn implied_persistence(price_to_book: f64, roe: f64, r: f64) -> Option<f64> {
+    let (excess, premium) = (roe - r, price_to_book - 1.0);
+    (excess > 0.0 && premium > 0.0).then(|| (1.0 + r) * premium / (excess + premium))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_models_and_their_inverse() {
+        // ROE 15%, r 9%, g 4%: (0.15 − 0.04) / (0.09 − 0.04) = 2.2.
+        assert!((justified_price_to_book(0.15, 0.09, 0.04).unwrap() - 2.2).abs() < 1e-12);
+        assert_eq!(justified_price_to_book(0.15, 0.09, 0.09), None);
+        // ω = 0: no excess survives, so book is the price.
+        assert_eq!(ohlson_price_to_book(0.15, 0.09, 0.0), Some(1.0));
+        // The implied persistence gives back the price it came from.
+        let m = ohlson_price_to_book(0.42, 0.09, 0.8).unwrap();
+        assert!((implied_persistence(m, 0.42, 0.09).unwrap() - 0.8).abs() < 1e-12);
+        // Earning less than r, or priced below book: no persistence to read.
+        assert_eq!(implied_persistence(2.0, 0.05, 0.09), None);
+        assert_eq!(implied_persistence(0.9, 0.15, 0.09), None);
+    }
 
     /// The closes and the splits of (day, close, split factor) rows.
     fn prices(rows: &[(&str, f64, f64)]) -> (Series, Series) {
