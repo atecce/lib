@@ -120,15 +120,28 @@ This is where the balance sheet and income statement detail feed in: ROE is
 high through margins (Apple, Nvidia), turnover (retailers), or leverage
 (banks, and car makers through their lending arms).
 
-## 4. On the dashboard (2026-11-20)
+## 4. On the dashboard (2026-11-28)
 
 | Company | ROE | Earnings yield | ROE ÷ yield | Price-to-book |
 |---|---|---|---|---|
-| GM | 6.5% | 6.3% | 1.03 | 1.06 |
+| GM | 6.1% | 6.0% | 1.03 | 1.06 |
 | Berkshire | 10.6% | 6.4% | 1.66 | 1.59 |
-| TSMC | 36% | 3.3% | ~11 | 9.7 |
-| Nvidia | 117% | 6.4% | ~18 | 13 |
-| Apple | 142% | 2.7% | ~53 | 44 |
+| TSMC | 42.0% | 4.4% | 9.6 | 8.3 |
+| Nvidia | 117% | 6.4% | 18 | 13 |
+| Apple | 142% | 2.6% | 55 | 45 |
+
+The latest market day of each (GM, Berkshire, Nvidia: 2026-11-20; Apple:
+11-23; TSMC: 11-27), net income the parent's and each figure counted from
+the day it was filed. ROE ÷ yield is price-to-book where ROE's equity is
+the book's: it differs where ROE averages two years' equity. To refresh:
+
+```sql
+SELECT ticker, date, return_on_equity, earnings_yield,
+       return_on_equity / earnings_yield, price_to_book
+FROM market m
+WHERE ticker IN ('GM', 'BRK', 'TSM', 'NVDA', 'AAPL')
+  AND date = (SELECT max(date) FROM market WHERE ticker = m.ticker AND price_to_book IS NOT NULL);
+```
 
 GM earns about its earnings yield and trades at book. Apple's ROE is high
 partly because buybacks have shrunk its book value: payouts reduce $`B`$ through
