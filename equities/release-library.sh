@@ -90,12 +90,21 @@ Swift package binary target:
 echo "url      $url"
 echo "checksum $checksum"
 
+# The Swift package as released: Package.swift pointing at this release, and
+# the bindings built with it. Attached to the release as Equities.zip, so an
+# app's cloud build can take the newest release whole (optimates'
+# ci_post_clone.sh); --into writes it into an app's checkout.
+pkg=$out/package/Equities
+mkdir -p $pkg/Sources/Equities
+cp $out/Sources/*.swift $pkg/Sources/Equities/
+sed -e "s|.binaryTarget(name: \"$module\", path: \"./$framework\")|.binaryTarget(\n            name: \"$module\",\n            // release-library.sh in atecce/equities, $tag ($sha)\n            url: \"$url\",\n            checksum: \"$checksum\"\n        )|" \
+  $out/Package.swift.generated > $pkg/Package.swift
+grep -q "$checksum" $pkg/Package.swift || { echo "could not point the package at the release" >&2; exit 1 }
+(cd $out/package && zip -qry ../Equities.zip Equities)
+gh release upload $tag $out/Equities.zip --repo atecce/equities
+
 if [[ -n $into ]]; then
   dest=${into:A}/Equities
-  rm -rf $dest/Sources/Equities && mkdir -p $dest/Sources/Equities
-  cp $out/Sources/*.swift $dest/Sources/Equities/
-  sed -e "s|.binaryTarget(name: \"$module\", path: \"./$framework\")|.binaryTarget(\n            name: \"$module\",\n            // release-library.sh in atecce/equities, $tag ($sha)\n            url: \"$url\",\n            checksum: \"$checksum\"\n        )|" \
-    $out/Package.swift.generated > $dest/Package.swift
-  grep -q "$checksum" $dest/Package.swift || { echo "could not point $dest/Package.swift at the release" >&2; exit 1 }
+  rm -rf $dest && cp -R $pkg $dest
   echo "wrote $dest"
 fi
