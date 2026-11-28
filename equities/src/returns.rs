@@ -36,6 +36,8 @@ pub fn xirr(flows: &[(NaiveDate, f64)]) -> Option<f64> {
 
 /// A rate's premium over a base, in percentage points a year, signed and to
 /// a tenth: "+3.3 pts/yr", "-2.5 pts/yr". Rates are fractions (0.075).
+/// Exported to the apps (uniffi): the same code the server runs.
+#[uniffi::export]
 pub fn premium_per_year(rate: f64, base: f64) -> String {
     let points = (rate - base) * 100.0;
     // Round half away from zero to a tenth, and never show "-0.0".
