@@ -390,9 +390,9 @@ dividends that were actually paid. Rational expectations make the price its
 forecast, so the forecast error is uncorrelated with the forecast:
 
 ```math
-P^*_t \;=\; P_t + u_t, \qquad \operatorname{Cov}(P_t, u_t) = 0
+P^*_t \;=\; P_t + u_t, \qquad \mathrm{Cov}(P_t, u_t) = 0
 \quad\Longrightarrow\quad
-\operatorname{Var}(P^*_t) \;=\; \operatorname{Var}(P_t) + \operatorname{Var}(u_t) \;\ge\; \operatorname{Var}(P_t).
+\mathrm{Var}(P^*_t) \;=\; \mathrm{Var}(P_t) + \mathrm{Var}(u_t) \;\ge\; \mathrm{Var}(P_t).
 ```
 
 A forecast can't vary more than what it forecasts. Shiller (1981) found the
