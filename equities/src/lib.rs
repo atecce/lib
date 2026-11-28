@@ -65,6 +65,7 @@ pub mod gm;
 pub mod company;
 pub mod statements;
 pub mod series;
+pub mod returns;
 pub mod item;
 pub mod valuation;
 pub mod treasury;

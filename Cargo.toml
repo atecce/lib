@@ -11,6 +11,8 @@ name = "lib"
 bible = { path = "bible" }
 daemon = { path = "daemon" }
 greece = { path = "greece" }
+# Pure accounting (no IO), exported to the apps through uniffi.
+equities = { path = "equities" }
 name = { path = "name" }
 uniffi = { version = "0.31", features = ["cli"] }
 
