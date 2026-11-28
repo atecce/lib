@@ -2,6 +2,14 @@ uniffi::setup_scaffolding!();
 
 bible::uniffi_reexport_scaffolding!();
 greece::uniffi_reexport_scaffolding!();
+equities::uniffi_reexport_scaffolding!();
+
+/// The premium of an annual rate over a base, in points a year ("+3.3
+/// pts/yr"): equities::returns, the code the server runs, for the apps.
+#[uniffi::export]
+pub fn premium_per_year(rate: f64, base: f64) -> String {
+    equities::returns::premium_per_year(rate, base)
+}
 
 pub mod persia;
 pub mod rome;
