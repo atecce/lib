@@ -121,34 +121,47 @@ Intel is two: a chip designer and a foundry. Since 2024 it reports them as
 segments, Intel Products (its designs: client computing and data center)
 and Intel Foundry, which sells Products its wafers at internal prices;
 the eliminations between them take those sales out. `intc/mod.rs`
-transcribes the 10-K's segment note for 2023–2025, tested to sum to
-Intel's consolidated revenue and operating income. Intel gives revenue,
+transcribes the 10-K's segment note for 2023–2025 and Intel's first recast
+(an 8-K of April 2024) for 2021–2022, each year tested to sum to Intel's
+consolidated revenue and operating income. Intel gives revenue,
 costs and operating income by segment but not assets or capital spending,
 so this is a split of the income statement, not the balance sheet.
 
 | Year | Intel | Intel Products | Intel Foundry | All other | Corporate, unallocated | Eliminations |
 |---|---|---|---|---|---|---|
 | **Revenue, $bn** | | | | | | |
+| 2021 | 79.0 | 69.5 | 22.8 | 9.1 | | −22.5 |
+| 2022 | 63.1 | 57.0 | 27.5 | 5.5 | | −27.0 |
 | 2023 | 54.2 | 48.3 | 18.5 | 5.5 | | −18.0 |
 | 2024 | 53.1 | 49.5 | 17.3 | 3.6 | | −17.3 |
 | 2025 | 52.9 | 49.1 | 17.8 | 3.6 | | −17.7 |
 | **Operating income, $bn** | | | | | | |
+| 2021 | 19.5 | 30.5 (44%) | −5.1 (−22%) | 1.8 | −7.1 | −0.7 |
+| 2022 | 2.3 | 13.9 (24%) | −5.2 (−19%) | 1.2 | −5.6 | −2.0 |
 | 2023 | 0.1 | 11.1 (23%) | −7.1 (−38%) | 1.5 | −5.2 | −0.2 |
 | 2024 | −11.7 | 13.0 (26%) | −13.3 (−77%) | −0.1 | −11.2 | −0.2 |
 | 2025 | −2.2 | 12.7 (26%) | −10.3 (−58%) | 0.3 | −5.5 | 0.6 |
 
 Percentages are operating margins. 2024's corporate costs include $7.0bn
-of restructuring.
+of restructuring. 2021–2022 come from the first recast, whose segments
+differ a little from the 10-K's (its 2023: Products $47.7bn, Foundry
+$18.9bn).
+
+- **Both halves declined.** The design business earned 44% in 2021, near
+  Broadcom's level today, and 23–26% from 2022 on, as AMD and Arm-based
+  chips took share in data centers and laptops. The foundry already lost
+  $5bn a year in 2021–2022, then $7–13bn as it spent to catch up with
+  TSMC (Intel 4, Intel 3, 18A).
 
 - **Intel's design business is a fabless company of the middle rank**: a
   26% operating margin, about Qualcomm's (20%) and Monolithic Power's (26%),
   above AMD's (11%), far below NVIDIA's (60%) and Broadcom's (40%). Its
   costs include the wafers it buys from Intel Foundry, about half of them,
   as a fabless company's include TSMC's.
-- **Intel's foundry loses $7–13bn a year.** It sells $17–18bn of wafers,
+- **Intel's foundry loses $5–13bn a year.** It sells $17–27bn of wafers,
   all but a few hundred million of them to Intel itself (its revenue less
-  the eliminations: $0.5bn, $0.03bn and $0.1bn), at operating margins of
-  −38% to −77%. TSMC, selling $121bn to everyone, earns 51%;
+  the eliminations: $0.03–0.5bn a year), at operating margins of −19% to
+  −77%. TSMC, selling $121bn to everyone, earns 51%;
   GlobalFoundries, $6.8bn, earns 12%.
 - **So Intel's losses are the factory's.** Without Foundry, Intel's chip
   business earns $11–13bn a year; the foundry takes all of that and more,
@@ -163,9 +176,9 @@ of restructuring.
 
 ## To do
 
-- **Intel's split before 2023** (Intel recast 2021 and 2022 in an 8-K in
-  April 2024), and its assets and capital spending by segment, if a filing
-  gives them.
+- **Intel's assets and capital spending by segment**, if a filing gives
+  them (the recast says only that "the substantial majority" of its
+  depreciation is Foundry's).
 - **The cycle**: inventories and book-to-bill, against the production and
   capacity use FRED gives (the app's Semiconductors screen).
 - **The missing lines**: Cadence's, KLA's and Qualcomm's gross profit,
