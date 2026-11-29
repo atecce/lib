@@ -39,13 +39,13 @@ equity (ROE).
 |---|---|---|---|---|---|---|---|---|
 | IP | Arm | Mar 2026 | 98% | 18% | 56% | 11% | 0.46 | 11% |
 | Design software | Synopsys | Oct 2025 | 77% | 13% | 35% | 2% | 0.15 | 5% |
-| Design software | Cadence | Dec 2025 | | 28% | | 3% | 0.52 | 20% |
+| Design software | Cadence | Dec 2025 | | 28% | 33% | 3% | 0.52 | 20% |
 | Fabless | NVIDIA | Jan 2026 | 71% | 60% | 9% | 3% | 1.04 | 76% |
 | Fabless | Broadcom | Nov 2025 | 68% | 40% | 17% | 1% | 0.37 | 28% |
 | Fabless | Qualcomm | Sep 2026 | | 20% | 24% | 6% | 0.71 | 45% |
 | Fabless | AMD | Dec 2025 | 50% | 11% | 23% | 3% | 0.45 | 7% |
 | Fabless | Marvell | Jan 2026 | 51% | 16% | 25% | 4% | 0.37 | 19% |
-| Fabless | Monolithic Power | Dec 2025 | 55% | 26% | | 6% | 0.67 | 18% |
+| Fabless | Monolithic Power | Dec 2025 | 55% | 26% | 14% | 6% | 0.67 | 18% |
 | Foundry | TSMC | Dec 2025 | 60% | 51% | 6% | 33% | 0.48 | 32% |
 | Foundry | GlobalFoundries | Dec 2025 | 25% | 12% | 8% | 11% | 0.40 | 7% |
 | Integrated | Intel | Dec 2025 | 35% | −4% | 26% | 28% | 0.25 | 0% |
@@ -54,16 +54,17 @@ equity (ROE).
 | Integrated | NXP | Dec 2025 | 55% | 25% | 19% | 3% | 0.46 | 20% |
 | Integrated | Microchip | Mar 2026 | 58% | 10% | 23% | 2% | 0.33 | 4% |
 | Integrated | Skyworks | Oct 2026 | 41% | 5% | 21% | 8% | 0.42 | 3% |
-| Integrated | onsemi | Dec 2025 | 33% | 1% | | 6% | 0.48 | 2% |
+| Integrated | onsemi | Dec 2025 | 33% | 1% | 10% | 6% | 0.48 | 2% |
 | Memory | Micron | Sep 2026 | 81% | 75% | 4% | 23% | 0.68 | 61% |
 | Equipment | ASML | Dec 2025 | 53% | 35% | 14% | 5% | 0.65 | 49% |
 | Equipment | Applied Materials | Oct 2025 | 49% | 29% | 13% | 8% | 0.78 | 34% |
 | Equipment | Lam Research | Jun 2026 | 50% | 35% | 10% | 4% | 0.99 | 58% |
 | Equipment | KLA | Jun 2026 | | | 11% | 3% | 0.76 | 76% |
-| Equipment | Teradyne | Dec 2025 | 58% | 20% | | 7% | 0.76 | 20% |
+| Equipment | Teradyne | Dec 2025 | 58% | 20% | 16% | 7% | 0.76 | 20% |
 
-Blank cells are lines the reader doesn't find yet in that company's
-statements (Cadence's, KLA's and Qualcomm's gross profit; some R&D).
+Blank cells are subtotals the company doesn't present: Qualcomm lists cost
+of revenue but no gross profit, Cadence no gross profit, KLA neither gross
+profit nor operating income (it goes from costs to income before tax).
 
 ## Over the years
 
@@ -181,7 +182,5 @@ $18.9bn).
   depreciation is Foundry's).
 - **The cycle**: inventories and book-to-bill, against the production and
   capacity use FRED gives (the app's Semiconductors screen).
-- **The missing lines**: Cadence's, KLA's and Qualcomm's gross profit,
-  some R&D, in their filings' own elements.
 - **Prices** for ASML, Arm and GlobalFoundries (outside the 502 Tiingo
   tickers), with the rest of the price data.

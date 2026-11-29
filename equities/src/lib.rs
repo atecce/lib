@@ -409,6 +409,20 @@ pub fn calibrate_shares(items: &mut [Reported]) {
     }
 }
 
+/// The expense lines as positive amounts. Many filers present costs in
+/// parentheses, and their statements' values come out negative: cost of
+/// revenue for 36 companies (Boeing, Lockheed Martin, Danaher, NXP), R&D for
+/// 15 (Arm, ASML, NXP), total operating expenses for 11. In this
+/// vocabulary these lines are expenses, always positive, so their
+/// magnitudes are kept. Before `derive_quarters`, so a quarter derived from
+/// year-to-date totals subtracts like from like.
+pub fn expenses_positive(items: &mut [Reported]) {
+    for it in items.iter_mut().filter(|it| matches!(it.item,
+        Item::CostOfRevenue | Item::ResearchAndDevelopment | Item::SalesGeneralAndAdministrative | Item::TotalOperatingExpenses)) {
+        it.val = it.val.abs();
+    }
+}
+
 /// Fill in three-month values that were not reported, from year-to-date
 /// totals: Q2 = 6m - 3m, Q3 = 9m - 6m, Q4 = 12m - 9m, where the shorter
 /// total ends about a quarter earlier (75 to 125 days: PepsiCo's fourth
