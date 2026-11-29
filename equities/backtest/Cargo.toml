@@ -18,3 +18,5 @@ store = { path = "../store" }
 french = { path = "../french", default-features = false }
 # Series (examples/housing.rs).
 equities = { path = "..", default-features = false }
+# Home values and rents by metro (examples/metros.rs).
+zillow = { path = "../zillow", default-features = false }
