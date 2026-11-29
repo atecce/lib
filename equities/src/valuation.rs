@@ -300,7 +300,7 @@ mod tests {
     }
 
     fn fact(item: Item, date: &str, val: f64) -> Reported {
-        Reported { ticker: Ticker::TSLA, date: date.parse().unwrap(), p: Period::PointInTime, item, currency: Currency::USD, val, filing: None, derived: false }
+        Reported { ticker: Ticker::new("TSLA"), date: date.parse().unwrap(), p: Period::PointInTime, item, currency: Currency::USD, val, filing: None, derived: false }
     }
 
     #[test]
@@ -318,7 +318,7 @@ mod tests {
             ("2022-08-25", 300.0, 3.0),   // the split
             ("2022-10-17", 330.0, 1.0),
         ];
-        let m = { let (closes, splits) = prices(&rows); market(Ticker::TSLA, &closes, &splits, &items, &Series::default()) };
+        let m = { let (closes, splits) = prices(&rows); market(Ticker::new("TSLA"), &closes, &splits, &items, &Series::default()) };
         let caps: Vec<f64> = m.iter().map(|m| m.market_cap).collect();
         assert_eq!(caps, [900_000.0, 900_000.0, 990_000.0]);
         assert_eq!(m[0].price_to_book, Some(30.0));
@@ -340,7 +340,7 @@ mod tests {
             Reported { val: 100.0, ..filed("2024-12-31", "2025-04-17") },
         ];
         let rows = [("2025-02-03", 1_000.0, 1.0), ("2025-04-17", 1_000.0, 1.0)];
-        let m = { let (closes, splits) = prices(&rows); market(Ticker::TSLA, &closes, &splits, &items, &Series::default()) };
+        let m = { let (closes, splits) = prices(&rows); market(Ticker::new("TSLA"), &closes, &splits, &items, &Series::default()) };
         let pb: Vec<Option<f64>> = m.iter().map(|m| m.price_to_book).collect();
         // February: 2023's book; from the filing day, 2024's.
         assert_eq!(pb, [Some(10.0), Some(5.0)]);

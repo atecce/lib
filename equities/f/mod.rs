@@ -3,6 +3,10 @@
 
 use crate::item::Item;
 
+/// Who this company is with each regulator it files with (company.rs
+/// dispatches its own elements, names and corrections by these).
+pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(37996)];
+
 /// The item one of Ford's own elements reports.
 pub fn item(tag: &str) -> Option<Item> {
     match tag {

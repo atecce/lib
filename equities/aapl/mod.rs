@@ -14,6 +14,10 @@ use crate::MultiStepIncomeStatement as MIS;
 
 use chrono::NaiveDate;
 
+/// Who this company is with each regulator it files with (company.rs
+/// dispatches its own elements, names and corrections by these).
+pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(320193)];
+
 pub struct BalanceSheet {
     pub date: NaiveDate,
 
@@ -48,7 +52,7 @@ pub struct BalanceSheet {
 
 impl Statement for BalanceSheet {
     fn ticker(&self) -> Ticker {
-        Ticker::AAPL
+        Ticker::new("AAPL")
     }
     fn period(&self) -> Period {
         Period::PointInTime
@@ -123,7 +127,7 @@ pub struct IncomeStatement {
 
 impl Statement for IncomeStatement {
     fn ticker(&self) -> Ticker {
-        Ticker::AAPL
+        Ticker::new("AAPL")
     }
     fn period(&self) -> Period {
         self.p

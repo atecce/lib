@@ -9,6 +9,18 @@
 //! `B_t − (1 + r)·B_{t−1}`, and comprehensive ROE is the growth of book value
 //! per share, the yardstick Buffett opened every letter with until 2018.
 
+/// Who this company is with each regulator it files with (company.rs
+/// dispatches its own elements, names and corrections by these).
+pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1067983)];
+
+/// A cover page's count of a class, in Class B shares, the ones the
+/// listing (BRK-B) trades: each Class A converts into 1,500 Class B, so the
+/// total prices at the Class B quote. (`member`: the cover's class, "Class A
+/// Common Stock [Member]".)
+pub fn cover_shares_per(member: &str) -> f64 {
+    if member.contains("Class A") { 1500.0 } else { 1.0 }
+}
+
 use chrono::NaiveDate;
 
 use crate::Ticker;
@@ -248,7 +260,7 @@ pub struct BalanceSheet {
 
 impl Statement for BalanceSheet {
     fn ticker(&self) -> Ticker {
-        Ticker::BRK
+        Ticker::new("BRK-B")
     }
     fn period(&self) -> Period {
         Period::PointInTime
@@ -376,7 +388,7 @@ pub struct IncomeStatement {
 
 impl Statement for IncomeStatement {
     fn ticker(&self) -> Ticker {
-        Ticker::BRK
+        Ticker::new("BRK-B")
     }
     fn period(&self) -> Period {
         self.p
@@ -454,7 +466,7 @@ pub struct CashFlowStatement {
 
 impl Statement for CashFlowStatement {
     fn ticker(&self) -> Ticker {
-        Ticker::BRK
+        Ticker::new("BRK-B")
     }
     fn period(&self) -> Period {
         self.p

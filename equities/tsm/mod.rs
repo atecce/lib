@@ -19,6 +19,10 @@ use chrono::NaiveDate;
 use crate::item::{Item, Reported};
 use crate::{Currency, Period, Ticker};
 
+/// Who this company is with each regulator it files with (company.rs
+/// dispatches its own elements, names and corrections by these).
+pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1046179), crate::Issuer::Mops(2330)];
+
 /// TSMC's Taipei listing, whose quarterly reports (MOPS) the valuation of
 /// its US depositary shares reads.
 pub const TAIPEI: Ticker = Ticker::new("2330.TW");
@@ -48,7 +52,7 @@ fn mean_rate(end: NaiveDate, months: u32, twd_per_usd: &[(NaiveDate, f64)]) -> O
 ///   count dated on or before it, public with that quarter's report (its
 ///   filing), since the valuation counts a cover from its filing.
 pub fn in_dollars(items: &[Reported], twd_per_usd: &[(NaiveDate, f64)]) -> Vec<Reported> {
-    let tsm = Ticker::TSM;
+    let tsm = Ticker::new("TSM");
     let mine = |i: &&Reported| (i.ticker == tsm || i.ticker == TAIPEI) && i.currency == Currency::TWD;
     let mut out = Vec::new();
     let mut seen = std::collections::HashSet::new();
@@ -87,7 +91,7 @@ mod tests {
     fn d(y: i32, m: u32, day: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, day).unwrap() }
 
     fn item(item: Item, p: Period, date: NaiveDate, currency: Currency, val: f64) -> Reported {
-        Reported { ticker: Ticker::TSM, date, p, item, currency, val, filing: None, derived: false }
+        Reported { ticker: Ticker::new("TSM"), date, p, item, currency, val, filing: None, derived: false }
     }
 
     /// Invented: a rate of 30 through 2024 (every weekday), equity of
@@ -106,7 +110,7 @@ mod tests {
             item(Item::NetIncome, Period::ThreeMonths, d(2025, 3, 31), Currency::TWD, 330.0),
             item(Item::SharesOutstanding, Period::PointInTime, d(2024, 12, 31), Currency::USD, 10.0),
             // Another company's TWD figures are not TSMC's.
-            Reported { ticker: Ticker::NVDA, ..item(Item::StockholdersEquity, Period::PointInTime, d(2025, 3, 31), Currency::TWD, 1.0) },
+            Reported { ticker: Ticker::new("NVDA"), ..item(Item::StockholdersEquity, Period::PointInTime, d(2025, 3, 31), Currency::TWD, 1.0) },
         ];
         let out = in_dollars(&items, &rates);
         let find = |it: Item, day| out.iter().find(|r| r.item == it && r.date == day).map(|r| (r.val, r.currency));
@@ -117,7 +121,7 @@ mod tests {
         // cover's own date, which has it already.
         assert_eq!(find(Item::SharesOutstanding, d(2025, 3, 31)).map(|s| s.0), Some(10.0));
         assert_eq!(out.iter().filter(|r| r.item == Item::SharesOutstanding).count(), 1);
-        assert!(out.iter().all(|r| r.derived && r.ticker == Ticker::TSM));
+        assert!(out.iter().all(|r| r.derived && r.ticker == Ticker::new("TSM")));
     }
 
     #[test]

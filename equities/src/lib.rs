@@ -63,6 +63,8 @@ pub mod f;
 #[path = "../gm/mod.rs"]
 pub mod gm;
 pub mod company;
+pub mod issuer;
+pub use issuer::Issuer;
 pub mod statements;
 pub mod series;
 pub mod returns;
@@ -114,11 +116,12 @@ impl std::fmt::Display for Currency {
     }
 }
 
-/// A stock ticker symbol, e.g. "NVDA". Any symbol is accepted; which company
-/// it is comes from the SEC's ticker map (see `edgar::Cache::cik`).
+/// A listing's ticker symbol, e.g. "NVDA", "BRK-B", "7203.T". Any symbol is
+/// accepted. A ticker is a listing, not a company: which company it lists is
+/// its issuer (`Issuer`: a CIK, from the SEC's ticker map, `edgar::Cache::cik`;
+/// an EDINET or MOPS code), and the company modules are found by issuer.
 ///
-/// Stored inline so it stays `Copy`. The tickers this crate has code for
-/// specifically are associated constants, usable as `Ticker::NVDA`.
+/// Stored inline so it stays `Copy`; `Ticker::new` for constants.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Ticker {
     len: u8,
@@ -127,15 +130,6 @@ pub struct Ticker {
 
 impl Ticker {
     const MAX_LEN: usize = 10;
-
-    pub const NVDA: Ticker = Ticker::new("NVDA");
-    pub const TSLA: Ticker = Ticker::new("TSLA");
-    pub const AAPL: Ticker = Ticker::new("AAPL");
-    pub const BRK: Ticker = Ticker::new("BRK");
-    pub const GS: Ticker = Ticker::new("GS");
-    pub const TSM: Ticker = Ticker::new("TSM");
-    pub const KO: Ticker = Ticker::new("KO");
-    pub const MCD: Ticker = Ticker::new("MCD");
 
     /// For constants. Panics (at compile time, in a const) on anything that
     /// `from_str` would reject.
@@ -170,14 +164,6 @@ impl Ticker {
         std::str::from_utf8(&self.bytes[..self.len as usize]).unwrap()
     }
 
-    /// The symbol in the SEC's ticker map. Berkshire Hathaway trades as two
-    /// share classes, listed separately; both map to the same company.
-    pub fn sec_symbol(&self) -> &str {
-        match *self {
-            Ticker::BRK => "BRK-B",
-            _ => self.as_str(),
-        }
-    }
 }
 
 impl FromStr for Ticker {
@@ -453,10 +439,9 @@ mod ticker_tests {
 
     #[test]
     fn parse() {
-        assert_eq!("ko".parse::<Ticker>().unwrap(), Ticker::KO);
+        assert_eq!("ko".parse::<Ticker>().unwrap(), Ticker::new("KO"));
         assert_eq!("BRK-B".parse::<Ticker>().unwrap().as_str(), "BRK-B");
-        assert_eq!(Ticker::BRK.sec_symbol(), "BRK-B");
-        assert_eq!(Ticker::NVDA.to_string(), "NVDA");
+        assert_eq!(Ticker::new("NVDA").to_string(), "NVDA");
         assert!("".parse::<Ticker>().is_err());
         assert!("TOOLONGSYMBOL".parse::<Ticker>().is_err());
         assert!("A B".parse::<Ticker>().is_err());

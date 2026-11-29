@@ -1,20 +1,41 @@
-//! What one company files that no other does: its own XBRL elements (an EDGAR
-//! filer's extension tags, `tm_…`, an EDINET filer's, `E02144:…`), each read
-//! by a stateless function in the company's module. The shared lists in
-//! item.rs hold only the elements anyone may use.
+//! What one company files that no other does, and what its valuation needs:
+//! its own XBRL elements (an EDGAR filer's extension tags, `tm_…`, an EDINET
+//! filer's, `E02144:…`), its own names for its sections, corrections to its
+//! filings' errors, and the figures its valuation reads beyond them, each a
+//! stateless function in the company's module. The shared lists in item.rs
+//! hold only what anyone may use.
+//!
+//! Companies are found by issuer, the id their regulator gives them, as each
+//! module declares (`ISSUERS`): not by ticker, since a ticker is a listing,
+//! and one company can have several (TM and 7203.T, Toyota; BRK-A and BRK-B,
+//! Berkshire), and filings belong to the issuer.
 
 use crate::item::{Item, Reported};
-use crate::Ticker;
+use crate::{Issuer, Ticker};
+
+/// The companies that have a module, by their issuers.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Company { Brk, F, Gm, Nvda, Smfg, Tm, Tsla, Tsm }
+
+fn company(issuer: Issuer) -> Option<Company> {
+    use Company::*;
+    let modules: [(&[Issuer], Company); 8] = [
+        (crate::brk::ISSUERS, Brk), (crate::f::ISSUERS, F), (crate::gm::ISSUERS, Gm),
+        (crate::nvda::ISSUERS, Nvda), (crate::smfg::ISSUERS, Smfg), (crate::tm::ISSUERS, Tm),
+        (crate::tsla::ISSUERS, Tsla), (crate::tsm::ISSUERS, Tsm),
+    ];
+    modules.iter().find(|(ids, _)| ids.contains(&issuer)).map(|(_, c)| *c)
+}
 
 /// The item a company's own element reports, as its module says.
-pub fn item(ticker: Ticker, tag: &str) -> Option<Item> {
-    match ticker.as_str() {
-        "TM" | "7203.T" => crate::tm::item(tag),
-        "F" => crate::f::item(tag),
-        "GM" => crate::gm::item(tag),
-        "NVDA" => crate::nvda::item(tag),
-        "SMFG" => crate::smfg::item(tag),
-        "TSLA" => crate::tsla::item(tag),
+pub fn item(issuer: Issuer, tag: &str) -> Option<Item> {
+    match company(issuer)? {
+        Company::Tm => crate::tm::item(tag),
+        Company::F => crate::f::item(tag),
+        Company::Gm => crate::gm::item(tag),
+        Company::Nvda => crate::nvda::item(tag),
+        Company::Smfg => crate::smfg::item(tag),
+        Company::Tsla => crate::tsla::item(tag),
         _ => None,
     }
 }
@@ -22,50 +43,55 @@ pub fn item(ticker: Ticker, tag: &str) -> Option<Item> {
 /// The item a company's own name for a section or row reports (Ford's
 /// "Ford Credit", GM's "GM Financial", Toyota's "Financing operations"),
 /// as its module says.
-pub fn label(ticker: Ticker, label: &str) -> Option<Item> {
-    match ticker.as_str() {
-        "F" => crate::f::label(label),
-        "GM" => crate::gm::label(label),
-        "TM" => crate::tm::label(label),
+pub fn label(issuer: Issuer, label: &str) -> Option<Item> {
+    match company(issuer)? {
+        Company::F => crate::f::label(label),
+        Company::Gm => crate::gm::label(label),
+        Company::Tm => crate::tm::label(label),
         _ => None,
     }
 }
 
-/// The item a label reports in `ticker`'s filings: the company's own names
+/// The item a label reports in `issuer`'s filings: the company's own names
 /// first, then the shared labels.
-pub fn label_item(ticker: Ticker, l: &str) -> Option<Item> {
-    label(ticker, l).or_else(|| l.parse::<Item>().ok())
+pub fn label_item(issuer: Issuer, l: &str) -> Option<Item> {
+    label(issuer, l).or_else(|| l.parse::<Item>().ok())
 }
 
-/// The item an element reports in `ticker`'s filings, and its rank among
+/// The item an element reports in `issuer`'s filings, and its rank among
 /// that item's elements (as `Item::from_xbrl_tag_ranked`): the company's own
 /// elements first, and first in rank, since they are the company's own word
 /// on its own statements (Toyota's total revenues over EDINET's summary of
 /// results); then the shared lists.
-pub fn item_ranked(ticker: Ticker, tag: &str) -> Option<(Item, usize)> {
-    match item(ticker, tag) {
+pub fn item_ranked(issuer: Issuer, tag: &str) -> Option<(Item, usize)> {
+    match item(issuer, tag) {
         Some(item) => Some((item, 0)),
         None => Item::from_xbrl_tag_ranked(tag),
+    }
+}
+
+/// How many of a class's shares a cover page's share count for that class
+/// is worth in the shares a listing trades (Berkshire's Class A, 1,500 Class
+/// B each; `member` is the cover's class, "Class A Common Stock [Member]").
+pub fn cover_shares_per(issuer: Issuer, member: &str) -> f64 {
+    match company(issuer) {
+        Some(Company::Brk) => crate::brk::cover_shares_per(member),
+        _ => 1.0,
     }
 }
 
 /// A company's corrections to what its filings say, where a filing is
 /// wrong (Toyota's 2019 20-F, a digit short of its share count): each in
 /// its module, applied to the items as read, before anything is derived.
-pub fn correct(ticker: Ticker, items: &mut [Reported]) {
-    match ticker.as_str() {
-        "TM" => crate::tm::correct(items),
-        _ => {}
-    }
+pub fn correct(issuer: Issuer, items: &mut [Reported]) {
+    if company(issuer) == Some(Company::Tm) { crate::tm::correct(items) }
 }
 
 /// Another listing of the same company whose reports a listing's valuation
-/// also reads: TSM's, TSMC's Taipei listing (its quarters, in TWD).
-pub fn valued_with(ticker: Ticker) -> Option<Ticker> {
-    match ticker.as_str() {
-        "TSM" => Some(crate::tsm::TAIPEI),
-        _ => None,
-    }
+/// also reads: TSMC's Taipei listing, for its quarters in TWD (the 20-F the
+/// US listing's EDGAR filings give is annual).
+pub fn valued_with(issuer: Issuer) -> Option<Ticker> {
+    (company(issuer)? == Company::Tsm).then_some(crate::tsm::TAIPEI)
 }
 
 /// Figures a company's valuation needs beyond what it reported in the form
@@ -74,11 +100,11 @@ pub fn valued_with(ticker: Ticker) -> Option<Ticker> {
 /// Not facts: for valuation only.
 ///
 /// `series` holds the FRED series the company's valuation needs
-/// (`valuation_series`), by ID, as (date, value), oldest first; the caller
-/// reads them. One missing: valued without it.
-pub fn valuation_items(ticker: Ticker, items: &[Reported], series: &SeriesById) -> Vec<Reported> {
-    match ticker.as_str() {
-        "TSM" => series.get("DEXTAUS").map(|rates| crate::tsm::in_dollars(items, rates.points())).unwrap_or_default(),
+/// (`valuation_series`), by ID; the caller reads them. One missing: valued
+/// without it.
+pub fn valuation_items(issuer: Issuer, items: &[Reported], series: &SeriesById) -> Vec<Reported> {
+    match company(issuer) {
+        Some(Company::Tsm) => series.get("DEXTAUS").map(|rates| crate::tsm::in_dollars(items, rates.points())).unwrap_or_default(),
         _ => Vec::new(),
     }
 }
@@ -88,9 +114,9 @@ pub type SeriesById = std::collections::HashMap<&'static str, crate::series::Ser
 
 /// The FRED series a company's valuation needs (for `valuation_items`):
 /// TSMC's, the Taiwan dollar's rate (DEXTAUS, TWD per USD).
-pub fn valuation_series(ticker: Ticker) -> &'static [&'static str] {
-    match ticker.as_str() {
-        "TSM" => &["DEXTAUS"],
+pub fn valuation_series(issuer: Issuer) -> &'static [&'static str] {
+    match company(issuer) {
+        Some(Company::Tsm) => &["DEXTAUS"],
         _ => &[],
     }
 }
@@ -99,28 +125,44 @@ pub fn valuation_series(ticker: Ticker) -> &'static [&'static str] {
 mod tests {
     use super::*;
 
+    const FORD: Issuer = Issuer::Sec(37996);
+    const GM: Issuer = Issuer::Sec(1467858);
+    const NVIDIA: Issuer = Issuer::Sec(1045810);
+    const TESLA: Issuer = Issuer::Sec(1318605);
+    const APPLE: Issuer = Issuer::Sec(320193);
+
     #[test]
     fn a_companys_own_names_are_its_own() {
-        assert_eq!(label_item(Ticker::new("F"), "Ford Credit"), Some(Item::FinancialServicesRevenue));
-        assert_eq!(label_item(Ticker::new("GM"), "GM Financial"), Some(Item::FinancialServicesRevenue));
-        assert_eq!(label_item(Ticker::new("TM"), "Sales of products"), Some(Item::AutomotiveRevenue));
+        assert_eq!(label_item(FORD, "Ford Credit"), Some(Item::FinancialServicesRevenue));
+        assert_eq!(label_item(GM, "GM Financial"), Some(Item::FinancialServicesRevenue));
+        // Toyota, by its CIK or by its EDINET code: one company.
+        assert_eq!(label_item(Issuer::Sec(1094517), "Sales of products"), Some(Item::AutomotiveRevenue));
+        assert_eq!(label_item(Issuer::edinet("E02144"), "Sales of products"), Some(Item::AutomotiveRevenue));
         // Another company's name means nothing elsewhere.
-        assert_eq!(label_item(Ticker::new("GM"), "Ford Credit"), None);
-        assert_eq!(label_item(Ticker::new("AAPL"), "Sales of products"), None);
+        assert_eq!(label_item(GM, "Ford Credit"), None);
+        assert_eq!(label_item(APPLE, "Sales of products"), None);
         // The shared names read the same for everyone.
-        assert_eq!(label_item(Ticker::new("GM"), "Automotive"), Some(Item::AutomotiveRevenue));
+        assert_eq!(label_item(GM, "Automotive"), Some(Item::AutomotiveRevenue));
     }
 
     #[test]
     fn a_companys_own_elements_are_its_own() {
         let tag = "nvda_PurchasesOfPropertyAndEquipmentAndIntangibleAssets";
-        assert_eq!(item(Ticker::NVDA, tag), Some(Item::PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets));
+        assert_eq!(item(NVIDIA, tag), Some(Item::PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets));
         // Not another company's, and not in the shared lists.
-        assert_eq!(item(Ticker::TSLA, tag), None);
+        assert_eq!(item(TESLA, tag), None);
         assert_eq!(Item::from_xbrl_tag(tag), None);
         // First in rank: the company's word on its own statement.
-        assert_eq!(item_ranked(Ticker::NVDA, tag).map(|r| r.1), Some(0));
+        assert_eq!(item_ranked(NVIDIA, tag).map(|r| r.1), Some(0));
         // Shared elements read the same for everyone.
-        assert_eq!(item_ranked(Ticker::NVDA, "us-gaap_Revenues").map(|r| r.0), Some(Item::Revenue));
+        assert_eq!(item_ranked(NVIDIA, "us-gaap_Revenues").map(|r| r.0), Some(Item::Revenue));
+    }
+
+    #[test]
+    fn berkshires_class_a_is_1500_class_b() {
+        let brk = Issuer::Sec(1067983);
+        assert_eq!(cover_shares_per(brk, "Class A Common Stock [Member]"), 1500.0);
+        assert_eq!(cover_shares_per(brk, "Class B Common Stock [Member]"), 1.0);
+        assert_eq!(cover_shares_per(GM, "Class A Common Stock [Member]"), 1.0);
     }
 }

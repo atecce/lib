@@ -9,6 +9,10 @@ use crate::CashFlowStatement as CFS;
 
 use chrono::NaiveDate;
 
+/// Who this company is with each regulator it files with (company.rs
+/// dispatches its own elements, names and corrections by these).
+pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1318605)];
+
 pub struct BalanceSheet {
     pub date: NaiveDate,
 
@@ -44,7 +48,7 @@ pub struct BalanceSheet {
 
 impl Statement for BalanceSheet {
     fn ticker(&self) -> Ticker {
-        Ticker::TSLA
+        Ticker::new("TSLA")
     }
     fn period(&self) -> Period {
         Period::PointInTime
@@ -122,7 +126,7 @@ pub struct IncomeStatement {
 
 impl Statement for IncomeStatement {
     fn ticker(&self) -> Ticker {
-        Ticker::TSLA
+        Ticker::new("TSLA")
     }
     fn period(&self) -> Period {
         self.period
@@ -228,7 +232,7 @@ pub struct CashFlowStatement {
 
 impl Statement for CashFlowStatement {
     fn ticker(&self) -> Ticker {
-        Ticker::TSLA
+        Ticker::new("TSLA")
     }
     fn period(&self) -> Period {
         self.period

@@ -4,6 +4,10 @@
 
 use crate::item::Item;
 
+/// Who this company is with each regulator it files with (company.rs
+/// dispatches its own elements, names and corrections by these).
+pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1022837)];
+
 /// The item SMFG's own XBRL element reports.
 ///
 /// Its income statement's total, "Total operating income" (net interest,
