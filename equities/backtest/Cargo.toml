@@ -14,3 +14,5 @@ tiingo = { path = "../tiingo", default-features = false }
 # Financials, from Postgres (examples/persistence.rs).
 postgres = { version = "0.19", features = ["with-chrono-0_4"] }
 store = { path = "../store" }
+# The Fama-French factors, from their cache (examples/model_premium.rs).
+french = { path = "../french", default-features = false }
