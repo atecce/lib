@@ -37,6 +37,12 @@ const ANCHOR: (i32, f64) = (2023, 1406.0 * 12.0 / 303_400.0);
 /// deduct).
 const COSTS: f64 = 0.025;
 
+/// The levered owner's down payment, a share of the price; the rest is
+/// borrowed at the 30-year rate at the year's start, interest only (no
+/// amortization, no tax deduction, no transaction costs): a buyer each
+/// year, as the unlevered return is.
+const DOWN: f64 = 0.2;
+
 /// A monthly series's December value.
 fn december(s: &Series, year: i32) -> Option<f64> {
     s.month(year, 12)
@@ -75,8 +81,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (ap, ar) = (december(&prices, ay).ok_or("no anchor price")?, december(&rents, ay).ok_or("no anchor rent")?);
     let gross = |year: i32| Some(ag * (december(&rents, year)? / ar) / (december(&prices, year)? / ap));
 
-    println!("year   prices  rents  gross  net    housing  S&P 500  30y    implied g");
-    let (mut house, mut stock, mut over_r, mut implied) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    println!("year   prices  rents  gross  net    housing  levered  S&P 500  30y    implied g");
+    let (mut house, mut stock, mut over_r, mut implied, mut levered) = (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let last = prices.points().last().map(|p| p.0.year()).unwrap_or(0);
     for year in 1994..=last {
         let (Some(p0), Some(p1), Some(r0), Some(r1), Some(g0)) = (december(&prices, year - 1), december(&prices, year),
@@ -84,11 +90,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         let (Some(s0), Some(s1), Some(m)) = (year_end(&spy, year - 1), year_end(&spy, year), year_end(&mortgage, year - 1)) else { continue };
         let net = g0 - COSTS;
         let h = p1 / p0 - 1.0 + net;
+        // Levered: the house's return on the down payment, less interest on the rest.
+        let l = (h - (1.0 - DOWN) * m / 100.0) / DOWN;
         let s = s1 / s0 - 1.0;
-        println!("{}  {:+6.1}% {:+5.1}%  {:4.1}%  {:4.1}%  {:+6.1}%  {:+6.1}%  {:4.1}%  {:+5.1}%",
-            year, 100.0 * (p1 / p0 - 1.0), 100.0 * (r1 / r0 - 1.0), 100.0 * g0, 100.0 * net, 100.0 * h, 100.0 * s,
+        println!("{}  {:+6.1}% {:+5.1}%  {:4.1}%  {:4.1}%  {:+6.1}%  {:+6.1}%  {:+6.1}%  {:4.1}%  {:+5.1}%",
+            year, 100.0 * (p1 / p0 - 1.0), 100.0 * (r1 / r0 - 1.0), 100.0 * g0, 100.0 * net, 100.0 * h, 100.0 * l, 100.0 * s,
             m, m - 100.0 * net);
         house.push(h);
+        levered.push(l);
         stock.push(s);
         over_r.push(h - m / 100.0);
         implied.push(m / 100.0 - net);
@@ -99,6 +108,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         house.len(), last, ay, 100.0 * COSTS);
     println!("  housing: mean {:+.1}% a year, sd {:.1}%, compounded {:+.1}%", 100.0 * hm, 100.0 * hs, 100.0 * hg);
     println!("  S&P 500: mean {:+.1}% a year, sd {:.1}%, compounded {:+.1}%", 100.0 * sm, 100.0 * ss, 100.0 * sg);
+    let (lm, ls, lg) = stats(&levered);
+    println!("  housing levered ({:.0}% down, the rest at the 30-year rate): mean {:+.1}% a year, sd {:.1}%, compounded {:+.1}%; years lost: {}",
+        100.0 * DOWN, 100.0 * lm, 100.0 * ls, 100.0 * lg, levered.iter().filter(|l| **l < 0.0).count());
     println!("  correlation of the two: {:+.2}", correlation(&house, &stock));
     println!("  housing over the 30-year rate at the year's start: {:+.1}% a year on average", 100.0 * stats(&over_r).0);
     // Now: the latest month both prices and rents have.
