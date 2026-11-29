@@ -116,6 +116,7 @@ both over this year's assets, $`r = 9\%`$):
 |---|---|---|---|
 | Ford, Ford Credit (13–14 years) | −0.18 ± 0.31 | −0.21 ± 0.34 | 0.50 ± 0.21 |
 | GM, GM Financial (11 years) | 0.15 ± 0.33 | −0.00 ± 0.31 | 0.82 ± 0.21 |
+| Toyota, Toyota Financial Services (22 years, fiscal 2004–2026) | 0.51 ± 0.19 | 0.56 ± 0.18 | 0.29 ± 0.22 |
 | Tesla (no lender, 14 years) | 0.91 ± 0.20 | | |
 
 **What it says:**
@@ -166,8 +167,8 @@ statement and cash flows by business: "Non-Financial Services
 Businesses" and "Financial Services Business", with the eliminations
 between them. It's in the text (Item 5; the notes before 2025), not the
 XBRL, so fiscal 2025 and 2026 are transcribed in full into `tm/mod.rs` as
-Berkshire's statements are, and each year end since March 2020 by its
-totals (`BY_BUSINESS`; every year in `tm/README.md`), all tested to sum to
+Berkshire's statements are, and each year end since March 2003 by its
+totals (`BY_BUSINESS_US_GAAP`, `BY_BUSINESS`; every year in `tm/README.md`), all tested to sum to
 the filings' totals. Equity is given only for the whole;
 each business's here is its net assets.
 
@@ -190,8 +191,10 @@ of debt to each of equity, Toyota's the least levered. Their ROE is 11–16%.
 Their car businesses differ most. Toyota's holds ¥13.1tn of cash and
 financial assets against ¥2.8tn of debt, net cash of about ¥10tn, at 1.5
 of assets to each of net assets. Ford's carries a dollar of debt to each
-of equity, at 6.0. Toyota's car business earned 9–18% every year since fiscal 2021 with
-almost no leverage;
+of equity, at 6.0. Toyota's car business lost money in one year of 23 (fiscal 2009) and
+earned 8–18% in most, with almost no leverage, and its residual income
+persists (0.56, against Ford's −0.21 and GM's 0.00): with the lenders
+taken out, the difference is the car businesses themselves;
 Ford's car business lost a third of its equity in 2025.
 
 ### Honda

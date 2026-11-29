@@ -71,8 +71,12 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Toyota: its own split by business (tm/mod.rs, from the 20-F's text), two
     // year ends, so one year's ROE; in yen, so only the ratios compare.
-    let toyota: Vec<(i32, Composed)> = equities::tm::BY_BUSINESS.iter().map(|y| (y.year_end.year(), y.composed())).collect();
+    // US GAAP to fiscal 2019, then IFRS (2020 restated): fiscal 2020's ROE
+    // divides IFRS earnings by US GAAP net assets.
+    let toyota: Vec<(i32, Composed)> = equities::tm::BY_BUSINESS_US_GAAP.iter().chain(&equities::tm::BY_BUSINESS)
+        .map(|y| (y.year_end.year(), y.composed())).collect();
     println!("Toyota (fiscal years to March 31): non-financial services and Toyota Financial Services, from its own split");
+    println!("US GAAP to 2019, IFRS from 2020");
     println!("{:<5} | {:>7} {:>6} | {:>7} {:>6} {:>6} | {:>7} {:>6} {:>6} | {:>6}",
         "year", "ROE", "A/E", "ROE", "A/E", "D/E", "ROE", "A/E", "D/E", "lender");
     for w in toyota.windows(2) {
