@@ -25,12 +25,12 @@ assets per dollar of equity, D/E is debt per dollar of equity.
 | 2012 | 38% | 11.9 | 73% | 13.5 | 2.5 | $85bn | 14% | 11.0 | 9.2 | 55% |
 | 2013 | 45% | 7.7 | 90% | 5.5 | 1.0 | $86bn | 15% | 10.9 | 9.3 | 57% |
 | 2014 | 12% | 8.4 | 9% | 6.4 | 1.1 | $86bn | 16% | 10.7 | 9.2 | 59% |
-| 2015 | 30% | 7.9 | 45% | 5.2 | (4.1) | $87bn | 12% | 11.7 | 10.2 | 61% |
+| 2015 | 30% | 7.9 | 45% | 5.2 | 0.8 | $87bn | 12% | 11.7 | 10.2 | 61% |
 | 2016 | 16% | 8.2 | 19% | 5.6 | 1.0 | $92bn | 12% | 11.4 | 9.9 | 61% |
 | 2017 | 26% | 7.4 | 28% | 5.1 | 0.9 | $97bn | 23% | 10.1 | 8.7 | 62% |
-| 2018 | 11% | 7.1 | 8% | 4.5 | | $94bn | 14% | 10.8 | 9.4 | 63% |
-| 2019 | 0% | 7.8 | −10% | 5.2 | | $97bn | 15% | 11.3 | 9.8 | 62% |
-| 2020 | −4% | 8.7 | −17% | 6.5 | | $108bn | 13% | 11.3 | 9.8 | 59% |
+| 2018 | 11% | 7.1 | 8% | 4.5 | 0.7 | $94bn | 14% | 10.8 | 9.4 | 63% |
+| 2019 | 0% | 7.8 | −10% | 5.2 | 0.8 | $97bn | 15% | 11.3 | 9.8 | 62% |
+| 2020 | −4% | 8.7 | −17% | 6.5 | 1.4 | $108bn | 13% | 11.3 | 9.8 | 59% |
 | 2021 | 58% | 5.3 | 81% | 3.4 | 0.6 | $122bn | 32% | 10.9 | 9.5 | 53% |
 | 2022 | −4% | 5.9 | −11% | 3.7 | 0.6 | $117bn | 16% | 11.7 | 10.0 | 54% |
 | 2023 | 10% | 6.4 | 10% | 4.2 | 0.7 | $124bn | 11% | 11.1 | 9.7 | 55% |
@@ -55,7 +55,8 @@ automotive −0.21 ± 0.34 (13 years), Ford Credit 0.50 ± 0.21 (14 years).
   persistence at all.
 - **The leverage that makes Ford look fragile is mostly Ford Credit's.**
   Without it the car business carries about a dollar of debt or less to
-  each of equity. Its A/E stays high (3.4–13.5) for other reasons:
+  each of equity (1.4 at its peak, 2020, when it borrowed through the
+  pandemic). Its A/E stays high (3.4–13.5) for other reasons:
   pensions, warranties and payables.
 - **2025**: a $8.2bn loss, mostly from impairments on Ford Model e (its
   electric vehicles) and BlueOval SK (its battery venture), cut the car
@@ -63,11 +64,6 @@ automotive −0.21 ± 0.34 (13 years), Ford Credit 0.50 ± 0.21 (14 years).
 
 ## Caveats
 
-- **Ford's consolidated debt is misread in some years**: 2014, 2015 and
-  2017–2019 in the latest values; 2015 first reported as $188.8bn. Where
-  the total falls below Ford Credit's alone the automotive debt is left
-  out, but 2015's 4.1 is wrong. The fix is to sum the balance sheet's
-  "Company excluding Ford Credit" debt lines.
 - **Eliminations** sit in the automotive residual. They are small for Ford:
   its segment note puts Ford Credit's assets at $161.9bn (2025), against
   $162.5bn in Ford Credit's own 10-K.

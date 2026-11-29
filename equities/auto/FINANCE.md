@@ -92,8 +92,8 @@ of equity; D/E debt per dollar of equity):
 |---|---|---|---|---|---|---|---|---|---|
 | 2013 | 45% | 7.7 | 90% | 5.5 | 1.0 | 15% | 10.9 | 9.3 | 57% |
 | 2016 | 16% | 8.2 | 19% | 5.6 | 1.0 | 12% | 11.4 | 9.9 | 61% |
-| 2019 | 0% | 7.8 | −10% | 5.2 | | 15% | 11.3 | 9.8 | 62% |
-| 2020 | −4% | 8.7 | −17% | 6.5 | | 13% | 11.3 | 9.8 | 59% |
+| 2019 | 0% | 7.8 | −10% | 5.2 | 0.8 | 15% | 11.3 | 9.8 | 62% |
+| 2020 | −4% | 8.7 | −17% | 6.5 | 1.4 | 13% | 11.3 | 9.8 | 59% |
 | 2021 | 58% | 5.3 | 81% | 3.4 | 0.6 | 32% | 10.9 | 9.5 | 53% |
 | 2022 | −4% | 5.9 | −11% | 3.7 | 0.6 | 16% | 11.7 | 10.0 | 54% |
 | 2024 | 14% | 6.4 | 16% | 4.1 | 0.7 | 9% | 11.5 | 10.0 | 56% |
@@ -126,7 +126,7 @@ both over this year's assets, $`r = 9\%`$):
   Consolidated A/E of 5–9 is the average of a lightly levered car maker and
   a bank, and describes neither.
 - **Without its lender, the car maker carries little debt.** Ford's
-  automotive debt is 0.6–1.0 of its equity, and GM's 0.3–0.5. Most of
+  automotive debt is 0.6–1.4 of its equity, and GM's 0.3–0.5. Most of
   what made Ford look so leveraged, about $140bn of debt, is Ford Credit's.
   (Ford's automotive A/E stays high, 3.4–6.5, for other reasons: pensions,
   warranties, payables.)
@@ -151,11 +151,6 @@ both over this year's assets, $`r = 9\%`$):
   $161.9bn in 2025 against $162.5bn in its own 10-K, so it is small for
   Ford. For GM the segments sum to $73bn more than the consolidated total,
   so GM's automotive assets here are only approximate.
-- **Ford's consolidated debt is misread in some years.** The reader takes
-  a wrong total in 2014, 2015 and 2017–2019 (2015 first reported as
-  $188.8bn). Where the total falls below Ford Credit's, the automotive debt
-  is left out; 2015's automotive D/E of 4.1 is wrong. The fix is to sum
-  the balance sheet's "Company excluding Ford Credit" debt lines.
 - **Restatements.** Ford's 2016 10-K recast 2013–2015 for mark-to-market
   pension accounting (2013 net income from $7.2bn to $12.0bn). Each year
   here is as first reported.
