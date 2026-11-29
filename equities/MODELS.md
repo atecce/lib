@@ -150,6 +150,38 @@ What the data allows (no analysts' forecasts, so no forecast-based model):
 | The same with capitalized R&D | and R&D | fitted |
 | Warranted price-to-book: regressed on ROE, growth and R&D intensity | book, earnings, R&D, growth | fitted multiple |
 
+## Measured (2026-11-29)
+
+The `valuation` crate holds these models and the evaluation, pure; the
+`store-valuation` job runs them at every month-end since May 2011 (187
+month-ends, 75,897 company-months), each company valued out of sample by
+models fitted on the other four fifths of that month's companies, and
+writes the values (`model_value`, served to each company's page in the
+app, whose menu lists the models) and the scores (`model_score`).
+
+| Model | Values | Typical error | Bias | Within 25% | R² (log P/B) |
+|---|---|---|---|---|---|
+| **Fitted to prices** (Rhodes-Kropf, Robinson, Viswanathan) | 75,456 | **×1.41** | −0.04 | 34% | **0.56** |
+| Fitted, with R&D | 75,456 | ×1.41 | −0.03 | 35% | 0.56 |
+| Industry median price-to-earnings | 56,595 | ×1.37 | 0.00 | 38% | 0.38 |
+| Industry median price-to-book | 62,935 | ×1.54 | 0.00 | 29% | 0.24 |
+| Market median price-to-book | 75,897 | ×1.82 | 0.00 | 20% | 0.00 |
+| Ohlson's, as estimated | 53,138 | ×2.36 | +0.85 | 12% | −0.56 |
+| Book value | 75,897 | ×3.57 | +1.27 | 6% | −1.66 |
+
+- **As the literature expects**: the fitted model explains the most
+  (R² 0.56), the industry multiples come next, and Ohlson's without
+  forecasts trails all but book value, biased (the market pays 2.3 times
+  its value at the median).
+- **The industry price-to-earnings** is typically closest (×1.37), but only
+  for the profitable companies it can value; the fitted model values
+  nearly all, losses included.
+- **R&D adds little** pooled; at the latest month it lifts the R² from 0.42
+  to 0.47.
+- **Where the fitted model fails**: a one-time loss looks like a lasting
+  one (AT&T in 2023, after a $24bn write-down, valued at a fifth of its
+  market value). Earnings before unusual items would help.
+
 The expectation from the literature: the fitted models and the industry
 multiples well ahead of Ohlson's without forecasts, and the fitted ones
 ahead of the plain multiples. The `valuation` crate will hold them and the

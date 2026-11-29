@@ -1,0 +1,11 @@
+[package]
+name = "valuation"
+version = "0.1.0"
+edition = "2024"
+
+# Valuation models and their evaluation, as pure mathematics: companies at a
+# date in, market values out. No database, no network: store-valuation (the
+# store crate) assembles the companies from Postgres and writes what comes
+# back. MODELS.md is the review the models come from.
+
+[dependencies]
