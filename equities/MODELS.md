@@ -163,6 +163,7 @@ app, whose menu lists the models) and the scores (`model_score`).
 |---|---|---|---|---|---|
 | **Fitted to prices** (Rhodes-Kropf, Robinson, Viswanathan) | 75,456 | **×1.41** | −0.04 | 34% | **0.56** |
 | Fitted, with R&D | 75,456 | ×1.41 | −0.03 | 35% | 0.56 |
+| Fitted, three years' earnings | 71,218 | ×1.42 | −0.04 | 34% | 0.55 |
 | Industry median price-to-earnings | 56,595 | ×1.37 | 0.00 | 38% | 0.38 |
 | Industry median price-to-book | 62,935 | ×1.54 | 0.00 | 29% | 0.24 |
 | Market median price-to-book | 75,897 | ×1.82 | 0.00 | 20% | 0.00 |

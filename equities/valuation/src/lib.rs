@@ -32,6 +32,9 @@ pub struct Company {
     pub book: f64,
     /// Net income over the last four quarters.
     pub earnings: Option<f64>,
+    /// Net income averaged over the last three fiscal years, so that one
+    /// year's write-down or windfall moves it by a third.
+    pub earnings_3y: Option<f64>,
     /// Debt over debt plus equity, from its statements.
     pub leverage: Option<f64>,
     /// Research and development over the last year, over book value.

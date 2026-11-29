@@ -8,8 +8,9 @@ use crate::{median, ols, Company, Fitted, Model};
 /// Every model, in the order a menu lists them.
 pub fn all() -> Vec<Box<dyn Model>> {
     vec![
-        Box::new(Fitted2005 { rnd: false }),
-        Box::new(Fitted2005 { rnd: true }),
+        Box::new(Fitted2005 { rnd: false, smoothed: false }),
+        Box::new(Fitted2005 { rnd: false, smoothed: true }),
+        Box::new(Fitted2005 { rnd: true, smoothed: false }),
         Box::new(IndustryMultiple { earnings: false }),
         Box::new(IndustryMultiple { earnings: true }),
         Box::new(MarketMultiple),
@@ -111,17 +112,20 @@ impl Model for Ohlson {
 /// book value, log |earnings| (with a loss indicator, and its interaction:
 /// the market values losses differently), and leverage, with an intercept
 /// for each industry, refitted at each date. With `rnd`, also log(1 + R&D
-/// over book): the intangible capital book value leaves out. Missing
-/// leverage or R&D enters as zero with an indicator.
+/// over book): the intangible capital book value leaves out. With
+/// `smoothed`, earnings averaged over three fiscal years in place of the
+/// last four quarters' (MODELS.md: a one-time loss otherwise looks lasting).
+/// Missing leverage or R&D enters as zero with an indicator.
 pub struct Fitted2005 {
     pub rnd: bool,
+    pub smoothed: bool,
 }
 
 impl Fitted2005 {
     /// The fundamentals' columns for a company, after the industry ones;
     /// None without book value or earnings.
     fn features(&self, c: &Company) -> Option<Vec<f64>> {
-        let e = c.earnings.filter(|e| *e != 0.0)?;
+        let e = if self.smoothed { c.earnings_3y } else { c.earnings }.filter(|e| *e != 0.0)?;
         if c.book <= 0.0 {
             return None;
         }
@@ -138,10 +142,15 @@ impl Fitted2005 {
 }
 
 impl Model for Fitted2005 {
-    fn name(&self) -> &'static str { if self.rnd { "fitted_rnd" } else { "fitted" } }
+    fn name(&self) -> &'static str {
+        match (self.rnd, self.smoothed) { (true, _) => "fitted_rnd", (false, true) => "fitted_3y", (false, false) => "fitted" }
+    }
     fn description(&self) -> &'static str {
-        if self.rnd { "Fitted to prices, with R&D (book, earnings, leverage, R&D, industry)" }
-        else { "Fitted to prices (book, earnings, leverage, industry)" }
+        match (self.rnd, self.smoothed) {
+            (true, _) => "Fitted to prices, with R&D (book, earnings, leverage, R&D, industry)",
+            (false, true) => "Fitted to prices, three years' earnings (book, earnings averaged, leverage, industry)",
+            (false, false) => "Fitted to prices (book, earnings, leverage, industry)",
+        }
     }
     fn fit(&self, train: &[&Company]) -> Box<dyn Fitted> {
         // An intercept for each industry with three or more companies; the
@@ -168,7 +177,7 @@ impl Model for Fitted2005 {
             }
         }
         let beta = if x.len() > groups + 8 { ols::fit(&x, &y, 1e-6) } else { None };
-        let me = Fitted2005 { rnd: self.rnd };
+        let me = Fitted2005 { rnd: self.rnd, smoothed: self.smoothed };
         Box::new(Closure(move |c: &Company| {
             let beta = beta.as_ref()?;
             let mut r = vec![0.0; groups];
@@ -216,7 +225,7 @@ mod tests {
             train.push(company(&format!("T{i}"), "36", b, e, 2.0 * b.sqrt() * e.sqrt()));
         }
         let refs: Vec<&Company> = train.iter().collect();
-        let fitted = Fitted2005 { rnd: false }.fit(&refs);
+        let fitted = Fitted2005 { rnd: false, smoothed: false }.fit(&refs);
         let v = fitted.value(&company("X", "36", 250.0, 4.0, 0.0)).unwrap();
         assert!((v / (2.0 * 250f64.sqrt() * 2.0) - 1.0).abs() < 1e-3, "{}", v);
     }
