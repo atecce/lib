@@ -22,8 +22,8 @@ Two tasks look alike and aren't:
    This file is about this task.
 2. **The return**: whether the gap between price and the model's value at
    *t* predicts the return from *t* to *t + 1*: whether the model has found
-   mispricing. A later file will take it up, and with it why a good answer
-   to the first task is no answer to the second (in brief: the best
+   mispricing. The last section below takes it up, and with it why a good
+   answer to the first task is no answer to the second (in brief: the best
    forecast of tomorrow's market value is today's, so forecasting it is
    forecasting returns, and the level a model explains is already in the
    price).
@@ -241,3 +241,75 @@ evaluation, so that each claim here is measured on this data.
   waves and merger activity: the empirical evidence. *Journal of Financial
   Economics*.
 - Williams, J. B. (1938). *The Theory of Investment Value*.
+
+## Why explaining the level isn't predicting the return (2026-11-29)
+
+A model that explains market values well is not, by that, a model that
+predicts returns. Measured on the fitted model, the best of the table:
+
+**Forecasting next year's market value.** For 69,204 company-months, the
+market value twelve months on, forecast three ways:
+
+| Forecast of the market value a year ahead | Typical error |
+|---|---|
+| **Today's market value** | **×1.205** |
+| Today's value by the fitted model | ×1.457 |
+| 90% today's market value, 10% the model's | ×1.210 |
+
+The price today beats the model, and mixing in even a tenth of the model
+makes the forecast worse. This is the first reason: **the best forecast of
+tomorrow's market value is today's**, which already holds everything the
+model knows (book value, earnings, leverage, the industry's pricing) and
+everything it doesn't. A model explains the level because the market
+prices those fundamentals; that is the same fact as the price already
+reflecting them. To forecast the market value better than the price, a
+model has to know something the price doesn't, which is the claim of
+mispricing, and the question of returns.
+
+**Does the gap predict the return?** Each December, companies sorted by
+the fitted model's value over their market value, and the growth of their
+market value over the next twelve months (one month a year, so the years
+don't overlap):
+
+| December | Companies | Slope of growth on the gap | Cheapest fifth less dearest |
+|---|---|---|---|
+| 2011 | 334 | 0.60 | +44.6% |
+| 2012 | 345 | 0.09 | +19.4% |
+| 2013 | 357 | 0.85 | +41.8% |
+| 2014 | 364 | −0.05 | −5.7% |
+| 2015 | 392 | 0.13 | +21.5% |
+| 2016 | 400 | 0.31 | +10.3% |
+| 2017 | 403 | −0.05 | −4.3% |
+| 2018 | 415 | 0.21 | +11.1% |
+| 2019 | 425 | −0.11 | −13.0% |
+| 2020 | 427 | 0.03 | +8.3% |
+| 2021 | 428 | 0.10 | +17.5% |
+| 2022 | 428 | 0.02 | +4.0% |
+| 2023 | 440 | −0.01 | −3.7% |
+| 2024 | 447 | −0.02 | +1.0% |
+| **Mean** | | **0.15 (t = 2.08)** | **+10.9% (t = 2.40)** |
+
+Pooled it looks like a signal. It is mostly in 2011–2013, and since 2017
+it averages about +1% a year. That is the shape survivorship makes: the
+companies here are today's S&P 500, so one that looked cheap in 2011 and
+is in the index in 2026 is, by selection, one whose value rose; the
+further back the start, the stronger the selection. And even without it:
+
+- **Cheap on fundamentals is the value and profitability factors.** The
+  gap of Ohlson's model loaded almost entirely on them (`VALUATION.md`,
+  "The test"); this one has yet to be tested against them, and an excess
+  over them, not a raw spread, is what would count as the model knowing
+  something.
+- **Market value isn't return.** Its growth counts shares issued and
+  bought back and leaves out dividends; returns need adjusted prices.
+- **Fourteen years** give a t of 2 for a mean that a few years carry.
+
+**So the two tasks differ in kind.** The level asks how the market prices
+fundamentals, and a model can learn it from prices, as the fitted one
+does. The return asks where the market's pricing is wrong, which no model
+fitted to prices can learn from those prices; at best, a persistent,
+risk-adjusted gap in a sample free of survivors (the companies that left
+the index, delisted or failed, which EDGAR has and the free price data
+doesn't) would be evidence of it. The tests for that are the factor
+regressions of `VALUATION.md`, run on this gap, on returns, on a sample
+with the losers in it.
