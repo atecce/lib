@@ -1,0 +1,211 @@
+# Valuation models: a review, for explaining market value
+
+Notes from 2026-11-29, starting again from first principles: what a
+valuation model is for, which ones the literature has tested and how, and
+which suit this project's first task. `VALUATION.md` is the longer history
+of the ideas; `OHLSON.md` measures the one model built so far.
+
+## The task, and why it's this one
+
+**A valuation model should explain the market value of a company at a
+date from what is known at that date.** In a reasonably efficient market
+the price is the best available estimate of value, so a model whose values
+sit far from prices is missing what the market knows or assuming something
+false. The accounting literature tests models exactly so, as "value
+relevance": how much of the cross-section of prices its inputs explain
+(Barth, Beaver and Landsman, 2001, review it).
+
+Two tasks look alike and aren't:
+
+1. **The level**: the market value at *t* from fundamentals at *t*.
+   Measured by how far the model's values fall from prices, out of sample.
+   This file is about this task.
+2. **The return**: whether the gap between price and the model's value at
+   *t* predicts the return from *t* to *t + 1*: whether the model has found
+   mispricing. A later file will take it up, and with it why a good answer
+   to the first task is no answer to the second (in brief: the best
+   forecast of tomorrow's market value is today's, so forecasting it is
+   forecasting returns, and the level a model explains is already in the
+   price).
+
+## The models
+
+### Present value: the value is the payoffs, discounted
+
+Every model in this family is the same identity, rearranged: the value of
+equity is its expected payoffs to shareholders, discounted at the cost of
+equity. They differ in which payoffs they forecast.
+
+- **The dividend discount model** (Williams, 1938; Gordon, 1962, with
+  constant growth: *V = D / (r − g)*). Correct in principle, hard in
+  practice: dividends are a payout choice, and many companies pay none.
+- **Discounted cash flow**: free cash flow to the firm, discounted at the
+  cost of capital, less debt. The practitioner's model. Free cash flow is
+  negative for a growing company that invests, so most of the value sits
+  in a terminal value far in the future, and the answer turns on its
+  assumptions. Kaplan and Ruback (1995) found DCF valuations close to the
+  prices paid in highly leveraged transactions, with the cash flow forecasts
+  the deals themselves supplied.
+- **Residual income** (Preinreich, 1938; Edwards and Bell, 1961; Ohlson,
+  1995; Feltham and Ohlson, 1995): book value plus the discounted earnings
+  above a charge for the equity used. With clean surplus accounting it
+  equals the dividend discount model, but more of the value is in the
+  present (book value) and less in the terminal value.
+  - **Ohlson's linear information model** adds a description of how
+    residual income evolves: it decays at a rate ω, plus "other
+    information" ν. That gives a closed form, this project's model.
+    **Dechow, Hutton and Sloan (1999)** tested it: residual income does
+    decay (ω below 1), but valuations using the estimated ω and no other
+    information explain prices less well than capitalizing analysts'
+    forecasts of next year's earnings. The forecasts carry the other
+    information ν the model leaves out. This project's model has no
+    forecasts and sets ν to zero, which is the version that did worst.
+  - **Head to head**, with analysts' forecasts as the payoffs over a few
+    years: **Penman and Sougiannis (1998)** and **Francis, Olsson and
+    Oswald (2000)** found residual income valuations closer to prices than
+    dividend or cash flow ones, because less of the value rests on the
+    terminal value. **Frankel and Lee (1998)** built residual income values
+    from analysts' forecasts and found they explain most of the
+    cross-section of prices.
+
+**What the family needs**: forecasts of payoffs, a cost of equity, and a
+terminal growth rate. The forecasts are what makes it work in these
+studies, and this project has none (analysts' forecasts, I/B/E/S, aren't
+free). Without them a present value model is fitting history and assuming
+it continues.
+
+### Multiples: value like the peers
+
+A company is worth its own earnings, book value or sales times what the
+market pays for its peers' (the "comparables").
+
+- **Alford (1992)**: price-to-earnings with peers from the same industry
+  (three-digit SIC) value companies about as well as peers matched on risk
+  and growth, and better than the whole market's multiple.
+- **Liu, Nissim and Thomas (2002)**: of the multiples, those on *forecast*
+  earnings come closest to prices, then historical earnings, then cash
+  flow and book value, with sales the worst. The forecast again carries
+  the information.
+- **Bhojraj and Lee (2002)**: rather than the industry's median, a
+  "warranted" multiple for each company from a regression across companies
+  of the multiple on what should drive it (profitability, growth, risk),
+  and peers chosen by it, come closer still.
+
+Multiples are present value with the forecasting done by the market: a
+peer's multiple prices its expected growth and risk, assumed the same for
+the company. They are the practitioner's other model, and in this project
+the industry's median price-to-book already explains prices far better than
+Ohlson's model as estimated (`OHLSON.md`).
+
+### Fitted to prices: the market's own valuation function
+
+Rather than assume a formula, fit one: regress the market value across
+companies, each period, on its fundamentals, and value each company by the
+fitted equation.
+
+- **Value relevance** (Collins, Maydew and Weiss, 1997, and many since):
+  regressions of price on book value and earnings, which together explain
+  much of the cross-section, with the weight shifting from earnings to book
+  value over the decades and when earnings are negative.
+- **Rhodes-Kropf, Robinson and Viswanathan (2005)**: log market value on
+  log book value, log net income (with a term for losses) and leverage,
+  fitted by industry and year. The fitted value is what the market pays for
+  such fundamentals that year; the gap between the company and its industry
+  is "misvaluation" in their decomposition. This is the most direct answer
+  to "predict the market value from fundamentals at *t*".
+- **Intangibles**: research and development, advertising and organization
+  build assets accounting expenses, so book value understates them and
+  more for some industries (Lev and Gu, 2016; Peters and Taylor, 2017,
+  capitalize them). Adding capitalized R&D to book value is a cheap test.
+
+## How to judge them
+
+- **On logs, or on ratios to a scale.** A regression of market values in
+  dollars is dominated by the largest companies, and its R² mostly measures
+  size (Easton and Sommers, 2003). Errors as log(market / model), or on
+  price-to-book, treat a company of $1bn and one of $1tn alike.
+- **Out of sample.** A model fitted on the same companies and dates it is
+  scored on flatters itself. Fit at *t* on one set, score on another (or
+  at *t + 1*); never let the score's data into the fit.
+- **Against baselines that cost nothing**: book value, the market's median
+  multiple, the industry's median multiple. A model earns its complexity
+  only by beating them (`OHLSON.md` already has these for Ohlson's).
+- **The measures**: the typical error (median absolute log error, as a
+  factor), the share of companies within 15% or 25%, and the R² of log
+  market value or of log price-to-book. Comparing two models on the same
+  companies, the difference in their errors and its standard error (in
+  the spirit of Diebold and Mariano, 1995).
+
+## For this project
+
+What the data allows (no analysts' forecasts, so no forecast-based model):
+
+| Model | Inputs | Kind |
+|---|---|---|
+| Book value | book | baseline |
+| The market's median price-to-book, price-to-earnings | book, earnings | baseline |
+| The industry's median price-to-book, price-to-earnings | book, earnings, industry | multiple |
+| Ohlson's, as estimated now | book, ROE, ω from history, r | present value |
+| Rhodes-Kropf–Robinson–Viswanathan: log market value on log book, log earnings (and losses), leverage, by industry, refitted each period | book, earnings, debt, industry | fitted |
+| The same with capitalized R&D | and R&D | fitted |
+| Warranted price-to-book: regressed on ROE, growth and R&D intensity | book, earnings, R&D, growth | fitted multiple |
+
+The expectation from the literature: the fitted models and the industry
+multiples well ahead of Ohlson's without forecasts, and the fitted ones
+ahead of the plain multiples. The `valuation` crate will hold them and the
+evaluation, so that each claim here is measured on this data.
+
+## References
+
+- Alford, A. W. (1992). The effect of the set of comparable firms on the
+  accuracy of the price-earnings valuation method. *Journal of Accounting
+  Research*.
+- Barth, M. E., Beaver, W. H., and Landsman, W. R. (2001). The relevance
+  of the value relevance literature for financial accounting standard
+  setting: another view. *Journal of Accounting and Economics*.
+- Bhojraj, S., and Lee, C. M. C. (2002). Who is my peer? A valuation-based
+  approach to the selection of comparable firms. *Journal of Accounting
+  Research*.
+- Collins, D. W., Maydew, E. L., and Weiss, I. S. (1997). Changes in the
+  value-relevance of earnings and book values over the past forty years.
+  *Journal of Accounting and Economics*.
+- Dechow, P. M., Hutton, A. P., and Sloan, R. G. (1999). An empirical
+  assessment of the residual income valuation model. *Journal of
+  Accounting and Economics*.
+- Diebold, F. X., and Mariano, R. S. (1995). Comparing predictive
+  accuracy. *Journal of Business and Economic Statistics*.
+- Easton, P. D., and Sommers, G. A. (2003). Scale and the scale effect in
+  market-based accounting research. *Journal of Business Finance and
+  Accounting*.
+- Edwards, E. O., and Bell, P. W. (1961). *The Theory and Measurement of
+  Business Income*.
+- Feltham, G. A., and Ohlson, J. A. (1995). Valuation and clean surplus
+  accounting for operating and financial activities. *Contemporary
+  Accounting Research*.
+- Francis, J., Olsson, P., and Oswald, D. R. (2000). Comparing the
+  accuracy and explainability of dividend, free cash flow, and abnormal
+  earnings equity value estimates. *Journal of Accounting Research*.
+- Frankel, R., and Lee, C. M. C. (1998). Accounting valuation, market
+  expectation, and cross-sectional stock returns. *Journal of Accounting
+  and Economics*.
+- Gordon, M. J. (1962). *The Investment, Financing, and Valuation of the
+  Corporation*.
+- Kaplan, S. N., and Ruback, R. S. (1995). The valuation of cash flow
+  forecasts: an empirical analysis. *Journal of Finance*.
+- Lev, B., and Gu, F. (2016). *The End of Accounting and the Path Forward
+  for Investors and Managers*.
+- Liu, J., Nissim, D., and Thomas, J. (2002). Equity valuation using
+  multiples. *Journal of Accounting Research*.
+- Ohlson, J. A. (1995). Earnings, book values, and dividends in equity
+  valuation. *Contemporary Accounting Research*.
+- Penman, S. H., and Sougiannis, T. (1998). A comparison of dividend, cash
+  flow, and earnings approaches to equity valuation. *Contemporary
+  Accounting Research*.
+- Peters, R. H., and Taylor, L. A. (2017). Intangible capital and the
+  investment-q relation. *Journal of Financial Economics*.
+- Preinreich, G. A. D. (1938). Annual survey of economic theory: the
+  theory of depreciation. *Econometrica*.
+- Rhodes-Kropf, M., Robinson, D. T., and Viswanathan, S. (2005). Valuation
+  waves and merger activity: the empirical evidence. *Journal of Financial
+  Economics*.
+- Williams, J. B. (1938). *The Theory of Investment Value*.
