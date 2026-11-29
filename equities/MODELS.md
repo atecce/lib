@@ -187,61 +187,6 @@ multiples well ahead of Ohlson's without forecasts, and the fitted ones
 ahead of the plain multiples. The `valuation` crate will hold them and the
 evaluation, so that each claim here is measured on this data.
 
-## References
-
-- Alford, A. W. (1992). The effect of the set of comparable firms on the
-  accuracy of the price-earnings valuation method. *Journal of Accounting
-  Research*.
-- Barth, M. E., Beaver, W. H., and Landsman, W. R. (2001). The relevance
-  of the value relevance literature for financial accounting standard
-  setting: another view. *Journal of Accounting and Economics*.
-- Bhojraj, S., and Lee, C. M. C. (2002). Who is my peer? A valuation-based
-  approach to the selection of comparable firms. *Journal of Accounting
-  Research*.
-- Collins, D. W., Maydew, E. L., and Weiss, I. S. (1997). Changes in the
-  value-relevance of earnings and book values over the past forty years.
-  *Journal of Accounting and Economics*.
-- Dechow, P. M., Hutton, A. P., and Sloan, R. G. (1999). An empirical
-  assessment of the residual income valuation model. *Journal of
-  Accounting and Economics*.
-- Diebold, F. X., and Mariano, R. S. (1995). Comparing predictive
-  accuracy. *Journal of Business and Economic Statistics*.
-- Easton, P. D., and Sommers, G. A. (2003). Scale and the scale effect in
-  market-based accounting research. *Journal of Business Finance and
-  Accounting*.
-- Edwards, E. O., and Bell, P. W. (1961). *The Theory and Measurement of
-  Business Income*.
-- Feltham, G. A., and Ohlson, J. A. (1995). Valuation and clean surplus
-  accounting for operating and financial activities. *Contemporary
-  Accounting Research*.
-- Francis, J., Olsson, P., and Oswald, D. R. (2000). Comparing the
-  accuracy and explainability of dividend, free cash flow, and abnormal
-  earnings equity value estimates. *Journal of Accounting Research*.
-- Frankel, R., and Lee, C. M. C. (1998). Accounting valuation, market
-  expectation, and cross-sectional stock returns. *Journal of Accounting
-  and Economics*.
-- Gordon, M. J. (1962). *The Investment, Financing, and Valuation of the
-  Corporation*.
-- Kaplan, S. N., and Ruback, R. S. (1995). The valuation of cash flow
-  forecasts: an empirical analysis. *Journal of Finance*.
-- Lev, B., and Gu, F. (2016). *The End of Accounting and the Path Forward
-  for Investors and Managers*.
-- Liu, J., Nissim, D., and Thomas, J. (2002). Equity valuation using
-  multiples. *Journal of Accounting Research*.
-- Ohlson, J. A. (1995). Earnings, book values, and dividends in equity
-  valuation. *Contemporary Accounting Research*.
-- Penman, S. H., and Sougiannis, T. (1998). A comparison of dividend, cash
-  flow, and earnings approaches to equity valuation. *Contemporary
-  Accounting Research*.
-- Peters, R. H., and Taylor, L. A. (2017). Intangible capital and the
-  investment-q relation. *Journal of Financial Economics*.
-- Preinreich, G. A. D. (1938). Annual survey of economic theory: the
-  theory of depreciation. *Econometrica*.
-- Rhodes-Kropf, M., Robinson, D. T., and Viswanathan, S. (2005). Valuation
-  waves and merger activity: the empirical evidence. *Journal of Financial
-  Economics*.
-- Williams, J. B. (1938). *The Theory of Investment Value*.
-
 ## Why explaining the level isn't predicting the return (2026-11-29)
 
 A model that explains market values well is not, by that, a model that
@@ -313,3 +258,58 @@ the index, delisted or failed, which EDGAR has and the free price data
 doesn't) would be evidence of it. The tests for that are the factor
 regressions of `VALUATION.md`, run on this gap, on returns, on a sample
 with the losers in it.
+
+## References
+
+- Alford, A. W. (1992). The effect of the set of comparable firms on the
+  accuracy of the price-earnings valuation method. *Journal of Accounting
+  Research*.
+- Barth, M. E., Beaver, W. H., and Landsman, W. R. (2001). The relevance
+  of the value relevance literature for financial accounting standard
+  setting: another view. *Journal of Accounting and Economics*.
+- Bhojraj, S., and Lee, C. M. C. (2002). Who is my peer? A valuation-based
+  approach to the selection of comparable firms. *Journal of Accounting
+  Research*.
+- Collins, D. W., Maydew, E. L., and Weiss, I. S. (1997). Changes in the
+  value-relevance of earnings and book values over the past forty years.
+  *Journal of Accounting and Economics*.
+- Dechow, P. M., Hutton, A. P., and Sloan, R. G. (1999). An empirical
+  assessment of the residual income valuation model. *Journal of
+  Accounting and Economics*.
+- Diebold, F. X., and Mariano, R. S. (1995). Comparing predictive
+  accuracy. *Journal of Business and Economic Statistics*.
+- Easton, P. D., and Sommers, G. A. (2003). Scale and the scale effect in
+  market-based accounting research. *Journal of Business Finance and
+  Accounting*.
+- Edwards, E. O., and Bell, P. W. (1961). *The Theory and Measurement of
+  Business Income*.
+- Feltham, G. A., and Ohlson, J. A. (1995). Valuation and clean surplus
+  accounting for operating and financial activities. *Contemporary
+  Accounting Research*.
+- Francis, J., Olsson, P., and Oswald, D. R. (2000). Comparing the
+  accuracy and explainability of dividend, free cash flow, and abnormal
+  earnings equity value estimates. *Journal of Accounting Research*.
+- Frankel, R., and Lee, C. M. C. (1998). Accounting valuation, market
+  expectation, and cross-sectional stock returns. *Journal of Accounting
+  and Economics*.
+- Gordon, M. J. (1962). *The Investment, Financing, and Valuation of the
+  Corporation*.
+- Kaplan, S. N., and Ruback, R. S. (1995). The valuation of cash flow
+  forecasts: an empirical analysis. *Journal of Finance*.
+- Lev, B., and Gu, F. (2016). *The End of Accounting and the Path Forward
+  for Investors and Managers*.
+- Liu, J., Nissim, D., and Thomas, J. (2002). Equity valuation using
+  multiples. *Journal of Accounting Research*.
+- Ohlson, J. A. (1995). Earnings, book values, and dividends in equity
+  valuation. *Contemporary Accounting Research*.
+- Penman, S. H., and Sougiannis, T. (1998). A comparison of dividend, cash
+  flow, and earnings approaches to equity valuation. *Contemporary
+  Accounting Research*.
+- Peters, R. H., and Taylor, L. A. (2017). Intangible capital and the
+  investment-q relation. *Journal of Financial Economics*.
+- Preinreich, G. A. D. (1938). Annual survey of economic theory: the
+  theory of depreciation. *Econometrica*.
+- Rhodes-Kropf, M., Robinson, D. T., and Viswanathan, S. (2005). Valuation
+  waves and merger activity: the empirical evidence. *Journal of Financial
+  Economics*.
+- Williams, J. B. (1938). *The Theory of Investment Value*.
