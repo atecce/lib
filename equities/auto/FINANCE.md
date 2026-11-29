@@ -164,9 +164,11 @@ both over this year's assets, $`r = 9\%`$):
 Toyota's 20-F presents its statement of financial position, income
 statement and cash flows by business: "Non-Financial Services
 Businesses" and "Financial Services Business", with the eliminations
-between them. It's in the text (Item 5), not the XBRL, so fiscal 2025 and
-2026 are transcribed into `tm/mod.rs` as Berkshire's statements are, and
-tested to sum to the filing's totals. Equity is given only for the whole;
+between them. It's in the text (Item 5; the notes before 2025), not the
+XBRL, so fiscal 2025 and 2026 are transcribed in full into `tm/mod.rs` as
+Berkshire's statements are, and each year end since March 2020 by its
+totals (`BY_BUSINESS`; every year in `tm/README.md`), all tested to sum to
+the filings' totals. Equity is given only for the whole;
 each business's here is its net assets.
 
 | Fiscal 2026 (to March 31) | Automotive (non-financial) | Toyota Financial Services |
@@ -188,16 +190,19 @@ of debt to each of equity, Toyota's the least levered. Their ROE is 11–16%.
 Their car businesses differ most. Toyota's holds ¥13.1tn of cash and
 financial assets against ¥2.8tn of debt, net cash of about ¥10tn, at 1.5
 of assets to each of net assets. Ford's carries a dollar of debt to each
-of equity, at 6.0. Toyota's 10% ROE is earned with almost no leverage;
+of equity, at 6.0. Toyota's car business earned 9–18% every year since fiscal 2021 with
+almost no leverage;
 Ford's car business lost a third of its equity in 2025.
 
 ### Honda
 
 Honda's 20-F gives its financial services segment's assets (¥17.3tn of
 ¥33.5tn, 52%, fiscal 2026) and profit (¥276bn), but no split balance
-sheet. Its quarterly earnings releases, furnished on 6-K, have one
-("non-financial services businesses" and "finance subsidiaries"): the
-next source.
+sheet, and its earnings releases on EDGAR (6-K) no longer carry one:
+the split ("non-financial services businesses" and "finance
+subsidiaries") is in the supplemental materials on Honda's investor
+relations site, as PDFs. American Honda Finance's own 10-K (in Postgres)
+is only the US part. So Honda isn't composed.
 
 ## The US auto loan market
 

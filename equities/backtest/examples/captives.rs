@@ -71,13 +71,21 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Toyota: its own split by business (tm/mod.rs, from the 20-F's text), two
     // year ends, so one year's ROE; in yen, so only the ratios compare.
-    let (before, now) = (equities::tm::composed(&equities::tm::MARCH_2025, &equities::tm::FISCAL_2025),
-                         equities::tm::composed(&equities::tm::MARCH_2026, &equities::tm::FISCAL_2026));
-    println!("Toyota, fiscal 2026 (to March 31): non-financial services and Toyota Financial Services");
-    for (name, p, n) in [("automotive", &before.automotive, &now.automotive), ("financial", &before.financial, &now.financial)] {
-        println!("  {:<10} ROE {:>4}, A/E {:.1}, D/E {}", name, roe(n, p), n.leverage(), ratio(n.debt_to_equity()));
+    let toyota: Vec<(i32, Composed)> = equities::tm::BY_BUSINESS.iter().map(|y| (y.year_end.year(), y.composed())).collect();
+    println!("Toyota (fiscal years to March 31): non-financial services and Toyota Financial Services, from its own split");
+    println!("{:<5} | {:>7} {:>6} | {:>7} {:>6} {:>6} | {:>7} {:>6} {:>6} | {:>6}",
+        "year", "ROE", "A/E", "ROE", "A/E", "D/E", "ROE", "A/E", "D/E", "lender");
+    for w in toyota.windows(2) {
+        let ((_, p), (y, c)) = (&w[0], &w[1]);
+        let (whole, a, f) = (c.consolidated(), &c.automotive, &c.financial);
+        println!("{:<5} | {:>7} {:>6.1} | {:>7} {:>6.1} {:>6} | {:>7} {:>6.1} {:>6} | {:>5.0}%",
+            y, roe(&whole, &p.consolidated()), whole.leverage(),
+            roe(a, &p.automotive), a.leverage(), ratio(a.debt_to_equity()),
+            roe(f, &p.financial), f.leverage(), ratio(f.debt_to_equity()), 100.0 * c.financial_share_of_assets());
     }
-    println!("  lender's share of assets {:.0}%\n", 100.0 * now.financial_share_of_assets());
+    let fit_toyota = |part: fn(&Composed) -> Totals| fit(&toyota.iter().map(|(_, c)| part(c)).collect::<Vec<_>>(), r);
+    println!("ω: consolidated {}, automotive {}, financial {}\n",
+        show(fit_toyota(|c| c.consolidated())), show(fit_toyota(|c| c.automotive)), show(fit_toyota(|c| c.financial)));
 
     let tesla = totals("i.id = (SELECT issuer_id FROM listing WHERE ticker = $1)", &"TSLA")?;
     let mut years: Vec<i32> = tesla.keys().copied().collect();

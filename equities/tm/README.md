@@ -55,8 +55,36 @@ Eliminations: ¥−1.6tn of assets and of liabilities, ¥−16bn of net income.
   with US tariffs, while the lender's rose 25%, to ¥0.85tn: as for Ford
   and GM, the lender is the steadier half.
 
+## By year
+
+`BY_BUSINESS` in `mod.rs`: each year end's totals by business from the
+20-Fs since Toyota adopted IFRS (fiscal 2021, restating 2020), tested to
+sum to the consolidated assets each gives. ROE is net income to Toyota
+over net assets a year before; A/E assets per yen of net assets; D/E debt
+per yen of net assets.
+
+| Fiscal year | Consolidated ROE | A/E | Automotive ROE | A/E | D/E | TFS ROE | A/E | D/E | TFS's share of assets |
+|---|---|---|---|---|---|---|---|---|---|
+| 2021 | 11% | 2.6 | 10% | 1.6 | 0.2 | 12% | 8.0 | 6.3 | 45% |
+| 2022 | 12% | 2.5 | 11% | 1.6 | 0.1 | 14% | 7.3 | 5.6 | 47% |
+| 2023 | 9% | 2.5 | 9% | 1.6 | 0.1 | 7% | 7.7 | 5.9 | 48% |
+| 2024 | 17% | 2.6 | 18% | 1.5 | 0.1 | 9% | 8.2 | 6.4 | 49% |
+| 2025 | 14% | 2.5 | 14% | 1.5 | 0.1 | 9% | 8.3 | 6.5 | 50% |
+| 2026 | 10% | 2.6 | 10% | 1.5 | 0.1 | 11% | 8.1 | 6.2 | 51% |
+
+- **Toyota's car business never lost money and never borrowed much**: ROE
+  of 9–18% at 1.5–1.6 of assets to each of net assets and 0.1–0.2 of debt.
+  Ford's car business, over the same years, ran from −17% to +81% at
+  3.4–6.5 of assets and up to 1.4 of debt.
+- **Toyota Financial Services grew from 45% of the assets to 51%**, its
+  leverage steady at 6 to 6.5 of debt to each of net assets. Its ROE
+  (7–14%) is no steadier than the car business's here, unlike Ford's and
+  GM's lenders against their car businesses.
+- **Persistence can't be told yet**: five pairs of years give ω of 0.60 ±
+  0.48 for the car business and 0.11 ± 0.51 for the lender. The US GAAP
+  20-Fs before 2021 have the same split, a longer run to add.
+
 ## To do
 
-- The same split from earlier 20-Fs, to fit persistence by business as
-  for Ford and GM.
+- The US GAAP years before fiscal 2020, to fit persistence by business.
 - Its cash flows by business, which the 20-F also gives.

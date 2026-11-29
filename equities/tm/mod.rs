@@ -453,3 +453,79 @@ mod by_business_tests {
         assert!((whole.assets - MARCH_2026.total_assets() * 1e6).abs() < 1e7);
     }
 }
+
+/// One year end by business, totals only (millions of yen): assets,
+/// liabilities and debt at the year end, net income to Toyota for the
+/// fiscal year ending then. From the split statements in each 20-F (the
+/// notes, F-27, in 2021-2024; Item 5 from 2025): March 2020 and 2021 from
+/// the 2021 20-F (0001193125-21-197902), 2022 from 2022's
+/// (0001193125-22-179197), 2023 and 2024 from 2024's (0001193125-24-167462),
+/// 2025 and 2026 from 2026's (`MARCH_2025`, `MARCH_2026`). Net income for
+/// fiscal 2020-2024 from the 2022 and 2024 20-Fs' three-year tables. IFRS
+/// throughout: Toyota adopted it for fiscal 2021, restating 2020.
+pub struct YearByBusiness {
+    pub year_end: chrono::NaiveDate,
+    /// (assets, liabilities, debt, net income to Toyota)
+    pub non_financial_services: (f64, f64, f64, f64),
+    pub financial_services: (f64, f64, f64, f64),
+    /// (assets, liabilities, net income)
+    pub elimination: (f64, f64, f64),
+}
+
+const fn year_by_business(y: i32, nfs: (f64, f64, f64, f64), fs: (f64, f64, f64, f64), elimination: (f64, f64, f64)) -> YearByBusiness {
+    YearByBusiness { year_end: day(y, 3, 31), non_financial_services: nfs, financial_services: fs, elimination }
+}
+
+pub const BY_BUSINESS: [YearByBusiness; 7] = [
+    year_by_business(2020, (29_913_101.0, 11_561_815.0, 2_235_107.0, 1_818_022.0), (25_390_541.0, 22_406_131.0, 19_959_141.0, 218_060.0), (-1_331_279.0, -1_334_595.0, 59.0)),
+    year_by_business(2021, (35_194_499.0, 14_433_605.0, 3_871_648.0, 1_875_467.0), (28_275_239.0, 24_751_117.0, 22_331_245.0, 369_824.0), (-1_202_599.0, -1_205_911.0, -30.0)),
+    year_by_business(2022, (37_151_476.0, 14_334_256.0, 2_580_441.0, 2_369_399.0), (31_681_472.0, 27_347_177.0, 24_459_560.0, 480_716.0), (-1_144_177.0, -1_147_482.0, -4.0)),
+    year_by_business(2023, (40_063_653.0, 15_401_019.0, 2_723_736.0, 2_152_509.0), (35_525_441.0, 30_927_158.0, 27_211_545.0, 292_334.0), (-1_285_914.0, -1_289_211.0, 6_475.0)),
+    year_by_business(2024, (47_741_447.0, 17_883_171.0, 2_868_197.0, 4_540_311.0), (43_834_183.0, 38_456_401.0, 34_247_564.0, 411_114.0), (-1_461_335.0, -1_464_614.0, -6_492.0)),
+    year_by_business(2025, (48_292_758.0, 17_053_309.0, 2_735_891.0, 4_281_231.0), (46_770_786.0, 41_134_778.0, 36_627_850.0, 484_129.0), (-1_462_194.0, -1_465_650.0, -274.0)),
+    year_by_business(2026, (53_395_223.0, 19_022_852.0, 2_800_078.0, 3_245_638.0), (53_741_709.0, 47_097_547.0, 40_947_706.0, 618_430.0), (-1_614_601.0, -1_618_136.0, -15_970.0)),
+];
+
+impl YearByBusiness {
+    /// As `captive::Composed`, in yen: the eliminations with the
+    /// automotive part, each business's equity its net assets.
+    pub fn composed(&self) -> crate::captive::Composed {
+        use crate::captive::{Composed, Totals};
+        let ((na, nl, nd, nn), (fa, fl, fd, fn_), (ea, el, en)) = (self.non_financial_services, self.financial_services, self.elimination);
+        let m = 1e6;
+        Composed {
+            automotive: Totals { assets: m * (na + ea), liabilities: m * (nl + el), equity: m * (na + ea - nl - el), debt: Some(m * nd), net_income: m * (nn + en) },
+            financial: Totals { assets: m * fa, liabilities: m * fl, equity: m * (fa - fl), debt: Some(m * fd), net_income: m * fn_ },
+        }
+    }
+}
+
+#[cfg(test)]
+mod by_year_tests {
+    use super::*;
+
+    /// The table's last two years are the full statements' totals.
+    #[test]
+    fn agrees_with_the_full_statements() {
+        for (y, b, i) in [(&BY_BUSINESS[5], &MARCH_2025, &FISCAL_2025), (&BY_BUSINESS[6], &MARCH_2026, &FISCAL_2026)] {
+            let (a, c) = (y.composed(), composed(b, i));
+            for (x, z) in [(a.automotive.assets, c.automotive.assets), (a.automotive.equity, c.automotive.equity),
+                           (a.automotive.debt.unwrap(), c.automotive.debt.unwrap()), (a.automotive.net_income, c.automotive.net_income),
+                           (a.financial.assets, c.financial.assets), (a.financial.equity, c.financial.equity),
+                           (a.financial.debt.unwrap(), c.financial.debt.unwrap()), (a.financial.net_income, c.financial.net_income)] {
+                assert!((x - z).abs() <= 3e6, "{} against {}", x, z);
+            }
+        }
+    }
+
+    /// Each year's parts, with the eliminations, are the consolidated total
+    /// assets the 20-Fs give.
+    #[test]
+    fn sums_to_consolidated_assets() {
+        let consolidated = [53_972_363.0, 62_267_140.0, 67_688_771.0, 74_303_180.0, 90_114_296.0, 93_601_350.0, 105_522_331.0];
+        for (y, total) in BY_BUSINESS.iter().zip(consolidated) {
+            let sum = y.non_financial_services.0 + y.financial_services.0 + y.elimination.0;
+            assert!((sum - total).abs() <= 2.0, "{}: {} against {}", y.year_end, sum, total);
+        }
+    }
+}
