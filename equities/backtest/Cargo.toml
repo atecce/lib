@@ -20,3 +20,5 @@ french = { path = "../french", default-features = false }
 equities = { path = "..", default-features = false }
 # Home values and rents by metro (examples/metros.rs).
 zillow = { path = "../zillow", default-features = false }
+# Returns on everything since 1870 (examples/everything.rs).
+macrohistory = { path = "../macrohistory", default-features = false }
