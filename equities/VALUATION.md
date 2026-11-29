@@ -469,6 +469,40 @@ doesn't estimate; telling the two apart (premium that reverts, as Shiller's
 bound would have it, against premium that persists, as Ohlson's $`\nu`$)
 is the test.
 
+### The test: the premium predicts nothing beyond the factors
+
+`backtest/examples/model_premium.rs`, on 453 of today's S&P 500 companies,
+2014–2026 (135 months, about 350 companies a month), with the Fama–French
+five factors and momentum from Kenneth French's library (the `french`
+crate):
+
+- **Across companies**, sorted each month into fifths by the premium, the
+  next twelve months over the month's average run from +0.9% (lowest
+  premium) to +3.6% (highest): the wrong way for "dear does worse", and
+  noise (t = 0.80 over eleven December cross-sections; rank correlation
+  +0.01).
+- **Within each company**, the premium reverts (its deviation from the
+  company's own level keeps 0.88 a month: a half-life of six months), but a
+  premium high against its own past three years predicts nothing
+  (t = 0.70). The gap closes by the fundamentals catching up, as Nvidia's
+  did, not by the price falling back.
+- **Against the factors**, the high-less-low portfolio held a month has an
+  alpha of +0.03% a month (t = 0.20) across companies and +0.13% (t = 0.48)
+  within them. Across companies it loads −0.66 on HML (t = −10), −0.36 on
+  RMW, −0.30 on SMB and +0.22 on momentum: a high premium is a large growth
+  stock, and that is all. Within a company it loads +0.60 on momentum
+  (t = 8.4): a rising premium is a rising price.
+
+So the model as estimated re-derives book-to-market, inverted, with momentum
+mixed in, and adds nothing of its own: in this sample value, profitability
+and momentum explain everything it sees, which is the efficient market
+(section 7) as Fama and French measure it. The caveats: survivors only
+(today's S&P 500; the companies that fell out have filings in the cache but
+no prices on the free plan), twelve years, and a crude model (no growth, a
+constant premium, ω from a few years). A model that explains prices better
+(peers' price-to-book on ROE, growth and R&D, fitted each month) would fit
+levels; it would have to clear this same test to be worth trading on.
+
 ## 8. Entrepreneurial anomalies: persistent residual income
 
 Notes from 2026-11-23, after `FORECASTING.md`'s outlier scan. Run across
