@@ -181,7 +181,15 @@ app, whose menu lists the models) and the scores (`model_score`).
   to 0.47.
 - **Where the fitted model fails**: a one-time loss looks like a lasting
   one (AT&T in 2023, after a $24bn write-down, valued at a fifth of its
-  market value). Earnings before unusual items would help.
+  market value).
+- **Averaging three years' earnings doesn't fix it overall.** It halves
+  the error for AT&T in late 2023 ($58–78bn against the plain model's
+  $17–26bn, the market $107–120bn), but across all companies it is a
+  little worse (R² 0.55 against 0.56) and in the latest month much worse
+  (0.25 against 0.42): the market weighs the latest earnings more than a
+  three-year average does, and looks through a write-down rather than
+  averaging it in. Earnings before unusual items, if the statements'
+  elements give them, would be the better test.
 
 The expectation from the literature: the fitted models and the industry
 multiples well ahead of Ohlson's without forecasts, and the fitted ones
