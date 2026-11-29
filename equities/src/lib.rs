@@ -62,6 +62,7 @@ pub mod tm;
 pub mod f;
 #[path = "../gm/mod.rs"]
 pub mod gm;
+pub mod captive;
 pub mod company;
 pub mod issuer;
 pub use issuer::Issuer;

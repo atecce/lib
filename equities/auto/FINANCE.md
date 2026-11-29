@@ -63,6 +63,107 @@ It showed in 2008. Captives depend on capital markets for funding, and when
 those froze, GMAC and Chrysler Financial needed bailouts, which nearly took
 their parents down with them.
 
+## Taking the lenders out
+
+Notes from 2026-11-29. Consolidated, a lender's balance sheet is added
+line by line to its parent's, so the parent's book value, earnings,
+leverage and ROE describe neither business, and none of them compares with
+Tesla's, which has no lender. Each lender files its own 10-K, so the
+company can be composed as Berkshire's statements are (`brk/mod.rs`):
+`equities::captive` (`src/captive.rs`) splits a year's consolidated totals
+into **financial** (the lender's own statements) and **automotive** (the
+rest: Ford's "Company excluding Ford Credit"), and the two sum back to the
+whole.
+
+```sh
+store-equities CIK38009 CIK804269 CIK834071 CIK864270   # the lenders, issuers with no listing
+cargo run --release -p backtest --example captives      # r = 9%
+```
+
+The four lenders are in Postgres as issuers without a listing (Ford Motor
+Credit, General Motors Financial, Toyota Motor Credit, American Honda
+Finance), 2009–2026 from their 10-Ks and 10-Qs.
+
+**Ford** (ROE on equity at the year's start; A/E assets per dollar of
+equity; D/E debt per dollar of equity):
+
+| Year | Consolidated ROE | A/E | Automotive ROE | A/E | D/E | Ford Credit ROE | A/E | D/E | Ford Credit's share of assets |
+|---|---|---|---|---|---|---|---|---|---|
+| 2013 | 45% | 7.7 | 90% | 5.5 | 1.0 | 15% | 10.9 | 9.3 | 57% |
+| 2016 | 16% | 8.2 | 19% | 5.6 | 1.0 | 12% | 11.4 | 9.9 | 61% |
+| 2019 | 0% | 7.8 | −10% | 5.2 | | 15% | 11.3 | 9.8 | 62% |
+| 2020 | −4% | 8.7 | −17% | 6.5 | | 13% | 11.3 | 9.8 | 59% |
+| 2021 | 58% | 5.3 | 81% | 3.4 | 0.6 | 32% | 10.9 | 9.5 | 53% |
+| 2022 | −4% | 5.9 | −11% | 3.7 | 0.6 | 16% | 11.7 | 10.0 | 54% |
+| 2024 | 14% | 6.4 | 16% | 4.1 | 0.7 | 9% | 11.5 | 10.0 | 56% |
+| 2025 | −18% | 8.0 | −33% | 6.0 | 1.0 | 16% | 11.0 | 9.6 | 56% |
+
+**GM:**
+
+| Year | Consolidated ROE | A/E | Automotive ROE | A/E | D/E | GM Financial ROE | A/E | D/E | GM Financial's share of assets |
+|---|---|---|---|---|---|---|---|---|---|
+| 2014 | 9% | 5.0 | 9% | 4.6 | 0.3 | 9% | 6.5 | 5.1 | 27% |
+| 2017 | −9% | 6.1 | −13% | 4.7 | 0.5 | 8% | 9.4 | 7.8 | 46% |
+| 2021 | 22% | 4.1 | 20% | 2.8 | 0.4 | 28% | 8.2 | 6.7 | 46% |
+| 2023 | 15% | 4.2 | 15% | 2.9 | 0.3 | 15% | 8.5 | 6.8 | 48% |
+| 2025 | 4% | 4.6 | 1% | 3.1 | 0.4 | 14% | 8.9 | 7.2 | 50% |
+
+**Residual income's persistence** ($`\omega`$, next year's on this year's,
+both over this year's assets, $`r = 9\%`$):
+
+| | Consolidated | Automotive | Lender |
+|---|---|---|---|
+| Ford, Ford Credit (13–14 years) | −0.18 ± 0.31 | −0.21 ± 0.34 | 0.50 ± 0.21 |
+| GM, GM Financial (11 years) | 0.15 ± 0.33 | −0.00 ± 0.31 | 0.82 ± 0.21 |
+| Tesla (no lender, 14 years) | 0.91 ± 0.20 | | |
+
+**What it says:**
+
+- **The lender is most of the balance sheet.** Ford Credit holds 53–63%
+  of Ford's assets, and GM Financial grew from 27% of GM's in 2014 to 50%.
+  Each runs at 8 to 11 dollars of assets to one of equity, as a bank does.
+  Consolidated A/E of 5–9 is the average of a lightly levered car maker and
+  a bank, and describes neither.
+- **Without its lender, the car maker carries little debt.** Ford's
+  automotive debt is 0.6–1.0 of its equity, and GM's 0.3–0.5. Most of
+  what made Ford look so leveraged, about $140bn of debt, is Ford Credit's.
+  (Ford's automotive A/E stays high, 3.4–6.5, for other reasons: pensions,
+  warranties, payables.)
+- **The steady part is the lender.** Ford Credit's ROE runs 9–16% most
+  years and GM Financial's 8–16%, with 2021's used-car boom the exception,
+  28–32%. The car businesses swing from −33% to +90%. Persistence says the
+  same: the lenders' residual income carries from year to year (ω 0.50 and
+  0.82), and the car makers' doesn't at all (−0.21 and −0.00). Their
+  consolidated figures are a blend, so they understate how cyclical the
+  car business is.
+- **So the fair comparison with Tesla is the automotive part**, and on it
+  Tesla's persistence (0.91) is far above Ford's and GM's. Tesla's lack of
+  a lender also explains its D/E of 0.1: that isn't conservatism against
+  Ford's 9.6, because Ford's 9.6 is the bank's.
+
+**Caveats:**
+
+- **Eliminations.** The automotive part is a residual: it carries what
+  consolidation eliminated between maker and lender (the maker's
+  investment in its lender, intercompany receivables), which the filings
+  don't give year by year. Ford's segment note puts Ford Credit's assets at
+  $161.9bn in 2025 against $162.5bn in its own 10-K, so it is small for
+  Ford. For GM the segments sum to $73bn more than the consolidated total,
+  so GM's automotive assets here are only approximate.
+- **Ford's consolidated debt is misread in some years.** The reader takes
+  a wrong total in 2014, 2015 and 2017–2019 (2015 first reported as
+  $188.8bn). Where the total falls below Ford Credit's, the automotive debt
+  is left out; 2015's automotive D/E of 4.1 is wrong. The fix is to sum
+  the balance sheet's "Company excluding Ford Credit" debt lines.
+- **Restatements.** Ford's 2016 10-K recast 2013–2015 for mark-to-market
+  pension accounting (2013 net income from $7.2bn to $12.0bn). Each year
+  here is as first reported.
+- **Toyota and Honda aren't composed yet.** Toyota Motor Credit and
+  American Honda Finance are only the US lenders, in dollars, while their
+  parents report worldwide in yen. The composition needs the parents' own
+  split: Toyota and Honda each present condensed balance sheets for their
+  "financial services" and "non-financial services" businesses.
+
 ## The US auto loan market
 
 - **About $1.6–1.7 trillion outstanding**, the third-largest kind of
