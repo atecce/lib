@@ -62,6 +62,8 @@ pub mod tm;
 pub mod f;
 #[path = "../gm/mod.rs"]
 pub mod gm;
+#[path = "../hmc/mod.rs"]
+pub mod hmc;
 pub mod captive;
 pub mod company;
 pub mod issuer;

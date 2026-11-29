@@ -114,6 +114,42 @@ impl BalanceSheet for Composed {
     }
 }
 
+/// One year end of a car maker that presents its own split (Toyota's
+/// "non-financial services businesses" and "financial services business",
+/// Honda's and its "finance subsidiaries"), totals only, in millions of
+/// its currency: assets, liabilities and debt at the year end, and
+/// earnings for the year ending then (net income to the parent for
+/// Toyota; profit before income taxes for Honda, which splits nothing
+/// below it). The eliminations between the two are given apart.
+pub struct YearByBusiness {
+    pub year_end: chrono::NaiveDate,
+    /// (assets, liabilities, debt, earnings)
+    pub non_financial_services: (f64, f64, f64, f64),
+    pub financial_services: (f64, f64, f64, f64),
+    /// (assets, liabilities, earnings)
+    pub elimination: (f64, f64, f64),
+}
+
+/// A year ending March 31st (the Japanese fiscal year).
+pub(crate) const fn year_by_business_march(y: i32, nfs: (f64, f64, f64, f64), fs: (f64, f64, f64, f64), elimination: (f64, f64, f64)) -> YearByBusiness {
+    let year_end = match chrono::NaiveDate::from_ymd_opt(y, 3, 31) { Some(d) => d, None => panic!("no such day") };
+    YearByBusiness { year_end, non_financial_services: nfs, financial_services: fs, elimination }
+}
+
+impl YearByBusiness {
+    /// As `Composed`: the eliminations with the automotive part (as Ford's
+    /// and GM's residual carries them), each business's equity its net
+    /// assets.
+    pub fn composed(&self) -> Composed {
+        let ((na, nl, nd, nn), (fa, fl, fd, fn_), (ea, el, en)) = (self.non_financial_services, self.financial_services, self.elimination);
+        let m = 1e6;
+        Composed {
+            automotive: Totals { assets: m * (na + ea), liabilities: m * (nl + el), equity: m * (na + ea - nl - el), debt: Some(m * nd), net_income: m * (nn + en) },
+            financial: Totals { assets: m * fa, liabilities: m * fl, equity: m * (fa - fl), debt: Some(m * fd), net_income: m * fn_ },
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

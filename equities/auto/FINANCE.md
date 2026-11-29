@@ -117,6 +117,7 @@ both over this year's assets, $`r = 9\%`$):
 | Ford, Ford Credit (13–14 years) | −0.18 ± 0.31 | −0.21 ± 0.34 | 0.50 ± 0.21 |
 | GM, GM Financial (11 years) | 0.15 ± 0.33 | −0.00 ± 0.31 | 0.82 ± 0.21 |
 | Toyota, Toyota Financial Services (22 years, fiscal 2004–2026) | 0.51 ± 0.19 | 0.56 ± 0.18 | 0.29 ± 0.22 |
+| Honda, its finance subsidiaries (8 years, before tax) | 0.09 ± 0.63 | −0.11 ± 0.74 | 0.59 ± 0.30 |
 | Tesla (no lender, 14 years) | 0.91 ± 0.20 | | |
 
 **What it says:**
@@ -199,13 +200,15 @@ Ford's car business lost a third of its equity in 2025.
 
 ### Honda
 
-Honda's 20-F gives its financial services segment's assets (¥17.3tn of
-¥33.5tn, 52%, fiscal 2026) and profit (¥276bn), but no split balance
-sheet, and its earnings releases on EDGAR (6-K) no longer carry one:
-the split ("non-financial services businesses" and "finance
-subsidiaries") is in the supplemental materials on Honda's investor
-relations site, as PDFs. American Honda Finance's own 10-K (in Postgres)
-is only the US part. So Honda isn't composed.
+Honda's split isn't on EDGAR: its 20-F gives only the financial services
+segment's assets and profit. It is in the "Consolidated Financial Summary"
+PDFs on Honda's investor relations site, transcribed for March 2017–2026
+into `hmc/mod.rs` (every year in `hmc/README.md`), with profit before
+income taxes as the last line split. Honda's car business is built like
+Toyota's (1.6 of assets to net assets, 0.1 of debt) and earned 8–16% before
+tax until fiscal 2026, when charges on electric vehicles took it to −7%.
+Its finance subsidiaries are the least levered of the four lenders (2.4–3.9
+of debt to equity).
 
 ## The US auto loan market
 

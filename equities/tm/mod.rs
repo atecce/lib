@@ -454,28 +454,18 @@ mod by_business_tests {
     }
 }
 
-/// One year end by business, totals only (millions of yen): assets,
-/// liabilities and debt at the year end, net income to Toyota for the
-/// fiscal year ending then. From the split statements in each 20-F (the
+pub use crate::captive::YearByBusiness;
+use crate::captive::year_by_business_march as year_by_business;
+
+/// Each year end by business (`captive::YearByBusiness`, millions of yen):
+/// net income to Toyota for the fiscal year ending then. From the split
+/// statements in each 20-F (the
 /// notes, F-27, in 2021-2024; Item 5 from 2025): March 2020 and 2021 from
 /// the 2021 20-F (0001193125-21-197902), 2022 from 2022's
 /// (0001193125-22-179197), 2023 and 2024 from 2024's (0001193125-24-167462),
 /// 2025 and 2026 from 2026's (`MARCH_2025`, `MARCH_2026`). Net income for
 /// fiscal 2020-2024 from the 2022 and 2024 20-Fs' three-year tables. IFRS
 /// throughout: Toyota adopted it for fiscal 2021, restating 2020.
-pub struct YearByBusiness {
-    pub year_end: chrono::NaiveDate,
-    /// (assets, liabilities, debt, net income to Toyota)
-    pub non_financial_services: (f64, f64, f64, f64),
-    pub financial_services: (f64, f64, f64, f64),
-    /// (assets, liabilities, net income)
-    pub elimination: (f64, f64, f64),
-}
-
-const fn year_by_business(y: i32, nfs: (f64, f64, f64, f64), fs: (f64, f64, f64, f64), elimination: (f64, f64, f64)) -> YearByBusiness {
-    YearByBusiness { year_end: day(y, 3, 31), non_financial_services: nfs, financial_services: fs, elimination }
-}
-
 pub const BY_BUSINESS: [YearByBusiness; 7] = [
     year_by_business(2020, (29_913_101.0, 11_561_815.0, 2_235_107.0, 1_818_022.0), (25_390_541.0, 22_406_131.0, 19_959_141.0, 218_060.0), (-1_331_279.0, -1_334_595.0, 59.0)),
     year_by_business(2021, (35_194_499.0, 14_433_605.0, 3_871_648.0, 1_875_467.0), (28_275_239.0, 24_751_117.0, 22_331_245.0, 369_824.0), (-1_202_599.0, -1_205_911.0, -30.0)),
@@ -485,20 +475,6 @@ pub const BY_BUSINESS: [YearByBusiness; 7] = [
     year_by_business(2025, (48_292_758.0, 17_053_309.0, 2_735_891.0, 4_281_231.0), (46_770_786.0, 41_134_778.0, 36_627_850.0, 484_129.0), (-1_462_194.0, -1_465_650.0, -274.0)),
     year_by_business(2026, (53_395_223.0, 19_022_852.0, 2_800_078.0, 3_245_638.0), (53_741_709.0, 47_097_547.0, 40_947_706.0, 618_430.0), (-1_614_601.0, -1_618_136.0, -15_970.0)),
 ];
-
-impl YearByBusiness {
-    /// As `captive::Composed`, in yen: the eliminations with the
-    /// automotive part, each business's equity its net assets.
-    pub fn composed(&self) -> crate::captive::Composed {
-        use crate::captive::{Composed, Totals};
-        let ((na, nl, nd, nn), (fa, fl, fd, fn_), (ea, el, en)) = (self.non_financial_services, self.financial_services, self.elimination);
-        let m = 1e6;
-        Composed {
-            automotive: Totals { assets: m * (na + ea), liabilities: m * (nl + el), equity: m * (na + ea - nl - el), debt: Some(m * nd), net_income: m * (nn + en) },
-            financial: Totals { assets: m * fa, liabilities: m * fl, equity: m * (fa - fl), debt: Some(m * fd), net_income: m * fn_ },
-        }
-    }
-}
 
 #[cfg(test)]
 mod by_year_tests {
