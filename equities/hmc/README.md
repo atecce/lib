@@ -61,5 +61,5 @@ Residual income's persistence (8 years, too few to tell): consolidated
 
 ## To do
 
-- The summaries before 2018 (Honda has presented the split since US GAAP
-  days); the earlier PDFs weren't found by search.
+- Summaries before 2018, if Honda published the split then; search found
+  none.
