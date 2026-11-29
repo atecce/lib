@@ -337,6 +337,30 @@ pub trait CashFlowStatement {
     }
 }
 
+/// A fiscal year from a 10-K filed before XBRL: what the 10-K itself said,
+/// in millions of dollars (its five-year table, balance sheet, or statement
+/// of shareholders' equity), so as known when it was filed. Apple's and
+/// NVIDIA's `BEFORE_XBRL`.
+pub struct Annual {
+    pub year_end: NaiveDate,
+    pub net_income: f64,
+    pub equity: f64,
+    /// The year before's equity as this 10-K shows it. Restatements make it
+    /// differ from the year before's own 10-K: options backdating (Apple's
+    /// 2006, NVIDIA's 2007), Apple's iPhone revenue recognition in 2010,
+    /// NVIDIA's 2002 audit committee review.
+    pub prior_equity: Option<f64>,
+    /// Millions of shares: on the 10-K's cover, or outstanding at the year
+    /// end (in that day's shares, before later splits).
+    pub shares: f64,
+    /// The filing it comes from, in the EDGAR cache as the full submission.
+    pub accession: &'static str,
+}
+
+pub(crate) const fn annual(y: i32, m: u32, d: u32, net_income: f64, equity: f64, prior_equity: Option<f64>, shares: f64, accession: &'static str) -> Annual {
+    Annual { year_end: NaiveDate::from_ymd_opt(y, m, d).unwrap(), net_income, equity, prior_equity, shares, accession }
+}
+
 
 /// Share counts at the scale their statement actually uses.
 ///

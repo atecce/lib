@@ -10,6 +10,9 @@ use crate::CashFlowStatement as CFS;
 
 use chrono::NaiveDate;
 
+use crate::Annual;
+use crate::annual as year;
+
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1045810)];
@@ -336,6 +339,33 @@ pub fn item(tag: &str) -> Option<crate::item::Item> {
     }
 }
 
+/// Fiscal 1999–2010 (years end on the last Sunday of January), from
+/// NVIDIA's first 10-K, three months after its IPO on January 22, 1999, to
+/// the last before rendered XBRL statements: each from its own 10-K's
+/// statement of stockholders' equity (2010's from its XBRL pages), as
+/// first reported. `prior_equity` differs from the year before's own where
+/// a later 10-K restated it: fiscal 2001 in the 2002 10-K, after the audit
+/// committee's review of earlier accounting ($405.7M to $407.1M), and
+/// fiscal 2006 in the 2007 10-K, for options backdating ($1,457.8M to
+/// $1,496.0M). Shares are outstanding at the year end, before later splits
+/// (2:1 in June 2000, September 2001 and April 2006, 3:2 in September 2007).
+/// The workbooks in this directory are EDGAR Online's renderings of the
+/// same 10-Ks.
+pub const BEFORE_XBRL: [Annual; 12] = [
+    year(1999, 1, 31, 4.130, 64.209, Some(8.610), 28.743001, "0000929624-99-000772"),
+    year(2000, 1, 30, 38.098, 124.563, Some(64.209), 31.100157, "0001012870-00-001346"),
+    year(2001, 1, 28, 99.937, 405.714, Some(124.563), 68.457617, "0001012870-01-500492"),
+    year(2002, 1, 27, 176.924, 763.819, Some(407.107), 149.553130, "0001012870-02-002262"),
+    year(2003, 1, 26, 90.799, 932.687, Some(763.819), 157.790022, "0001045969-03-001196"),
+    year(2004, 1, 25, 74.419, 1051.185, Some(932.687), 164.145787, "0001045810-04-000007"),
+    year(2005, 1, 30, 100.356, 1178.268, Some(1051.185), 167.089545, "0001045810-05-000008"),
+    year(2006, 1, 29, 302.586, 1457.756, Some(1178.268), 171.477456, "0001045810-06-000014"),
+    year(2007, 1, 28, 448.834, 2006.919, Some(1495.992), 360.988504, "0001045810-07-000008"),
+    year(2008, 1, 27, 797.645, 2617.912, Some(2006.919), 557.102588, "0001045810-08-000011"),
+    year(2009, 1, 25, -30.041, 2394.652, Some(2617.912), 538.460766, "0001045810-09-000013"),
+    year(2010, 1, 31, -67.987, 2665.140, Some(2394.652), 561.465851, "0001045810-10-000006"),
+];
+
 #[cfg(test)]
 mod own_element_tests {
     #[test]
@@ -345,3 +375,36 @@ mod own_element_tests {
     }
 }
 
+
+#[cfg(test)]
+mod before_xbrl_tests {
+    use super::BEFORE_XBRL;
+
+    /// Each 10-K's prior equity is the year before's own, except where a
+    /// later 10-K restated it: fiscal 2001 (in the 2002 10-K) and fiscal
+    /// 2006 (in the 2007 10-K, options backdating).
+    #[test]
+    fn prior_equity_chains_but_for_the_restatements() {
+        for w in BEFORE_XBRL.windows(2) {
+            let (before, y) = (&w[0], &w[1]);
+            let prior = y.prior_equity.unwrap();
+            match y.year_end.format("%Y").to_string().as_str() {
+                "2002" => assert_eq!((before.equity, prior), (405.714, 407.107)),
+                "2007" => assert_eq!((before.equity, prior), (1457.756, 1495.992)),
+                _ => assert_eq!(before.equity, prior, "{}", y.year_end),
+            }
+        }
+    }
+
+    /// Years in order, and no net income larger than its equity (a value
+    /// read from the wrong column would be).
+    #[test]
+    fn years_are_in_order_and_net_income_is_less_than_equity() {
+        for w in BEFORE_XBRL.windows(2) {
+            assert!(w[0].year_end < w[1].year_end);
+        }
+        for y in &BEFORE_XBRL {
+            assert!(y.net_income.abs() < y.equity, "{}", y.year_end);
+        }
+    }
+}

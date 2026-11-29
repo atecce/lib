@@ -280,27 +280,8 @@ mod tests {
 
 }
 
-/// A fiscal year from a 10-K filed before XBRL: what the 10-K itself said,
-/// in millions of dollars (its five-year table, balance sheet, or statement
-/// of shareholders' equity), so as known when it was filed.
-pub struct Annual {
-    pub year_end: NaiveDate,
-    pub net_income: f64,
-    pub equity: f64,
-    /// The year before's equity as this 10-K shows it (restatements make
-    /// it differ from the year before's own 10-K: options backdating in
-    /// 2006, the iPhone revenue recognition change in 2010).
-    pub prior_equity: Option<f64>,
-    /// Millions of shares: on the 10-K's cover, or at the year end where the
-    /// cover predates EDGAR.
-    pub shares: f64,
-    /// The filing it comes from, in the EDGAR cache as the full submission.
-    pub accession: &'static str,
-}
-
-const fn year(y: i32, m: u32, d: u32, net_income: f64, equity: f64, prior_equity: Option<f64>, shares: f64, accession: &'static str) -> Annual {
-    Annual { year_end: NaiveDate::from_ymd_opt(y, m, d).unwrap(), net_income, equity, prior_equity, shares, accession }
-}
+use crate::Annual;
+use crate::annual as year;
 
 /// Fiscal 1991–2010 (years end on the last Saturday of September), from
 /// Apple's first 10-K on EDGAR (fiscal 1994, whose statement of
