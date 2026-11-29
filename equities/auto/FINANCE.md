@@ -84,8 +84,9 @@ The four lenders are in Postgres as issuers without a listing (Ford Motor
 Credit, General Motors Financial, Toyota Motor Credit, American Honda
 Finance), 2009–2026 from their 10-Ks and 10-Qs.
 
-**Ford** (ROE on equity at the year's start; A/E assets per dollar of
-equity; D/E debt per dollar of equity):
+**Ford** (selected years; every year in `f/README.md`, and GM's in
+`gm/README.md`. ROE on equity at the year's start; A/E assets per dollar
+of equity; D/E debt per dollar of equity):
 
 | Year | Consolidated ROE | A/E | Automotive ROE | A/E | D/E | Ford Credit ROE | A/E | D/E | Ford Credit's share of assets |
 |---|---|---|---|---|---|---|---|---|---|
@@ -158,11 +159,50 @@ both over this year's assets, $`r = 9\%`$):
 - **Restatements.** Ford's 2016 10-K recast 2013–2015 for mark-to-market
   pension accounting (2013 net income from $7.2bn to $12.0bn). Each year
   here is as first reported.
-- **Toyota and Honda aren't composed yet.** Toyota Motor Credit and
-  American Honda Finance are only the US lenders, in dollars, while their
-  parents report worldwide in yen. The composition needs the parents' own
-  split: Toyota and Honda each present condensed balance sheets for their
-  "financial services" and "non-financial services" businesses.
+- **Toyota Motor Credit and American Honda Finance are only the US
+  lenders**, in dollars, while their parents report worldwide in yen, so
+  they can't be subtracted from their parents. Toyota is composed from its
+  own split instead (below); Honda isn't yet.
+
+### Toyota, from its own split
+
+Toyota's 20-F presents its statement of financial position, income
+statement and cash flows by business: "Non-Financial Services
+Businesses" and "Financial Services Business", with the eliminations
+between them. It's in the text (Item 5), not the XBRL, so fiscal 2025 and
+2026 are transcribed into `tm/mod.rs` as Berkshire's statements are, and
+tested to sum to the filing's totals. Equity is given only for the whole;
+each business's here is its net assets.
+
+| Fiscal 2026 (to March 31) | Automotive (non-financial) | Toyota Financial Services |
+|---|---|---|
+| Assets | ¥51.8tn | ¥53.7tn (51%) |
+| Debt | ¥2.8tn | ¥40.9tn |
+| Net assets | ¥34.4tn | ¥6.6tn |
+| A/E | 1.5 | 8.1 |
+| D/E | 0.08 | 6.2 |
+| ROE (net income to Toyota over net assets a year before) | 10% | 11% |
+
+The automotive column includes the eliminations (¥−1.6tn of assets and
+liabilities, ¥−16bn of net income).
+
+**Against Ford and GM, the lenders look alike and the car makers don't.**
+All three lenders hold about half of their group's assets: Ford Credit
+56%, GM Financial 50%, Toyota Financial Services 51%. They run at 6 to 10
+of debt to each of equity, Toyota's the least levered. Their ROE is 11–16%.
+Their car businesses differ most. Toyota's holds ¥13.1tn of cash and
+financial assets against ¥2.8tn of debt, net cash of about ¥10tn, at 1.5
+of assets to each of net assets. Ford's carries a dollar of debt to each
+of equity, at 6.0. Toyota's 10% ROE is earned with almost no leverage;
+Ford's car business lost a third of its equity in 2025.
+
+### Honda
+
+Honda's 20-F gives its financial services segment's assets (¥17.3tn of
+¥33.5tn, 52%, fiscal 2026) and profit (¥276bn), but no split balance
+sheet. Its quarterly earnings releases, furnished on 6-K, have one
+("non-financial services businesses" and "finance subsidiaries"): the
+next source.
 
 ## The US auto loan market
 
