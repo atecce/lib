@@ -289,9 +289,9 @@ the generic traits, and tests that every total equals the 10-K's:
   statement no gross profit. So the generic traits were split
   (`src/lib.rs`): `BalanceSheet` (total assets and liabilities) and
   `IncomeStatement` (income before tax, net income) are what every company
-  has; `ClassifiedBalanceSheet` and `MultiStepIncomeStatement` add the
-  current totals and gross profit for companies that present them (Apple,
-  NVIDIA, Tesla); and `CashFlowStatement` is new, for all four.
+  has; `ClassifiedBalanceSheet`, `OperatingIncomeStatement` and
+  `MultiStepIncomeStatement` add the current totals, operating income and
+  gross profit for companies that present them (Apple, NVIDIA, Tesla); and `CashFlowStatement` is new, for all four.
 - **What the structure exposes** (2025, in millions):
   - investment gains of $39,078 in pretax earnings of $82,459: before them,
     the businesses earned $43,381;

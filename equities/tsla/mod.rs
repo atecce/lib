@@ -4,6 +4,7 @@ use crate::Statement;
 use crate::BalanceSheet as BS;
 use crate::IncomeStatement as IS;
 use crate::ClassifiedBalanceSheet as CBS;
+use crate::OperatingIncomeStatement as OIS;
 use crate::MultiStepIncomeStatement as MIS;
 use crate::CashFlowStatement as CFS;
 
@@ -149,6 +150,13 @@ impl IncomeStatement {
     /// The parent's: net income less the minority holders' share.
     fn net_income_attributable_to_common_stockholders(&self) -> f64 {
         IS::net_income(self) - self.net_income_attributable_to_noncontrolling_interests
+    }
+}
+
+impl OIS for IncomeStatement {
+    /// Tesla's "Income from operations": gross profit less operating expenses.
+    fn operating_income(&self) -> f64 {
+        self.gross_profit() - self.total_operating_expenses()
     }
 }
 

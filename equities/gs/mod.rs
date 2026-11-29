@@ -17,7 +17,8 @@
 //! The balance sheet is a bank's, unclassified (no current and non-current
 //! totals), and the income statement has no gross profit: so the statements
 //! implement `BalanceSheet`, `IncomeStatement` and `CashFlowStatement`, but
-//! not `ClassifiedBalanceSheet` or `MultiStepIncomeStatement`.
+//! not `ClassifiedBalanceSheet`, `OperatingIncomeStatement` or
+//! `MultiStepIncomeStatement`.
 
 use chrono::NaiveDate;
 

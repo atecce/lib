@@ -304,16 +304,24 @@ pub trait IncomeStatement {
     fn net_income(&self) -> f64;
 }
 
+/// Income from operations: what the business earns before interest, other
+/// income and tax. Three in four companies in Postgres report it (423 of
+/// 562 with net income, period ends since 2024), many without a gross
+/// profit above it: Alphabet and Meta list cost of revenues among their
+/// costs and expenses, and utilities and railroads do the same. Banks and
+/// insurers (Goldman Sachs, Berkshire) mostly don't report it.
+pub trait OperatingIncomeStatement: IncomeStatement {
+    fn operating_income(&self) -> f64;
+}
+
 /// The multi-step form: gross profit, then operating expenses, then
-/// operating income. Single-step statements (revenues less costs and
-/// expenses, as insurers and conglomerates present them) have no gross
-/// profit.
-pub trait MultiStepIncomeStatement: IncomeStatement {
+/// operating income, which is their difference
+/// (`gross_profit() - total_operating_expenses()`). About one company in
+/// three presents all of it (204 of 562); gross profit is mostly a goods
+/// business's subtotal.
+pub trait MultiStepIncomeStatement: OperatingIncomeStatement {
     fn gross_profit(&self) -> f64;
     fn total_operating_expenses(&self) -> f64;
-    fn operating_income(&self) -> f64 {
-        self.gross_profit() - self.total_operating_expenses()
-    }
 }
 
 /// The three sections of a cash flow statement; the change in cash is their

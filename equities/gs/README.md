@@ -170,7 +170,8 @@ reader agrees with them where both name an item.
   collateralized agreements (repurchase agreements and securities borrowed,
   $334 billion) are short-term secured lending, what commercial paper became.
 - **The income statement** implements `IncomeStatement` but not
-  `MultiStepIncomeStatement`: there is no cost of revenue or gross profit.
+  `OperatingIncomeStatement` or `MultiStepIncomeStatement`: there is no
+  cost of revenue, gross profit or operating income.
   Revenue is by business (investment banking, investment management,
   commissions, market making), plus net interest income; compensation is
   32% of net revenues (`compensation_ratio`), the partners' share in a public

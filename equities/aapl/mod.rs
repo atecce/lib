@@ -10,6 +10,7 @@ use crate::Statement;
 use crate::BalanceSheet as BS;
 use crate::IncomeStatement as IS;
 use crate::ClassifiedBalanceSheet as CBS;
+use crate::OperatingIncomeStatement as OIS;
 use crate::MultiStepIncomeStatement as MIS;
 
 use chrono::NaiveDate;
@@ -140,6 +141,13 @@ impl IS for IncomeStatement {
     }
     fn net_income(&self) -> f64 {
         self.income_before_income_tax() - self.provision_for_income_taxes
+    }
+}
+
+impl OIS for IncomeStatement {
+    /// Apple's "Operating income": gross profit less operating expenses.
+    fn operating_income(&self) -> f64 {
+        self.gross_profit() - self.total_operating_expenses()
     }
 }
 
