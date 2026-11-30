@@ -64,7 +64,7 @@ pub fn characteristics(reports: &[Report], market_value: Option<f64>, date: Naiv
 
 /// A characteristic across companies at a date: its percentile breakpoints,
 /// the 0th to the 100th, so any company's value can be placed among them.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, uniffi::Record)]
 pub struct Distribution {
     /// How many companies it's taken over.
     pub n: u32,
@@ -101,9 +101,105 @@ pub fn percentile(distribution: &Distribution, value: f64) -> f64 {
     ((i - 1) as f64 + within) * 100.0 / (b.len() - 1) as f64
 }
 
+/// One date's cross-section: each characteristic's distribution across the
+/// companies with it (size in dollars only, across currencies otherwise
+/// incomparable). What the batch publishes, a few kilobytes a date.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, uniffi::Record)]
+pub struct Breakpoints {
+    /// The market day, YYYY-MM-DD.
+    pub date: String,
+    pub size: Option<Distribution>,
+    pub book_to_market: Option<Distribution>,
+    pub profitability: Option<Distribution>,
+    pub investment: Option<Distribution>,
+}
+
+/// Where a company sits among the others on each characteristic: its
+/// percentile, 0 to 100, where it and the breakpoints both have one.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Placement {
+    pub size: Option<f64>,
+    pub book_to_market: Option<f64>,
+    pub profitability: Option<f64>,
+    pub investment: Option<f64>,
+}
+
+/// `characteristics` among `breakpoints`.
+#[uniffi::export]
+pub fn place(characteristics: Characteristics, breakpoints: Breakpoints) -> Placement {
+    let at = |d: &Option<Distribution>, v: Option<f64>| d.as_ref().zip(v).map(|(d, v)| percentile(d, v));
+    Placement {
+        size: at(&breakpoints.size, characteristics.size),
+        book_to_market: at(&breakpoints.book_to_market, characteristics.book_to_market),
+        profitability: at(&breakpoints.profitability, characteristics.profitability),
+        investment: at(&breakpoints.investment, characteristics.investment),
+    }
+}
+
+/// The published file: each date's breakpoints, oldest first.
+pub fn write_breakpoints(all: &[Breakpoints]) -> String {
+    serde_json::to_string(all).expect("breakpoints serialize")
+}
+
+/// The published file read back; empty if it isn't one.
+#[uniffi::export]
+pub fn read_breakpoints(file: String) -> Vec<Breakpoints> {
+    serde_json::from_str(&file).unwrap_or_default()
+}
+
+/// A company's characteristics from the latest points of its series, as an
+/// app has them (its market value, book equity, the year's operating income,
+/// total assets): the latest of each, and total assets about a year before
+/// their latest, for investment. Times are seconds since 1970.
+#[uniffi::export]
+pub fn characteristics_from_series(market_value: Vec<crate::measures::Observation>, book: Vec<crate::measures::Observation>,
+                                   operating_income: Vec<crate::measures::Observation>,
+                                   total_assets: Vec<crate::measures::Observation>) -> Characteristics {
+    let last = |s: &[crate::measures::Observation]| s.iter().max_by(|a, b| a.time.total_cmp(&b.time)).map(|o| (o.time, o.value));
+    let size = last(&market_value).map(|(_, v)| v).filter(|v| *v > 0.0);
+    let book = last(&book).map(|(_, v)| v).filter(|v| *v > 0.0);
+    let operating = last(&operating_income).map(|(_, v)| v);
+    let investment = last(&total_assets).and_then(|(t, now)| {
+        let year = 365.0 * 86_400.0;
+        let before = total_assets.iter()
+            .filter(|o| (330.0 * 86_400.0..=400.0 * 86_400.0).contains(&(t - o.time)))
+            .min_by(|a, b| ((t - a.time) - year).abs().total_cmp(&((t - b.time) - year).abs()))?;
+        (before.value > 0.0).then(|| now / before.value - 1.0)
+    });
+    Characteristics {
+        size,
+        book_to_market: book.zip(size).map(|(b, m)| b / m),
+        profitability: operating.zip(book).map(|(o, b)| o / b),
+        investment,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The file round-trips, and a company is placed among its breakpoints.
+    #[test]
+    fn publishes_and_places() {
+        use crate::measures::Observation;
+        let d = |lo: f64| distribution((0..=100).map(|x| lo + x as f64).collect());
+        let b = Breakpoints { date: "2026-11-27".into(), size: d(0.0), book_to_market: d(0.0), profitability: None, investment: d(0.0) };
+        let back = read_breakpoints(write_breakpoints(&[b.clone()]));
+        assert_eq!(back, vec![b.clone()]);
+        let day = 86_400.0;
+        let c = characteristics_from_series(
+            vec![Observation { time: 400.0 * day, value: 200.0 }],
+            vec![Observation { time: 380.0 * day, value: 50.0 }],
+            vec![Observation { time: 380.0 * day, value: 10.0 }],
+            vec![Observation { time: 15.0 * day, value: 100.0 }, Observation { time: 380.0 * day, value: 120.0 }],
+        );
+        assert_eq!((c.book_to_market, c.profitability), (Some(0.25), Some(0.2)));
+        assert!((c.investment.unwrap() - 0.2).abs() < 1e-12);
+        let p = place(c, b);
+        assert_eq!(p.profitability, None);   // no breakpoints for it
+        assert!((p.size.unwrap() - 100.0).abs() < 1e-9);   // 200, above every breakpoint
+        assert!((p.investment.unwrap() - 0.2).abs() < 1e-9);
+    }
 
     fn report(item: &str, period: &str, end: (i32, u32, u32), filed: (i32, u32, u32), value: f64) -> Report {
         Report {
