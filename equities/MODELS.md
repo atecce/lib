@@ -278,6 +278,35 @@ doesn't) would be evidence of it. The tests for that are the factor
 regressions of `VALUATION.md`, run on this gap, on returns, on a sample
 with the losers in it.
 
+### Against the factors, on returns (2026-11-29)
+
+The second and third objections, tested: Stooq's prices adjusted for
+splits and dividends give each company's total return over the next
+month, and the cheapest fifth by each model's gap less the dearest is
+regressed on the Fama-French five factors and momentum
+(`backtest/examples/valuation_gap.rs`, about 183 months from 2011).
+
+| Model | Raw spread a month | Alpha a month (t) | SMB | HML | RMW | CMA | Mom |
+|---|---|---|---|---|---|---|---|
+| Fitted | +0.20% | **+0.31% (2.52)** | +0.32 | +0.27 | +0.19 | +0.13 | −0.32 |
+| Fitted, earnings and cash flow | +0.15% | +0.26% (2.03) | +0.28 | +0.23 | +0.21 | +0.24 | −0.37 |
+| Industry P/B | −0.25% | −0.17% (−1.32) | +0.01 | +0.36 | −0.04 | +0.06 | −0.32 |
+| Ohlson | −0.23% | −0.10% (−0.61) | +0.27 | +0.69 | +0.37 | −0.14 | −0.24 |
+
+- **The raw spread mostly goes.** On returns rather than market values it
+  is +2.4% a year for the fitted model, not +10.9%: share issuance and
+  buybacks were most of that.
+- **The cheap are small, value, profitable, and fallen.** Every loading
+  but the market's is significant; the strong negative momentum says the
+  cheap fifth is mostly last year's losers, which momentum then drags.
+- **The fitted models keep an alpha of 3–4% a year at t of 2–2.5**, the
+  simple multiples and Ohlson's none. That is the first result here that
+  could be the model knowing something, and it remains a sample of
+  survivors: one that looked cheap in 2011 and is still listed in 2026
+  had, by selection, a good fifteen years. Stooq's file has today's
+  listings and only delistings since July 2026, so it widens the universe
+  but doesn't free it of survivors; that needs a source with the dead.
+
 ## References
 
 - Alford, A. W. (1992). The effect of the set of comparable firms on the

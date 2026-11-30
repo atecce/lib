@@ -14,6 +14,7 @@ use std::error::Error;
 
 use chrono::NaiveDate;
 
+pub mod factors;
 pub mod filter;
 pub mod random_walk;
 
