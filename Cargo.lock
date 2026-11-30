@@ -493,6 +493,7 @@ name = "equities-apple"
 version = "0.1.0"
 dependencies = [
  "equities",
+ "equities-sqlite",
  "uniffi",
 ]
 
