@@ -1,7 +1,7 @@
 # Toyota Motor (TM, 7203.T)
 
 Notes from 2026-11-29: Toyota as its two businesses, from its own split
-(`companies/tm/mod.rs`; the industry comparison is in `industries/auto/FINANCE.md`).
+(`src/companies/tm/mod.rs`; the industry comparison is in `industries/auto/FINANCE.md`).
 
 ```sh
 cargo test -p equities --lib tm
@@ -22,8 +22,8 @@ cargo run --release -p store --example captives
 Toyota presents its statement of financial position, income statement and
 cash flows split into "Non-Financial Services Businesses" and "Financial
 Services Business", with the eliminations between them. It does so in the
-20-F's text, not its XBRL, so `companies/tm/mod.rs` transcribes them as Berkshire's
-are (`companies/brk/mod.rs`): each business is a struct, and the company composes
+20-F's text, not its XBRL, so `src/companies/tm/mod.rs` transcribes them as Berkshire's
+are (`src/companies/brk/mod.rs`): each business is a struct, and the company composes
 them. Tests check every total against the filing's, within the table's
 rounding. `composed()` gives the same `captive::Composed` that Ford and GM
 are split into.

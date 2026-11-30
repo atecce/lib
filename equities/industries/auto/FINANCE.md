@@ -69,7 +69,7 @@ Notes from 2026-11-29. Consolidated, a lender's balance sheet is added
 line by line to its parent's, so the parent's book value, earnings,
 leverage and ROE describe neither business, and none of them compares with
 Tesla's, which has no lender. Composed as Berkshire's statements are
-(`companies/brk/mod.rs`), each car maker is two parts that sum to the whole:
+(`src/companies/brk/mod.rs`), each car maker is two parts that sum to the whole:
 **financial**, the lender, and **automotive**, the rest (Ford's "Company
 excluding Ford Credit"), with the eliminations between them
 (`equities::captive`).
@@ -82,11 +82,11 @@ cargo run --release -p store --example captives      # every year, every company
 
 | Car maker | Lender | Source of the split | Years | Every year in |
 |---|---|---|---|---|
-| Ford | Ford Credit | Ford Credit's own 10-K, subtracted from Ford's (`store-equities CIK38009`) | 2011–2025 | `companies/f/README.md` |
-| GM | GM Financial | GM Financial's own 10-K, subtracted from GM's (`CIK804269`) | 2014–2025 | `companies/gm/README.md` |
-| Toyota | Toyota Financial Services | Toyota's own split in its 20-F, transcribed (`companies/tm/mod.rs`) | fiscal 2004–2026 | `companies/tm/README.md` |
-| Honda | its finance subsidiaries | Honda's own split in its results summaries (PDFs, not on EDGAR), transcribed (`companies/hmc/mod.rs`); before tax | fiscal 2018–2026 | `companies/hmc/README.md` |
-| Tesla | none | | 2011–2025 | `companies/tsla/README.md` |
+| Ford | Ford Credit | Ford Credit's own 10-K, subtracted from Ford's (`store-equities CIK38009`) | 2011–2025 | `src/companies/f/README.md` |
+| GM | GM Financial | GM Financial's own 10-K, subtracted from GM's (`CIK804269`) | 2014–2025 | `src/companies/gm/README.md` |
+| Toyota | Toyota Financial Services | Toyota's own split in its 20-F, transcribed (`src/companies/tm/mod.rs`) | fiscal 2004–2026 | `src/companies/tm/README.md` |
+| Honda | its finance subsidiaries | Honda's own split in its results summaries (PDFs, not on EDGAR), transcribed (`src/companies/hmc/mod.rs`); before tax | fiscal 2018–2026 | `src/companies/hmc/README.md` |
+| Tesla | none | | 2011–2025 | `src/companies/tsla/README.md` |
 
 Toyota Motor Credit and American Honda Finance (`CIK834071`, `CIK864270`,
 also in Postgres) are only the US lenders, in dollars, while their parents
@@ -126,7 +126,7 @@ year's, both over this year's assets, $`r = 9\%`$).
   companies is the car businesses themselves.
 - **Tesla, which has no lender, compares with the car businesses**, and
   its persistence (0.91) is above all of them; nine of its fourteen years
-  are losses, though (`companies/tsla/README.md`).
+  are losses, though (`src/companies/tsla/README.md`).
 
 **Caveats:**
 

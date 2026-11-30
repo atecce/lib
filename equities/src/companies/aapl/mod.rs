@@ -1,5 +1,5 @@
 //! Apple's statements as it presents them (10-Q for the quarter ended
-//! March 28, 2026, `companies/aapl/10Q-Q2-2026-as-filed.pdf`; the same filing is
+//! March 28, 2026, `src/companies/aapl/10Q-Q2-2026-as-filed.pdf`; the same filing is
 //! 0000320193-26-000013 in the EDGAR cache). Totals are computed from their
 //! parts, so a total that disagrees with the filing's is a reading error.
 //! Notes on the company: `README.md` here.

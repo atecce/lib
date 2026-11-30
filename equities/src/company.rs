@@ -20,9 +20,9 @@ enum Company { Brk, F, Gm, Nvda, Smfg, Tm, Tsla, Tsm }
 fn company(issuer: Issuer) -> Option<Company> {
     use Company::*;
     let modules: [(&[Issuer], Company); 8] = [
-        (crate::brk::ISSUERS, Brk), (crate::f::ISSUERS, F), (crate::gm::ISSUERS, Gm),
-        (crate::nvda::ISSUERS, Nvda), (crate::smfg::ISSUERS, Smfg), (crate::tm::ISSUERS, Tm),
-        (crate::tsla::ISSUERS, Tsla), (crate::tsm::ISSUERS, Tsm),
+        (crate::companies::brk::ISSUERS, Brk), (crate::companies::f::ISSUERS, F), (crate::companies::gm::ISSUERS, Gm),
+        (crate::companies::nvda::ISSUERS, Nvda), (crate::companies::smfg::ISSUERS, Smfg), (crate::companies::tm::ISSUERS, Tm),
+        (crate::companies::tsla::ISSUERS, Tsla), (crate::companies::tsm::ISSUERS, Tsm),
     ];
     modules.iter().find(|(ids, _)| ids.contains(&issuer)).map(|(_, c)| *c)
 }
@@ -30,12 +30,12 @@ fn company(issuer: Issuer) -> Option<Company> {
 /// The item a company's own element reports, as its module says.
 pub fn item(issuer: Issuer, tag: &str) -> Option<Item> {
     match company(issuer)? {
-        Company::Tm => crate::tm::item(tag),
-        Company::F => crate::f::item(tag),
-        Company::Gm => crate::gm::item(tag),
-        Company::Nvda => crate::nvda::item(tag),
-        Company::Smfg => crate::smfg::item(tag),
-        Company::Tsla => crate::tsla::item(tag),
+        Company::Tm => crate::companies::tm::item(tag),
+        Company::F => crate::companies::f::item(tag),
+        Company::Gm => crate::companies::gm::item(tag),
+        Company::Nvda => crate::companies::nvda::item(tag),
+        Company::Smfg => crate::companies::smfg::item(tag),
+        Company::Tsla => crate::companies::tsla::item(tag),
         _ => None,
     }
 }
@@ -45,9 +45,9 @@ pub fn item(issuer: Issuer, tag: &str) -> Option<Item> {
 /// as its module says.
 pub fn label(issuer: Issuer, label: &str) -> Option<Item> {
     match company(issuer)? {
-        Company::F => crate::f::label(label),
-        Company::Gm => crate::gm::label(label),
-        Company::Tm => crate::tm::label(label),
+        Company::F => crate::companies::f::label(label),
+        Company::Gm => crate::companies::gm::label(label),
+        Company::Tm => crate::companies::tm::label(label),
         _ => None,
     }
 }
@@ -75,7 +75,7 @@ pub fn item_ranked(issuer: Issuer, tag: &str) -> Option<(Item, usize)> {
 /// B each; `member` is the cover's class, "Class A Common Stock [Member]").
 pub fn cover_shares_per(issuer: Issuer, member: &str) -> f64 {
     match company(issuer) {
-        Some(Company::Brk) => crate::brk::cover_shares_per(member),
+        Some(Company::Brk) => crate::companies::brk::cover_shares_per(member),
         _ => 1.0,
     }
 }
@@ -84,14 +84,14 @@ pub fn cover_shares_per(issuer: Issuer, member: &str) -> f64 {
 /// wrong (Toyota's 2019 20-F, a digit short of its share count): each in
 /// its module, applied to the items as read, before anything is derived.
 pub fn correct(issuer: Issuer, items: &mut [Reported]) {
-    if company(issuer) == Some(Company::Tm) { crate::tm::correct(items) }
+    if company(issuer) == Some(Company::Tm) { crate::companies::tm::correct(items) }
 }
 
 /// Another listing of the same company whose reports a listing's valuation
 /// also reads: TSMC's Taipei listing, for its quarters in TWD (the 20-F the
 /// US listing's EDGAR filings give is annual).
 pub fn valued_with(issuer: Issuer) -> Option<Ticker> {
-    (company(issuer)? == Company::Tsm).then_some(crate::tsm::TAIPEI)
+    (company(issuer)? == Company::Tsm).then_some(crate::companies::tsm::TAIPEI)
 }
 
 /// Figures a company's valuation needs beyond what it reported in the form
@@ -104,7 +104,7 @@ pub fn valued_with(issuer: Issuer) -> Option<Ticker> {
 /// without it.
 pub fn valuation_items(issuer: Issuer, items: &[Reported], series: &SeriesById) -> Vec<Reported> {
     match company(issuer) {
-        Some(Company::Tsm) => series.get("DEXTAUS").map(|rates| crate::tsm::in_dollars(items, rates.points())).unwrap_or_default(),
+        Some(Company::Tsm) => series.get("DEXTAUS").map(|rates| crate::companies::tsm::in_dollars(items, rates.points())).unwrap_or_default(),
         _ => Vec::new(),
     }
 }

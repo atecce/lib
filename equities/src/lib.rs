@@ -38,34 +38,7 @@ macro_rules! impl_reported {
     (@val $self:ident, method $source:ident) => { $self.$source() };
 }
 
-// The companies studied in depth, each in its own folder at the root of
-// equities, beside its filings and README: its statements as it presents
-// them, implementing the generic traits below.
-#[path = "../companies/aapl/mod.rs"]
-pub mod aapl;
-#[path = "../companies/brk/mod.rs"]
-pub mod brk;
-#[path = "../companies/gs/mod.rs"]
-pub mod gs;
-#[path = "../companies/nvda/mod.rs"]
-pub mod nvda;
-#[path = "../companies/smfg/mod.rs"]
-pub mod smfg;
-#[path = "../companies/tsm/mod.rs"]
-pub mod tsm;
-#[path = "../companies/tsla/mod.rs"]
-pub mod tsla;
-// Companies with only their own elements so far (company.rs).
-#[path = "../companies/tm/mod.rs"]
-pub mod tm;
-#[path = "../companies/f/mod.rs"]
-pub mod f;
-#[path = "../companies/gm/mod.rs"]
-pub mod gm;
-#[path = "../companies/hmc/mod.rs"]
-pub mod hmc;
-#[path = "../companies/intc/mod.rs"]
-pub mod intc;
+pub mod companies;
 pub mod captive;
 pub mod company;
 pub mod issuer;

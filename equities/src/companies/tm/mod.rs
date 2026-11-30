@@ -79,7 +79,7 @@ mod tests {
 // 5, "Consolidated Statement of Financial Position on Non-Financial
 // Services Businesses and Financial Services Business", and the income
 // statement likewise; 0001193125-26-264811, fiscal years to March 31, 2025
-// and 2026). Millions of yen. As Berkshire's (companies/brk/mod.rs), each business
+// and 2026). Millions of yen. As Berkshire's (src/companies/brk/mod.rs), each business
 // is a struct and the company composes them with the eliminations between
 // them, so every total is computed from its parts. The table is in the
 // 20-F's text, not its XBRL, so it is transcribed. Equity is given only

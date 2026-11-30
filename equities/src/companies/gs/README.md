@@ -12,7 +12,7 @@ banks: commercial paper. His son-in-law Samuel Sachs became a partner in
 1882, and the firm took its name, Goldman, Sachs & Co., in 1885. The price
 of the paper he dealt in is in this repository: the NBER's New York
 commercial paper rate, 1857–1971 (FRED, `M13002US35620M156NNBR`; see
-[CAPITAL.md](../../CAPITAL.md)). It averaged 9.7% in 1869, his first year,
+[CAPITAL.md](../../../CAPITAL.md)). It averaged 9.7% in 1869, his first year,
 10.3% in the panic year 1873 (when call money reached a monthly average of
 61%), and 4.1% in 1885.
 
@@ -134,7 +134,7 @@ total assets over shareholders' equity, from the selected financial data,
 
 ROE is return on assets times leverage. The 34% of 2006–07 was earned on
 26 times equity, in the years of the credit boom, low short rates and
-narrow spreads that [CAPITAL.md](../../CAPITAL.md) describes. Leverage was
+narrow spreads that [CAPITAL.md](../../../CAPITAL.md) describes. Leverage was
 halved in 2008 (capital raised from Berkshire, the Treasury and the market)
 and kept down by the capital rules for bank holding companies, and ROE
 came down with it. In Marx's terms the excess was not a waterfall: it could

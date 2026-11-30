@@ -1,6 +1,6 @@
 # Berkshire Hathaway (BRK)
 
-Notes from 2026-11-23: residual income on Berkshire, as `companies/aapl/README.md` did
+Notes from 2026-11-23: residual income on Berkshire, as `src/companies/aapl/README.md` did
 for Apple, over the sixty years since Buffett took control in 1965.
 Reproduce with
 

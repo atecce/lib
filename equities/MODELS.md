@@ -41,7 +41,7 @@ equity. They differ in which payoffs they forecast.
   practice: dividends are a payout choice, and many companies pay none.
   Berkshire, one dividend in sixty years and worth a trillion dollars, is
   the case in point, against Apple, which pays out more than it earns
-  (`companies/brk/README.md`, "Retained earnings").
+  (`src/companies/brk/README.md`, "Retained earnings").
 - **Discounted cash flow**: free cash flow to the firm, discounted at the
   cost of capital, less debt. The practitioner's model. Free cash flow is
   negative for a growing company that invests, so most of the value sits
@@ -249,7 +249,7 @@ Over the 366 companies with two years of such months:
   | AT&T | fitted, operating cash flow | ×1.14 | ×1.23 |
 
   Berkshire is priced as an insurer, on its book (its earnings swing with
-  its stocks; `companies/brk/README.md`, "Which model values Berkshire").
+  its stocks; `src/companies/brk/README.md`, "Which model values Berkshire").
   Apple and NVIDIA are where the fitted models fail worst, undervaluing
   them by two to three times with a steady negative bias: the market pays
   for what their balance sheets don't carry (brands, platforms, designs),

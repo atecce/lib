@@ -263,7 +263,7 @@ term premium is the Kim–Wright model's, from 1990.)
 
 A fixed $`r = 9\%`$ treats the cost of equity as constant when its base,
 the 10-year yield, ran from 0.9% (2020) to 13.9% (1981).
-[companies/brk/README.md](companies/brk/README.md#with-the-treasury-rate-as-r) redoes Berkshire
+[src/companies/brk/README.md](src/companies/brk/README.md#with-the-treasury-rate-as-r) redoes Berkshire
 with the Treasury rate plus a premium; Apple's persistence analysis could
 do the same.
 

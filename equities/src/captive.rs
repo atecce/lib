@@ -9,7 +9,7 @@
 //! compares with Tesla's, which has no lender (`industries/auto/FINANCE.md`).
 //!
 //! Each lender files its own 10-K. Composed as Berkshire's statements are
-//! (`companies/brk/mod.rs`), the company is two parts that sum to the whole:
+//! (`src/companies/brk/mod.rs`), the company is two parts that sum to the whole:
 //!
 //! - **financial**: the lender, from its own statements;
 //! - **automotive**: the rest, the consolidated totals less the lender's.

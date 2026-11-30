@@ -13,10 +13,10 @@ the app, is atecce/optimates.
                         measures, valuation, the Treasury yield as r
     src/captive.rs      car makers' lenders separated from the makers
                         (industries/auto/FINANCE.md)
-    companies/          the company modules (aapl/, brk/, tsla/, ...): each
-                        company's own elements, names, corrections, and
-                        statements as transcribed, with the notes on its
-                        history (README.md)
+    src/companies/      equities::companies: a module per company (aapl,
+                        brk, tsla, ...), its own elements, names,
+                        corrections, and statements as transcribed, with
+                        the notes on its history beside it (README.md)
     industries/         the notes across an industry: auto/ (the car makers
                         and their lenders), semis/ (design and fabs)
     valuation/          valuation models fitted and scored out of sample

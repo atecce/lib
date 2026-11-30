@@ -1,7 +1,7 @@
 # Tesla (TSLA)
 
 Notes from 2026-11-29: residual income on Tesla since its IPO, as
-`companies/aapl/README.md` and `companies/nvda/README.md` do for Apple and NVIDIA. Reproduce
+`src/companies/aapl/README.md` and `src/companies/nvda/README.md` do for Apple and NVIDIA. Reproduce
 with
 
 ```sh
