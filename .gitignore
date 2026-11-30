@@ -1,3 +1,10 @@
 target
 gutenberg
 *.a
+
+# What cargo swift writes beside a crate it packages (release-library.sh,
+# local-library.sh): generated bindings and the package, built each time.
+/equities/generated/
+/equities/apple/generated/
+/equities/apple/Equities/
+/equities/Equities/
