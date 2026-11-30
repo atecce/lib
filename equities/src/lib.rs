@@ -41,30 +41,30 @@ macro_rules! impl_reported {
 // The companies studied in depth, each in its own folder at the root of
 // equities, beside its filings and README: its statements as it presents
 // them, implementing the generic traits below.
-#[path = "../aapl/mod.rs"]
+#[path = "../companies/aapl/mod.rs"]
 pub mod aapl;
-#[path = "../brk/mod.rs"]
+#[path = "../companies/brk/mod.rs"]
 pub mod brk;
-#[path = "../gs/mod.rs"]
+#[path = "../companies/gs/mod.rs"]
 pub mod gs;
-#[path = "../nvda/mod.rs"]
+#[path = "../companies/nvda/mod.rs"]
 pub mod nvda;
-#[path = "../smfg/mod.rs"]
+#[path = "../companies/smfg/mod.rs"]
 pub mod smfg;
-#[path = "../tsm/mod.rs"]
+#[path = "../companies/tsm/mod.rs"]
 pub mod tsm;
-#[path = "../tsla/mod.rs"]
+#[path = "../companies/tsla/mod.rs"]
 pub mod tsla;
 // Companies with only their own elements so far (company.rs).
-#[path = "../tm/mod.rs"]
+#[path = "../companies/tm/mod.rs"]
 pub mod tm;
-#[path = "../f/mod.rs"]
+#[path = "../companies/f/mod.rs"]
 pub mod f;
-#[path = "../gm/mod.rs"]
+#[path = "../companies/gm/mod.rs"]
 pub mod gm;
-#[path = "../hmc/mod.rs"]
+#[path = "../companies/hmc/mod.rs"]
 pub mod hmc;
-#[path = "../intc/mod.rs"]
+#[path = "../companies/intc/mod.rs"]
 pub mod intc;
 pub mod captive;
 pub mod company;

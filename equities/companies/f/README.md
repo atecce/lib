@@ -1,7 +1,7 @@
 # Ford (F)
 
 Notes from 2026-11-29: Ford with Ford Credit taken out (`equities::captive`;
-the industry comparison is in `auto/FINANCE.md`). Reproduce with
+the industry comparison is in `industries/auto/FINANCE.md`). Reproduce with
 
 ```sh
 store-equities F CIK38009                                # Ford, and Ford Motor Credit (no listing)

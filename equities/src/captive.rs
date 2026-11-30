@@ -6,10 +6,10 @@
 //! lender's balance sheet, a bank's (nine dollars of debt to each of
 //! equity), is added line by line to the maker's. Book value, earnings,
 //! leverage and ROE then describe neither business, and none of them
-//! compares with Tesla's, which has no lender (`auto/FINANCE.md`).
+//! compares with Tesla's, which has no lender (`industries/auto/FINANCE.md`).
 //!
 //! Each lender files its own 10-K. Composed as Berkshire's statements are
-//! (`brk/mod.rs`), the company is two parts that sum to the whole:
+//! (`companies/brk/mod.rs`), the company is two parts that sum to the whole:
 //!
 //! - **financial**: the lender, from its own statements;
 //! - **automotive**: the rest, the consolidated totals less the lender's.

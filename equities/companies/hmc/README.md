@@ -1,7 +1,7 @@
 # Honda Motor (HMC, 7267.T)
 
 Notes from 2026-11-29: Honda as its two businesses, from its own split
-(`hmc/mod.rs`; the industry comparison is in `auto/FINANCE.md`).
+(`companies/hmc/mod.rs`; the industry comparison is in `industries/auto/FINANCE.md`).
 
 ```sh
 cargo test -p equities --lib hmc

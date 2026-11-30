@@ -12,10 +12,13 @@ the app, is atecce/optimates.
                         Statements interface; series, returns (XIRR),
                         measures, valuation, the Treasury yield as r
     src/captive.rs      car makers' lenders separated from the makers
-                        (auto/FINANCE.md)
-    aapl/ brk/ tsla/ ...the company modules: each company's own elements,
-                        names, corrections, and statements as transcribed,
-                        with the notes on its history (README.md)
+                        (industries/auto/FINANCE.md)
+    companies/          the company modules (aapl/, brk/, tsla/, ...): each
+                        company's own elements, names, corrections, and
+                        statements as transcribed, with the notes on its
+                        history (README.md)
+    industries/         the notes across an industry: auto/ (the car makers
+                        and their lenders), semis/ (design and fabs)
     valuation/          valuation models fitted and scored out of sample
                         (MODELS.md)
     backtest/           tests of strategies on history: the random walk,
@@ -27,7 +30,7 @@ the app, is atecce/optimates.
 
 The notes: CAPITAL.md (r, the equity premium, rates of return), MODELS.md
 and VALUATION.md (valuation), OHLSON.md, FORECASTING.md, MONEY.md,
-TAIWAN.md, semis/, auto/FINANCE.md.
+TAIWAN.md, industries/semis/, industries/auto/FINANCE.md.
 
 It began here on 2026-05-25, lived in atecce/equities from 2026-11-28 to
 2026-11-29, and came back: the commits from that time are replayed here

@@ -1,7 +1,7 @@
 # Tesla (TSLA)
 
 Notes from 2026-11-29: residual income on Tesla since its IPO, as
-`aapl/README.md` and `nvda/README.md` do for Apple and NVIDIA. Reproduce
+`companies/aapl/README.md` and `companies/nvda/README.md` do for Apple and NVIDIA. Reproduce
 with
 
 ```sh
@@ -103,7 +103,7 @@ the statements: each consolidates a lender (Ford Credit, GM Financial)
 whose balance sheet is a bank's, so book value and earnings mix two
 businesses with different returns and different leverage. Tesla, with no
 captive lender, isn't comparable to them until they're separated (see
-`auto/FINANCE.md`). Of these, only Tesla reports a gross profit.
+`industries/auto/FINANCE.md`). Of these, only Tesla reports a gross profit.
 
 ## The whole price history
 

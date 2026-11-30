@@ -1,7 +1,7 @@
 # NVIDIA (NVDA)
 
 Notes from 2026-11-29: residual income on NVIDIA from its IPO, as
-`aapl/README.md` did for Apple and `brk/README.md` for Berkshire. Reproduce
+`companies/aapl/README.md` did for Apple and `companies/brk/README.md` for Berkshire. Reproduce
 with
 
 ```sh

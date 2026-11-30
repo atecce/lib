@@ -41,7 +41,7 @@ equity. They differ in which payoffs they forecast.
   practice: dividends are a payout choice, and many companies pay none.
   Berkshire, one dividend in sixty years and worth a trillion dollars, is
   the case in point, against Apple, which pays out more than it earns
-  (`brk/README.md`, "Retained earnings").
+  (`companies/brk/README.md`, "Retained earnings").
 - **Discounted cash flow**: free cash flow to the firm, discounted at the
   cost of capital, less debt. The practitioner's model. Free cash flow is
   negative for a growing company that invests, so most of the value sits

@@ -309,7 +309,7 @@ Apple paid out 107% of its net income over fiscal 2016–2026, $158bn in
 dividends and $800bn in buybacks against $896bn earned, and its equity fell
 from $132bn to $112bn (a low of $57bn in 2022). Berkshire, its largest
 holder from 2016 to 2024, paid out 15%. Why both can be right, and how much
-of Berkshire was Apple: `brk/README.md`, "Retained earnings".
+of Berkshire was Apple: `companies/brk/README.md`, "Retained earnings".
 
 ## In code
 

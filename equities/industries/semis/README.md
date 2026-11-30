@@ -1,7 +1,7 @@
 # Semiconductors
 
 Notes from 2026-11-29: the chip industry by business model, as
-`auto/FINANCE.md` took the car makers apart by their lenders. For chips
+`industries/auto/FINANCE.md` took the car makers apart by their lenders. For chips
 the question is the factory: who owns one, and what it costs them.
 
 ```sh
@@ -117,11 +117,11 @@ advantages have lasted.
 
 ## Intel, split into design and factories
 
-As Ford is two businesses, a car maker and a bank (`auto/FINANCE.md`),
+As Ford is two businesses, a car maker and a bank (`industries/auto/FINANCE.md`),
 Intel is two: a chip designer and a foundry. Since 2024 it reports them as
 segments, Intel Products (its designs: client computing and data center)
 and Intel Foundry, which sells Products its wafers at internal prices;
-the eliminations between them take those sales out. `intc/mod.rs`
+the eliminations between them take those sales out. `companies/intc/mod.rs`
 transcribes the 10-K's segment note for 2023–2025 and Intel's first recast
 (an 8-K of April 2024) for 2021–2022, each year tested to sum to Intel's
 consolidated revenue and operating income. Intel gives revenue,

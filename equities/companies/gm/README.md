@@ -1,7 +1,7 @@
 # General Motors (GM)
 
 Notes from 2026-11-29: GM with GM Financial taken out (`equities::captive`;
-the industry comparison is in `auto/FINANCE.md`). Reproduce with
+the industry comparison is in `industries/auto/FINANCE.md`). Reproduce with
 
 ```sh
 store-equities GM CIK804269                              # GM, and General Motors Financial (no listing)
