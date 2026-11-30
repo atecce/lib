@@ -30,7 +30,8 @@ the app, is atecce/optimates.
 
 The notes: CAPITAL.md (r, the equity premium, rates of return), MODELS.md
 and VALUATION.md (valuation), OHLSON.md, FORECASTING.md, MONEY.md,
-TAIWAN.md, industries/semis/, industries/auto/FINANCE.md.
+TAIWAN.md, industries/semis/, industries/auto/FINANCE.md; LRU.md, which
+companies the devices keep.
 
 It began here on 2026-05-25, lived in atecce/equities from 2026-11-28 to
 2026-11-29, and came back: the commits from that time are replayed here
