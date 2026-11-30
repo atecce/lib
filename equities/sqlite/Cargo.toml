@@ -1,0 +1,17 @@
+[package]
+name = "equities-sqlite"
+version = "0.1.0"
+edition = "2024"
+
+# equities' store on SQLite, for the devices (and anywhere a file will do):
+# the tables of equities::schema, the same as the server's Postgres.
+
+[dependencies]
+equities = { path = ".." }
+chrono = "0.4.44"
+
+# Apple's systems ship SQLite: link theirs. Elsewhere, compile it in.
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rusqlite = { version = "0.37", features = ["chrono"] }
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+rusqlite = { version = "0.37", features = ["chrono", "bundled"] }
