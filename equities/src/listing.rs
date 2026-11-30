@@ -60,7 +60,7 @@ pub struct Report {
     pub period_end: chrono::NaiveDate,
     pub currency: String,
     pub value: f64,
-    pub filed_at: chrono::NaiveDateTime,
+    pub filed_at: chrono::NaiveDate,
     pub accession: String,
 }
 
@@ -127,7 +127,7 @@ mod tests {
         Report {
             item: "Revenue".into(), period: "12m".into(), period_end: NaiveDate::from_ymd_opt(2024, 12, 31).unwrap(),
             currency: "USD".into(), value,
-            filed_at: NaiveDate::from_ymd_opt(filed.0, filed.1, filed.2).unwrap().and_hms_opt(0, 0, 0).unwrap(),
+            filed_at: NaiveDate::from_ymd_opt(filed.0, filed.1, filed.2).unwrap(),
             accession: accession.into(),
         }
     }
