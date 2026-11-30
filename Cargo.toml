@@ -19,7 +19,7 @@ resolver = "3" # TODO(atec): why 3
 members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespeare",
     # Companies' accounts, pure: the accounting, the valuation models, the
     # backtests' library (equities/README.md).
-    "equities", "equities/valuation", "equities/backtest", "equities/apple", "equities/sqlite"]
+    "equities", "equities/valuation", "equities/backtest"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse
 # whole filings in tests and examples). Workspace crates stay

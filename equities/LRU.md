@@ -1,6 +1,6 @@
 # The device's cache: which companies it keeps
 
-The apps keep companies in a local store (SQLite, `equities/sqlite`), read
+The apps keep companies in a local store (SQLite: atecce/optimates' data/sqlite), read
 before anything else. A company not there comes from `atec.pub` if it's up
 (a cache of what the batch jobs fetched, so the devices don't ask the
 authorities for the same filings again), else from the sources themselves,

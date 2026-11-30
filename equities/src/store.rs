@@ -1,7 +1,8 @@
 //! The store's interface: what is kept (equities::schema's observed tables)
 //! and the questions asked of it, with the SQL that answers each, written
-//! once. Postgres (the server, atecce/optimates' data/store) and SQLite (the
-//! devices, equities/sqlite) implement `Store` by running these same texts;
+//! once. Postgres (the server) and SQLite (the devices) implement `Store` by
+//! running these same texts, in atecce/optimates' data/postgres and
+//! data/sqlite;
 //! everything derived is equities' to compute from what they return.
 //!
 //! The texts number their parameters `$1`, `$2`, ... as Postgres does;

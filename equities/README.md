@@ -24,7 +24,6 @@ the app, is atecce/optimates.
     backtest/           tests of strategies on history: the random walk,
                         filter rules, the Fama-French test of a signal
                         (FORECASTING.md)
-    release-library.sh  the xcframework the apps link, through uniffi
 
     cargo test -p equities -p valuation -p backtest
 

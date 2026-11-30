@@ -7,7 +7,7 @@ edition = "2024"
 # interface, derivations, valuation, returns, the company modules (tsla/,
 # gs/, ...), captive finance: pure, no IO. Its readers and its server live in
 # atecce/optimates (data/ and the root), which depend on this crate by git
-# revision; the apps run it through uniffi (equities/apple, which
+# revision, and the apps through uniffi (optimates' apple/, which its
 # release-library.sh packages as an xcframework).
 
 [dependencies]
