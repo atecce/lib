@@ -15,6 +15,8 @@ use serde::Deserialize;
 /// `equities::statements::Statements`.
 pub mod filing;
 pub mod sheet_info;
+/// An issuer brought up to date from EDGAR, through `Http` into a `Store`.
+pub mod sync;
 pub mod xlsx;
 /// The calamine the workbook reader uses, for tools reading its cells.
 pub use calamine;

@@ -62,6 +62,16 @@ impl Store for SqliteStore {
         self.db.query_row(&q(sql::ISSUER_BY_CIK), [cik], issuer).optional()
     }
 
+    fn issuer(&mut self, id: i32) -> rusqlite::Result<Option<IssuerRow>> {
+        self.db.query_row(&q(sql::ISSUER), [id], issuer).optional()
+    }
+
+    fn accessions(&mut self, issuer_id: i32) -> rusqlite::Result<Vec<String>> {
+        let mut s = self.db.prepare(&q(sql::ACCESSIONS))?;
+        let rows = s.query_map([issuer_id], |r| r.get(0))?;
+        rows.collect()
+    }
+
     fn add_issuer(&mut self, name: &str, cik: Option<i64>, sic: Option<&str>) -> rusqlite::Result<IssuerRow> {
         self.db.query_row(&q(sql::ADD_ISSUER), params![name, cik, sic], issuer)
     }

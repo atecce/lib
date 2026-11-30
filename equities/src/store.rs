@@ -73,6 +73,10 @@ pub trait Store {
 
     /// The issuer with this CIK, if stored.
     fn issuer_by_cik(&mut self, cik: i64) -> Result<Option<IssuerRow>, Self::Error>;
+    /// The issuer with this id, if stored.
+    fn issuer(&mut self, id: i32) -> Result<Option<IssuerRow>, Self::Error>;
+    /// The accessions of an issuer's stored filings: what a sync needn't fetch.
+    fn accessions(&mut self, issuer_id: i32) -> Result<Vec<String>, Self::Error>;
     /// Add an issuer (its id the next free one), returning it.
     fn add_issuer(&mut self, name: &str, cik: Option<i64>, sic: Option<&str>) -> Result<IssuerRow, Self::Error>;
     fn put_listing(&mut self, listing: &ListingRow) -> Result<(), Self::Error>;
@@ -92,6 +96,10 @@ pub trait Store {
 pub mod sql {
     pub const ISSUER_BY_CIK: &str =
         "SELECT id, name, cik, edinet_code, mops_code, sic FROM issuer WHERE cik = $1";
+    pub const ISSUER: &str =
+        "SELECT id, name, cik, edinet_code, mops_code, sic FROM issuer WHERE id = $1";
+    pub const ACCESSIONS: &str =
+        "SELECT accession FROM filing WHERE issuer_id = $1";
     pub const ADD_ISSUER: &str =
         "INSERT INTO issuer (id, name, cik, sic) SELECT coalesce(max(id), 0) + 1, $1, $2, $3 FROM issuer
          RETURNING id, name, cik, edinet_code, mops_code, sic";
