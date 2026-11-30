@@ -6,7 +6,7 @@ with
 
 ```sh
 cargo run --release -p store --example before_xbrl -- NVDA         # fiscal 1999–2010, r = 9%
-cargo run --release -p backtest --example persistence -- NVDA      # fiscal 2012 on
+cargo run --release -p store --example persistence -- NVDA      # fiscal 2012 on
 cargo test -p equities --lib nvda
 ```
 
@@ -116,7 +116,7 @@ TSMC at 1.20, AMD at 0.62, Intel at 0.80), and the market at 0.88.
 From the IPO on January 22, 1999, adjusted closes against SPY:
 
 ```sh
-cargo run --release -p backtest --example eras -- NVDA SPY 1999-01-22="IPO, GeForce and the Xbox" \
+cargo run --release -p store --example eras -- NVDA SPY 1999-01-22="IPO, GeForce and the Xbox" \
     2002-01-03="the bust" 2002-10-09="the recovery, to CUDA" 2006-11-08="CUDA (G80), to the 2007 high" \
     2007-10-17="the crash" 2008-11-20="from the low to AlexNet" 2012-09-30="deep learning, gaming, crypto" \
     2022-11-30="ChatGPT: the AI build-out"

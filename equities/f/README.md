@@ -5,7 +5,7 @@ the industry comparison is in `auto/FINANCE.md`). Reproduce with
 
 ```sh
 store-equities F CIK38009                                # Ford, and Ford Motor Credit (no listing)
-cargo run --release -p backtest --example captives
+cargo run --release -p store --example captives
 ```
 
 Ford Motor Credit Company LLC (CIK 38009) files its own 10-K. Ford's

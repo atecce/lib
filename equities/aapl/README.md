@@ -5,8 +5,8 @@ anomalies, persistent residual income) run on Apple, and what they say about
 its rise and Steve Jobs's stewardship. Reproduce with
 
 ```sh
-cargo run --release -p backtest --example persistence -- AAPL            # r = 9%
-cargo run --release -p backtest --example persistence -- AAPL --r 0.07
+cargo run --release -p store --example persistence -- AAPL            # r = 9%
+cargo run --release -p store --example persistence -- AAPL --r 0.07
 ```
 
 ## What the data covers
@@ -225,7 +225,7 @@ From the IPO on December 12, 1980, adjusted closes (splits, and dividends
 reinvested) from Tiingo, against SPY (the S&P 500 fund, from 1993):
 
 ```sh
-cargo run --release -p backtest --example eras -- AAPL SPY 1980-12-12="IPO" 1985-09-17="Sculley" ...
+cargo run --release -p store --example eras -- AAPL SPY 1980-12-12="IPO" 1985-09-17="Sculley" ...
 ```
 
 | From | To | Era | Multiple | A year | Worst drawdown | SPY a year |

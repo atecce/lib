@@ -5,7 +5,7 @@ Notes from 2026-11-29: residual income on Tesla since its IPO, as
 with
 
 ```sh
-cargo run --release -p backtest --example persistence -- TSLA      # r = 9%
+cargo run --release -p store --example persistence -- TSLA      # r = 9%
 cargo test -p equities --lib tsla
 ```
 
@@ -110,7 +110,7 @@ captive lender, isn't comparable to them until they're separated (see
 From the IPO on June 29, 2010, adjusted closes against SPY:
 
 ```sh
-cargo run --release -p backtest --example eras -- TSLA SPY 2010-06-29="IPO: the Roadster, to the Model S" \
+cargo run --release -p store --example eras -- TSLA SPY 2010-06-29="IPO: the Roadster, to the Model S" \
     2012-06-22="the Model S, first profit, to the 2014 high" \
     2014-09-04="Model X, Model 3, production hell, to the 2019 low" \
     2019-06-03="Shanghai, profits, the S&P 500, to the 2021 high" \

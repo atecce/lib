@@ -1,7 +1,7 @@
 //! The Fama-French test of a signal: each month, the companies with the
 //! highest fifth of the signal less the lowest, held a month, regressed on
 //! the market, the five Fama-French factors and momentum (the `french`
-//! crate). The alpha is what the signal predicts beyond them.
+//! crate reads them). The alpha is what the signal predicts beyond them.
 
 use std::collections::BTreeMap;
 
@@ -43,11 +43,45 @@ pub fn ols(x: &[Vec<f64>], y: &[f64]) -> Option<(Vec<f64>, Vec<f64>)> {
     Some((beta, t))
 }
 
+/// One month's factor returns, as fractions (French publishes percent; the
+/// `french` crate reads them into this).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Factors {
+    /// The market over the risk-free rate.
+    pub mkt_rf: f64,
+    /// Small minus big.
+    pub smb: f64,
+    /// High minus low book-to-market: value.
+    pub hml: f64,
+    /// Robust minus weak operating profitability.
+    pub rmw: f64,
+    /// Conservative minus aggressive investment.
+    pub cma: f64,
+    /// The one-month Treasury bill.
+    pub rf: f64,
+    /// Winners minus losers over the year before (skipping the last month).
+    pub mom: f64,
+}
+
+/// What [`factor_test`] found: the long-short spread's months and mean,
+/// and its regression on the factors (alpha first), with t-statistics.
+/// Displays as a short report.
+#[derive(Clone, Debug)]
+pub struct FactorTest {
+    pub months: usize,
+    pub mean: f64,
+    /// Alpha, then Mkt-RF, SMB, HML, RMW, CMA, Mom; `None` with too few months.
+    pub fit: Option<(Vec<f64>, Vec<f64>)>,
+}
+
+/// The regressors' names, in [`FactorTest::fit`]'s order after alpha.
+pub const FACTOR_NAMES: [&str; 6] = ["Mkt-RF", "SMB", "HML (value)", "RMW (profitability)", "CMA (investment)", "Mom"];
+
 /// Each month: the highest fifth by `signal` less the lowest, held one
 /// month, equal weights; regressed on the market, the five Fama-French
 /// factors and momentum for the month held. The alpha is what the signal
 /// predicts beyond them.
-pub fn factor_test(title: &str, by_month: &BTreeMap<NaiveDate, Vec<(f64, f64)>>, factors: &BTreeMap<NaiveDate, french::Factors>) {
+pub fn factor_test(by_month: &BTreeMap<NaiveDate, Vec<(f64, f64)>>, factors: &BTreeMap<NaiveDate, Factors>) -> FactorTest {
     let (mut x, mut y) = (Vec::new(), Vec::new());
     for (month, rows) in by_month {
         if rows.len() < 25 { continue }
@@ -61,14 +95,20 @@ pub fn factor_test(title: &str, by_month: &BTreeMap<NaiveDate, Vec<(f64, f64)>>,
         y.push(high - low);
         x.push(vec![1.0, f.mkt_rf, f.smb, f.hml, f.rmw, f.cma, f.mom]);
     }
-    println!("\n{}", title);
-    match ols(&x, &y) {
-        None => println!("  too few months ({})", y.len()),
-        Some((b, t)) => {
-            println!("  {} months; highest less lowest fifth, held a month: {:+.2}% a month on average", y.len(), 100.0 * mean(&y));
-            println!("  alpha {:+.2}% a month (t = {:.2}), {:+.1}% a year", 100.0 * b[0], t[0], 100.0 * b[0] * 12.0);
-            for (i, name) in ["Mkt-RF", "SMB", "HML (value)", "RMW (profitability)", "CMA (investment)", "Mom"].iter().enumerate() {
-                println!("  {:<20} {:+.2} (t = {:.2})", name, b[i + 1], t[i + 1]);
+    FactorTest { months: y.len(), mean: mean(&y), fit: ols(&x, &y) }
+}
+
+impl std::fmt::Display for FactorTest {
+    fn fmt(&self, out: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match &self.fit {
+            None => writeln!(out, "  too few months ({})", self.months),
+            Some((b, t)) => {
+                writeln!(out, "  {} months; highest less lowest fifth, held a month: {:+.2}% a month on average", self.months, 100.0 * self.mean)?;
+                writeln!(out, "  alpha {:+.2}% a month (t = {:.2}), {:+.1}% a year", 100.0 * b[0], t[0], 100.0 * b[0] * 12.0)?;
+                for (i, name) in FACTOR_NAMES.iter().enumerate() {
+                    writeln!(out, "  {:<20} {:+.2} (t = {:.2})", name, b[i + 1], t[i + 1])?;
+                }
+                Ok(())
             }
         }
     }

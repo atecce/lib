@@ -7,8 +7,8 @@ Reproduce with
 ```sh
 cargo run --release -p store --example brk_history            # r = 9%
 cargo run --release -p store --example brk_history -- 0.07
-cargo run --release -p backtest --example persistence -- BRK     # GAAP, against insurers
-cargo run --release -p backtest --example brk_apple             # its payouts, its Apple stake, the correlation
+cargo run --release -p store --example persistence -- BRK     # GAAP, against insurers
+cargo run --release -p store --example brk_apple             # its payouts, its Apple stake, the correlation
 cargo test -p equities --lib brk
 ```
 
@@ -212,7 +212,7 @@ factors and momentum.
   third of its market value by 2025) making it the stock that rose in the
   April 2025 sell-off.
 
-Reproduce with `cargo run --release -p backtest --example brk_apple`.
+Reproduce with `cargo run --release -p store --example brk_apple`.
 
 
 ## Excess return by era

@@ -6,11 +6,9 @@
 //! - [`filter`]: Alexander's filter rules (1961, 1964), as Fama and Blume
 //!   (1966) tested them against buying and holding.
 //!
-//! Prices come from the tiingo cache; returns are daily log changes of the
-//! adjusted close (splits and dividends folded in), as Fama used price changes
+//! Prices are given (the tiingo cache's, read by the caller); returns are
+//! daily log changes of the adjusted close (splits and dividends folded in), as Fama used price changes
 //! with dividends added back.
-
-use std::error::Error;
 
 use chrono::NaiveDate;
 
@@ -28,20 +26,18 @@ pub struct Prices {
 }
 
 impl Prices {
-    /// From the tiingo cache, between two dates (inclusive), if given.
-    pub fn load(cache: &tiingo::Cache, ticker: &str, from: Option<NaiveDate>, to: Option<NaiveDate>)
-        -> Result<Prices, Box<dyn Error>> {
-        let mut dates = Vec::new();
-        let mut adjusted = Vec::new();
-        for p in cache.prices(ticker)? {
-            let date = NaiveDate::parse_from_str(&p.date[..10], "%Y-%m-%d")?;
-            if from.is_some_and(|f| date < f) || to.is_some_and(|t| date > t) || p.adj_close <= 0.0 {
+    /// From (date, adjusted close) pairs in date order, between two dates
+    /// (inclusive), if given; closes that aren't positive are left out.
+    pub fn new(ticker: &str, closes: impl IntoIterator<Item = (NaiveDate, f64)>, from: Option<NaiveDate>, to: Option<NaiveDate>) -> Prices {
+        let (mut dates, mut adjusted) = (Vec::new(), Vec::new());
+        for (date, close) in closes {
+            if from.is_some_and(|f| date < f) || to.is_some_and(|t| date > t) || close <= 0.0 {
                 continue;
             }
             dates.push(date);
-            adjusted.push(p.adj_close);
+            adjusted.push(close);
         }
-        Ok(Prices { ticker: ticker.to_string(), dates, adjusted })
+        Prices { ticker: ticker.to_string(), dates, adjusted }
     }
 
     /// Daily log changes: ln(P_t / P_{t-1}).

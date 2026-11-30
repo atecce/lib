@@ -5,7 +5,7 @@ Notes from 2026-11-29: Honda as its two businesses, from its own split
 
 ```sh
 cargo test -p equities --lib hmc
-cargo run --release -p backtest --example captives
+cargo run --release -p store --example captives
 ```
 
 ## Where the split is

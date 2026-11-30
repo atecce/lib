@@ -5,7 +5,7 @@ the industry comparison is in `auto/FINANCE.md`). Reproduce with
 
 ```sh
 store-equities GM CIK804269                              # GM, and General Motors Financial (no listing)
-cargo run --release -p backtest --example captives
+cargo run --release -p store --example captives
 ```
 
 General Motors Financial Company (CIK 804269) files its own 10-K. GM's old

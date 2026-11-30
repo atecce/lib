@@ -5,7 +5,7 @@ Notes from 2026-11-29: Toyota as its two businesses, from its own split
 
 ```sh
 cargo test -p equities --lib tm
-cargo run --release -p backtest --example captives
+cargo run --release -p store --example captives
 ```
 
 ## What the data covers
@@ -67,7 +67,7 @@ per yen of net assets. Fiscal 2020's ROE divides IFRS earnings by US GAAP
 net assets.
 
 ```sh
-cargo run --release -p backtest --example captives
+cargo run --release -p store --example captives
 ```
 
 | Fiscal year | Consolidated ROE | A/E | Automotive ROE | A/E | D/E | TFS ROE | A/E | D/E | TFS's share of assets |

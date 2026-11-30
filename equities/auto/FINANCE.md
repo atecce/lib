@@ -75,7 +75,7 @@ excluding Ford Credit"), with the eliminations between them
 (`equities::captive`).
 
 ```sh
-cargo run --release -p backtest --example captives      # every year, every company; r = 9%
+cargo run --release -p store --example captives      # every year, every company; r = 9%
 ```
 
 ### Where each split comes from
