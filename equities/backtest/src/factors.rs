@@ -1,11 +1,13 @@
 //! The Fama-French test of a signal: each month, the companies with the
 //! highest fifth of the signal less the lowest, held a month, regressed on
-//! the market, the five Fama-French factors and momentum (the `french`
-//! crate reads them). The alpha is what the signal predicts beyond them.
+//! the market, the five Fama-French factors and momentum
+//! (equities::sources::french reads them). The alpha is what the signal
+//! predicts beyond them.
 
 use std::collections::BTreeMap;
 
 use chrono::NaiveDate;
+use equities::sources::french::Factors;
 
 use crate::mean;
 
@@ -41,26 +43,6 @@ pub fn ols(x: &[Vec<f64>], y: &[f64]) -> Option<(Vec<f64>, Vec<f64>)> {
     let s2 = resid / (n - k) as f64;
     let t = (0..k).map(|i| beta[i] / (s2 * inv[i][i]).sqrt()).collect();
     Some((beta, t))
-}
-
-/// One month's factor returns, as fractions (French publishes percent; the
-/// `french` crate reads them into this).
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Factors {
-    /// The market over the risk-free rate.
-    pub mkt_rf: f64,
-    /// Small minus big.
-    pub smb: f64,
-    /// High minus low book-to-market: value.
-    pub hml: f64,
-    /// Robust minus weak operating profitability.
-    pub rmw: f64,
-    /// Conservative minus aggressive investment.
-    pub cma: f64,
-    /// The one-month Treasury bill.
-    pub rf: f64,
-    /// Winners minus losers over the year before (skipping the last month).
-    pub mom: f64,
 }
 
 /// What [`factor_test`] found: the long-short spread's months and mean,

@@ -5,6 +5,7 @@
 //! An app that can't reach api.atec.pub fetches from the sources directly.
 
 pub mod edgar;
+pub mod french;
 pub mod fred;
 
 /// One HTTP header.

@@ -9,3 +9,5 @@ edition = "2024"
 
 [dependencies]
 chrono = "0.4.44"
+# The factors the tests run against: equities::sources::french.
+equities = { path = ".." }

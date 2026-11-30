@@ -128,6 +128,7 @@ name = "backtest"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "equities",
 ]
 
 [[package]]
@@ -486,6 +487,7 @@ dependencies = [
  "serde_json",
  "uniffi",
  "valuation",
+ "zip",
 ]
 
 [[package]]
