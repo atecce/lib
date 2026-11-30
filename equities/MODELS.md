@@ -209,6 +209,59 @@ multiples well ahead of Ohlson's without forecasts, and the fitted ones
 ahead of the plain multiples. The `valuation` crate will hold them and the
 evaluation, so that each claim here is measured on this data.
 
+## Per company (2026-11-30)
+
+The table above pools every company, and each model over the months it
+can value: industry P/E's ×1.37 comes from 56,606 company-months, the
+fitted model's ×1.41 from 75,461, because a price-to-earnings needs
+positive earnings and so skips the losses and write-downs that are hardest
+to value. Judged fairly, each model is scored on the same months, those
+where every model values the company, and per company
+(`cargo run --release -p store --example model_ranks` in atecce/optimates).
+Over the 366 companies with two years of such months:
+
+| Model | Best for | Median error | Mean rank (of 10) |
+|---|---|---|---|
+| Industry P/E | **64** companies | ×1.55 | 5.1 |
+| Fitted, operating cash flow | 63 | ×1.47 | 4.5 |
+| Industry P/B | 48 | ×1.62 | 5.5 |
+| Market P/B | 42 | ×1.92 | 6.6 |
+| Fitted, three years' earnings | 39 | ×1.48 | 4.6 |
+| **Fitted, earnings and cash flow** | 34 | **×1.43** | **3.6** |
+| Fitted with R&D | 33 | ×1.45 | 4.1 |
+| Ohlson | 18 | ×2.49 | 7.6 |
+| Fitted | 15 | ×1.47 | 4.5 |
+| Book value | 10 | ×3.87 | 9.0 |
+
+- **No model dominates.** Industry P/E is the best model for the most
+  companies, and middling for the typical one: very good or poor,
+  company by company. Fitted on earnings and cash flow is the most
+  consistent: the lowest median error and the best mean rank, rarely the
+  best, rarely bad.
+- **Companies want different models**, and for reasons visible in their
+  accounts:
+
+  | Company | Best | Its error | Fitted, earnings and cash flow |
+  |---|---|---|---|
+  | Berkshire Hathaway | industry P/B | ×1.11 | ×1.83 |
+  | Apple | industry P/E | ×1.24 | ×2.34 |
+  | NVIDIA | industry P/E | ×1.90 | ×2.86 |
+  | AT&T | fitted, operating cash flow | ×1.14 | ×1.23 |
+
+  Berkshire is priced as an insurer, on its book (its earnings swing with
+  its stocks; `companies/brk/README.md`, "Which model values Berkshire").
+  Apple and NVIDIA are where the fitted models fail worst, undervaluing
+  them by two to three times with a steady negative bias: the market pays
+  for what their balance sheets don't carry (brands, platforms, designs),
+  which their industries' price-to-earnings captures and book value,
+  earnings and debt don't. AT&T is the reverse: capital-heavy, with
+  write-downs, best valued on its cash flow.
+- **So the app shows, for each company, each model's error on it**, best
+  first, rather than one model for all.
+- What this leaves out: months a model can't value (losses, for a
+  price-to-earnings) aren't in it, so 366 of about 520 companies qualify,
+  and the hardest cases aren't ranked.
+
 ## Why explaining the level isn't predicting the return (2026-11-29)
 
 A model that explains market values well is not, by that, a model that

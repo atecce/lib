@@ -374,6 +374,56 @@ excess persistence came before it did.
 
 </details>
 
+## Which model values Berkshire (2026-11-30)
+
+Each valuation model of `MODELS.md`, scored on Berkshire's 135 month-ends
+from 2011 that every model values, by its typical error against the
+market, exp(mean |log(model / market)|), and its bias (the mean log of
+model over market: below zero, the model values it under the market):
+
+| Model | Typically off by | Bias |
+|---|---|---|
+| **Industry P/B** (insurers' median price-to-book) | **×1.11** | +0.02 |
+| Ohlson (residual income, its own persistence) | ×1.36 | −0.22 |
+| Book value | ×1.43 | −0.36 |
+| Industry P/E | ×1.43 | −0.14 |
+| Fitted, with R&D | ×1.67 | −0.51 |
+| Fitted | ×1.73 | −0.55 |
+| Fitted, three years' earnings | ×1.75 | −0.56 |
+| Fitted, earnings and cash flow | ×1.83 | −0.61 |
+| Fitted, operating cash flow | ×2.50 | −0.92 |
+| Market P/B | ×2.71 | +1.00 |
+
+(`cargo run --release -p store --example model_ranks -- BRK-B` in
+atecce/optimates.)
+
+**The market prices Berkshire as an insurer, on its book.** Its industry's
+price-to-book (the median of insurers, SIC 63, as the model groups them:
+1.62 since 2020) misses its market value by
+11% in a typical month, with no bias: closer than any model gets for most
+companies. The reasons are this README's:
+
+- **Its earnings are the wrong measure.** Since 2018 GAAP net income
+  carries the stock portfolio's swings ("Why per share, and why book
+  value"), so every model built on earnings (the fitted ones, industry
+  P/E) moves with the market's noise; and its operating cash flow leaves
+  out the investment income that is much of what it earns, so the fitted
+  model on cash flow is the worst of them (×2.50).
+- **Its book is close to market value.** Most of its assets are stocks and
+  Treasury bills carried at market, so book value is already near what
+  they're worth; the premium over book (the price-to-book of 1.2–1.5 since
+  1999, "Market value against book") is what the operating businesses,
+  carried at cost, add, and insurers' median captures about that.
+- **The fitted models undervalue it by about 40%** (bias −0.5 to −0.6):
+  fitted across all industries, they read Berkshire's low and erratic
+  earnings yield as a weak business, which its book says it isn't.
+
+So book-based models suit Berkshire, earnings-based ones don't; across
+companies it's the other way around more often (MODELS.md, "Per company":
+industry P/E is best for 64 companies, industry P/B for 48). The app's
+model menu shows, for each company, each model's error on it, best first:
+for Berkshire, industry P/B.
+
 ## With the Treasury rate as r
 
 A fixed r = 9% charges 1981 and 2021 the same price for capital. Instead,
