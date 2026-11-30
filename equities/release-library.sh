@@ -1,8 +1,8 @@
 #!/bin/zsh
-# Publish the equities library (the accounting, without the server) for
+# Publish the equities library (the accounting, pure) for
 # Swift apps: build its xcframework (iOS, the iOS Simulator, macOS;
-# release), zip it, and attach it to a GitHub release of equities, tagged
-# library-YYYYMMDD-<commit>. Apps depend on it as a Swift package binary
+# release), zip it, and attach it to a GitHub release of atecce/lib, tagged
+# equities-YYYYMMDD-<commit>. Apps depend on it as a Swift package binary
 # target by URL and checksum, so their builds (Xcode Cloud's included) never
 # compile Rust.
 #
@@ -22,6 +22,9 @@
 # did the same for lib's root crate.
 set -euo pipefail
 LIB=${0:A:h}
+# The repository (atecce/lib), whose workspace this crate is in: its
+# worktrees and its target directory.
+ROOT=$(git -C $LIB rev-parse --show-toplevel)
 cd $LIB
 
 into="" dry=0
@@ -39,23 +42,24 @@ git fetch -q origin
 (( dry )) || git branch -r --contains $sha | grep -q origin/ || { echo "commit $sha is not on origin: push it first" >&2; exit 1 }
 
 # A clean checkout of HEAD, sharing this checkout's build cache.
-work=$LIB/target/library-worktree
+work=$ROOT/target/library-worktree
 git worktree remove --force $work 2>/dev/null || rm -rf $work
 git worktree add -q --detach $work $sha
-trap 'git -C $LIB worktree remove --force $work 2>/dev/null || true' EXIT
-(cd $work && CARGO_TARGET_DIR=$LIB/target cargo swift package -p macos@14 ios@17 -n Equities -y -r --no-default-features --swift-tools-version 5.9)
+trap 'git -C $ROOT worktree remove --force $work 2>/dev/null || true' EXIT
+(cd $work/equities && CARGO_TARGET_DIR=$ROOT/target cargo swift package -p macos@14 ios@17 -n Equities -y -r --swift-tools-version 5.9)
+crate=$work/equities
 
-framework=$(cd $work/Equities && ls -d *.xcframework | head -1)
+framework=$(cd $crate/Equities && ls -d *.xcframework | head -1)
 module=${framework%.xcframework}
 tag=equities-$(date +%Y%m%d)-$(git rev-parse --short=7 HEAD)
-out=$LIB/target/library-release
+out=$ROOT/target/library-release
 rm -rf $out && mkdir -p $out
 # cargo swift puts every crate's C module (bibleFFI, equitiesFFI, ...) in one
 # module.modulemap under Headers/<module>/. Xcode 26 and later find a module
 # by a folder of its name, so only the first resolved ("Unable to resolve
 # module dependency" in Xcode Cloud). Give each module its own folder:
 # Headers/<module>/{<module>.h, module.modulemap}.
-cp -R $work/Equities/$framework $out/
+cp -R $crate/Equities/$framework $out/
 for headers in $out/$framework/*/Headers; do
   shared=$headers/.shared
   mv $headers/$module $shared
@@ -75,12 +79,12 @@ for headers in $out/$framework/*/Headers; do
 done
 (cd $out && zip -qry $framework.zip $framework)
 checksum=$(swift package compute-checksum $out/$framework.zip)
-mkdir -p $out/Sources && cp $work/Equities/Sources/Equities/*.swift $out/Sources/
-cp $work/Equities/Package.swift $out/Package.swift.generated
+mkdir -p $out/Sources && cp $crate/Equities/Sources/Equities/*.swift $out/Sources/
+cp $crate/Equities/Package.swift $out/Package.swift.generated
 (( dry )) && { echo "packaged $out/$framework.zip (checksum $checksum); not released"; exit 0 }
-url=https://github.com/atecce/equities/releases/download/$tag/$framework.zip
+url=https://github.com/atecce/lib/releases/download/$tag/$framework.zip
 
-gh release create $tag $out/$framework.zip --repo atecce/equities --target $sha \
+gh release create $tag $out/$framework.zip --repo atecce/lib --target $sha \
   --title "Equities $tag" \
   --notes "$framework (iOS, iOS Simulator, macOS) built from $sha by release-library.sh.
 
@@ -97,11 +101,11 @@ echo "checksum $checksum"
 pkg=$out/package/Equities
 mkdir -p $pkg/Sources/Equities
 cp $out/Sources/*.swift $pkg/Sources/Equities/
-sed -e "s|.binaryTarget(name: \"$module\", path: \"./$framework\")|.binaryTarget(\n            name: \"$module\",\n            // release-library.sh in atecce/equities, $tag ($sha)\n            url: \"$url\",\n            checksum: \"$checksum\"\n        )|" \
+sed -e "s|.binaryTarget(name: \"$module\", path: \"./$framework\")|.binaryTarget(\n            name: \"$module\",\n            // release-library.sh in atecce/lib, $tag ($sha)\n            url: \"$url\",\n            checksum: \"$checksum\"\n        )|" \
   $out/Package.swift.generated > $pkg/Package.swift
 grep -q "$checksum" $pkg/Package.swift || { echo "could not point the package at the release" >&2; exit 1 }
 (cd $out/package && zip -qry ../Equities.zip Equities)
-gh release upload $tag $out/Equities.zip --repo atecce/equities
+gh release upload $tag $out/Equities.zip --repo atecce/lib
 
 if [[ -n $into ]]; then
   dest=${into:A}/Equities

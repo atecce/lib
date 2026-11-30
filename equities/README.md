@@ -1,31 +1,36 @@
 # equities
 
-Companies' financial statements, read from what they file (SEC EDGAR, Japan's
-EDINET, Taiwan's MOPS), valued against their prices and the rates (FRED), and
-served to an app; and a portfolio measured against r.
+Companies' financial statements as accounting: the vocabulary of items and
+the values reported against them, the statements each company presents, the
+derivations (quarters from year-to-date totals, expenses as magnitudes,
+captive finance arms separated from their makers), and the models that value
+a company and test strategies against history. Pure: no network, no files,
+no database. What reads the filings and prices into it, and serves it to
+the app, is atecce/optimates.
 
-    src/lib.rs        the library: the accounting. Items, Reported, Filed, the
-                      Statements interface, derived quarters, valuation,
-                      returns, series: pure, no IO
-    src/main.rs       running it serves it: the API the app reads
-                      (api.atec.pub), over Connect, from Postgres (API.md);
-                      the `server` feature, on by default
-    proto/            the API's contract
-    tsla/ gs/ tm/ ... the company modules: each company's own elements,
-                      names, corrections, and statements as transcribed
-    edgar/ edinet/ mops/  the sources: fetch, cache, and read their own
-                      formats into equities' items
-    fred/ tiingo/     rates and prices
-    plaid/            the portfolio, read-only
-    store/            Postgres and the batch jobs (store-equities, ...)
-    backtest/         backtests
-    nightly/          the launchd jobs; grafana/ the dashboards
+    src/lib.rs          items, Reported, Filed, derived quarters, the
+                        Statements interface; series, returns (XIRR),
+                        measures, valuation, the Treasury yield as r
+    src/captive.rs      car makers' lenders separated from the makers
+                        (auto/FINANCE.md)
+    aapl/ brk/ tsla/ ...the company modules: each company's own elements,
+                        names, corrections, and statements as transcribed,
+                        with the notes on its history (README.md)
+    valuation/          valuation models fitted and scored out of sample
+                        (MODELS.md)
+    backtest/           tests of strategies on history: the random walk,
+                        filter rules, the Fama-French test of a signal
+                        (FORECASTING.md)
+    release-library.sh  the xcframework the apps link, through uniffi
 
-    cargo run                                  # the API
-    cargo add equities --no-default-features   # the library alone
+    cargo test -p equities -p valuation -p backtest
 
-The notes: CAPITAL.md (r, the equity premium, rates of return), VALUATION.md,
-FORECASTING.md, TAIWAN.md, DATA.md.
+The notes: CAPITAL.md (r, the equity premium, rates of return), MODELS.md
+and VALUATION.md (valuation), OHLSON.md, FORECASTING.md, MONEY.md,
+TAIWAN.md, semis/, auto/FINANCE.md.
 
-From atecce/lib, where it began on 2026-05-25: this history is that
-repository's, filtered to these folders, then flattened.
+It began here on 2026-05-25, lived in atecce/equities from 2026-11-28 to
+2026-11-29, and came back: the commits from that time are replayed here
+(their Replayed-from trailers name the originals), filtered to these
+folders. The rest of that repository, with its history, is atecce/optimates'
+(the server at its root, the sources and store under data/).

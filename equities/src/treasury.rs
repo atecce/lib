@@ -38,8 +38,9 @@ mod tests {
 
     #[test]
     fn reads_the_cached_series() {
-        // The tracked fixture, compiled in: the test reads no files.
-        let csv = include_str!("../fred/cache/GS10.csv");
+        // The fixture (FRED's GS10 as fetched, 2026-11), compiled in: the test
+        // reads no files.
+        let csv = include_str!("../testdata/GS10.csv");
         let t = TenYear::new(crate::series::Series::new(csv.lines().skip(1).filter_map(|l| {
             let (d, v) = l.split_once(',')?;
             Some((d.parse().ok()?, v.parse().ok()?))
