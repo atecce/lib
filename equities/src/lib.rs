@@ -40,6 +40,7 @@ macro_rules! impl_reported {
 
 pub mod companies;
 pub mod captive;
+pub mod characteristics;
 pub mod company;
 pub mod issuer;
 pub use issuer::Issuer;
