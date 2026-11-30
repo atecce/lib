@@ -243,6 +243,72 @@ typedef void (*UniffiForeignFutureCompleteVoid)(uint64_t, UniffiForeignFutureRes
     );
 
 #endif
+#ifndef UNIFFI_FFIDEF_CALLBACK_INTERFACE_SYNC_PROGRESS_METHOD0
+#define UNIFFI_FFIDEF_CALLBACK_INTERFACE_SYNC_PROGRESS_METHOD0
+typedef void (*UniffiCallbackInterfaceSyncProgressMethod0)(uint64_t, RustBuffer, void* _Nonnull, 
+        RustCallStatus *_Nonnull uniffiCallStatus
+    );
+
+#endif
+#ifndef UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_SYNC_PROGRESS
+#define UNIFFI_FFIDEF_V_TABLE_CALLBACK_INTERFACE_SYNC_PROGRESS
+typedef struct UniffiVTableCallbackInterfaceSyncProgress {
+    UniffiCallbackInterfaceFree _Nonnull uniffiFree;
+    UniffiCallbackInterfaceClone _Nonnull uniffiClone;
+    UniffiCallbackInterfaceSyncProgressMethod0 _Nonnull line;
+} UniffiVTableCallbackInterfaceSyncProgress;
+
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_CLONE_LOCALSTORE
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_CLONE_LOCALSTORE
+uint64_t uniffi_equities_apple_fn_clone_localstore(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_FREE_LOCALSTORE
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_FREE_LOCALSTORE
+void uniffi_equities_apple_fn_free_localstore(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_CONSTRUCTOR_LOCALSTORE_OPEN
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_CONSTRUCTOR_LOCALSTORE_OPEN
+uint64_t uniffi_equities_apple_fn_constructor_localstore_open(RustBuffer path, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_LOCALSTORE_HAS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_LOCALSTORE_HAS
+int8_t uniffi_equities_apple_fn_method_localstore_has(uint64_t ptr, RustBuffer ticker, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_LOCALSTORE_SERIES
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_LOCALSTORE_SERIES
+RustBuffer uniffi_equities_apple_fn_method_localstore_series(uint64_t ptr, RustBuffer ticker, RustBuffer items, RustBuffer periods, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_LOCALSTORE_SYNC_EDGAR
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_LOCALSTORE_SYNC_EDGAR
+RustBuffer uniffi_equities_apple_fn_method_localstore_sync_edgar(uint64_t ptr, uint64_t http, RustBuffer contact, RustBuffer ticker, uint64_t progress, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_CLONE_SYNCPROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_CLONE_SYNCPROGRESS
+uint64_t uniffi_equities_apple_fn_clone_syncprogress(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_FREE_SYNCPROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_FREE_SYNCPROGRESS
+void uniffi_equities_apple_fn_free_syncprogress(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_INIT_CALLBACK_VTABLE_SYNCPROGRESS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_INIT_CALLBACK_VTABLE_SYNCPROGRESS
+void uniffi_equities_apple_fn_init_callback_vtable_syncprogress(const UniffiVTableCallbackInterfaceSyncProgress* _Nonnull vtable
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_SYNCPROGRESS_LINE
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_FN_METHOD_SYNCPROGRESS_LINE
+void uniffi_equities_apple_fn_method_syncprogress_line(uint64_t ptr, RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_FFI_EQUITIES_APPLE_RUSTBUFFER_ALLOC
 #define UNIFFI_FFIDEF_FFI_EQUITIES_APPLE_RUSTBUFFER_ALLOC
 RustBuffer ffi_equities_apple_rustbuffer_alloc(uint64_t size, RustCallStatus *_Nonnull out_status
@@ -501,6 +567,36 @@ void ffi_equities_apple_rust_future_free_void(uint64_t handle
 #ifndef UNIFFI_FFIDEF_FFI_EQUITIES_APPLE_RUST_FUTURE_COMPLETE_VOID
 #define UNIFFI_FFIDEF_FFI_EQUITIES_APPLE_RUST_FUTURE_COMPLETE_VOID
 void ffi_equities_apple_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_LOCALSTORE_HAS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_LOCALSTORE_HAS
+uint16_t uniffi_equities_apple_checksum_method_localstore_has(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_LOCALSTORE_SERIES
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_LOCALSTORE_SERIES
+uint16_t uniffi_equities_apple_checksum_method_localstore_series(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_LOCALSTORE_SYNC_EDGAR
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_LOCALSTORE_SYNC_EDGAR
+uint16_t uniffi_equities_apple_checksum_method_localstore_sync_edgar(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_SYNCPROGRESS_LINE
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_METHOD_SYNCPROGRESS_LINE
+uint16_t uniffi_equities_apple_checksum_method_syncprogress_line(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_CONSTRUCTOR_LOCALSTORE_OPEN
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_APPLE_CHECKSUM_CONSTRUCTOR_LOCALSTORE_OPEN
+uint16_t uniffi_equities_apple_checksum_constructor_localstore_open(void
+    
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_EQUITIES_APPLE_UNIFFI_CONTRACT_VERSION

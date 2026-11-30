@@ -10,10 +10,9 @@ edition = "2024"
 equities = { path = ".." }
 chrono = "0.4.44"
 
-# Apple's systems ship SQLite: link theirs. Elsewhere, compile it in.
-[target.'cfg(target_vendor = "apple")'.dependencies]
-rusqlite = { version = "0.37", features = ["chrono"] }
-[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+# SQLite compiled in, everywhere: the apps' xcframework is then
+# self-contained (linking Apple's own would need every app to ask its linker
+# for libsqlite3), at about a megabyte.
 rusqlite = { version = "0.37", features = ["chrono", "bundled"] }
 
 [dev-dependencies]

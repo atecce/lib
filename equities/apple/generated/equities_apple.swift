@@ -414,7 +414,53 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 
 
 // Public interface members begin here.
+// Magic number for the Rust proxy to call using the same mechanism as every other method,
+// to free the callback once it's dropped by Rust.
+private let IDX_CALLBACK_FREE: Int32 = 0
+// Callback return codes
+private let UNIFFI_CALLBACK_SUCCESS: Int32 = 0
+private let UNIFFI_CALLBACK_ERROR: Int32 = 1
+private let UNIFFI_CALLBACK_UNEXPECTED_ERROR: Int32 = 2
 
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
+    typealias FfiType = UInt32
+    typealias SwiftType = UInt32
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterBool : FfiConverter {
+    typealias FfiType = Int8
+    typealias SwiftType = Bool
+
+    public static func lift(_ value: Int8) throws -> Bool {
+        return value != 0
+    }
+
+    public static func lower(_ value: Bool) -> Int8 {
+        return value ? 1 : 0
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Bool {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Bool, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -457,6 +503,604 @@ fileprivate struct FfiConverterString: FfiConverter {
     }
 }
 
+
+
+
+/**
+ * The device's store of companies: a SQLite file in the app's container.
+ */
+public protocol LocalStoreProtocol: AnyObject, Sendable {
+    
+    /**
+     * Whether `ticker`'s company is kept here.
+     */
+    func has(ticker: String) throws  -> Bool
+    
+    /**
+     * `ticker`'s series kept here: each item of `items` ("Revenue") in each
+     * of `periods` ("3m", "12m", "pit") that has data, as the API serves
+     * them (equities::local).
+     */
+    func series(ticker: String, items: [String], periods: [String]) throws  -> [LocalSeries]
+    
+    /**
+     * Bring `ticker`'s company up to date from EDGAR through `http`, with
+     * `contact` as the User-Agent the SEC asks for. Blocks while it
+     * fetches (a first sync, a minute or two): call it off the main thread.
+     */
+    func syncEdgar(http: Http, contact: String, ticker: String, progress: SyncProgress) throws  -> SyncSummary
+    
+}
+/**
+ * The device's store of companies: a SQLite file in the app's container.
+ */
+open class LocalStore: LocalStoreProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_equities_apple_fn_clone_localstore(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_equities_apple_fn_free_localstore(handle, $0) }
+    }
+
+    
+    /**
+     * Open (or create) the store at `path`.
+     */
+public static func `open`(path: String)throws  -> LocalStore  {
+    return try  FfiConverterTypeLocalStore_lift(try rustCallWithError(FfiConverterTypeLocalError_lift) {
+    uniffi_equities_apple_fn_constructor_localstore_open(
+        FfiConverterString.lower(path),$0
+    )
+})
+}
+    
+
+    
+    /**
+     * Whether `ticker`'s company is kept here.
+     */
+open func has(ticker: String)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeLocalError_lift) {
+    uniffi_equities_apple_fn_method_localstore_has(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(ticker),$0
+    )
+})
+}
+    
+    /**
+     * `ticker`'s series kept here: each item of `items` ("Revenue") in each
+     * of `periods` ("3m", "12m", "pit") that has data, as the API serves
+     * them (equities::local).
+     */
+open func series(ticker: String, items: [String], periods: [String])throws  -> [LocalSeries]  {
+    return try  FfiConverterSequenceTypeLocalSeries.lift(try rustCallWithError(FfiConverterTypeLocalError_lift) {
+    uniffi_equities_apple_fn_method_localstore_series(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(ticker),
+        FfiConverterSequenceString.lower(items),
+        FfiConverterSequenceString.lower(periods),$0
+    )
+})
+}
+    
+    /**
+     * Bring `ticker`'s company up to date from EDGAR through `http`, with
+     * `contact` as the User-Agent the SEC asks for. Blocks while it
+     * fetches (a first sync, a minute or two): call it off the main thread.
+     */
+open func syncEdgar(http: Http, contact: String, ticker: String, progress: SyncProgress)throws  -> SyncSummary  {
+    return try  FfiConverterTypeSyncSummary_lift(try rustCallWithError(FfiConverterTypeLocalError_lift) {
+    uniffi_equities_apple_fn_method_localstore_sync_edgar(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHttp_lower(http),
+        FfiConverterString.lower(contact),
+        FfiConverterString.lower(ticker),
+        FfiConverterTypeSyncProgress_lower(progress),$0
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalStore: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = LocalStore
+
+    public static func lift(_ handle: UInt64) throws -> LocalStore {
+        return LocalStore(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: LocalStore) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalStore {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: LocalStore, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalStore_lift(_ handle: UInt64) throws -> LocalStore {
+    return try FfiConverterTypeLocalStore.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalStore_lower(_ value: LocalStore) -> UInt64 {
+    return FfiConverterTypeLocalStore.lower(value)
+}
+
+
+
+
+
+
+/**
+ * Hears a sync's progress, a line per filing read.
+ */
+public protocol SyncProgress: AnyObject, Sendable {
+    
+    func line(text: String) 
+    
+}
+/**
+ * Hears a sync's progress, a line per filing read.
+ */
+open class SyncProgressImpl: SyncProgress, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_equities_apple_fn_clone_syncprogress(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_equities_apple_fn_free_syncprogress(handle, $0) }
+    }
+
+    
+
+    
+open func line(text: String)  {try! rustCall() {
+    uniffi_equities_apple_fn_method_syncprogress_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),$0
+    )
+}
+}
+    
+
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceSyncProgress {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // This creates 1-element array, since this seems to be the only way to construct a const
+    // pointer that we can pass to the Rust code.
+    static let vtable: [UniffiVTableCallbackInterfaceSyncProgress] = [UniffiVTableCallbackInterfaceSyncProgress(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterTypeSyncProgress.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface SyncProgress: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterTypeSyncProgress.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface SyncProgress: handle missing in uniffiClone")
+            }
+        },
+        line: { (
+            uniffiHandle: UInt64,
+            text: RustBuffer,
+            uniffiOutReturn: UnsafeMutableRawPointer,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> () in
+                guard let uniffiObj = try? FfiConverterTypeSyncProgress.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.line(
+                     text: try FfiConverterString.lift(text)
+                )
+            }
+
+            
+            let writeReturn = { () }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )]
+}
+
+private func uniffiCallbackInitSyncProgress() {
+    uniffi_equities_apple_fn_init_callback_vtable_syncprogress(UniffiCallbackInterfaceSyncProgress.vtable)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSyncProgress: FfiConverter {
+    fileprivate static let handleMap = UniffiHandleMap<SyncProgress>()
+
+    typealias FfiType = UInt64
+    typealias SwiftType = SyncProgress
+
+    public static func lift(_ handle: UInt64) throws -> SyncProgress {
+        if ((handle & 1) == 0) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return SyncProgressImpl(unsafeFromHandle: handle)
+        } else {
+            // Swift-generated handle, get the object from the handle map
+            return try handleMap.remove(handle: handle)
+        }
+    }
+
+    public static func lower(_ value: SyncProgress) -> UInt64 {
+         if let rustImpl = value as? SyncProgressImpl {
+             // Rust-implemented object.  Clone the handle and return it
+            return rustImpl.uniffiCloneHandle()
+         } else {
+            // Swift object, generate a new vtable handle and return that.
+            return handleMap.insert(obj: value)
+         }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SyncProgress {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: SyncProgress, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSyncProgress_lift(_ handle: UInt64) throws -> SyncProgress {
+    return try FfiConverterTypeSyncProgress.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSyncProgress_lower(_ value: SyncProgress) -> UInt64 {
+    return FfiConverterTypeSyncProgress.lower(value)
+}
+
+
+
+
+/**
+ * What a sync did.
+ */
+public struct SyncSummary: Equatable, Hashable {
+    public var name: String
+    public var filings: UInt32
+    public var withoutStatements: UInt32
+    public var facts: UInt32
+    public var failures: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(name: String, filings: UInt32, withoutStatements: UInt32, facts: UInt32, failures: [String]) {
+        self.name = name
+        self.filings = filings
+        self.withoutStatements = withoutStatements
+        self.facts = facts
+        self.failures = failures
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SyncSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSyncSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SyncSummary {
+        return
+            try SyncSummary(
+                name: FfiConverterString.read(from: &buf), 
+                filings: FfiConverterUInt32.read(from: &buf), 
+                withoutStatements: FfiConverterUInt32.read(from: &buf), 
+                facts: FfiConverterUInt32.read(from: &buf), 
+                failures: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SyncSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterUInt32.write(value.filings, into: &buf)
+        FfiConverterUInt32.write(value.withoutStatements, into: &buf)
+        FfiConverterUInt32.write(value.facts, into: &buf)
+        FfiConverterSequenceString.write(value.failures, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSyncSummary_lift(_ buf: RustBuffer) throws -> SyncSummary {
+    return try FfiConverterTypeSyncSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSyncSummary_lower(_ value: SyncSummary) -> RustBuffer {
+    return FfiConverterTypeSyncSummary.lower(value)
+}
+
+
+/**
+ * Why the local store couldn't do what was asked.
+ */
+public enum LocalError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+    
+    
+    case Store(message: String
+    )
+    case Sync(message: String
+    )
+    /**
+     * The company isn't in the local store: sync it first.
+     */
+    case NotKept(ticker: String
+    )
+
+    
+
+    
+
+    
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+    
+}
+
+#if compiler(>=6)
+extension LocalError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalError: FfiConverterRustBuffer {
+    typealias SwiftType = LocalError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .Store(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 2: return .Sync(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 3: return .NotKept(
+            ticker: try FfiConverterString.read(from: &buf)
+            )
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LocalError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case let .Store(message):
+            writeInt(&buf, Int32(1))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .Sync(message):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .NotKept(ticker):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(ticker, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalError_lift(_ buf: RustBuffer) throws -> LocalError {
+    return try FfiConverterTypeLocalError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalError_lower(_ value: LocalError) -> RustBuffer {
+    return FfiConverterTypeLocalError.lower(value)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String]
+
+    public static func write(_ value: [String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterString.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [String]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterString.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeLocalSeries: FfiConverterRustBuffer {
+    typealias SwiftType = [LocalSeries]
+
+    public static func write(_ value: [LocalSeries], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLocalSeries.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LocalSeries] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LocalSeries]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLocalSeries.read(from: &buf))
+        }
+        return seq
+    }
+}
+
 private enum InitializationResult {
     case ok
     case contractVersionMismatch
@@ -472,7 +1116,24 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_equities_apple_checksum_method_localstore_has() != 63720) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_equities_apple_checksum_method_localstore_series() != 56314) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_equities_apple_checksum_method_localstore_sync_edgar() != 53865) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_equities_apple_checksum_method_syncprogress_line() != 30203) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_equities_apple_checksum_constructor_localstore_open() != 33367) {
+        return InitializationResult.apiChecksumMismatch
+    }
 
+    uniffiCallbackInitSyncProgress()
+    uniffiEnsureEquitiesInitialized()
     return InitializationResult.ok
 }()
 
