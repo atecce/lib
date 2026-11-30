@@ -1,5 +1,6 @@
 # equities, pure: the accounting, the valuation models, the backtests'
-# library. Their readers and server are atecce/optimates'.
+# library. Their readers and server are atecce/optimates'. Shell steps
+# only, no JavaScript actions.
 name: equities
 
 on:
@@ -13,7 +14,10 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - name: Check out
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
       - run: cargo test -p equities -p valuation -p backtest
