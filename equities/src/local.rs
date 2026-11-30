@@ -1,6 +1,6 @@
 //! A company read from a local store (a device's SQLite): its reports as
 //! stored, turned back into reported values, corrected and derived exactly
-//! as the server does before it stores them (store-equities), the latest
+//! as the server does before it stores them (load-equities), the latest
 //! report of each value chosen, and grouped into series, an item for a
 //! period in a currency, as the API's Dashboard serves them. Records, for
 //! uniffi: the app draws them directly, no format between.

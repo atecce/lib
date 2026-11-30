@@ -4,8 +4,8 @@ Notes from 2026-11-29: GM with GM Financial taken out (`equities::captive`;
 the industry comparison is in `industries/auto/FINANCE.md`). Reproduce with
 
 ```sh
-store-equities GM CIK804269                              # GM, and General Motors Financial (no listing)
-cargo run --release -p store --example captives
+load-equities GM CIK804269                              # GM, and General Motors Financial (no listing)
+cargo run --release -p load --example captives
 ```
 
 General Motors Financial Company (CIK 804269) files its own 10-K. GM's old

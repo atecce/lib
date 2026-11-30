@@ -5,7 +5,7 @@ Notes from 2026-11-29: the chip industry by business model, as
 the question is the factory: who owns one, and what it costs them.
 
 ```sh
-store-equities ASML ARM GFS        # added for this; the rest were in the S&P 500 run
+load-equities ASML ARM GFS        # added for this; the rest were in the S&P 500 run
 ```
 
 ## How the industry divides

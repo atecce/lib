@@ -5,10 +5,10 @@ for Apple, over the sixty years since Buffett took control in 1965.
 Reproduce with
 
 ```sh
-cargo run --release -p store --example brk_history            # r = 9%
-cargo run --release -p store --example brk_history -- 0.07
-cargo run --release -p store --example persistence -- BRK     # GAAP, against insurers
-cargo run --release -p store --example brk_apple             # its payouts, its Apple stake, the correlation
+cargo run --release -p load --example brk_history            # r = 9%
+cargo run --release -p load --example brk_history -- 0.07
+cargo run --release -p load --example persistence -- BRK     # GAAP, against insurers
+cargo run --release -p load --example brk_apple             # its payouts, its Apple stake, the correlation
 cargo test -p equities --lib brk
 ```
 
@@ -212,7 +212,7 @@ factors and momentum.
   third of its market value by 2025) making it the stock that rose in the
   April 2025 sell-off.
 
-Reproduce with `cargo run --release -p store --example brk_apple`.
+Reproduce with `cargo run --release -p load --example brk_apple`.
 
 
 ## Excess return by era
@@ -394,7 +394,7 @@ model over market: below zero, the model values it under the market):
 | Fitted, operating cash flow | ×2.50 | −0.92 |
 | Market P/B | ×2.71 | +1.00 |
 
-(`cargo run --release -p store --example model_ranks -- BRK-B` in
+(`cargo run --release -p load --example model_ranks -- BRK-B` in
 atecce/optimates.)
 
 **The market prices Berkshire as an insurer, on its book.** Its industry's
@@ -433,7 +433,7 @@ since 1953 from the FRED cache (series GS10, the Federal Reserve's H.15;
 `--premium P` sets each year's r to the previous December's yield plus P:
 the rate known when the year began, plus an equity risk premium.
 
-    cargo run --release -p store --example brk_history -- --premium 0.04
+    cargo run --release -p load --example brk_history -- --premium 0.04
 
 With a premium of 4%, r runs from 8.2% in 1965 to 17.7% in 1982 and down to
 4.9% in 2021:

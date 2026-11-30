@@ -156,7 +156,7 @@ What the data allows (no analysts' forecasts, so no forecast-based model):
 ## Measured (2026-11-29)
 
 The `valuation` crate holds these models and the evaluation, pure; the
-`store-valuation` job runs them at every month-end since May 2011 (187
+`load-valuation` job runs them at every month-end since May 2011 (187
 month-ends, 75,897 company-months), each company valued out of sample by
 models fitted on the other four fifths of that month's companies, and
 writes the values (`model_value`, served to each company's page in the
@@ -217,7 +217,7 @@ fitted model's ×1.41 from 75,461, because a price-to-earnings needs
 positive earnings and so skips the losses and write-downs that are hardest
 to value. Judged fairly, each model is scored on the same months, those
 where every model values the company, and per company
-(`cargo run --release -p store --example model_ranks` in atecce/optimates).
+(`cargo run --release -p load --example model_ranks` in atecce/optimates).
 Over the 366 companies with two years of such months:
 
 | Model | Best for | Median error | Mean rank (of 10) |

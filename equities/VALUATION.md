@@ -644,7 +644,7 @@ over years.) Which companies form an industry is a classification:
   division, major group 35, industry group 357, industry 3571). Frozen
   since 1987 for most uses, but the SEC still assigns one to every filer, so
   EDGAR's submissions carry it: in Postgres as `issuer.sic` (migration 009,
-  filled by `universe | store-sic`). Free, and on every company here.
+  filled by `universe | load-sic`). Free, and on every company here.
 - **NAICS**, the North American Industry Classification System (1997),
   which replaced SIC for US, Canadian and Mexican statistics; six digits,
   better for services and technology. Not in EDGAR's filer data.

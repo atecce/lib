@@ -5,8 +5,8 @@ anomalies, persistent residual income) run on Apple, and what they say about
 its rise and Steve Jobs's stewardship. Reproduce with
 
 ```sh
-cargo run --release -p store --example persistence -- AAPL            # r = 9%
-cargo run --release -p store --example persistence -- AAPL --r 0.07
+cargo run --release -p load --example persistence -- AAPL            # r = 9%
+cargo run --release -p load --example persistence -- AAPL --r 0.07
 ```
 
 ## What the data covers
@@ -33,7 +33,7 @@ residual income is positive and the price above book.
 Fiscal 1991–2010 come from the 10-Ks themselves, filed before XBRL: their
 five-year tables, balance sheets and statements of shareholders' equity, as
 first reported (`BEFORE_XBRL` in `mod.rs`, each year with its filing;
-`cargo run --release -p store --example before_xbrl -- AAPL`). EDGAR begins
+`cargo run --release -p load --example before_xbrl -- AAPL`). EDGAR begins
 with the fiscal 1994 10-K, whose statement of equity reaches back to
 September 1991; the 1980s were filed on paper. 2011 on is from XBRL
 (`backtest`'s `persistence` example). Fiscal years end in late September,
@@ -225,7 +225,7 @@ From the IPO on December 12, 1980, adjusted closes (splits, and dividends
 reinvested) from Tiingo, against SPY (the S&P 500 fund, from 1993):
 
 ```sh
-cargo run --release -p store --example eras -- AAPL SPY 1980-12-12="IPO" 1985-09-17="Sculley" ...
+cargo run --release -p load --example eras -- AAPL SPY 1980-12-12="IPO" 1985-09-17="Sculley" ...
 ```
 
 | From | To | Era | Multiple | A year | Worst drawdown | SPY a year |

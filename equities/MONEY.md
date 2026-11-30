@@ -11,7 +11,7 @@ The data:
   the Fed's balance sheet (`WALCL`), the rate on reserves (`IOER` to 2021,
   `IORB` since) and overnight reverse repurchases (`RRPONTSYD`).
 - **Jordà, Schularick and Taylor's macrohistory database**, 18 countries
-  since 1870 (`store-housing`): broad money (`JST_MONEY_<ISO>`), narrow
+  since 1870 (`load-housing`): broad money (`JST_MONEY_<ISO>`), narrow
   money (`JST_NARROWM_`, about the monetary base for the US), nominal GDP,
   prices, the short rate, and whether the exchange rate was fixed
   (`JST_PEG_`: the gold standard, Bretton Woods).

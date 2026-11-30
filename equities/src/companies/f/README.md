@@ -4,8 +4,8 @@ Notes from 2026-11-29: Ford with Ford Credit taken out (`equities::captive`;
 the industry comparison is in `industries/auto/FINANCE.md`). Reproduce with
 
 ```sh
-store-equities F CIK38009                                # Ford, and Ford Motor Credit (no listing)
-cargo run --release -p store --example captives
+load-equities F CIK38009                                # Ford, and Ford Motor Credit (no listing)
+cargo run --release -p load --example captives
 ```
 
 Ford Motor Credit Company LLC (CIK 38009) files its own 10-K. Ford's

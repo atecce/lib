@@ -2,7 +2,7 @@
 //! filings count for it, which currency it reports and trades in, whether
 //! it reports quarters, which period its flows are shown in, and which of
 //! a value's reports (the first, or the latest) a question wants. These
-//! were Postgres functions and views (atecce/optimates' data/store
+//! were Postgres functions and views (atecce/optimates' data/load
 //! migrations 001–011); as Rust, the server's Postgres and the devices'
 //! SQLite answer the same questions the same way, from plain rows.
 

@@ -1,7 +1,7 @@
 //! The valuation models (the `valuation` crate, MODELS.md) for the apps,
 //! through uniffi: which models there are, and each company of a panel
 //! valued by one of them, fitted on the others, exactly as the server's
-//! store-valuation values them (the same folds), so the phone can value a
+//! load-valuation values them (the same folds), so the phone can value a
 //! panel it was sent, or one with an assumption changed, itself.
 
 /// A model, for a menu.
