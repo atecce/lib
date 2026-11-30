@@ -78,7 +78,9 @@ pub enum Vintage {
 
 /// One report per value (item, period, period end, currency): the first or
 /// the latest, by `vintage`. In the order of `reports` as they first appear.
-pub fn choose(reports: Vec<Report>, vintage: Vintage) -> Vec<Report> {
+/// Any order in; it keeps every value seen, so for a whole table prefer
+/// [`choose_sorted`].
+pub fn choose(reports: impl IntoIterator<Item = Report>, vintage: Vintage) -> Vec<Report> {
     let mut chosen: Vec<Report> = Vec::new();
     let mut at: HashMap<(String, String, chrono::NaiveDate, String), usize> = HashMap::new();
     for r in reports {
@@ -93,6 +95,46 @@ pub fn choose(reports: Vec<Report>, vintage: Vintage) -> Vec<Report> {
         }
     }
     chosen
+}
+
+/// The same choice over reports that arrive sorted by value (item, period,
+/// period end and currency together; any order of those groups), as a
+/// database streams them `ORDER BY` those columns: each value is decided
+/// when its group ends, holding only that group, so a whole table streams
+/// through in constant memory.
+pub fn choose_sorted<I: IntoIterator<Item = Report>>(reports: I, vintage: Vintage) -> ChooseSorted<I::IntoIter> {
+    ChooseSorted { reports: reports.into_iter(), vintage, held: None }
+}
+
+/// [`choose_sorted`]'s iterator.
+pub struct ChooseSorted<I> {
+    reports: I,
+    vintage: Vintage,
+    held: Option<Report>,
+}
+
+fn same_value(a: &Report, b: &Report) -> bool {
+    a.item == b.item && a.period == b.period && a.period_end == b.period_end && a.currency == b.currency
+}
+
+impl<I: Iterator<Item = Report>> Iterator for ChooseSorted<I> {
+    type Item = Report;
+
+    fn next(&mut self) -> Option<Report> {
+        loop {
+            match self.reports.next() {
+                None => return self.held.take(),
+                Some(r) => match self.held.take() {
+                    None => self.held = Some(r),
+                    Some(h) if !same_value(&h, &r) => { self.held = Some(r); return Some(h) }
+                    Some(h) => {
+                        let newer = (r.filed_at, &r.accession) > (h.filed_at, &h.accession);
+                        self.held = Some(if newer == (self.vintage == Vintage::Latest) { r } else { h });
+                    }
+                },
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -140,5 +182,25 @@ mod tests {
         assert_eq!(choose(rs.clone(), Vintage::Latest)[0].value, 90.0);   // same day: the higher accession
         let other = Report { period: "3m".into(), ..report(25.0, (2025, 2, 1), "a") };
         assert_eq!(choose([rs, vec![other]].concat(), Vintage::Latest).len(), 2);
+    }
+
+    /// Sorted input, streamed: the same choice as the unsorted one.
+    #[test]
+    fn sorted_streams_choose_alike() {
+        let mut rs = Vec::new();
+        for (i, item) in ["Assets", "Revenue", "Revenue"].iter().enumerate() {
+            for (filed, acc) in [((2025, 2, 1), "a"), ((2026, 2, 1), "c"), ((2026, 2, 1), "b"), ((2024, 3, 1), "z")] {
+                let mut r = report(i as f64 * 10.0 + acc.len() as f64, filed, acc);
+                r.item = item.to_string();
+                if i == 2 { r.period = "3m".into() }
+                r.value = rs.len() as f64;
+                rs.push(r);
+            }
+        }
+        rs.sort_by(|a, b| (&a.item, &a.period).cmp(&(&b.item, &b.period)));
+        for v in [Vintage::First, Vintage::Latest] {
+            assert_eq!(choose_sorted(rs.clone(), v).collect::<Vec<_>>(), choose(rs.clone(), v));
+        }
+        assert_eq!(choose_sorted(Vec::new(), Vintage::First).count(), 0);
     }
 }
