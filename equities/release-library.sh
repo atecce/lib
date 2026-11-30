@@ -46,8 +46,8 @@ work=$ROOT/target/library-worktree
 git worktree remove --force $work 2>/dev/null || rm -rf $work
 git worktree add -q --detach $work $sha
 trap 'git -C $ROOT worktree remove --force $work 2>/dev/null || true' EXIT
-(cd $work/equities && CARGO_TARGET_DIR=$ROOT/target cargo swift package -p macos@14 ios@17 -n Equities -y -r --swift-tools-version 5.9)
-crate=$work/equities
+(cd $work/equities/apple && CARGO_TARGET_DIR=$ROOT/target cargo swift package -p macos@14 ios@17 -n Equities -y -r --swift-tools-version 5.9)
+crate=$work/equities/apple
 
 framework=$(cd $crate/Equities && ls -d *.xcframework | head -1)
 module=${framework%.xcframework}

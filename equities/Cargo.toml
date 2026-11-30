@@ -7,8 +7,8 @@ edition = "2024"
 # interface, derivations, valuation, returns, the company modules (tsla/,
 # gs/, ...), captive finance: pure, no IO. Its readers and its server live in
 # atecce/optimates (data/ and the root), which depend on this crate by git
-# revision; the apps run it through uniffi (release-library.sh: an
-# xcframework).
+# revision; the apps run it through uniffi (equities/apple, which
+# release-library.sh packages as an xcframework).
 
 [dependencies]
 chrono = { version = "0.4.44", features = ["serde"] }
@@ -17,5 +17,3 @@ serde = { version = "1.0.228", features = ["derive"] }
 uniffi = "0.31.1"
 valuation = { path = "valuation" }
 
-[lib]
-crate-type = ["lib", "staticlib"]
