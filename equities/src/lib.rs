@@ -78,6 +78,7 @@ pub mod item;
 pub mod valuation;
 pub mod models;
 pub mod listing;
+pub mod local;
 pub mod schema;
 pub mod store;
 pub mod sources;
