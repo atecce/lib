@@ -72,9 +72,83 @@ pub fn model_values(model: String, panel: Vec<ValuationInputs>) -> Vec<Option<f6
     valuation::cross_validate(&[m], &companies, valuation::FOLDS).pop().unwrap_or_default()
 }
 
+/// One model's market values of a company, by its name.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ModelSeries {
+    pub name: String,
+    pub points: Vec<crate::measures::Observation>,
+}
+
+/// How well a model values one company: its typical error against the
+/// market, exp(mean |log(model / market)|) (1.11: off by 11% in a typical
+/// month), its bias (mean log(model / market); below zero, under the
+/// market), over `months` month-ends.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct ModelFit {
+    pub name: String,
+    pub typical: f64,
+    pub bias: f64,
+    pub months: u32,
+}
+
+/// The models ranked for one company, best first (MODELS.md, "Per
+/// company"): each scored against `market` (its market value, any dates)
+/// on the dates every model values it, so each is judged on the same
+/// months. With fewer than a year of such dates (a model that can't value
+/// it often: a price-to-earnings through losses), each on its own dates.
+/// A model with no dates it can be scored on is left out.
+#[uniffi::export]
+pub fn rank_models(market: Vec<crate::measures::Observation>, models: Vec<ModelSeries>) -> Vec<ModelFit> {
+    use std::collections::{HashMap, HashSet};
+    let at: HashMap<i64, f64> = market.iter().filter(|o| o.value > 0.0).map(|o| (o.time as i64, o.value)).collect();
+    let scored: Vec<(String, HashMap<i64, f64>)> = models.into_iter().map(|m| {
+        let errors = m.points.iter()
+            .filter(|o| o.value > 0.0)
+            .filter_map(|o| Some((o.time as i64, (o.value / at.get(&(o.time as i64))?).ln())))
+            .collect();
+        (m.name, errors)
+    }).filter(|(_, e): &(String, HashMap<i64, f64>)| !e.is_empty()).collect();
+    let common: HashSet<i64> = scored.first().map(|(_, e)| {
+        e.keys().copied().filter(|t| scored.iter().all(|(_, other)| other.contains_key(t))).collect()
+    }).unwrap_or_default();
+    let mut fits: Vec<ModelFit> = scored.into_iter().map(|(name, errors)| {
+        let used: Vec<f64> = if common.len() >= 12 {
+            errors.iter().filter(|(t, _)| common.contains(t)).map(|(_, e)| *e).collect()
+        } else {
+            errors.values().copied().collect()
+        };
+        let n = used.len() as f64;
+        ModelFit {
+            name,
+            typical: (used.iter().map(|e| e.abs()).sum::<f64>() / n).exp(),
+            bias: used.iter().sum::<f64>() / n,
+            months: used.len() as u32,
+        }
+    }).collect();
+    fits.sort_by(|a, b| a.typical.total_cmp(&b.typical));
+    fits
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ranked on the dates both value: the close model first, and the
+    /// one-off date only one model has doesn't count.
+    #[test]
+    fn ranks_on_common_months() {
+        use crate::measures::Observation;
+        let day = |d: i64| (d * 86_400) as f64;
+        let market: Vec<Observation> = (0..24).map(|d| Observation { time: day(d), value: 100.0 }).collect();
+        let close = ModelSeries { name: "close".into(), points: (0..24).map(|d| Observation { time: day(d), value: 110.0 }).collect() };
+        let mut far_points: Vec<Observation> = (0..24).map(|d| Observation { time: day(d), value: 50.0 }).collect();
+        far_points.push(Observation { time: day(99), value: 1.0 });   // no market value that day
+        let far = ModelSeries { name: "far".into(), points: far_points };
+        let fits = rank_models(market, vec![far, close]);
+        assert_eq!(fits.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["close", "far"]);
+        assert!((fits[0].typical - 1.1).abs() < 1e-12 && fits[0].bias > 0.0 && fits[0].months == 24);
+        assert!((fits[1].typical - 2.0).abs() < 1e-12 && fits[1].bias < 0.0);
+    }
 
     fn company(ticker: &str, industry: &str, market_value: f64, book: f64, earnings: f64) -> ValuationInputs {
         ValuationInputs {

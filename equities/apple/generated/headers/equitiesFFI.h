@@ -329,6 +329,11 @@ RustBuffer uniffi_equities_fn_func_year_over_year(RustBuffer points, RustCallSta
 RustBuffer uniffi_equities_fn_func_model_values(RustBuffer model, RustBuffer panel, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_FN_FUNC_RANK_MODELS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_FN_FUNC_RANK_MODELS
+RustBuffer uniffi_equities_fn_func_rank_models(RustBuffer market, RustBuffer models, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_FN_FUNC_VALUATION_MODELS
 #define UNIFFI_FFIDEF_UNIFFI_EQUITIES_FN_FUNC_VALUATION_MODELS
 RustBuffer uniffi_equities_fn_func_valuation_models(RustCallStatus *_Nonnull out_status
@@ -677,6 +682,12 @@ uint16_t uniffi_equities_checksum_func_year_over_year(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_CHECKSUM_FUNC_MODEL_VALUES
 #define UNIFFI_FFIDEF_UNIFFI_EQUITIES_CHECKSUM_FUNC_MODEL_VALUES
 uint16_t uniffi_equities_checksum_func_model_values(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_EQUITIES_CHECKSUM_FUNC_RANK_MODELS
+#define UNIFFI_FFIDEF_UNIFFI_EQUITIES_CHECKSUM_FUNC_RANK_MODELS
+uint16_t uniffi_equities_checksum_func_rank_models(void
     
 );
 #endif
