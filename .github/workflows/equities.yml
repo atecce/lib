@@ -1,0 +1,19 @@
+# equities, pure: the accounting, the valuation models, the backtests'
+# library. Their readers and server are atecce/optimates'.
+name: equities
+
+on:
+  push:
+    branches: [claude, claude-equities]
+    paths: ["equities/**", "Cargo.toml", "Cargo.lock", ".github/workflows/equities.yml"]
+  pull_request:
+    paths: ["equities/**", "Cargo.toml", "Cargo.lock", ".github/workflows/equities.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p equities -p valuation -p backtest
