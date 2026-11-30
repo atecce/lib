@@ -76,6 +76,7 @@ pub mod returns;
 pub mod measures;
 pub mod item;
 pub mod valuation;
+pub mod models;
 pub mod treasury;
 
 use std::str::FromStr;

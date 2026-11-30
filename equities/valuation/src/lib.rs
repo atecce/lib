@@ -73,6 +73,10 @@ pub trait Fitted {
     fn value(&self, company: &Company) -> Option<f64>;
 }
 
+/// The folds the companies are split into for [`cross_validate`]: the server
+/// (store-valuation) and the apps use the same, so their values agree.
+pub const FOLDS: usize = 5;
+
 /// Each company valued by each model fitted on the other companies: the
 /// companies split into `folds` by ticker, each fold valued by models
 /// fitted on the rest. `[model][company]`.
