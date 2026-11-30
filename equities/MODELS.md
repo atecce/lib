@@ -163,7 +163,9 @@ app, whose menu lists the models) and the scores (`model_score`).
 |---|---|---|---|---|---|
 | **Fitted to prices** (Rhodes-Kropf, Robinson, Viswanathan) | 75,456 | **×1.41** | −0.04 | 34% | **0.56** |
 | Fitted, with R&D | 75,456 | ×1.41 | −0.03 | 35% | 0.56 |
+| **Fitted, earnings and operating cash flow** | 75,461 | **×1.38** | −0.03 | **37%** | **0.58** |
 | Fitted, three years' earnings | 71,218 | ×1.42 | −0.04 | 34% | 0.55 |
+| Fitted, operating cash flow in place of earnings | 73,138 | ×1.43 | −0.03 | 33% | 0.53 |
 | Industry median price-to-earnings | 56,595 | ×1.37 | 0.00 | 38% | 0.38 |
 | Industry median price-to-book | 62,935 | ×1.54 | 0.00 | 29% | 0.24 |
 | Market median price-to-book | 75,897 | ×1.82 | 0.00 | 20% | 0.00 |
@@ -188,8 +190,16 @@ app, whose menu lists the models) and the scores (`model_score`).
   little worse (R² 0.55 against 0.56) and in the latest month much worse
   (0.25 against 0.42): the market weighs the latest earnings more than a
   three-year average does, and looks through a write-down rather than
-  averaging it in. Earnings before unusual items, if the statements'
-  elements give them, would be the better test.
+  averaging it in.
+- **Operating cash flow** adds the write-downs back (non-cash), and alone
+  fixes AT&T (\$142–156bn in 2023, the market \$107–137bn), but is worse
+  across companies (R² 0.53): it also adds back depreciation, flattering
+  capital-heavy businesses. **Given both**, earnings and cash flow, the fit
+  weighs them and is the best model over the whole history (×1.38, R² 0.58),
+  about even with the plain one in the latest month; for AT&T it helps only
+  in part (\$33–94bn), the loss still pulling it down. Earnings before
+  unusual items (impairments and restructuring as items of their own) would
+  be the direct test, a change to the reader.
 
 The expectation from the literature: the fitted models and the industry
 multiples well ahead of Ohlson's without forecasts, and the fitted ones

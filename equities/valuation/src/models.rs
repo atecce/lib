@@ -8,9 +8,11 @@ use crate::{median, ols, Company, Fitted, Model};
 /// Every model, in the order a menu lists them.
 pub fn all() -> Vec<Box<dyn Model>> {
     vec![
-        Box::new(Fitted2005 { rnd: false, smoothed: false }),
-        Box::new(Fitted2005 { rnd: false, smoothed: true }),
-        Box::new(Fitted2005 { rnd: true, smoothed: false }),
+        Box::new(Fitted2005 { rnd: false, earnings: Earnings::Latest }),
+        Box::new(Fitted2005 { rnd: false, earnings: Earnings::Both }),
+        Box::new(Fitted2005 { rnd: false, earnings: Earnings::CashFlow }),
+        Box::new(Fitted2005 { rnd: false, earnings: Earnings::ThreeYears }),
+        Box::new(Fitted2005 { rnd: true, earnings: Earnings::Latest }),
         Box::new(IndustryMultiple { earnings: false }),
         Box::new(IndustryMultiple { earnings: true }),
         Box::new(MarketMultiple),
@@ -112,20 +114,38 @@ impl Model for Ohlson {
 /// book value, log |earnings| (with a loss indicator, and its interaction:
 /// the market values losses differently), and leverage, with an intercept
 /// for each industry, refitted at each date. With `rnd`, also log(1 + R&D
-/// over book): the intangible capital book value leaves out. With
-/// `smoothed`, earnings averaged over three fiscal years in place of the
-/// last four quarters' (MODELS.md: a one-time loss otherwise looks lasting).
-/// Missing leverage or R&D enters as zero with an indicator.
+/// over book): the intangible capital book value leaves out. `earnings` is
+/// which measure of them (MODELS.md: a one-time loss otherwise looks
+/// lasting). Missing leverage or R&D enters as zero with an indicator.
 pub struct Fitted2005 {
     pub rnd: bool,
-    pub smoothed: bool,
+    pub earnings: Earnings,
+}
+
+/// The earnings a fitted model uses.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Earnings {
+    /// Net income over the last four quarters.
+    Latest,
+    /// Net income averaged over the last three fiscal years.
+    ThreeYears,
+    /// Cash from operations over the last fiscal year: write-downs added back.
+    CashFlow,
+    /// Both the last four quarters' net income and the last year's cash
+    /// from operations, for the fit to weigh.
+    Both,
 }
 
 impl Fitted2005 {
     /// The fundamentals' columns for a company, after the industry ones;
     /// None without book value or earnings.
     fn features(&self, c: &Company) -> Option<Vec<f64>> {
-        let e = if self.smoothed { c.earnings_3y } else { c.earnings }.filter(|e| *e != 0.0)?;
+        let e = match self.earnings {
+            Earnings::Latest => c.earnings,
+            Earnings::ThreeYears => c.earnings_3y,
+            Earnings::CashFlow => c.operating_cash_flow,
+            Earnings::Both => c.earnings,
+        }.filter(|e| *e != 0.0)?;
         if c.book <= 0.0 {
             return None;
         }
@@ -133,6 +153,12 @@ impl Fitted2005 {
         let log_e = e.abs().ln();
         let mut f = vec![c.book.ln(), log_e, loss, loss * log_e,
                          c.leverage.unwrap_or(0.0), if c.leverage.is_none() { 1.0 } else { 0.0 }];
+        if self.earnings == Earnings::Both {
+            // Positive cash flow's log, or zero with an indicator.
+            let cfo = c.operating_cash_flow.filter(|x| *x > 0.0);
+            f.push(cfo.map(f64::ln).unwrap_or(0.0));
+            f.push(if cfo.is_none() { 1.0 } else { 0.0 });
+        }
         if self.rnd {
             f.push(c.rnd_to_book.map(|r| r.max(0.0).ln_1p()).unwrap_or(0.0));
             f.push(if c.rnd_to_book.is_none() { 1.0 } else { 0.0 });
@@ -143,13 +169,21 @@ impl Fitted2005 {
 
 impl Model for Fitted2005 {
     fn name(&self) -> &'static str {
-        match (self.rnd, self.smoothed) { (true, _) => "fitted_rnd", (false, true) => "fitted_3y", (false, false) => "fitted" }
+        match (self.rnd, self.earnings) {
+            (true, _) => "fitted_rnd",
+            (false, Earnings::ThreeYears) => "fitted_3y",
+            (false, Earnings::CashFlow) => "fitted_cash",
+            (false, Earnings::Both) => "fitted_both",
+            (false, Earnings::Latest) => "fitted",
+        }
     }
     fn description(&self) -> &'static str {
-        match (self.rnd, self.smoothed) {
+        match (self.rnd, self.earnings) {
             (true, _) => "Fitted to prices, with R&D (book, earnings, leverage, R&D, industry)",
-            (false, true) => "Fitted to prices, three years' earnings (book, earnings averaged, leverage, industry)",
-            (false, false) => "Fitted to prices (book, earnings, leverage, industry)",
+            (false, Earnings::ThreeYears) => "Fitted to prices, three years' earnings (book, earnings averaged, leverage, industry)",
+            (false, Earnings::CashFlow) => "Fitted to prices, operating cash flow (book, cash from operations, leverage, industry)",
+            (false, Earnings::Both) => "Fitted to prices, earnings and cash flow (book, both, leverage, industry)",
+            (false, Earnings::Latest) => "Fitted to prices (book, earnings, leverage, industry)",
         }
     }
     fn fit(&self, train: &[&Company]) -> Box<dyn Fitted> {
@@ -177,7 +211,7 @@ impl Model for Fitted2005 {
             }
         }
         let beta = if x.len() > groups + 8 { ols::fit(&x, &y, 1e-6) } else { None };
-        let me = Fitted2005 { rnd: self.rnd, smoothed: self.smoothed };
+        let me = Fitted2005 { rnd: self.rnd, earnings: self.earnings };
         Box::new(Closure(move |c: &Company| {
             let beta = beta.as_ref()?;
             let mut r = vec![0.0; groups];
@@ -225,7 +259,7 @@ mod tests {
             train.push(company(&format!("T{i}"), "36", b, e, 2.0 * b.sqrt() * e.sqrt()));
         }
         let refs: Vec<&Company> = train.iter().collect();
-        let fitted = Fitted2005 { rnd: false, smoothed: false }.fit(&refs);
+        let fitted = Fitted2005 { rnd: false, earnings: Earnings::Latest }.fit(&refs);
         let v = fitted.value(&company("X", "36", 250.0, 4.0, 0.0)).unwrap();
         assert!((v / (2.0 * 250f64.sqrt() * 2.0) - 1.0).abs() < 1e-3, "{}", v);
     }
