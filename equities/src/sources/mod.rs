@@ -4,6 +4,7 @@
 //! (through uniffi), so every client reads the sources with the same code.
 //! An app that can't reach api.atec.pub fetches from the sources directly.
 
+pub mod edgar;
 pub mod fred;
 
 /// One HTTP header.

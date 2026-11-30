@@ -16,4 +16,9 @@ regex = "1.12.4"
 serde = { version = "1.0.228", features = ["derive"] }
 uniffi = "0.31.1"
 valuation = { path = "valuation" }
+# Reading the sources' formats (sources::edgar): HTML statement pages, the
+# older workbooks, and EDGAR's JSON lists. Parsers, no I/O.
+calamine = "0.35.0"
+scraper = "0.26.0"
+serde_json = "1.0.149"
 
