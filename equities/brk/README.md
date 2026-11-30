@@ -8,6 +8,7 @@ Reproduce with
 cargo run --release -p store --example brk_history            # r = 9%
 cargo run --release -p store --example brk_history -- 0.07
 cargo run --release -p backtest --example persistence -- BRK     # GAAP, against insurers
+cargo run --release -p backtest --example brk_apple             # its payouts, its Apple stake, the correlation
 cargo test -p equities --lib brk
 ```
 
@@ -52,6 +53,167 @@ earnings was +$50bn in 2019, −$68bn in 2022, +$55bn in 2023
 noise, not the businesses'. Book value always carried the stocks at market
 (since 1979), so it is unaffected by the rule; it is noisy too, but it was
 noisy all along.
+
+## Retained earnings: worth a trillion, having paid a dime
+
+The dividend discount model says a share is worth the dividends it will
+pay, discounted:
+
+```math
+P_0 = \sum_{t=1}^{\infty} \frac{E[d_t]}{(1 + r)^t}
+```
+
+Berkshire has paid one dividend in sixty years, ten cents a share in
+1967, and is worth $754,800 a Class A share (2025). Read naively, the
+formula says it should be worth about nothing. It doesn't, and seeing why
+is the clearest way into what retained earnings are.
+
+**The value is deferred, not denied.** Over any finite horizon the sum
+stops at a price, $`P_0 = \sum_{t \le T} d_t/(1+r)^t + P_T/(1+r)^T`$, and
+for Berkshire the first term is ten cents: everything is in $`P_T`$, and
+$`P_T`$ is in turn the dividends after $`T`$. The formula holds; it just puts
+all the value at a horizon no forecast reaches. A dollar Berkshire didn't
+pay in 1970 was a dollar reinvested, still the shareholders', and there
+because the company holds claims to cash (insurers, a railroad, utilities,
+$350bn of Treasury bills in 2025) that it could pay out in any year it
+chose. Its first payouts came as buybacks, $78bn from 2018 to 2024; a
+shareholder who wants cash makes a dividend of their own by selling
+shares. What the formula forbids is a price that never rests on any
+payout: a company that will never distribute anything, and could never be
+liquidated, *is* worth nothing, however its book grows.
+
+**Residual income moves the value back into the present.** With clean
+surplus, $`d_t = x_t - (B_t - B_{t-1})`$: a dividend is earnings less what
+was retained. Substituting it into the sum gives the same value as
+
+```math
+P_0 = B_0 + \sum_{t=1}^{\infty} \frac{x_t - r\,B_{t-1}}{(1 + r)^t}
+```
+
+(Preinreich, 1938; Ohlson, 1995): book value plus the discounted earnings
+above a charge for the capital used. Not paying is now visible as book
+value growing by all of earnings, which is why Berkshire suits this form
+of the model and is the hard case for the dividend form. **Retention is
+neither good nor bad in itself; what it earns is.** A retained dollar adds
+a dollar to book; it adds value beyond that dollar only if it earns more
+than $`r`$ on it, and destroys value if it earns less. At ROE equal to $`r`$
+residual income is zero and $`P_0 = B_0`$: the dollar kept is worth a dollar,
+paid or not (Miller and Modigliani's dividend irrelevance, 1961).
+
+Buffett's own form of this is his one-dollar test: each dollar retained
+should create at least a dollar of market value. Per Class A share,
+from the scorecard and the prices (`brk_history`):
+
+| Era | Retained (book growth) | Market value added | Per dollar retained | ROE − r |
+|---|---|---|---|---|
+| 1965–1998 | $37,784 | $69,988 | $1.85 | +12 to +19 points |
+| 1999–2018 | $175,029 | $236,000 | $1.35 | 0.0 points |
+| 2019–2025 | $286,775 | $448,800 | $1.56 | +4.0 points |
+
+Every era passes, but for different reasons. In the first, each dollar was
+compounding at two to three times its cost. In the second, ROE equalled
+$`r`$, retention created nothing, and the test passed only on the premium
+the market already paid for book (P/B 1.4–1.5 throughout): the market
+valued the kept dollar at $1.35 because it valued every dollar Berkshire
+held at that. In the third, buybacks below intrinsic value (but above
+book) lowered book per share and raised value per share.
+
+### Apple, the opposite case
+
+Apple pays out more than it earns:
+
+| Fiscal 2016–2026 | Berkshire | Apple |
+|---|---|---|
+| Net income | $516bn | $896bn |
+| Dividends | 0 | $158bn |
+| Buybacks | $78bn | $800bn |
+| Paid out | **15%** | **107%** |
+| Shareholders' equity | $283bn → $717bn | $132bn → $112bn (low of $57bn in 2022) |
+
+(`brk_apple`, section 1; Berkshire's net income includes the swings of
+its stocks at market since 2018, and its fiscal 2026 is not yet filed.)
+
+Apple's equity *fell* while it earned $896bn, and its ROE ran above 150%
+(2022: $99.8bn on $57bn), which makes its book value close to meaningless
+as a measure of the capital its business needs. For Apple the dividend
+form works and the book form tells little: nearly all of the value is in
+distributions near enough to forecast (the total payout, dividends plus
+buybacks, about 2% of its $5.2tn market value a year), and in the residual
+income term rather than in book. The two models are the same equation;
+they differ in which term holds the value: for Berkshire, book and the far
+future, for Apple, the payouts and the excess return.
+
+Both are right for their businesses. Apple's average ROE is no measure of
+what another dollar would earn: it could not put $100bn a year to work at
+150%, so its marginal dollar would earn what cash earns, and paying it out
+is worth more to shareholders than keeping it. Berkshire's claim, honoured
+for its first thirty-four years, was a marginal return above $`r`$, and
+retaining was right for as long as that held. When it stopped (1999), the
+argument for keeping everything weakened, and from 2018 buybacks began.
+
+### Berkshire's retained earnings, put into Apple
+
+The two cases meet: Berkshire's largest use of its retained earnings from
+2016 was Apple's stock, the company that keeps none of its own. From
+Berkshire's 13F filings (`brk::APPLE_13F`, which a test checks against the
+10-Ks' note on its largest holdings):
+
+| Quarter end | Apple stake | Of Berkshire's book | Of its market value |
+|---|---|---|---|
+| March 2016 (first purchase) | $1.1bn | 0% | 0% |
+| December 2019 | $72bn | 17% | 13% |
+| December 2021 | $158bn | 31% | 24% |
+| June 2023 (largest share) | $178bn | 33% | 24% |
+| December 2023 | $174bn | 31% | 23% |
+| June 2024 (half sold) | $84bn | 14% | 10% |
+| September 2026 | $76bn | 10% | 7% |
+
+Apple's buybacks did some of Berkshire's buying for it. Berkshire held
+944 million shares (after the 2020 split) of Apple's 17.0bn in September
+2020, 5.6%; at the end of 2023 it held fewer, 906 million, of 15.5bn,
+5.8%. Every Apple buyback raised Berkshire's share of Apple's earnings
+without Berkshire spending anything: Apple's retained-nothing policy
+compounding inside Berkshire's retain-everything one.
+
+**How much should they correlate?** If Berkshire were its Apple shares
+plus businesses that move with the market but not otherwise with Apple, a
+1% move in Apple would move Berkshire by the stake's share of Berkshire's
+market value, less the 21% tax Berkshire would owe on the gain (it carries
+that tax as a deferred liability, so a dollar of Apple is 79 cents of
+Berkshire). Monthly total returns over the risk-free rate (`brk_apple`,
+section 3; Stooq prices adjusted for dividends and splits):
+
+| Era | Months | Correlation | Apple's coefficient alone | With the market | With the market and factors | Predicted |
+|---|---|---|---|---|---|---|
+| 2010–2016, before the stake | 75 | 0.09 | +0.06 (t 0.8) | −0.10 (t −1.4) | −0.09 (t −1.1) | 0.00 |
+| 2016–2019, building it | 45 | 0.19 | +0.10 (t 1.3) | −0.09 (t −1.4) | −0.08 (t −1.2) | 0.05 |
+| 2020–2023, at its largest | 48 | 0.56 | +0.39 (t 4.6) | −0.08 (t −0.8) | −0.05 (t −0.5) | 0.16 |
+| 2024–2026, sold down | 33 | 0.07 | +0.06 (t 0.4) | +0.05 (t 0.3) | +0.11 (t 0.7) | 0.07 |
+
+"Factors" are the Fama-French size, value, profitability and investment
+factors and momentum.
+
+- **Alone, the correlation tracks the stake**: 0.09 before it, 0.56 at its
+  largest, 0.07 once sold down, and Apple's coefficient of 0.39 at the peak
+  is well above the 0.16 the stake explains. But most of that is the
+  market: in 2020–2023 Apple and Berkshire each correlated about 0.8 with
+  SPY, so they moved together largely because everything did.
+- **Beyond the market, the stake barely shows.** Apple's coefficient with
+  the market was −0.10 before Berkshire owned any (Berkshire's insurers,
+  railroad and value stocks moved against the growth stocks when the
+  market didn't explain them) and −0.08 at the stake's largest: a rise of
+  about 0.02–0.05 against the 0.16 predicted. With standard errors near
+  0.10 a month, the data can't separate the two firmly, but they lean
+  towards the market having discounted the stake: valuing Berkshire's
+  Apple shares at less than 79 cents on the dollar, or expecting them to be
+  sold (as they were, from 2024).
+- **Since 2024 Berkshire has hardly moved with anything**: its correlation
+  with SPY was −0.03 over 2024–2026, the cash pile (Treasury bills near a
+  third of its market value by 2025) making it the stock that rose in the
+  April 2025 sell-off.
+
+Reproduce with `cargo run --release -p backtest --example brk_apple`.
+
 
 ## Excess return by era
 
