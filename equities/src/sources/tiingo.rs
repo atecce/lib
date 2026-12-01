@@ -56,12 +56,15 @@ pub fn read_prices(ticker: &str, body: &[u8]) -> Result<Vec<PriceRow>, String> {
             date: NaiveDate::parse_from_str(d.date.get(..10)?, "%Y-%m-%d").ok()?,
             close: d.close, adj_close: d.adj_close, split_factor: d.split_factor, dividend: d.dividend,
         })).collect()),
-        Err(e) => Err(match serde_json::from_slice::<serde_json::Value>(body).ok()
-            .and_then(|v| v.get("detail").and_then(|d| d.as_str()).map(|d| format!("Tiingo: {}", d))) {
-            Some(detail) => detail,
-            None => format!("Tiingo's reply for {}: {}", ticker, e),
-        }),
+        Err(e) => Err(refusal(body).unwrap_or_else(|| format!("Tiingo's reply for {}: {}", ticker, e))),
     }
+}
+
+/// What Tiingo said when it refused: {"detail": "..."}, with a 200 (the
+/// monthly symbol limit) or a 429 (the hourly request limit).
+fn refusal(body: &[u8]) -> Option<String> {
+    serde_json::from_slice::<serde_json::Value>(body).ok()?
+        .get("detail")?.as_str().map(|d| format!("Tiingo: {}", d))
 }
 
 /// Bring a listing's prices in `store` up to date through `http`: its whole
@@ -77,7 +80,7 @@ pub fn sync_prices<S: Store>(http: Arc<dyn Http>, store: &mut S, key: &str, tick
     let start = last.map(|d| d + chrono::Duration::days(1)).unwrap_or(HISTORY_START);
     let reply = http.get(prices_url(ticker, start), vec![authorization(key)]).map_err(|e| e.to_string())?;
     if reply.status != 200 {
-        return Err(format!("Tiingo: HTTP {} for {}", reply.status, ticker));
+        return Err(refusal(&reply.body).unwrap_or_else(|| format!("Tiingo: HTTP {} for {}", reply.status, ticker)));
     }
     let new: Vec<PriceRow> = read_prices(ticker, &reply.body)?.into_iter().filter(|p| last.is_none_or(|l| p.date > l)).collect();
     store.put_prices(&new).map_err(|e| e.to_string())
