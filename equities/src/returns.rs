@@ -46,9 +46,105 @@ pub fn premium_per_year(rate: f64, base: f64) -> String {
     format!("{}{:.1} pts/yr", if tenths >= 0.0 { "+" } else { "" }, tenths)
 }
 
+/// Rates for less than a year aren't annualized (the GIPS standard): a
+/// week's move, compounded over a year, is noise made enormous.
+pub const ANNUALIZE_AFTER_DAYS: i32 = 365;
+
+/// Dollars on a day: days since 1970-01-01, as the protos count them.
+#[derive(Clone, Copy, Debug, PartialEq, uniffi::Record)]
+pub struct Flow {
+    pub epoch_day: i32,
+    pub amount: f64,
+}
+
+/// A position as its rates are solved from: the buys behind the shares
+/// still held (`lots`, dollars paid, positive) and the dividends received
+/// since the oldest (`dividends`, cash in, positive); what the brokerage
+/// says the position cost (`cost`, which holds every dollar it took, so the
+/// lots are scaled to it) and what the lots add up to (`lots_cost`); what
+/// it's worth now (`value`); and what the lots' dollars would be worth in
+/// the baseline, the market, and at the 10-year yield of each buy day (r10).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct Held {
+    pub lots: Vec<Flow>,
+    pub dividends: Vec<Flow>,
+    pub cost: f64,
+    pub lots_cost: f64,
+    pub value: f64,
+    pub baseline_value: f64,
+    pub market_value: Option<f64>,
+    pub r10_value: Option<f64>,
+}
+
+/// Annual rates (XIRR): yours, dividends in, and the same dollars on the
+/// same days in the baseline, the market, and at r10. None where not
+/// solvable.
+#[derive(Clone, Copy, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Rates {
+    pub own: Option<f64>,
+    pub baseline: Option<f64>,
+    pub market: Option<f64>,
+    pub r10: Option<f64>,
+}
+
+fn epoch_date(day: i32) -> Option<NaiveDate> {
+    NaiveDate::from_ymd_opt(1970, 1, 1)?.checked_add_signed(chrono::Duration::days(day as i64))
+}
+
+/// The rates of positions pooled: one position's, an account's, the whole
+/// portfolio's. Positions whose oldest held buy is under a year old on
+/// `today` (days since 1970) are left out, as are those without lots. Each
+/// side's flows are the buys (scaled to the brokerage's cost), money in,
+/// and the end worth (scaled likewise; yours as the brokerage values it),
+/// money out; your side adds the dividends.
+/// Exported to the apps (uniffi): the same code the server runs.
+#[uniffi::export]
+pub fn rates(positions: &[Held], today: i32) -> Rates {
+    let (mut own, mut base, mut market, mut r10) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let Some(end) = epoch_date(today) else { return Rates::default() };
+    for p in positions {
+        let Some(since) = p.lots.iter().map(|l| l.epoch_day).min() else { continue };
+        if today - since < ANNUALIZE_AFTER_DAYS || p.lots_cost <= 0.0 { continue }
+        let k = p.cost / p.lots_cost;
+        let dated = |flows: &[Flow], scale: f64| flows.iter().filter(|f| f.epoch_day >= since)
+            .map(|f| Some((epoch_date(f.epoch_day)?, f.amount * scale))).collect::<Option<Vec<_>>>();
+        let (Some(buys), Some(divs)) = (dated(&p.lots, -k), dated(&p.dividends, 1.0)) else { continue };
+        own.extend([buys.clone(), divs, vec![(end, p.value)]].concat());
+        base.extend([buys.clone(), vec![(end, p.baseline_value * k)]].concat());
+        if let Some(v) = p.market_value { market.extend([buys.clone(), vec![(end, v * k)]].concat()) }
+        if let Some(v) = p.r10_value { r10.extend([buys, vec![(end, v * k)]].concat()) }
+    }
+    let solve = |f: &[(NaiveDate, f64)]| if f.is_empty() { None } else { xirr(f) };
+    Rates { own: solve(&own), baseline: solve(&base), market: solve(&market), r10: solve(&r10) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn epoch(y: i32, m: u32, d: u32) -> i32 {
+        (NaiveDate::from_ymd_opt(y, m, d).unwrap() - NaiveDate::from_ymd_opt(1970, 1, 1).unwrap()).num_days() as i32
+    }
+
+    #[test]
+    fn rates_of_held_positions() {
+        // $100 in two years ago (scaled by the brokerage's cost to $200),
+        // worth $242 now: 10% a year; the baseline's $110.25 (x2), 5%.
+        let today = epoch(2026, 1, 1);
+        let held = Held {
+            lots: vec![Flow { epoch_day: epoch(2024, 1, 1), amount: 100.0 }], dividends: vec![],
+            cost: 200.0, lots_cost: 100.0, value: 242.0, baseline_value: 110.25, market_value: None, r10_value: Some(100.0),
+        };
+        let r = rates(&[held.clone()], today);
+        assert!((r.own.unwrap() - 0.10).abs() < 2e-3, "{:?}", r);
+        assert!((r.baseline.unwrap() - 0.05).abs() < 2e-3, "{:?}", r);
+        assert_eq!(r.market, None);
+        assert!(r.r10.unwrap().abs() < 1e-9);
+        // Under a year old: not annualized, and adds nothing pooled.
+        let young = Held { lots: vec![Flow { epoch_day: epoch(2025, 6, 1), amount: 100.0 }], ..held.clone() };
+        assert_eq!(rates(&[young.clone()], today), Rates::default());
+        assert_eq!(rates(&[held, young], today), r);
+    }
 
     #[test]
     fn xirr_solves_known_rates() {
