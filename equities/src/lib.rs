@@ -45,7 +45,6 @@ pub mod company;
 pub mod issuer;
 pub use issuer::Issuer;
 pub mod statements;
-pub mod series;
 pub mod returns;
 pub mod measures;
 pub mod item;

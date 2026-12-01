@@ -17,7 +17,7 @@
 use chrono::NaiveDate;
 
 use crate::item::{Item, Reported};
-use crate::series::Series;
+use stats::Series;
 use crate::{Currency, Period, Ticker};
 
 /// One trading day's values.
