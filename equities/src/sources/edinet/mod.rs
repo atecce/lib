@@ -10,6 +10,7 @@ use std::io::Read;
 use chrono::NaiveDate;
 use serde::Deserialize;
 
+pub mod elements;
 pub mod report;
 
 const API: &str = "https://api.edinet-fsa.go.jp/api/v2";
