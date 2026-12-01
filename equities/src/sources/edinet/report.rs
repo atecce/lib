@@ -172,7 +172,11 @@ pub fn read_csv(filed: &Filed, kind: Kind, ticker: Ticker, issuer: Issuer, files
         if !name.starts_with("jpcrp") { continue; }
         for fact in read_facts(bytes)? {
             if fact.context.contains('_') { continue; }
-            let Some((item, rank)) = crate::company::item_ranked(issuer, &element_tag(&fact.element))
+            let tag = element_tag(&fact.element);
+            // The company's own elements first, and first in rank (Toyota's
+            // total revenues over the summary of results); then EDINET's.
+            let Some((item, rank)) = crate::company::item(issuer, &tag).map(|i| (i, 0))
+                .or_else(|| super::elements::element(&tag))
                 .or_else(|| crate::company::label_item(issuer, &fact.label).map(|i| (i, usize::MAX))) else { continue };
             let Some((date, p)) = context_period(&fact.context, kind, end) else { continue };
             let Some(val) = number(&fact.value) else { continue };

@@ -559,8 +559,9 @@ pub fn row_item(issuer: Issuer, tag: Option<&str>, label: Option<&str>) -> Optio
         None => by_label(),
         Some("us-gaap_RevenueFromContractWithCustomerIncludingAssessedTax")
             if !label.is_some_and(|l| { let l = l.to_lowercase(); l.contains("revenue") || l.contains("sales") }) => None,
-        // The company's own elements first (its module), then the shared.
-        Some(tag) => match crate::company::item_ranked(issuer, tag) {
+        // The company's own elements first (its module), and first in rank:
+        // its own word on its own statements; then the shared.
+        Some(tag) => match crate::company::item(issuer, tag).map(|i| (i, 0)).or_else(|| super::elements::element(tag)) {
             Some(item) => Some(item),
             None if is_extension(tag) || tag.ends_with("Axis") || tag.ends_with("Member") => by_label(),
             None => None,

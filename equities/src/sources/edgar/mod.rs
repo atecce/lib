@@ -13,6 +13,7 @@ use serde::Deserialize;
 /// tables' headers (sheet_info), and the older Financial_Report.xlsx (xlsx),
 /// into equities' items: `filing::EdgarFiling` implements
 /// `equities::statements::Statements`.
+pub mod elements;
 pub mod filing;
 pub mod sheet_info;
 /// An issuer brought up to date from EDGAR, through `Http` into a `Store`.

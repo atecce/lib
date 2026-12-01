@@ -58,18 +58,6 @@ pub fn label_item(issuer: Issuer, l: &str) -> Option<Item> {
     label(issuer, l).or_else(|| l.parse::<Item>().ok())
 }
 
-/// The item an element reports in `issuer`'s filings, and its rank among
-/// that item's elements (as `Item::from_xbrl_tag_ranked`): the company's own
-/// elements first, and first in rank, since they are the company's own word
-/// on its own statements (Toyota's total revenues over EDINET's summary of
-/// results); then the shared lists.
-pub fn item_ranked(issuer: Issuer, tag: &str) -> Option<(Item, usize)> {
-    match item(issuer, tag) {
-        Some(item) => Some((item, 0)),
-        None => Item::from_xbrl_tag_ranked(tag),
-    }
-}
-
 /// How many of a class's shares a cover page's share count for that class
 /// is worth in the shares a listing trades (Berkshire's Class A, 1,500 Class
 /// B each; `member` is the cover's class, "Class A Common Stock [Member]").
@@ -151,11 +139,7 @@ mod tests {
         assert_eq!(item(NVIDIA, tag), Some(Item::PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets));
         // Not another company's, and not in the shared lists.
         assert_eq!(item(TESLA, tag), None);
-        assert_eq!(Item::from_xbrl_tag(tag), None);
-        // First in rank: the company's word on its own statement.
-        assert_eq!(item_ranked(NVIDIA, tag).map(|r| r.1), Some(0));
-        // Shared elements read the same for everyone.
-        assert_eq!(item_ranked(NVIDIA, "us-gaap_Revenues").map(|r| r.0), Some(Item::Revenue));
+        assert_eq!(crate::sources::edgar::elements::element(tag), None);
     }
 
     #[test]
