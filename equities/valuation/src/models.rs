@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use crate::{median, ols, Company, Fitted, Model};
+use crate::{median, Company, Fitted, Model};
 
 /// Every model, in the order a menu lists them.
 pub fn all() -> Vec<Box<dyn Model>> {
@@ -210,7 +210,7 @@ impl Model for Fitted2005 {
                 y.push(c.market_value.ln());
             }
         }
-        let beta = if x.len() > groups + 8 { ols::fit(&x, &y, 1e-6) } else { None };
+        let beta = if x.len() > groups + 8 { stats::regression::least_squares(&x, &y, 1e-6).map(|f| f.coefficients) } else { None };
         let me = Fitted2005 { rnd: self.rnd, earnings: self.earnings };
         Box::new(Closure(move |c: &Company| {
             let beta = beta.as_ref()?;

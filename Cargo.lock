@@ -123,6 +123,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "equities",
+ "stats",
 ]
 
 [[package]]
@@ -480,6 +481,7 @@ dependencies = [
  "scraper",
  "serde",
  "serde_json",
+ "stats",
  "uniffi",
  "valuation",
  "zip",
@@ -1978,6 +1980,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
+name = "stats"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+]
+
+[[package]]
 name = "string_cache"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2480,6 +2489,9 @@ checksum = "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
 [[package]]
 name = "valuation"
 version = "0.1.0"
+dependencies = [
+ "stats",
+]
 
 [[package]]
 name = "walkdir"

@@ -110,7 +110,7 @@ pub fn valuation_items(issuer: Issuer, items: &[Reported], series: &SeriesById) 
 }
 
 /// FRED series by ID (DEXTAUS, GS10).
-pub type SeriesById = std::collections::HashMap<&'static str, crate::series::Series>;
+pub type SeriesById = std::collections::HashMap<&'static str, stats::Series>;
 
 /// The FRED series a company's valuation needs (for `valuation_items`):
 /// TSMC's, the Taiwan dollar's rate (DEXTAUS, TWD per USD).

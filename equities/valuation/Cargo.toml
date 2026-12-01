@@ -9,3 +9,4 @@ edition = "2024"
 # back. MODELS.md is the review the models come from.
 
 [dependencies]
+stats = { path = "../../stats" }

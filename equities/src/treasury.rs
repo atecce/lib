@@ -11,12 +11,12 @@
 pub const SERIES: &str = "GS10";
 
 pub struct TenYear {
-    series: crate::series::Series,
+    series: stats::Series,
 }
 
 impl TenYear {
     /// From the GS10 series, as the caller read it (from the fred cache).
-    pub fn new(series: crate::series::Series) -> TenYear {
+    pub fn new(series: stats::Series) -> TenYear {
         TenYear { series }
     }
 
@@ -41,7 +41,7 @@ mod tests {
         // The fixture (FRED's GS10 as fetched, 2026-11), compiled in: the test
         // reads no files.
         let csv = include_str!("../testdata/GS10.csv");
-        let t = TenYear::new(crate::series::Series::new(csv.lines().skip(1).filter_map(|l| {
+        let t = TenYear::new(stats::Series::new(csv.lines().skip(1).filter_map(|l| {
             let (d, v) = l.split_once(',')?;
             Some((d.parse().ok()?, v.parse().ok()?))
         })));

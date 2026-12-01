@@ -14,7 +14,6 @@
 
 pub mod evaluate;
 pub mod models;
-pub mod ols;
 
 pub use evaluate::{score, Score};
 pub use models::all;
