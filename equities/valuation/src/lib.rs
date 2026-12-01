@@ -101,6 +101,36 @@ pub fn fold(ticker: &str, folds: usize) -> usize {
     (h % folds as u64) as usize
 }
 
+/// Every model fitted on a date's whole cross-section, as the batch job
+/// publishes it (load-valuation) for the apps to value the companies they
+/// keep with, out of sample (no company they value need have been in it).
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Published {
+    /// The date fitted, "2026-11-27".
+    pub date: String,
+    pub models: Vec<PublishedModel>,
+}
+
+/// One model as published: its name and description, as the menus show
+/// them, and its fit.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PublishedModel {
+    pub name: String,
+    pub description: String,
+    pub fitted: models::Fitted,
+}
+
+/// Each of `models` fitted on all of `companies`, at `date`.
+pub fn publish(models: &[Box<dyn Model>], companies: &[Company], date: &str) -> Published {
+    let train: Vec<&Company> = companies.iter().collect();
+    Published {
+        date: date.to_string(),
+        models: models.iter().map(|m| PublishedModel {
+            name: m.name().to_string(), description: m.description().to_string(), fitted: m.fit(&train),
+        }).collect(),
+    }
+}
+
 /// The median of `v`, None when empty.
 pub fn median(mut v: Vec<f64>) -> Option<f64> {
     if v.is_empty() {
