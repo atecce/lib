@@ -6,6 +6,7 @@
 
 pub mod edgar;
 pub mod french;
+pub mod mops;
 pub mod fred;
 
 /// One HTTP header.
