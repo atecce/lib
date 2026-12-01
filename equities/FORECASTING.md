@@ -161,6 +161,36 @@ traded. The classic ways a backtest flatters a strategy:
 - **Ratio and identity checks**: the anomalies that matter, from the same
   data.
 
+## Fama and French's factors, rebuilt on our companies (2026-11-30)
+
+French's method, on our cross-section: each month-end, every listing's
+characteristics from what it had filed by then (`characteristics`), a 2×3
+sort on size and each of book-to-market, profitability and investment
+(`backtest::factors::two_by_three`), and the six portfolios' next-month
+total returns, value-weighted. Against his published series, 181 months
+from September 2011 (`cargo run --release -p load --example
+replicate_french` in atecce/optimates):
+
+| | Correlation with French's | Ours, a month | French's, a month |
+|---|---|---|---|
+| SMB | 0.52 | +0.19% | −0.15% |
+| HML | 0.76 | −0.40% | 0.00% |
+| RMW | 0.49 | −0.24% | +0.11% |
+| CMA | 0.62 | −0.27% | +0.01% |
+
+- **The construction is right**: value moves with French's at 0.76,
+  investment at 0.62, size and profitability at about 0.5, though ours are
+  the S&P 500 and a few others (our "small" is his big), with breakpoints
+  from themselves and rebalanced monthly, where his are every listed stock
+  and NYSE's breakpoints, rebalanced each June.
+- **The averages are the survivors'**: ours are all negative but SMB,
+  where his are near zero. Today's listings are the companies that did
+  well enough to still be listed; among them the expensive, unprofitable,
+  fast-investing ones did best, by selection, which is exactly the bias
+  that makes a factor's premium vanish or flip. The test of a factor's
+  premium needs the companies that failed in it: EDGAR has their filings;
+  the prices are the missing piece (Tiingo from about 2016, CRSP before).
+
 ## References
 
 - Bachelier, L. (1900). *Théorie de la spéculation*. Annales scientifiques de
