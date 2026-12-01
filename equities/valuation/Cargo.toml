@@ -10,3 +10,8 @@ edition = "2024"
 
 [dependencies]
 stats = { path = "../../stats" }
+# Fitted models as data, published by the batch job and read by the apps.
+serde = { version = "1.0.228", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.149"
