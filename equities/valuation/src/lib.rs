@@ -61,15 +61,9 @@ pub trait Model: Sync {
     fn name(&self) -> &'static str;
     /// What it is, in a line, for a menu.
     fn description(&self) -> &'static str;
-    /// Fitted on `train` (market values known), ready to value others.
-    fn fit(&self, train: &[&Company]) -> Box<dyn Fitted>;
-}
-
-/// A model fitted at a date.
-pub trait Fitted {
-    /// The company's market value by this model, or None where the model
-    /// can't value it (no earnings for a price-to-earnings, no peers).
-    fn value(&self, company: &Company) -> Option<f64>;
+    /// Fitted on `train` (market values known), ready to value others: as
+    /// data (models::Fitted), so it can be published and read elsewhere.
+    fn fit(&self, train: &[&Company]) -> models::Fitted;
 }
 
 /// The folds the companies are split into for [`cross_validate`]: the server
