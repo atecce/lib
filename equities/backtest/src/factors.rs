@@ -95,3 +95,80 @@ impl std::fmt::Display for FactorTest {
         }
     }
 }
+
+/// One company in a month's sort: its market value (for the size split and
+/// the weights), the characteristic sorted on, and its return over the month
+/// after.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Member {
+    pub size: f64,
+    pub characteristic: f64,
+    pub next_return: f64,
+}
+
+/// A month's 2×3 sort, as Fama and French build their factors: companies
+/// split at the median size into small and big, and at the 30th and 70th
+/// percentiles of the characteristic into low, middle and high; each of the
+/// six portfolios' return value-weighted. `spread` is high minus low (each
+/// averaged over small and big; HML, RMW), or low minus high with
+/// `low_minus_high` (CMA, conservative minus aggressive); `small_minus_big`
+/// is the three small portfolios' average less the three big ones'.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TwoByThree {
+    pub spread: f64,
+    pub small_minus_big: f64,
+}
+
+/// `members`' 2×3 sort (breakpoints from these companies themselves, where
+/// French's are NYSE's); None when any of the six portfolios is empty.
+pub fn two_by_three(members: &[Member], low_minus_high: bool) -> Option<TwoByThree> {
+    let quantile = |mut v: Vec<f64>, q: f64| -> Option<f64> {
+        if v.is_empty() { return None }
+        v.sort_by(f64::total_cmp);
+        Some(v[((v.len() - 1) as f64 * q).round() as usize])
+    };
+    let size_cut = quantile(members.iter().map(|m| m.size).collect(), 0.5)?;
+    let c: Vec<f64> = members.iter().map(|m| m.characteristic).collect();
+    let (lo_cut, hi_cut) = (quantile(c.clone(), 0.3)?, quantile(c, 0.7)?);
+    // [small/big][low/middle/high]: (Σ weight × return, Σ weight).
+    let mut p = [[(0.0, 0.0); 3]; 2];
+    for m in members.iter().filter(|m| m.size > 0.0 && m.next_return.is_finite() && m.characteristic.is_finite()) {
+        let s = usize::from(m.size >= size_cut);
+        let k = if m.characteristic <= lo_cut { 0 } else if m.characteristic >= hi_cut { 2 } else { 1 };
+        p[s][k].0 += m.size * m.next_return;
+        p[s][k].1 += m.size;
+    }
+    let r = |s: usize, k: usize| -> Option<f64> { (p[s][k].1 > 0.0).then(|| p[s][k].0 / p[s][k].1) };
+    let (sl, sm, sh, bl, bm, bh) = (r(0, 0)?, r(0, 1)?, r(0, 2)?, r(1, 0)?, r(1, 1)?, r(1, 2)?);
+    let high_minus_low = (sh + bh) / 2.0 - (sl + bl) / 2.0;
+    Some(TwoByThree {
+        spread: if low_minus_high { -high_minus_low } else { high_minus_low },
+        small_minus_big: (sl + sm + sh) / 3.0 - (bl + bm + bh) / 3.0,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// High characteristics earn 2% more, small companies 1% more: the
+    /// spread and small-minus-big recover them; flipped for CMA.
+    #[test]
+    fn sorts_two_by_three() {
+        // Characteristics 0..29, each held by a small and a big company: the
+        // 30th percentile cut is 9, the 70th 20.
+        let members: Vec<Member> = (0..60).map(|i| {
+            let (small, c) = (i % 2 == 0, (i / 2) as f64);
+            Member {
+                size: if small { 1.0 } else { 10.0 } + i as f64 * 0.001,
+                characteristic: c,
+                next_return: 0.01 + if c >= 20.0 { 0.02 } else { 0.0 } + if small { 0.01 } else { 0.0 },
+            }
+        }).collect();
+        let t = two_by_three(&members, false).unwrap();
+        assert!((t.spread - 0.02).abs() < 1e-9, "{}", t.spread);
+        assert!((t.small_minus_big - 0.01).abs() < 1e-9, "{}", t.small_minus_big);
+        assert!((two_by_three(&members, true).unwrap().spread + 0.02).abs() < 1e-9);
+        assert!(two_by_three(&members[..3], false).is_none());
+    }
+}
