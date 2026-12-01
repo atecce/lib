@@ -1,0 +1,11 @@
+[package]
+name = "stats"
+version = "0.1.0"
+edition = "2024"
+
+# Statistics, pure and general: time series, least squares. Nothing here is
+# about finance; equities, valuation and backtest build on it (and, in time,
+# econometrics and machine learning, as crates of their own).
+
+[dependencies]
+chrono = "0.4.44"

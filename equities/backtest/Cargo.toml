@@ -8,6 +8,7 @@ edition = "2024"
 # filter rules (Fama & Blume 1966). See FORECASTING.md.
 
 [dependencies]
+stats = { path = "../../stats" }
 chrono = "0.4.44"
 # The factors the tests run against: equities::sources::french.
 equities = { path = ".." }
