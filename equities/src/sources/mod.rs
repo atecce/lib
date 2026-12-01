@@ -9,6 +9,7 @@ pub mod edinet;
 pub mod french;
 pub mod mops;
 pub mod fred;
+pub mod tiingo;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
