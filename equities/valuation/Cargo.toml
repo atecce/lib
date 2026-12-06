@@ -10,6 +10,7 @@ edition = "2024"
 
 [dependencies]
 stats = { path = "../../stats" }
+chrono = "0.4.44"
 # Fitted models as data, published by the batch job and read by the apps.
 serde = { version = "1.0.228", features = ["derive"] }
 

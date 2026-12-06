@@ -13,6 +13,7 @@
 //! on the currency its shares trade in.
 
 pub mod evaluate;
+pub mod inputs;
 pub mod models;
 
 pub use evaluate::{score, Score};
