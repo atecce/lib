@@ -49,7 +49,7 @@ pub fn sync_listing<S: Store>(http: Arc<dyn Http>, store: &mut S, ticker: &str, 
     let mut get = |url: &str| {
         if let Some(t) = last { std::thread::sleep(MIN_INTERVAL.saturating_sub(t.elapsed())) }
         last = Some(Instant::now());
-        http.get(url.to_string(), vec![]).map_err(|e| format!("{}: {}", url, e))
+        crate::sources::get_blocking(&*http, url.to_string(), vec![]).map_err(|e| format!("{}: {}", url, e))
     };
     for year in FIRST_YEAR..=today.year() {
         for quarter in 1..=4 {

@@ -46,9 +46,17 @@ impl From<uniffi::UnexpectedUniFFICallbackError> for HttpError {
     }
 }
 
-/// GET, implemented by the caller: blocking (the apps call into Rust off
-/// the main thread), following redirects.
+/// GET, implemented by the caller, following redirects: async, so an app
+/// answers with its own async networking (URLSession's), no thread of its
+/// waiting; a server or a tool may do its blocking I/O inside.
 #[uniffi::export(with_foreign)]
+#[async_trait::async_trait]
 pub trait Http: Send + Sync {
-    fn get(&self, url: String, headers: Vec<Header>) -> Result<HttpReply, HttpError>;
+    async fn get(&self, url: String, headers: Vec<Header>) -> Result<HttpReply, HttpError>;
+}
+
+/// `http.get`, waited for on the calling thread: for the syncs, which run
+/// on threads of their own (an app's store runs them so), never an app's.
+pub fn get_blocking(http: &dyn Http, url: String, headers: Vec<Header>) -> Result<HttpReply, HttpError> {
+    futures::executor::block_on(http.get(url, headers))
 }

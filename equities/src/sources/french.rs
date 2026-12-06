@@ -97,7 +97,7 @@ pub fn factors(five: &str, momentum: &str) -> Result<BTreeMap<NaiveDate, Factors
 pub fn fetch(http: &dyn Http) -> Result<BTreeMap<NaiveDate, Factors>, String> {
     let mut csvs = Vec::new();
     for (name, zip) in FILES {
-        let reply = http.get(url(zip), vec![Header { name: "User-Agent".into(), value: "lib-fetch".into() }])
+        let reply = super::get_blocking(http, url(zip), vec![Header { name: "User-Agent".into(), value: "lib-fetch".into() }])
             .map_err(|e| format!("{}: {}", name, e))?;
         if reply.status != 200 { return Err(format!("{}: HTTP {}", name, reply.status)) }
         csvs.push(csv_from_zip(&reply.body)?);

@@ -49,17 +49,19 @@ pub struct FredSeries {
 
 /// Each of `ids` from FRED, through `http`, one after another. A series
 /// that fails (no such series, the network) carries its error; the rest
-/// still come.
+/// still come. Async, for the apps; Rust's own threads wait with
+/// `futures::executor::block_on`.
 #[uniffi::export]
-pub fn fred_series(http: Arc<dyn Http>, ids: Vec<String>) -> Vec<FredSeries> {
+pub async fn fred_series(http: Arc<dyn Http>, ids: Vec<String>) -> Vec<FredSeries> {
     let headers = vec![Header { name: "User-Agent".into(), value: USER_AGENT.into() }];
-    ids.into_iter().map(|id| {
-        let got = http.get(url(&id), headers.clone()).map_err(|e| e.to_string()).and_then(|r| {
+    let mut all = Vec::new();
+    for id in ids {
+        let got = http.get(url(&id), headers.clone()).await.map_err(|e| e.to_string()).and_then(|r| {
             if r.status != 200 { return Err(format!("HTTP {}", r.status)) }
             let csv = String::from_utf8(r.body).map_err(|e| e.to_string())?;
             parse(&csv)
         });
-        match got {
+        all.push(match got {
             Ok(rows) => FredSeries {
                 id,
                 points: rows.into_iter().filter_map(|(d, v)| Some(Observation {
@@ -69,8 +71,9 @@ pub fn fred_series(http: Arc<dyn Http>, ids: Vec<String>) -> Vec<FredSeries> {
                 error: None,
             },
             Err(e) => FredSeries { id, points: vec![], error: Some(e) },
-        }
-    }).collect()
+        });
+    }
+    all
 }
 
 #[cfg(test)]
@@ -82,8 +85,9 @@ mod tests {
     /// Replies from a table, recording what was asked.
     struct Canned(Mutex<Vec<String>>);
 
+    #[async_trait::async_trait]
     impl Http for Canned {
-        fn get(&self, url: String, headers: Vec<Header>) -> Result<HttpReply, HttpError> {
+        async fn get(&self, url: String, headers: Vec<Header>) -> Result<HttpReply, HttpError> {
             assert!(headers.iter().any(|h| h.name == "User-Agent" && h.value == USER_AGENT));
             self.0.lock().unwrap().push(url.clone());
             match url.as_str() {
@@ -97,7 +101,7 @@ mod tests {
     #[test]
     fn fetches_each_series_and_keeps_going() {
         let http = Arc::new(Canned(Mutex::new(vec![])));
-        let got = fred_series(http.clone(), vec!["GS10".into(), "NOPE".into(), "OTHER".into()]);
+        let got = futures::executor::block_on(fred_series(http.clone(), vec!["GS10".into(), "NOPE".into(), "OTHER".into()]));
         assert_eq!(got[0].error, None);
         assert_eq!(got[0].points, vec![
             Observation { time: 1577836800.0, value: 1.76 },   // 2020-01-01
