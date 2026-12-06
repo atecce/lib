@@ -8,6 +8,7 @@ pub mod edgar;
 pub mod edinet;
 pub mod french;
 pub mod mops;
+pub mod sp500;
 pub mod fred;
 pub mod tiingo;
 
