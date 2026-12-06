@@ -63,9 +63,69 @@ pub fn decide(issuers: &[Cached], budget: u64) -> Decision {
     Decision { drop, kept }
 }
 
+/// A company's habits as the devices share them, by ticker (issuer ids are
+/// each device's own): the visits (seconds since 1970, the latest
+/// HABIT_VISITS, oldest first) and the user's mark, with when it was set
+/// (or cleared: then None, at that time; 0 if never).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct Habit {
+    pub ticker: String,
+    pub visits: Vec<i64>,
+    pub mark: Option<bool>,
+    pub marked_at: i64,
+}
+
+/// The visits a habit carries: enough for the rule's last two, and a few
+/// more for the devices to agree on.
+pub const HABIT_VISITS: usize = 8;
+
+/// Two devices' habits for a company as one, the same whichever way round
+/// and however often: every visit (each once, the latest HABIT_VISITS), and
+/// the mark set last; at the same moment, keeping wins over leaving it to
+/// the rank, and that over dropping.
+#[uniffi::export]
+pub fn merge_habits(a: Habit, b: Habit) -> Habit {
+    let mut visits: Vec<i64> = a.visits.iter().chain(&b.visits).copied().collect();
+    visits.sort_unstable();
+    visits.dedup();
+    let visits = visits.split_off(visits.len().saturating_sub(HABIT_VISITS));
+    let weight = |m: Option<bool>| match m { Some(true) => 2, None => 1, Some(false) => 0 };
+    let (mark, marked_at) = if (a.marked_at, weight(a.mark)) >= (b.marked_at, weight(b.mark)) {
+        (a.mark, a.marked_at)
+    } else {
+        (b.mark, b.marked_at)
+    };
+    Habit { ticker: a.ticker, visits, mark, marked_at }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn habit(visits: &[i64], mark: Option<bool>, marked_at: i64) -> Habit {
+        Habit { ticker: "GIS".into(), visits: visits.to_vec(), mark, marked_at }
+    }
+
+    #[test]
+    fn habits_merge_the_same_whichever_way_round() {
+        let phone = habit(&[1, 5, 9], Some(true), 10);
+        let mac = habit(&[2, 5, 12], Some(false), 20);
+        let both = merge_habits(phone.clone(), mac.clone());
+        assert_eq!(both, merge_habits(mac.clone(), phone.clone()));
+        assert_eq!(both, merge_habits(both.clone(), mac.clone()));   // again: nothing new
+        assert_eq!(both.visits, vec![1, 2, 5, 9, 12]);
+        assert_eq!((both.mark, both.marked_at), (Some(false), 20));   // the later mark
+    }
+
+    #[test]
+    fn habits_keep_the_latest_visits_and_a_cleared_mark() {
+        let many: Vec<i64> = (1..=20).collect();
+        assert_eq!(merge_habits(habit(&many, None, 0), habit(&[], None, 0)).visits, (13..=20).collect::<Vec<_>>());
+        let cleared = merge_habits(habit(&[], Some(true), 5), habit(&[], None, 7));
+        assert_eq!((cleared.mark, cleared.marked_at), (None, 7));
+        let tie = merge_habits(habit(&[], Some(false), 5), habit(&[], Some(true), 5));
+        assert_eq!(tie.mark, Some(true));
+    }
 
     fn c(id: i32, last: Option<i64>, before: Option<i64>, mark: Option<bool>) -> Cached {
         Cached { issuer_id: id, last_visit: last, visit_before: before, bytes: 10, mark }
