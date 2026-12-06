@@ -73,7 +73,7 @@ impl Reader {
                 let mut items = Vec::new();
                 for row in rows {
                     if let Some(label) = row.get(sheet_info.labels).and_then(|c| c.get_string()) {
-                        if let Ok(item) = label.parse::<Item>() {
+                        if let Some(item) = super::labels::item(label) {
                             items.push(item);
                         }
                     }
@@ -103,7 +103,7 @@ impl Reader {
     pub(crate) fn reported_items(ticker: Ticker, issuer: crate::Issuer, rows: &[&[Data]], sheet_info: SheetInfo) -> Result<Vec<Reported>, Box<dyn Error>> {
         let labels = sheet_info.labels;
         Self::reported_items_with(ticker, rows, sheet_info, |_, row| {
-            row.get(labels).and_then(|c| c.get_string()).and_then(|label| crate::company::label_item(issuer, label)).map(|i| (i, 0))
+            row.get(labels).and_then(|c| c.get_string()).and_then(|label| super::labels::label_item(issuer, label)).map(|i| (i, 0))
         })
     }
 

@@ -14,6 +14,7 @@ use serde::Deserialize;
 /// into equities' items: `filing::EdgarFiling` implements
 /// `equities::statements::Statements`.
 pub mod elements;
+pub mod labels;
 pub mod filing;
 pub mod sheet_info;
 /// An issuer brought up to date from EDGAR, through `Http` into a `Store`.
