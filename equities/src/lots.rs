@@ -234,3 +234,94 @@ mod tests {
         assert!(b.open.is_empty());
     }
 }
+
+/// A loss disallowed, in part or whole, by a purchase of the same security
+/// within 30 days before or after the sale (in any account, an IRA's too:
+/// there the loss is lost, not deferred, since an IRA's basis isn't
+/// adjusted).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Wash {
+    pub account: String,
+    pub security: String,
+    pub sold: NaiveDate,
+    /// The loss disallowed (positive), for the shares the purchases replace.
+    pub disallowed: f64,
+    /// The replacing purchase: its account and day.
+    pub by_account: String,
+    pub bought: NaiveDate,
+}
+
+/// The wash sales among `realized` losses: each loss's shares matched,
+/// earliest purchase first, with purchases in `trades` of the same security
+/// within 30 days of the sale (not the lot sold itself, bought on its own
+/// day), each purchase replacing shares once. Simplified from the rule
+/// (no substantially identical securities, no options on the stock).
+pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
+    let mut buys: Vec<(&Trade, f64)> = trades.iter().filter_map(|t| match t.event {
+        Event::Buy { quantity, .. } => Some((t, quantity)),
+        _ => None,
+    }).collect();
+    buys.sort_by_key(|(t, _)| t.date);
+    let mut losses: Vec<&Realized> = realized.iter().filter(|r| r.gain() < 0.0 && r.proceeds >= 0.0 && r.cost > 0.0).collect();
+    losses.sort_by_key(|r| r.closed);
+    let mut washes = Vec::new();
+    for r in losses {
+        let mut left = r.quantity;
+        for (t, remaining) in buys.iter_mut() {
+            if left <= EPSILON { break }
+            if t.security != r.security || *remaining <= EPSILON { continue }
+            let days = (t.date - r.closed).num_days();
+            if !(-30..=30).contains(&days) { continue }
+            // The lot sold isn't its own replacement.
+            if t.account == r.account && t.date == r.acquired { continue }
+            let n = left.min(*remaining);
+            *remaining -= n;
+            left -= n;
+            washes.push(Wash { account: r.account.clone(), security: r.security.clone(), sold: r.closed,
+                disallowed: -r.gain() * n / r.quantity, by_account: t.account.clone(), bought: t.date });
+        }
+    }
+    washes
+}
+
+#[cfg(test)]
+mod wash_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+    fn t(account: &str, date: NaiveDate, event: Event) -> Trade {
+        Trade { account: account.into(), security: "X".into(), date, event }
+    }
+
+    #[test]
+    fn a_loss_rebought_within_thirty_days_is_washed_in_part() {
+        let trades = vec![
+            t("taxable", day(2026, 1, 5), Event::Buy { quantity: 10.0, cost: 1000.0 }),
+            t("taxable", day(2026, 11, 20), Event::Sell { quantity: 10.0, proceeds: 600.0 }),
+            // 4 bought back 10 days later in the IRA: 40% of the 400 loss.
+            t("ira", day(2026, 11, 30), Event::Buy { quantity: 4.0, cost: 240.0 }),
+            // Too late to matter.
+            t("taxable", day(2027, 1, 5), Event::Buy { quantity: 10.0, cost: 600.0 }),
+        ];
+        let b = book(&trades.iter().filter(|t| t.account == "taxable").cloned().collect::<Vec<_>>());
+        let w = wash_sales(&b.realized, &trades);
+        assert_eq!(w.len(), 1);
+        assert_eq!((w[0].by_account.as_str(), w[0].bought, (w[0].disallowed * 100.0).round() / 100.0), ("ira", day(2026, 11, 30), 160.0));
+    }
+
+    #[test]
+    fn gains_and_the_lot_itself_wash_nothing() {
+        let trades = vec![
+            t("taxable", day(2026, 11, 1), Event::Buy { quantity: 1.0, cost: 100.0 }),
+            t("taxable", day(2026, 11, 10), Event::Sell { quantity: 1.0, proceeds: 80.0 }),
+            t("taxable", day(2026, 11, 12), Event::Buy { quantity: 1.0, cost: 90.0 }),
+            t("taxable", day(2026, 11, 20), Event::Sell { quantity: 1.0, proceeds: 120.0 }),
+        ];
+        let b = book(&trades);
+        let w = wash_sales(&b.realized, &trades);
+        // The first sale's loss (20) washed by the purchase two days later;
+        // the second sale is a gain.
+        assert_eq!(w.len(), 1);
+        assert_eq!((w[0].sold, w[0].disallowed), (day(2026, 11, 10), 20.0));
+    }
+}
