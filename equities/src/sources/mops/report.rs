@@ -88,11 +88,16 @@ const SUMS: &[(&str, Item)] = &[
     ("攤銷費用", Item::DepreciationAndAmoritization),
 ];
 
-/// A report's items from its file's bytes (Big5 HTML), as the caller read
-/// them: no files. `filed` is the report (its id, period end, due date).
-pub fn read_bytes(filed: &Filed, ticker: Ticker, bytes: &[u8]) -> Vec<Reported> {
-    let (text, _, _) = encoding_rs::BIG5.decode(bytes);
-    read_html(&text, ticker, filed)
+/// A report's items from its page (Big5 HTML), read from `page` (a file,
+/// the network: the caller's). Read whole: decoding Big5 and finding the
+/// statements' tables needs the whole page (about 100 KB); the decoded
+/// text is only borrowed from there. `filed` is the report (its id, period
+/// end, due date).
+pub fn read_page(filed: &Filed, ticker: Ticker, mut page: impl std::io::Read) -> std::io::Result<Vec<Reported>> {
+    let mut bytes = Vec::new();
+    page.read_to_end(&mut bytes)?;
+    let (text, _, _) = encoding_rs::BIG5.decode(&bytes);
+    Ok(read_html(&text, ticker, filed))
 }
 
 /// The items in a report's HTML (decoded).
@@ -220,9 +225,9 @@ fn column(header: &str) -> Option<(NaiveDate, Period)> {
 use chrono::Datelike;
 
 
-/// Supplies a report's page when it's read: the server's from its cache,
-/// an app's through `Http` (as EDGAR's reader takes its pages).
-pub type Page = Box<dyn Fn() -> Result<Vec<u8>, Box<dyn std::error::Error>>>;
+/// Supplies a reader of a report's page when it's read: the server's file
+/// in its cache, an app's reply through `Http`.
+pub type Page = Box<dyn Fn() -> Result<Box<dyn std::io::Read>, Box<dyn std::error::Error>>>;
 
 /// A MOPS report, read as `Statements` (equities' interface for every
 /// source's filings): its page comes from `page` when it's read.
@@ -242,8 +247,8 @@ impl crate::statements::Statements for MopsReport {
     fn filed(&self) -> &Filed { &self.filed }
 
     fn read(&mut self) -> crate::statements::Read {
-        match (self.page)() {
-            Ok(bytes) => crate::statements::Read { items: read_bytes(&self.filed, self.ticker, &bytes), notes: Vec::new() },
+        match (self.page)().and_then(|page| Ok(read_page(&self.filed, self.ticker, page)?)) {
+            Ok(items) => crate::statements::Read { items, notes: Vec::new() },
             Err(e) => crate::statements::Read { items: Vec::new(), notes: vec![format!("the page: {}", e)] },
         }
     }
