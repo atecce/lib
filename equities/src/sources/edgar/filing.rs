@@ -337,7 +337,7 @@ fn drop_segment_rows(issuer: Issuer, rows: &[&[Data]], tags: &[Option<&str>], it
             current = Some(r);
             // "[Member]", or "[member]" (Honda).
             let member = l.strip_suffix("[Member]").or_else(|| l.strip_suffix("[member]")).unwrap_or(l).trim();
-            if let Some(item) = crate::company::label_item(issuer, l).or_else(|| crate::company::label_item(issuer, member)) {
+            if let Some(item) = super::labels::label_item(issuer, l).or_else(|| super::labels::label_item(issuer, member)) {
                 member_items.insert(r, item);
             }
         }
@@ -500,7 +500,7 @@ fn total_debt(ticker: Ticker, issuer: Issuer, rows: &[&[Data]], tags: &[Option<&
     };
     // A car maker's automotive or lending section, by the item its member
     // names (as for revenue).
-    let part = |s: Option<&str>| match s.and_then(|m| crate::company::label_item(issuer, m)) {
+    let part = |s: Option<&str>| match s.and_then(|m| super::labels::label_item(issuer, m)) {
         Some(Item::AutomotiveRevenue) => Some(Item::AutomotiveDebt),
         Some(Item::FinancialServicesRevenue) => Some(Item::FinancialServicesDebt),
         _ => None,
@@ -554,7 +554,7 @@ fn is_extension(tag: &str) -> bool {
 /// Visible to the crate, so a company's module can test how its own rows
 /// read (gs).
 pub fn row_item(issuer: Issuer, tag: Option<&str>, label: Option<&str>) -> Option<(Item, usize)> {
-    let by_label = || label.and_then(|l| crate::company::label_item(issuer, l)).map(|i| (i, 0));
+    let by_label = || label.and_then(|l| super::labels::label_item(issuer, l)).map(|i| (i, 0));
     match tag {
         None => by_label(),
         Some("us-gaap_RevenueFromContractWithCustomerIncludingAssessedTax")
