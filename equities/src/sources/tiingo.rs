@@ -6,10 +6,9 @@
 use std::sync::Arc;
 
 use chrono::NaiveDate;
-use serde::Deserialize;
 
 use super::{Header, Http};
-use crate::store::{PriceRow, Store};
+use crate::store::{Price, Store};
 
 /// Where a listing's history starts when nothing is kept yet.
 pub const HISTORY_START: NaiveDate = NaiveDate::from_ymd_opt(1962, 1, 1).unwrap();
@@ -30,32 +29,12 @@ pub fn authorization(key: &str) -> Header {
     Header { name: "Authorization".into(), value: format!("Token {}", key) }
 }
 
-/// One trading day as Tiingo writes it.
-#[derive(Deserialize)]
-struct Day {
-    /// "2021-10-01T00:00:00.000Z"
-    date: String,
-    close: f64,
-    #[serde(rename = "adjClose")]
-    adj_close: Option<f64>,
-    /// Above 1 on the day a split takes effect: 3.0 for Tesla's 3-for-1.
-    #[serde(rename = "splitFactor", default = "one")]
-    split_factor: f64,
-    #[serde(rename = "divCash", default)]
-    dividend: f64,
-}
-
-fn one() -> f64 { 1.0 }
-
-/// A reply's days as the store keeps them. Refusals come back as 200 with
-/// {"detail": "..."} (a limit reached, a bad key): what Tiingo said.
-pub fn read_prices(ticker: &str, body: &[u8]) -> Result<Vec<PriceRow>, String> {
-    match serde_json::from_slice::<Vec<Day>>(body) {
-        Ok(days) => Ok(days.into_iter().filter_map(|d| Some(PriceRow {
-            ticker: ticker.to_string(),
-            date: NaiveDate::parse_from_str(d.date.get(..10)?, "%Y-%m-%d").ok()?,
-            close: d.close, adj_close: d.adj_close, split_factor: d.split_factor, dividend: d.dividend,
-        })).collect()),
+/// A reply's days, read straight into the shared record (store::Price),
+/// each given the ticker. Refusals come back as 200 with {"detail": "..."}
+/// (a limit reached, a bad key): what Tiingo said.
+pub fn read_prices(ticker: &str, body: &[u8]) -> Result<Vec<Price>, String> {
+    match serde_json::from_slice::<Vec<Price>>(body) {
+        Ok(days) => Ok(days.into_iter().map(|p| Price { ticker: ticker.to_string(), ..p }).collect()),
         Err(e) => Err(refusal(body).unwrap_or_else(|| format!("Tiingo's reply for {}: {}", ticker, e))),
     }
 }
@@ -82,7 +61,7 @@ pub fn sync_prices<S: Store>(http: Arc<dyn Http>, store: &mut S, key: &str, tick
     if reply.status != 200 {
         return Err(refusal(&reply.body).unwrap_or_else(|| format!("Tiingo: HTTP {} for {}", reply.status, ticker)));
     }
-    let new: Vec<PriceRow> = read_prices(ticker, &reply.body)?.into_iter().filter(|p| last.is_none_or(|l| p.date > l)).collect();
+    let new: Vec<Price> = read_prices(ticker, &reply.body)?.into_iter().filter(|p| last.is_none_or(|l| p.date > l)).collect();
     store.put_prices(&new).map_err(|e| e.to_string())
 }
 

@@ -115,7 +115,7 @@ pub fn market_series_ids(issuer: Issuer) -> Vec<&'static str> {
 /// series of `market_series_ids` that came (`fred`, by id; those missing
 /// are done without: no cost of equity without DGS10). The same records
 /// the server stores (valuation::Market), their ratios computed from them.
-pub fn market(ticker: Ticker, issuer: Issuer, prices: &[crate::store::PriceRow], items: &[Reported],
+pub fn market(ticker: Ticker, issuer: Issuer, prices: &[crate::store::Price], items: &[Reported],
               fred: &[(String, stats::Series)]) -> Vec<crate::valuation::Market> {
     let closes = stats::Series::new(prices.iter().map(|p| (p.date, p.close)));
     let splits = stats::Series::new(prices.iter().filter(|p| p.split_factor > 0.0 && p.split_factor != 1.0).map(|p| (p.date, p.split_factor)));
