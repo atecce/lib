@@ -522,8 +522,15 @@ method,
     r_{n+1} = r_n − NPV(r_n) / NPV′(r_n),
     NPV′(r) = Σ_i −t_i c_i / (1 + r)^(t_i + 1)
 
-starting from 10%. Newton's method converges fast near the root but can
-shoot past it, so the solver (`xirr` in `src/rpc.rs`) keeps a
+starting from 10%. The derivative, by hand: each term is c_i (1 + r)^(−t_i),
+and d/dr (1 + r)^(−t) = −t (1 + r)^(−t−1), which gives NPV′ above. Newton's
+step is the tangent's root: near r_n, NPV(r) ≈ NPV(r_n) + NPV′(r_n)(r − r_n),
+zero at r = r_n − NPV(r_n)/NPV′(r_n). To check one by hand: 100 in on day 0,
+121 out two years later is −100 + 121/(1 + r)² = 0, so (1 + r)² = 1.21 and
+r = 10%; Newton from 10% lands on it at once.
+
+Newton's method converges fast near the root but can
+shoot past it, so the solver (`equities::returns::xirr`) keeps a
 bracket [lo, hi] where NPV changes sign, starting at (−99.99%, +1000%), and
 bisects whenever a Newton step would leave it. Without a sign change (money
 only going in, say) there is no rate, and none is reported. With flows that
@@ -533,8 +540,9 @@ sign once, so the root is unique.
 
 ### The premium on r
 
-For each position held a year or more the API solves three XIRRs, on the
-same buy dates and amounts:
+For each position held a year or more, four XIRRs are solved
+(`equities::returns::rates`, wherever they're shown: the server, the phone),
+on the same buy dates and amounts:
 
 - **yours:** the buys in, the dividends out on the days they were paid, and
   today's value out;
@@ -565,6 +573,30 @@ sales, exercised options), so the buys are scaled up to the brokerage's cost:
 the extra dollars are assumed to have gone in when the shares did. And an
 IRR is not a forecast: it is the rate the past paid, on one path (Peters,
 above).
+
+The flows, written out. For lots ℓ_j bought on days d_j (their dollars),
+the brokerage's cost C and the lots' sum L = Σ ℓ_j give the scale k = C/L,
+so each buy is −k ℓ_j on d_j. Then, all ending today T:
+
+    yours:   −k ℓ_j on d_j,  dividends D_m on their days,  +V on T
+    r's:     −k ℓ_j on d_j,  +k Σ_j ℓ_j · I_T / I(d_j) on T
+    r10's:   −k ℓ_j on d_j,  +k Σ_j ℓ_j (1 + y_j)^((T − d_j)/365) on T
+
+with I the baseline's total-return index (adjusted closes) and y_j the
+10-year yield on the last day at or before d_j (within ten days). The
+market's is r's with SPY's index for MINT's. Each line is one XIRR.
+
+### Computed, not stored
+
+Every rate here is computed from stored values: the transactions (the
+lots, the dividends), the prices and the yields. None of them needs storing
+or sending: the server sends the flows, and whoever shows a rate computes
+it with the same code (`returns::rates`, exported to the apps through
+uniffi), for any pooling: a position, an account, the portfolio. The rule:
+store and send what was observed; compute what follows from it, where it's
+needed. Computing these is cheap (Newton's method over a few hundred
+flows, microseconds), and a computed value can't go stale or disagree with
+its inputs; a stored copy of one can.
 
 ## References
 
