@@ -22,7 +22,8 @@ Millions of dollars, unaudited.
 
 - **Growth:** the third quarter of 2026 was 12 times the third quarter of 2025, and 47% over the second quarter.
 - **Compute is most of the cost:** 58% of revenue in the third quarter, from 48% in the second. The third quarter's operating loss came after the second quarter's first operating profit.
-- **Run-rate revenue was about $81 billion on October 31** (as amended): the last 28 days' usage fees times 13, plus monthly subscriptions times 12. The prospectus warns it annualizes a short window and isn't revenue.
+- **Run-rate revenue was about $81 billion on October 31, up $10 billion from September 30:** the last 28 days' usage fees times 13, plus monthly subscriptions times 12. The prospectus warns it annualizes a short window and isn't revenue.
+- **Customers paying $100,000 or more** over a trailing twelve months went from more than 950 to more than 11,900 in the year to September 30, 2026.
 
 ## The years
 
