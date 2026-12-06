@@ -12,6 +12,7 @@ use serde::Deserialize;
 
 pub mod elements;
 pub mod report;
+pub mod sync;
 
 const API: &str = "https://api.edinet-fsa.go.jp/api/v2";
 
@@ -30,7 +31,7 @@ pub fn document_csv_url(doc_id: &str) -> String {
 }
 
 /// A document as EDINET lists it.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, serde::Serialize)]
 pub struct Document {
     #[serde(rename = "docID")]
     pub doc_id: String,
