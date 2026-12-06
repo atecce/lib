@@ -8,6 +8,7 @@
 //! Where they are and how to read them (`report`); fetching is the caller's
 //! (atecce/optimates' data/mops caches them for the server).
 
+pub mod names;
 pub mod report;
 pub mod sync;
 
