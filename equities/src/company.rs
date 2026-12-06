@@ -52,11 +52,6 @@ pub fn label(issuer: Issuer, label: &str) -> Option<Item> {
     }
 }
 
-/// The item a label reports in `issuer`'s filings: the company's own names
-/// first, then the shared labels.
-pub fn label_item(issuer: Issuer, l: &str) -> Option<Item> {
-    label(issuer, l).or_else(|| l.parse::<Item>().ok())
-}
 
 /// How many of a class's shares a cover page's share count for that class
 /// is worth in the shares a listing trades (Berkshire's Class A, 1,500 Class
@@ -121,16 +116,16 @@ mod tests {
 
     #[test]
     fn a_companys_own_names_are_its_own() {
-        assert_eq!(label_item(FORD, "Ford Credit"), Some(Item::FinancialServicesRevenue));
-        assert_eq!(label_item(GM, "GM Financial"), Some(Item::FinancialServicesRevenue));
+        assert_eq!(crate::sources::edgar::labels::label_item(FORD, "Ford Credit"), Some(Item::FinancialServicesRevenue));
+        assert_eq!(crate::sources::edgar::labels::label_item(GM, "GM Financial"), Some(Item::FinancialServicesRevenue));
         // Toyota, by its CIK or by its EDINET code: one company.
-        assert_eq!(label_item(Issuer::Sec(1094517), "Sales of products"), Some(Item::AutomotiveRevenue));
-        assert_eq!(label_item(Issuer::edinet("E02144"), "Sales of products"), Some(Item::AutomotiveRevenue));
+        assert_eq!(crate::sources::edgar::labels::label_item(Issuer::Sec(1094517), "Sales of products"), Some(Item::AutomotiveRevenue));
+        assert_eq!(crate::sources::edinet::labels::label_item(Issuer::edinet("E02144"), "Sales of products"), Some(Item::AutomotiveRevenue));
         // Another company's name means nothing elsewhere.
-        assert_eq!(label_item(GM, "Ford Credit"), None);
-        assert_eq!(label_item(APPLE, "Sales of products"), None);
+        assert_eq!(crate::sources::edgar::labels::label_item(GM, "Ford Credit"), None);
+        assert_eq!(crate::sources::edgar::labels::label_item(APPLE, "Sales of products"), None);
         // The shared names read the same for everyone.
-        assert_eq!(label_item(GM, "Automotive"), Some(Item::AutomotiveRevenue));
+        assert_eq!(crate::sources::edgar::labels::label_item(GM, "Automotive"), Some(Item::AutomotiveRevenue));
     }
 
     #[test]

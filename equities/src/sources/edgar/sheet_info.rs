@@ -13,7 +13,6 @@ static COLUMN_CURRENCY: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock:
 static TITLE_CURRENCY: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
     regex::Regex::new(r" - ([A-Z]{3}) \(|\(([A-Z]{3}) [^)\w]+\)").unwrap()
 });
-use crate::item::Item;
 
 use calamine::{Data, DataType};
 use chrono::{Datelike, NaiveDate};
@@ -152,10 +151,10 @@ pub fn new_sheet_info(rows: &[&[Data]], sheet_type: SheetType) -> Result<SheetIn
 
         let row: &[Data] = row;
         if let Some(s) = row.get(0).and_then(|c| c.get_string()) {
-            if s.parse::<Item>().is_ok() { col0_count += 1; }
+            if super::labels::item(s).is_some() { col0_count += 1; }
         }
         if let Some(s) = row.get(1).and_then(|c| c.get_string()) {
-            if s.parse::<Item>().is_ok() { col1_count += 1; }
+            if super::labels::item(s).is_some() { col1_count += 1; }
         }
 
         for (c, cell) in row.iter().enumerate() {
