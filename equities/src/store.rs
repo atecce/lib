@@ -104,6 +104,10 @@ pub trait Store {
     fn add_issuer(&mut self, name: &str, cik: Option<i64>, sic: Option<&str>) -> Result<IssuerRow, Self::Error>;
     /// Add an issuer known by its MOPS company code (Taiwan's listings).
     fn add_mops_issuer(&mut self, name: &str, code: &str) -> Result<IssuerRow, Self::Error>;
+    /// The issuer with this EDINET code ("E02144"), if stored.
+    fn issuer_by_edinet_code(&mut self, code: &str) -> Result<Option<IssuerRow>, Self::Error>;
+    /// Add an issuer known by its EDINET code (Tokyo's listings).
+    fn add_edinet_issuer(&mut self, name: &str, code: &str) -> Result<IssuerRow, Self::Error>;
     fn put_listing(&mut self, listing: &ListingRow) -> Result<(), Self::Error>;
     fn listing(&mut self, ticker: &str) -> Result<Option<ListingRow>, Self::Error>;
     fn put_filing(&mut self, filing: &FilingRow) -> Result<(), Self::Error>;
@@ -129,6 +133,11 @@ pub mod sql {
         "SELECT accession FROM filing WHERE issuer_id = $1";
     pub const ADD_ISSUER: &str =
         "INSERT INTO issuer (id, name, cik, sic) SELECT coalesce(max(id), 0) + 1, $1, $2, $3 FROM issuer
+         RETURNING id, name, cik, edinet_code, mops_code, sic";
+    pub const ISSUER_BY_EDINET_CODE: &str =
+        "SELECT id, name, cik, edinet_code, mops_code, sic FROM issuer WHERE edinet_code = $1";
+    pub const ADD_EDINET_ISSUER: &str =
+        "INSERT INTO issuer (id, name, edinet_code) SELECT coalesce(max(id), 0) + 1, $1, $2 FROM issuer
          RETURNING id, name, cik, edinet_code, mops_code, sic";
     pub const ADD_MOPS_ISSUER: &str =
         "INSERT INTO issuer (id, name, mops_code) SELECT coalesce(max(id), 0) + 1, $1, $2 FROM issuer
