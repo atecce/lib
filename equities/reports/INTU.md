@@ -2,7 +2,7 @@
 
 2026-12-06
 
-Intuit fell two-thirds in 2026 while its earnings grew: at $276.65 on December 4 it is worth $73.0 billion, against $807 at its July 2025 peak, on net income up 18% in the fiscal year that ended in July. The market has stopped paying for growth it now doubts, in TurboTax above all, and the fitted valuation models here put the company at $123–142 billion.
+Intuit fell two-thirds in 2026 while its earnings grew: at $276.65 on December 4 it is worth $73.0 billion, against $807 at its July 2025 peak, on net income up 18% in the fiscal year that ended in July. The market has stopped paying for growth it now doubts, in TurboTax above all, and the valuation models that best fit it put it at $129–142 billion: having always valued it below the market, they now value it at nearly twice.
 
 ## The fall, in four steps
 
@@ -69,18 +69,23 @@ Selling Mailchimp for a third of its price says the 2021 purchase lost most of i
 
 ## Valuation
 
-Models of what Intuit's accounts are worth, fitted across the market and applied out of sample (atecce/lib's valuation; MODELS.md):
+Ten models of what a company's accounts are worth, fitted across the market and applied out of sample (atecce/lib's valuation; MODELS.md), scored on Intuit's own 148 month-ends since 2014: the typical error (×1.34: off by 34% in a typical month) and the bias (the model's value over the market's, typically).
 
-| Model | Value | The market against it |
-| --- | --- | --- |
-| Fitted, five variants | $123–142B | 41–49% below |
-| Industry P/E | $116B | 37% below |
-| Industry P/B | $108B | 32% below |
-| Market P/B | $81B | 10% below |
-| Ohlson | $33B | 120% above |
+| Model | Value now | Typical error | Bias |
+| --- | --- | --- | --- |
+| Fitted, with R&D | $142B | ×1.34 | 0.82 |
+| Fitted, operating cash flow | $141B | ×1.47 | 0.72 |
+| Fitted, earnings and cash flow | $129B | ×1.50 | 0.71 |
+| Industry P/E | $116B | ×1.52 | 0.68 |
+| Fitted, three years' earnings | $131B | ×1.54 | 0.68 |
+| Fitted | $123B | ×1.65 | 0.64 |
+| Industry P/B | $108B | ×1.80 | 0.59 |
+| Market P/B | $81B | ×3.52 | 0.28 |
+| Ohlson | $33B | ×4.26 | 0.23 |
+| Book | $18B | ×13.45 | 0.07 |
 
-- **The fitted models call it cheap.** Earnings of $4.6 billion and cash flow of $8.8 billion at a $73 billion price are about 16 and 8 times.
-- **Ohlson calls it dear,** by construction: it assumes a high return on equity fades toward the cost of equity (9.1% here), which understates a company that has held 25% or more for a decade on intangible assets.
+- **The models with R&D and cash flow fit Intuit best,** as they should for software: research builds assets the balance sheet doesn't record, and cash flow runs above earnings. The models built on book value don't fit at all (off 3.5 to 13 times): Intuit's book is mostly goodwill, its value off the balance sheet.
+- **Every model has put Intuit below its market for twelve years:** the best, typically 18% below. Today the best puts it at almost twice the market ($142 billion against $73 billion). So the fall is two things: the market giving up the premium it always paid over the models, and then a discount to them as well.
 - **A caution on the models:** the fitted models' edge over the factors (3–4% a year) was measured on surviving companies only, which flatters them; the test without survivors is still to come.
 
 ## What would settle it
