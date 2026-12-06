@@ -9,8 +9,11 @@
 //! paragraphs; `- ` lists (`- [ ] ` and `- [x] ` as checkboxes); tables of
 //! `|` rows, the second row the header's rule.
 
-/// The reports there are, by ticker.
+/// The reports there are, by ticker (or tickers, a pair's: "ANT-INTU").
 const REPORTS: &[(&str, &str)] = &[
+    ("ANT", include_str!("../reports/ANT.md")),
+    // A pair: under each of its companies' pages.
+    ("ANT-INTU", include_str!("../reports/ANT-INTU.md")),
     ("INTU", include_str!("../reports/INTU.md")),
 ];
 
@@ -152,7 +155,15 @@ mod tests {
                 assert!(rows.iter().all(|row| row.len() == header.len()), "{:?}", header);
             }
         }
-        assert_eq!(report_tickers(), vec!["INTU".to_string()]);
+        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "INTU"]);
+        // Every report parses with a title, a date and its tables whole.
+        for t in report_tickers() {
+            let r = report(t.clone()).unwrap();
+            assert!(!r.title.is_empty() && r.date.len() == 10, "{}", t);
+            for b in &r.blocks {
+                if let Block::Table { header, rows } = b { assert!(rows.iter().all(|row| row.len() == header.len()), "{}: {:?}", t, header) }
+            }
+        }
         assert!(report("AAPL".into()).is_none());
     }
 }
