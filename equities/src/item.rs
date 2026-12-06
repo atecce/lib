@@ -373,6 +373,17 @@ impl Source {
     }
 }
 
+/// A source by its name ("edgar", "edinet", "mops"), as `as_str` writes it.
+impl FromStr for Source {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Source, String> {
+        [Source::Edgar, Source::Edinet, Source::Mops].into_iter()
+            .find(|source| source.as_str() == s)
+            .ok_or_else(|| format!("no source {} (edgar, edinet or mops)", s))
+    }
+}
+
 /// A filing as filed: EDGAR's accession number or EDINET's docID, and the
 /// day the market learned of it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize)]
