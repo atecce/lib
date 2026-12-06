@@ -9,6 +9,7 @@
 //! (atecce/optimates' data/mops caches them for the server).
 
 pub mod report;
+pub mod sync;
 
 /// The first year with reports: IFRS in XBRL, from 2013.
 pub const FIRST_YEAR: i32 = 2013;
