@@ -46,7 +46,7 @@ impl Edinet {
         if let Some(t) = self.last { std::thread::sleep(MIN_INTERVAL.saturating_sub(t.elapsed())) }
         self.last = Some(Instant::now());
         let keyed = format!("{}&Subscription-Key={}", url, self.key);
-        let reply = self.http.get(keyed, vec![]).map_err(|_| format!("EDINET, {}: not reached", what))?;
+        let reply = crate::sources::get_blocking(&*self.http, keyed, vec![]).map_err(|_| format!("EDINET, {}: not reached", what))?;
         Ok((reply.status, reply.body))
     }
 

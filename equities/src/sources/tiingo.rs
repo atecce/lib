@@ -57,7 +57,7 @@ pub fn sync_prices<S: Store>(http: Arc<dyn Http>, store: &mut S, key: &str, tick
         return Ok(0);
     }
     let start = last.map(|d| d + chrono::Duration::days(1)).unwrap_or(HISTORY_START);
-    let reply = http.get(prices_url(ticker, start), vec![authorization(key)]).map_err(|e| e.to_string())?;
+    let reply = super::get_blocking(&*http, prices_url(ticker, start), vec![authorization(key)]).map_err(|e| e.to_string())?;
     if reply.status != 200 {
         return Err(refusal(&reply.body).unwrap_or_else(|| format!("Tiingo: HTTP {} for {}", reply.status, ticker)));
     }
