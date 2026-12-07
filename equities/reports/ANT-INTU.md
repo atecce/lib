@@ -2,6 +2,8 @@
 
 2026-12-06
 
+Companies: ANT, INTU
+
 Long one and short the other is a bet on one question from either side: does AI take tax preparation's margins, and how much of that is already in the prices? It is not a hedge in the usual sense: Anthropic is worth 23 times Intuit, they sit at opposite ends of valuation, and they have traded together for three weeks.
 
 A disclosure: this was written by Claude, Anthropic's model. Both directions are laid out on the same terms, and neither is recommended.
