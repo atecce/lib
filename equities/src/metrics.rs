@@ -35,11 +35,18 @@ fn long_term_stays(text: &str) -> Option<Metric> {
     static SENTENCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(
         r"(?i)[^.]*long-term stays of 28 (?:days|nights) or more[^.]*?(\d{1,2})% of (?:gross )?nights booked[^.]*\."
     ).unwrap());
-    static PERIOD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(Q[1-4]\s+20\d\d)\b").unwrap());
+    static PERIOD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(Q[1-4])(?:\s+(20\d\d))?\b").unwrap());
+    static COMPARED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)(?:from|compared (?:to|with)|than|versus|vs\.?|relative to|over)\s*$").unwrap());
     let c = SENTENCE.captures(text)?;
     let sentence = c.get(0).unwrap().as_str().trim().to_string();
     let value: f64 = c.get(1)?.as_str().parse().ok()?;
-    let period = PERIOD.captures(&sentence).map(|p| p[1].split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default();
+    // The quarter the share is for, not one it's compared with ("up 16%
+    // from Q4 2019"); a bare "Q4" when the letter leaves the year out,
+    // for the caller to date by the filing.
+    let period = PERIOD.captures_iter(&sentence)
+        .find(|p| !COMPARED.is_match(&sentence[..p.get(0).unwrap().start()]))
+        .map(|p| match p.get(2) { Some(y) => format!("{} {}", &p[1], y.as_str()), None => p[1].to_string() })
+        .unwrap_or_default();
     Some(Metric { name: "long_term_stay_share", period, value, sentence })
 }
 
@@ -55,5 +62,8 @@ mod tests {
         let m = read("During Q3 2023, long-term stays of 28 days or more remained steadfast, accounting for 18% of gross nights booked.");
         assert_eq!((m[0].period.as_str(), m[0].value), ("Q3 2023", 18.0));
         assert!(read("Growth in short-term stays continued to outpace long-term stays (trips of 28 days or more).").is_empty());
+        // The quarter's own, not the one compared with; the year left out.
+        let m = read("Long-term stays of 28 nights or more accounted for 22% of gross nights booked in Q4, up 16% from Q4 2019.");
+        assert_eq!((m[0].period.as_str(), m[0].value), ("Q4", 22.0));
     }
 }
