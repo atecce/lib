@@ -127,6 +127,9 @@ pub fn read(text: &str) -> Vec<MarketMetric> {
     if out.is_empty() {
         out = by_market_groups(text, "Average Effective Rent per Unit Units", 4, 3, "average_effective_rent");
     }
+    if out.is_empty() {
+        out = camden(text);
+    }
     out
 }
 
@@ -175,5 +178,46 @@ mod group_tests {
         let get = |market: &str| m.iter().find(|x| x.market == market && x.name == "average_effective_rent").map(|x| x.value);
         assert_eq!(get("Atlanta, GA"), Some(1_793.0));
         assert_eq!(get("Dallas, TX"), Some(1_689.0), "{:?}", m);
+    }
+}
+
+/// Camden's table by market: each row "market, % of NOI, occupancy now and
+/// before and the change, average monthly rental rate now and before and
+/// the change, revenue per occupied home now and before and the change".
+/// The rate, the revenue per home and the occupancy (%) for each market.
+pub fn camden(text: &str) -> Vec<MarketMetric> {
+    static ROW: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"([A-Z][A-Za-z.,' -]*?) [\d.]+ % ([\d.]+) % [\d.]+ % \(?-?[\d.]+\)? % \$?([\d,]+) \$?[\d,]+ \(?-?[\d.]+\)? % \$?([\d,]+) \$?[\d,]+ \(?-?[\d.]+\)? %"
+    ).unwrap());
+    let header = "Revenue per Occupied Home (d) Quarterly Results";
+    let Some(start) = text.find(header) else { return Vec::new() };
+    let rest = &text[start..];
+    let end = rest.find(" Total ").map_or(rest.len().min(8000), |e| e.min(8000));
+    let section = &rest[..rest.floor_char_boundary(end)];
+    let num = |s: &str| s.replace(',', "").parse::<f64>().ok();
+    let mut out = Vec::new();
+    for r in ROW.captures_iter(section) {
+        let market = r[1].trim().trim_start_matches("Growth ").trim().to_string();
+        if let (Some(occupancy), Some(rate), Some(revenue)) = (num(&r[2]), num(&r[3]), num(&r[4])) {
+            out.push(MarketMetric { market: market.clone(), name: "occupancy", value: occupancy });
+            out.push(MarketMetric { market: market.clone(), name: "average_rent", value: rate });
+            out.push(MarketMetric { market, name: "revenue_per_occupied_home", value: revenue });
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod camden_tests {
+    #[test]
+    fn camdens_markets() {
+        let text = "Revenue per Occupied Home (d) Quarterly Results (b) Contribution 3Q26 3Q25 Growth 3Q26 3Q25 Growth 3Q26 3Q25 Growth \
+            D.C. Metro 15.8 % 96.2 % 96.7 % (0.5) % $2,403 $2,387 0.7 % $2,759 $2,741 0.7 % \
+            Houston, TX 11.1 % 95.1 % 94.7 % 0.4 % 1,657 1,658 (0.1) % 1,967 1,963 0.2 % Total 1";
+        let m = super::camden(text);
+        let get = |market: &str, name: &str| m.iter().find(|x| x.market == market && x.name == name).map(|x| x.value);
+        assert_eq!(get("D.C. Metro", "average_rent"), Some(2_403.0));
+        assert_eq!(get("Houston, TX", "revenue_per_occupied_home"), Some(1_967.0));
+        assert_eq!(get("Houston, TX", "occupancy"), Some(95.1));
     }
 }
