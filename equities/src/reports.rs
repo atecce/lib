@@ -18,6 +18,7 @@ const REPORTS: &[(&str, &str)] = &[
     ("COVERED-CALLS", include_str!("../reports/COVERED-CALLS.md")),
     // Not a company's: the valuation models against trees.
     ("GRADIENT-BOOSTING", include_str!("../reports/GRADIENT-BOOSTING.md")),
+    ("HOOD", include_str!("../reports/HOOD.md")),
     ("INTU", include_str!("../reports/INTU.md")),
     // Not a company's: portfolio theory, and baskets against baskets.
     ("PORTFOLIO-THEORY", include_str!("../reports/PORTFOLIO-THEORY.md")),
@@ -171,7 +172,7 @@ mod tests {
                 assert!(rows.iter().all(|row| row.len() == header.len()), "{:?}", header);
             }
         }
-        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "COVERED-CALLS", "GRADIENT-BOOSTING", "INTU", "PORTFOLIO-THEORY", "SHARPE-RATIO", "SOFTWARE-AND-AI"]);
+        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "COVERED-CALLS", "GRADIENT-BOOSTING", "HOOD", "INTU", "PORTFOLIO-THEORY", "SHARPE-RATIO", "SOFTWARE-AND-AI"]);
         assert_eq!(report("ANT-INTU".into()).unwrap().companies, vec!["ANT", "INTU"]);
         assert!(report("SOFTWARE-AND-AI".into()).unwrap().companies.contains(&"OKTA".to_string()));
         // Every report parses with a title, a date and its tables whole.
