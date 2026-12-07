@@ -73,13 +73,13 @@ For n funds of equal weight, each with volatility σ and every pair correlated a
 
 As n grows, the second term vanishes and the floor is σ√ρ.
 
-| Average correlation | 5 funds | 10 funds | 87 funds | Floor |
+| Average correlation | 5 funds | 10 funds | 100 funds | Floor |
 | --- | --- | --- | --- | --- |
 | 0.3 | 0.66 | 0.61 | 0.55 | 0.55 |
-| 0.53 | 0.79 | 0.76 | 0.73 | 0.73 |
+| 0.5 | 0.77 | 0.74 | 0.71 | 0.71 |
 | 0.8 | 0.92 | 0.91 | 0.90 | 0.89 |
 
-The cells are the portfolio's volatility as a share of one fund's. Among US stock funds, correlated about 0.5 to 0.8, ten funds get nearly everything diversification can give, and the next seventy add almost nothing. Lowering the correlation is what moves the floor: different assets, not more funds of the same kind.
+The cells are the portfolio's volatility as a share of one fund's. Among US stock funds, correlated about 0.5 to 0.8, ten funds get nearly everything diversification can give, and the next ninety add almost nothing. Lowering the correlation is what moves the floor: different assets, not more funds of the same kind.
 
 ### When adding something helps
 
