@@ -79,7 +79,9 @@ pub fn release_period(text: &str) -> Option<String> {
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\bQ([1-4]) (20\d\d)\b").unwrap());
     // No title: a supplement's columns are headed by the quarter ("Q3 2026").
     let Some(c) = TITLE.captures(text) else {
-        return COLUMN.captures(text).map(|c| format!("Q{} {}", &c[1], &c[2]));
+        static SHORT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b([1-4])Q(\d\d)\b").unwrap());
+        return COLUMN.captures(text).map(|c| format!("Q{} {}", &c[1], &c[2]))
+            .or_else(|| SHORT.captures(text).map(|c| format!("Q{} 20{}", &c[1], &c[2])));
     };
     let q = match c.get(1) {
         Some(n) => n.as_str().to_string(),
@@ -95,5 +97,6 @@ mod period_tests {
         assert_eq!(super::release_period("2nd Quarter 2026 Earnings Release").as_deref(), Some("Q2 2026"));
         assert_eq!(super::release_period("AVALONBAY SECOND QUARTER 2026 RESULTS").as_deref(), Some("Q2 2026"));
         assert_eq!(super::release_period("Units Q3 2026 Q3 2025 % Chg").as_deref(), Some("Q3 2026"));
+        assert_eq!(super::release_period("Contribution 3Q26 3Q25 Growth").as_deref(), Some("Q3 2026"));
     }
 }
