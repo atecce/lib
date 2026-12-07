@@ -136,6 +136,9 @@ pub fn read(text: &str) -> Vec<MarketMetric> {
     if out.is_empty() {
         out = amh(text);
     }
+    if out.is_empty() {
+        out = udr(text);
+    }
     out
 }
 
@@ -368,5 +371,40 @@ mod key_tests {
         assert_eq!(metro_key("San Francisco"), "san francisco");
         assert_eq!(metro_key("Atlanta-Sandy Springs-Roswell, GA HUD Metro FMR Area"), "atlanta");
         assert_eq!(metro_key("New York - Suburban"), "new york");
+    }
+}
+
+/// UDR's table by market: "market, homes, % of NOI, occupancy %, revenue
+/// per occupied home", the cells written without a space before "%".
+pub fn udr(text: &str) -> Vec<MarketMetric> {
+    static ROW: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"([A-Z][A-Za-z.' -]*?, [A-Z]{2}) (\d{1,3}(?:,\d{3})*) [\d.]+% ([\d.]+)% \$? ?(\d{1,2},\d{3})"
+    ).unwrap());
+    let num = |s: &str| s.replace(',', "").parse::<f64>().ok();
+    let mut out = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for r in ROW.captures_iter(text) {
+        let market = r[1].trim().to_string();
+        // The same table repeats for other periods: the first is the quarter.
+        if !seen.insert(market.clone()) { continue }
+        if let (Some(homes), Some(occupancy), Some(revenue)) = (num(&r[2]), num(&r[3]), num(&r[4])) {
+            out.push(MarketMetric { market: market.clone(), name: "homes", value: homes });
+            out.push(MarketMetric { market: market.clone(), name: "occupancy", value: occupancy });
+            out.push(MarketMetric { market, name: "revenue_per_occupied_home", value: revenue });
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod udr_tests {
+    #[test]
+    fn udrs_markets() {
+        let text = "Orange County, CA 4,201 12.7% 96.7% $ 3,297 3.0% 1.8% San Francisco, CA 3,317 11.1% 97.1% 3,957 9.0% 5.5% \
+                    Orange County, CA 4,201 12.7% 96.7% $ 3,290 1.5%";
+        let m = super::udr(text);
+        let get = |market: &str| m.iter().find(|x| x.market == market && x.name == "revenue_per_occupied_home").map(|x| x.value);
+        assert_eq!(get("Orange County, CA"), Some(3_297.0));
+        assert_eq!(get("San Francisco, CA"), Some(3_957.0));
     }
 }
