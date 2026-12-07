@@ -15,6 +15,8 @@ const REPORTS: &[(&str, &str)] = &[
     // A pair: under each of its companies' pages.
     ("ANT-INTU", include_str!("../reports/ANT-INTU.md")),
     ("INTU", include_str!("../reports/INTU.md")),
+    // A thesis: under every company it names.
+    ("SOFTWARE-AND-AI", include_str!("../reports/SOFTWARE-AND-AI.md")),
 ];
 
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -23,6 +25,9 @@ pub struct Report {
     pub title: String,
     /// As written ("2026-12-06").
     pub date: String,
+    /// The companies it's about, beyond its own ticker (a pair's, a
+    /// thesis's): a "Companies: ANT, INTU" line under the date.
+    pub companies: Vec<String>,
     pub blocks: Vec<Block>,
 }
 
@@ -58,6 +63,7 @@ pub fn report_tickers() -> Vec<String> {
 pub fn parse(ticker: &str, md: &str) -> Report {
     let mut title = String::new();
     let mut date = String::new();
+    let mut companies: Vec<String> = Vec::new();
     let mut blocks: Vec<Block> = Vec::new();
     // What's being gathered: a paragraph's lines, a list's items, a table's rows.
     let mut lines: Vec<&str> = Vec::new();
@@ -83,6 +89,8 @@ pub fn parse(ticker: &str, md: &str) -> Report {
             title = h.trim().to_string();
         } else if date.is_empty() && blocks.is_empty() && lines.is_empty() && !title.is_empty() && looks_like_date(t) {
             date = t.to_string();
+        } else if let Some(list) = t.strip_prefix("Companies:").filter(|_| blocks.is_empty() && lines.is_empty() && companies.is_empty()) {
+            companies = list.split(',').map(|c| c.trim().to_uppercase()).filter(|c| !c.is_empty()).collect();
         } else if let Some((level, h)) = heading(t) {
             flush(&mut blocks, &mut lines, &mut items, &mut rows);
             blocks.push(Block::Heading { level, text: h.to_string() });
@@ -108,7 +116,7 @@ pub fn parse(ticker: &str, md: &str) -> Report {
         }
     }
     flush(&mut blocks, &mut lines, &mut items, &mut rows);
-    Report { ticker: ticker.to_string(), title, date, blocks }
+    Report { ticker: ticker.to_string(), title, date, companies, blocks }
 }
 
 fn heading(t: &str) -> Option<(u8, &str)> {
@@ -155,7 +163,9 @@ mod tests {
                 assert!(rows.iter().all(|row| row.len() == header.len()), "{:?}", header);
             }
         }
-        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "INTU"]);
+        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "INTU", "SOFTWARE-AND-AI"]);
+        assert_eq!(report("ANT-INTU".into()).unwrap().companies, vec!["ANT", "INTU"]);
+        assert!(report("SOFTWARE-AND-AI".into()).unwrap().companies.contains(&"OKTA".to_string()));
         // Every report parses with a title, a date and its tables whole.
         for t in report_tickers() {
             let r = report(t.clone()).unwrap();
