@@ -53,6 +53,10 @@ pub fn short_term_rentals() -> Vec<ShortTermRentals> {
         state_preempts_local: false, citation, effective, checked: false,
     };
     let mut out = vec![
+        // The ban on paid stays under 30 days checked 2026-12-07 against MDL
+        // § 4(8)(a) (nysenate.gov): a class A dwelling "shall only be used for
+        // permanent residence purposes", 30 consecutive days or more. Local
+        // Law 18's registration and host-present rules not yet read.
         r("New York City", City, Some("new-york-city"), true, true, true, None,
           "NY Multiple Dwelling Law § 4(8)(a); NYC Admin. Code § 26-3101 et seq. (Local Law 18 of 2022)", "2023-09-05"),
         r("Los Angeles", City, Some("los-angeles"), false, true, true, Some(120),
@@ -81,7 +85,10 @@ pub fn short_term_rentals() -> Vec<ShortTermRentals> {
     out.push(ShortTermRentals {
         jurisdiction: "Florida", level: State, inside_airbnb: Some("broward-county"), unhosted_banned: false,
         primary_residence_only: false, registration_required: false, unhosted_nights_cap: None, state_preempts_local: true,
-        citation: "Fla. Stat. § 509.032(7)(b)", effective: "2011-06-01", checked: false,
+        // Checked 2026-12-07 (leg.state.fl.us, 2026 Statutes): "may not prohibit
+        // vacation rentals or regulate the duration or frequency of rental";
+        // laws adopted on or before June 1, 2011 exempt.
+        citation: "Fla. Stat. § 509.032(7)(b)", effective: "2011-06-01", checked: true,
     });
     out
 }
