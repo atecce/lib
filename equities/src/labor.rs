@@ -38,7 +38,9 @@ fn sentences(text: &str) -> Vec<&str> {
     for m in END.find_iter(text) {
         let end = m.start() + 1;
         out.push(text[start..end].trim());
-        start = m.end() - 1;
+        // The next sentence starts at the match's last character, which may
+        // be more than a byte (a curly quote).
+        start = m.end() - m.as_str().chars().last().map_or(1, char::len_utf8);
     }
     out.push(text[start..].trim());
     out
@@ -166,6 +168,12 @@ mod tests {
         assert_eq!(p.ratio, Some(127.0));
         let p = pay_ratio("Our CEO pay ratio for fiscal 2025 was 312:1, and our median employee's annual total compensation was $148,000.").unwrap();
         assert_eq!((p.median_pay, p.ratio), (Some(148_000.0), Some(312.0)));
+    }
+
+    #[test]
+    fn sentences_split_before_a_curly_quote() {
+        let s = sentences("We said so. “Quoted” and then. Next one.");
+        assert_eq!(s, vec!["We said so.", "“Quoted” and then.", "Next one."]);
     }
 
     #[test]
