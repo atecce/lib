@@ -49,6 +49,7 @@ pub mod statements;
 pub mod reports;
 pub mod returns;
 pub mod measures;
+pub mod metrics;
 pub mod names;
 pub mod item;
 pub mod keybase;
