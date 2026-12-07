@@ -376,7 +376,7 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
     let mut attached: BTreeMap<Key, f64> = BTreeMap::new();
     let mut out = Deferred::default();
     // A loss attached to a replacement lot, or lost to an IRA.
-    let mut attach = |out: &mut Deferred, attached: &mut BTreeMap<Key, f64>, w: &Wash, amount: f64| {
+    let attach = |out: &mut Deferred, attached: &mut BTreeMap<Key, f64>, w: &Wash, amount: f64| {
         if is_ira(&w.by_account) {
             out.lost += amount;
         } else {
@@ -476,5 +476,121 @@ mod follow_tests {
         let w = wash_sales(&b.realized, &trades);
         let d = follow(&w, &b.realized, &trades, |a| a == "ira");
         assert!((d.lost - 400.0).abs() < 1e-9 && d.held.is_empty());
+    }
+}
+
+/// A brokerage's transaction as the store keeps it (portfolio_transaction:
+/// Plaid's and Robinhood's reports): the trades are read from these.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Row {
+    pub account: String,
+    /// By ticker: the brokers give one holding several ids over time.
+    pub security: String,
+    /// The security's type: "equity", "etf", "derivative".
+    pub kind: String,
+    pub date: NaiveDate,
+    /// "buy", "sell", "split", "transfer"…
+    pub ty: String,
+    pub quantity: f64,
+    pub amount: f64,
+    pub ira: bool,
+}
+
+/// The trades in `rows`: the taxable accounts' (for the lots), and every
+/// account's (an IRA's purchases wash too).
+pub fn trades(rows: &[Row]) -> (Vec<Trade>, Vec<Trade>) {
+    let (mut taxable, mut everywhere) = (Vec::new(), Vec::new());
+    let mut splits = std::collections::BTreeSet::new();
+    for r in rows {
+        let (q, amount) = (r.quantity, r.amount);
+        let event = match r.ty.as_str() {
+            "buy" if q > 0.0 => Event::Buy { quantity: q, cost: amount },
+            "sell" if q < 0.0 => Event::Sell { quantity: -q, proceeds: -amount },
+            // Once per account, security and day (the reports repeat some).
+            "split" if q > 0.0 && splits.insert((r.account.clone(), r.security.clone(), r.date)) => Event::Split { ratio: q },
+            // An option expired, assigned or exercised: it closes at nothing,
+            // the stock's side a buy or sale of its own.
+            "transfer" if r.kind == "derivative" && q != 0.0 => Event::Expire,
+            _ => continue,
+        };
+        let trade = Trade { account: r.account.clone(), security: r.security.clone(), date: r.date, event };
+        if !r.ira { taxable.push(trade.clone()) }
+        everywhere.push(trade);
+    }
+    (taxable, everywhere)
+}
+
+/// What to watch about one security today, for wash sales.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Watch {
+    pub security: String,
+    /// Sold at a loss in the last 30 days: buying it in any account before
+    /// this day washes that loss (the first safe day), and the loss.
+    pub no_buy_until: Option<NaiveDate>,
+    pub recent_loss: f64,
+    /// Bought in the last 30 days, in these accounts: a sale at a loss
+    /// before this day is washed by that purchase (the first safe day).
+    pub no_loss_sale_until: Option<NaiveDate>,
+    pub bought_in: Vec<String>,
+    /// Washed losses riding in shares still held (`follow`): claimed when
+    /// they're sold with no purchase 30 days either side.
+    pub deferred: f64,
+    /// Losses washed this year.
+    pub washed_this_year: f64,
+}
+
+/// Every security with something to watch on `today`: a recent loss sale,
+/// a recent purchase, a deferred loss or a wash this year.
+pub fn watch(today: NaiveDate, realized: &[Realized], everywhere: &[Trade], washes: &[Wash], deferred: &Deferred) -> Vec<Watch> {
+    fn at<'a>(by: &'a mut BTreeMap<String, Watch>, s: &str) -> &'a mut Watch {
+        by.entry(s.to_string()).or_insert_with(|| Watch { security: s.to_string(), ..Default::default() })
+    }
+    let mut by: BTreeMap<String, Watch> = BTreeMap::new();
+    let recent = |d: NaiveDate| (0..=30).contains(&(today - d).num_days());
+    let safe = |d: NaiveDate| d + chrono::Days::new(31);
+    for r in realized.iter().filter(|r| r.gain() < 0.0 && recent(r.closed)) {
+        let w = at(&mut by, &r.security);
+        w.recent_loss -= r.gain();
+        w.no_buy_until = w.no_buy_until.max(Some(safe(r.closed)));
+    }
+    for t in everywhere.iter().filter(|t| matches!(t.event, Event::Buy { .. }) && recent(t.date)) {
+        let w = at(&mut by, &t.security);
+        w.no_loss_sale_until = w.no_loss_sale_until.max(Some(safe(t.date)));
+        if !w.bought_in.contains(&t.account) { w.bought_in.push(t.account.clone()) }
+    }
+    for h in &deferred.held {
+        let w = at(&mut by, &h.security);
+        w.deferred += h.loss;
+    }
+    for x in washes.iter().filter(|x| x.sold.year() == today.year()) {
+        let w = at(&mut by, &x.security);
+        w.washed_this_year += x.disallowed;
+    }
+    by.into_values().collect()
+}
+
+#[cfg(test)]
+mod watch_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    #[test]
+    fn a_recent_loss_and_a_recent_purchase_set_the_windows() {
+        let row = |date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: "X".into(), kind: "equity".into(),
+            date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![row(day(2026, 1, 5), "buy", 10.0, 1000.0), row(day(2026, 11, 17), "sell", -10.0, -600.0), row(day(2026, 12, 2), "buy", 1.0, 60.0)];
+        let (taxable, everywhere) = trades(&rows);
+        let b = book(&taxable);
+        let w = wash_sales(&b.realized, &everywhere);
+        let d = follow(&w, &b.realized, &everywhere, |_| false);
+        let today = day(2026, 12, 7);
+        let x = &watch(today, &b.realized, &everywhere, &w, &d)[0];
+        // Sold at a loss of 400 on Nov 17: no buying until Dec 18.
+        assert_eq!(x.no_buy_until, Some(day(2026, 12, 18)));
+        assert!((x.recent_loss - 400.0).abs() < 1e-9);
+        // Bought Dec 2 (which washed a tenth of it): no loss sale until Jan 2.
+        assert_eq!(x.no_loss_sale_until, Some(day(2027, 1, 2)));
+        assert!((x.washed_this_year - 40.0).abs() < 1e-9 && (x.deferred - 40.0).abs() < 1e-9);
     }
 }
