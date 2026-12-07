@@ -130,6 +130,9 @@ pub fn read(text: &str) -> Vec<MarketMetric> {
     if out.is_empty() {
         out = camden(text);
     }
+    if out.is_empty() {
+        out = single_family(text);
+    }
     out
 }
 
@@ -219,5 +222,44 @@ mod camden_tests {
         assert_eq!(get("D.C. Metro", "average_rent"), Some(2_403.0));
         assert_eq!(get("Houston, TX", "revenue_per_occupied_home"), Some(1_967.0));
         assert_eq!(get("Houston, TX", "occupancy"), Some(95.1));
+    }
+}
+
+/// A single-family landlord's portfolio by market (Invitation Homes'):
+/// "market, homes, occupancy %, average monthly rent, rent per square foot,
+/// % of revenue", markets grouped under regions ("Southeast United States:
+/// Atlanta") with subtotal rows, left out. The first such table only.
+pub fn single_family(text: &str) -> Vec<MarketMetric> {
+    static ROW: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"([A-Z][A-Za-z.' /-]*?) (\d{1,3}(?:,\d{3})*) ([\d.]+) % \$? ?(\d{1,2},\d{3}) \$? ?[\d.]+ [\d.]+ %"
+    ).unwrap());
+    let Some(first) = ROW.find(text) else { return Vec::new() };
+    let section = &text[first.start()..text.floor_char_boundary((first.start() + 6000).min(text.len()))];
+    let num = |s: &str| s.replace(',', "").parse::<f64>().ok();
+    let mut out = Vec::new();
+    for r in ROW.captures_iter(section) {
+        let raw = r[1].replace("&#58;", ":");
+        let market = raw.rsplit(':').next().unwrap_or(&raw).trim().to_string();
+        if market.contains("Subtotal") || market.contains("Total") || market.is_empty() { continue }
+        if let (Some(homes), Some(occupancy), Some(rent)) = (num(&r[2]), num(&r[3]), num(&r[4])) {
+            out.push(MarketMetric { market: market.clone(), name: "homes", value: homes });
+            out.push(MarketMetric { market: market.clone(), name: "occupancy", value: occupancy });
+            out.push(MarketMetric { market, name: "average_rent", value: rent });
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod single_family_tests {
+    #[test]
+    fn invitation_homes_markets() {
+        let text = "Jacksonville 2,126 96.9 % 2,210 1.13 2.3 % Florida Subtotal 26,539 95.1 % 2,556 1.36 32.3 % \
+            Southeast United States&#58; Atlanta 12,732 94.8 % 2,141 1.03 12.6 % Carolinas 6,254 95.5 % 2,129 1.02 6.3 %";
+        let m = super::single_family(text);
+        let get = |market: &str| m.iter().find(|x| x.market == market && x.name == "average_rent").map(|x| x.value);
+        assert_eq!(get("Atlanta"), Some(2_141.0));
+        assert_eq!(get("Jacksonville"), Some(2_210.0));
+        assert_eq!(get("Florida Subtotal"), None);
     }
 }
