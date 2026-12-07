@@ -117,11 +117,63 @@ mod table_tests {
 
 /// Every table by market this module reads, tried on one document:
 /// Equity Residential's portfolio table, and the "City, ST, homes, $, $"
-/// layout under each header known (AvalonBay's revenue per occupied home).
+/// layout under each header known (AvalonBay's revenue per occupied home),
+/// and Mid-America's four groups (its average effective rent).
 pub fn read(text: &str) -> Vec<MarketMetric> {
     let mut out = by_market(text);
     if out.is_empty() {
         out = by_market_table(text, "Average Monthly Revenue Per Occupied Home", "revenue_per_occupied_home");
     }
+    if out.is_empty() {
+        out = by_market_groups(text, "Average Effective Rent per Unit Units", 4, 3, "average_effective_rent");
+    }
     out
+}
+
+/// A table by market whose rows are "market, units", then `groups` groups
+/// of "this period, the prior period, % change" (Mid-America's: revenues,
+/// expenses, NOI, average effective rent): the dollars of group `which`
+/// (from 0) for each market after `header`, up to the total.
+pub fn by_market_groups(text: &str, header: &str, groups: usize, which: usize, metric: &'static str) -> Vec<MarketMetric> {
+    static NAME: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([A-Z][A-Za-z.' -]*?, [A-Z]{2}(?:-[A-Z]{2})*) (\d{1,3}(?:,\d{3})*) ").unwrap());
+    static GROUP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\$? ?([\d,]+) \$? ?[\d,]+ \(?-?[\d.]+ ?\)? ?%(?: |$)").unwrap());
+    let Some(start) = text.find(header) else { return Vec::new() };
+    let rest = &text[start..];
+    let end = rest.find(" Total ").map_or(rest.len().min(8000), |e| e.min(8000));
+    let section = &rest[..rest.floor_char_boundary(end)];
+    let mut out = Vec::new();
+    for m in NAME.captures_iter(section) {
+        let mut at = m.get(0).unwrap().end();
+        let mut values = Vec::new();
+        for _ in 0..groups {
+            let Some(g) = GROUP.captures(&section[at..]) else { break };
+            values.push(g[1].replace(',', "").parse::<f64>().ok());
+            at += g.get(0).unwrap().end();
+        }
+        if values.len() != groups { continue }
+        let num = |s: &str| s.replace(',', "").parse::<f64>().ok();
+        // The first market follows the column headings' last word.
+        let market = m[1].trim_start_matches("Chg ").trim_start_matches("Change ").to_string();
+        if let (Some(units), Some(Some(v))) = (num(&m[2]), values.get(which)) {
+            out.push(MarketMetric { market: market.clone(), name: "units", value: units });
+            out.push(MarketMetric { market, name: metric, value: *v });
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod group_tests {
+    use super::*;
+
+    #[test]
+    fn mid_americas_four_groups() {
+        let text = "Average Effective Rent per Unit Units Q3 2026 Q3 2025 % Chg Q3 2026 Q3 2025 % Chg \
+            Atlanta, GA 11,434 $ 64,163 $ 64,765 (0.9 )% $ 28,432 $ 27,029 5.2 % $ 35,731 $ 37,736 (5.3 )% $ 1,793 $ 1,793 (0.0 )% \
+            Dallas, TX 9,524 51,117 50,428 1.4 % 23,476 22,445 4.6 % 27,641 27,983 (1.2 )% 1,689 1,673 1.0 % Total 1";
+        let m = by_market_groups(text, "Average Effective Rent per Unit Units", 4, 3, "average_effective_rent");
+        let get = |market: &str| m.iter().find(|x| x.market == market && x.name == "average_effective_rent").map(|x| x.value);
+        assert_eq!(get("Atlanta, GA"), Some(1_793.0));
+        assert_eq!(get("Dallas, TX"), Some(1_689.0), "{:?}", m);
+    }
 }
