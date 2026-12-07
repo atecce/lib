@@ -63,6 +63,77 @@ pub fn annualized(f: &Figures) -> Figures {
     Figures { mean: f.mean * 12.0, volatility: f.volatility * s, contributions: f.contributions.iter().map(|c| c * s).collect(), diversification: f.diversification }
 }
 
+/// Each pair's correlation, from a covariance matrix.
+pub fn correlation(cov: &[Vec<f64>]) -> Vec<Vec<f64>> {
+    let sd: Vec<f64> = (0..cov.len()).map(|i| cov[i][i].max(0.0).sqrt()).collect();
+    cov.iter().enumerate().map(|(i, row)| row.iter().enumerate()
+        .map(|(j, c)| if sd[i] > 0.0 && sd[j] > 0.0 { c / (sd[i] * sd[j]) } else { 0.0 }).collect()).collect()
+}
+
+/// The hedge ratio that leaves a long-short position the least variance:
+/// short h of `short` against each unit of `long`, h = cov(long, short) /
+/// var(short), the slope of long's returns on short's.
+pub fn hedge_ratio(long: &[f64], short: &[f64]) -> f64 {
+    let rows = vec![long.to_vec(), short.to_vec()];
+    let c = Returns(&rows).covariance();
+    if c[1][1] > 0.0 { c[0][1] / c[1][1] } else { 0.0 }
+}
+
+/// The worst fall from a peak, compounding `returns` (a fraction: 0.3 is
+/// a 30% fall).
+pub fn max_drawdown(returns: &[f64]) -> f64 {
+    let (mut wealth, mut peak, mut worst) = (1.0f64, 1.0f64, 0.0f64);
+    for r in returns {
+        wealth *= 1.0 + r;
+        peak = peak.max(wealth);
+        worst = worst.max(1.0 - wealth / peak);
+    }
+    worst
+}
+
+/// A symmetric matrix's eigenvalues, largest first (Jacobi's rotations,
+/// 1846: each zeroes the largest off-diagonal entry left, until none is).
+pub fn eigenvalues(m: &[Vec<f64>]) -> Vec<f64> {
+    let n = m.len();
+    let mut a: Vec<Vec<f64>> = m.to_vec();
+    for _sweep in 0..100 {
+        let off: f64 = (0..n).flat_map(|i| (0..n).filter(move |j| *j != i).map(move |j| (i, j))).map(|(i, j)| a[i][j] * a[i][j]).sum();
+        if off < 1e-22 { break }
+        for p in 0..n {
+            for q in (p + 1)..n {
+                if a[p][q].abs() < 1e-300 { continue }
+                let theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
+                // The rotation's tangent, the smaller root: stable.
+                let t = if theta >= 0.0 { 1.0 } else { -1.0 } / (theta.abs() + (theta * theta + 1.0).sqrt());
+                let c = 1.0 / (t * t + 1.0).sqrt();
+                let s = t * c;
+                for k in 0..n {
+                    let (akp, akq) = (a[k][p], a[k][q]);
+                    a[k][p] = c * akp - s * akq;
+                    a[k][q] = s * akp + c * akq;
+                }
+                for k in 0..n {
+                    let (apk, aqk) = (a[p][k], a[q][k]);
+                    a[p][k] = c * apk - s * aqk;
+                    a[q][k] = s * apk + c * aqk;
+                }
+            }
+        }
+    }
+    let mut e: Vec<f64> = (0..n).map(|i| a[i][i]).collect();
+    e.sort_by(|x, y| y.total_cmp(x));
+    e
+}
+
+/// The effective number of independent bets in a correlation (or
+/// covariance) matrix: (Σλ)² / Σλ² over its eigenvalues. n for n
+/// uncorrelated assets of equal risk; 1 when they all move as one.
+pub fn effective_bets(m: &[Vec<f64>]) -> f64 {
+    let e = eigenvalues(m);
+    let (s, s2) = e.iter().fold((0.0, 0.0), |(a, b), x| (a + x, b + x * x));
+    if s2 > 0.0 { s * s / s2 } else { 0.0 }
+}
+
 /// The Sharpe ratio: return over the risk-free rate, per unit of volatility.
 pub fn sharpe(f: &Figures, risk_free: f64) -> f64 {
     if f.volatility > 0.0 { (f.mean - risk_free) / f.volatility } else { 0.0 }
@@ -88,6 +159,32 @@ mod tests {
         assert!((f.contributions.iter().sum::<f64>() - f.volatility).abs() < 1e-12);
         // The second asset is twice as volatile: it carries two thirds.
         assert!((f.contributions[1] / f.volatility - 2.0 / 3.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn hedges_correlations_and_drawdowns() {
+        // Long moves twice as much as short: hedge two of short for one of long.
+        let short = [0.01, -0.02, 0.03, -0.01, 0.02];
+        let long: Vec<f64> = short.iter().map(|r| 2.0 * r + 0.001).collect();
+        assert!((hedge_ratio(&long, &short) - 2.0).abs() < 1e-9);
+        let rows = vec![long.clone(), short.to_vec()];
+        let c = correlation(&Returns(&rows).covariance());
+        assert!((c[0][1] - 1.0).abs() < 1e-9 && (c[0][0] - 1.0).abs() < 1e-9);
+        // Up 10%, down 50%, up 20%: the worst is the 50%.
+        assert!((max_drawdown(&[0.1, -0.5, 0.2]) - 0.5).abs() < 1e-12);
+        assert_eq!(max_drawdown(&[0.1, 0.1]), 0.0);
+    }
+
+    #[test]
+    fn eigenvalues_and_bets() {
+        let m = vec![vec![2.0, 1.0, 0.0], vec![1.0, 2.0, 0.0], vec![0.0, 0.0, 5.0]];
+        let e = eigenvalues(&m);
+        for (got, want) in e.iter().zip([5.0, 3.0, 1.0]) { assert!((got - want).abs() < 1e-9, "{:?}", e) }
+        // Uncorrelated: n bets. Perfectly correlated: one.
+        let id = vec![vec![1.0, 0.0, 0.0], vec![0.0, 1.0, 0.0], vec![0.0, 0.0, 1.0]];
+        assert!((effective_bets(&id) - 3.0).abs() < 1e-9);
+        let ones = vec![vec![1.0; 3]; 3];
+        assert!((effective_bets(&ones) - 1.0).abs() < 1e-9);
     }
 
     #[test]
