@@ -52,6 +52,7 @@ pub mod measures;
 pub mod names;
 pub mod item;
 pub mod keybase;
+pub mod labor;
 pub mod valuation;
 pub mod models;
 pub mod listing;
