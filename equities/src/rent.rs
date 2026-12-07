@@ -133,6 +133,9 @@ pub fn read(text: &str) -> Vec<MarketMetric> {
     if out.is_empty() {
         out = single_family(text);
     }
+    if out.is_empty() {
+        out = amh(text);
+    }
     out
 }
 
@@ -261,5 +264,66 @@ mod single_family_tests {
         assert_eq!(get("Atlanta"), Some(2_141.0));
         assert_eq!(get("Jacksonville"), Some(2_210.0));
         assert_eq!(get("Florida Subtotal"), None);
+    }
+}
+
+/// A percent as a filing writes it, "(0.4)" negative.
+fn percent(s: &str) -> Option<f64> {
+    let t = s.trim();
+    let neg = t.starts_with('(');
+    let v = t.trim_matches(|c| c == '(' || c == ')').trim().parse::<f64>().ok()?;
+    Some(if neg { -v } else { v })
+}
+
+/// American Homes 4 Rent's two tables by market: the average change in
+/// rent at renewal, at re-lease (a new tenant) and blended, in percent;
+/// and occupancy and the average monthly realized rent. What a landlord
+/// gets from keeping a tenant against finding a new one is the lease-term
+/// question from the landlord's side.
+pub fn amh(text: &str) -> Vec<MarketMetric> {
+    static CHANGES: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"([A-Z][A-Za-z.' -]*?, [A-Z]{2}) [\d,]+ \$? ?[\d,]+ [\d.]+ % (\(?-?[\d.]+\)?) % (\(?-?[\d.]+\)?) % (\(?-?[\d.]+\)?) %"
+    ).unwrap());
+    static RENTS: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"([A-Z][A-Za-z.' -]*?, [A-Z]{2}) ([\d.]+) % [\d.]+ % \(?-?[\d.]+\)? % \$? ?(\d{1,2},\d{3}) \$? ?[\d,]+ \(?-?[\d.]+\)? %"
+    ).unwrap());
+    let mut out = Vec::new();
+    // The first market follows the column headings' last words.
+    let clean = |s: &str| {
+        let words: Vec<&str> = s.split_whitespace().collect();
+        let skip = words.iter().take_while(|w| matches!(**w, "QTD" | "YTD" | "Change" | "(1)" | "Rent")).count();
+        words[skip..].join(" ")
+    };
+    for r in CHANGES.captures_iter(text) {
+        let market = clean(&r[1]);
+        for (name, v) in [("rent_change_renewal", &r[2]), ("rent_change_new_lease", &r[3]), ("rent_change_blended", &r[4])] {
+            if let Some(v) = percent(v) { out.push(MarketMetric { market: market.clone(), name, value: v }) }
+        }
+    }
+    for r in RENTS.captures_iter(text) {
+        let market = clean(&r[1]);
+        if let (Some(occupancy), Ok(rent)) = (percent(&r[2]), r[3].replace(',', "").parse::<f64>()) {
+            out.push(MarketMetric { market: market.clone(), name: "occupancy", value: occupancy });
+            out.push(MarketMetric { market, name: "average_rent", value: rent });
+        }
+    }
+    // A market appears once per table: the first reading of each measure.
+    let mut seen = std::collections::HashSet::new();
+    out.retain(|m| seen.insert((m.market.clone(), m.name)));
+    out
+}
+
+#[cfg(test)]
+mod amh_tests {
+    #[test]
+    fn renewals_new_leases_and_rents() {
+        let text = "Avg. Blended Change in Rent (1) Atlanta, GA 5,320 $ 235,781 9.4 % 3.2 % (0.4) % 2.1 % Charlotte, NC 3,864 231,042 7.7 % 3.6 % 2.6 % 3.3 % \
+            Market 3Q26 QTD 3Q25 QTD Change 3Q26 QTD 3Q25 QTD Change Atlanta, GA 95.4 % 96.3 % (0.9) % $ 2,367 $ 2,330 1.6 % Dallas-Fort Worth, TX 95.9 % 96.4 % (0.5) % 2,381 2,343 1.6 %";
+        let m = super::amh(text);
+        let get = |market: &str, name: &str| m.iter().find(|x| x.market == market && x.name == name).map(|x| x.value);
+        assert_eq!(get("Atlanta, GA", "rent_change_renewal"), Some(3.2));
+        assert_eq!(get("Atlanta, GA", "rent_change_new_lease"), Some(-0.4));
+        assert_eq!(get("Atlanta, GA", "average_rent"), Some(2_367.0));
+        assert_eq!(get("Dallas-Fort Worth, TX", "average_rent"), Some(2_381.0));
     }
 }
