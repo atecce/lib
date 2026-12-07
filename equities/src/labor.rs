@@ -114,13 +114,18 @@ pub fn pay_ratio(text: &str) -> Option<PayRatio> {
     for s in sentences(text) {
         let l = s.to_lowercase();
         if !l.contains("median") { continue }
-        if median_pay.is_none() && l.contains("compensation") {
-            let after = l.find("median").unwrap_or(0);
+        // About the median employee, not any median ("median practices"
+        // for directors' retainers).
+        let about = ["median employee", "median of the annual total compensation", "median annual total compensation", "median compensated employee"]
+            .iter().filter_map(|p| l.find(p)).min();
+        if let (None, Some(at), true) = (median_pay, about, l.contains("compensation")) {
+            // The amount nearest the phrase, either side (a table puts it
+            // after the label, some sentences before), the larger CEO's left out.
             let pay = DOLLARS.captures_iter(s).filter_map(|c| {
                 let m = c.get(1).unwrap();
                 let n = number(m.as_str())?;
-                (m.start() > after && (1_000.0..2_000_000.0).contains(&n)).then_some(n)
-            }).next();
+                (1_000.0..2_000_000.0).contains(&n).then_some((m.start().abs_diff(at), n))
+            }).min_by_key(|(d, _)| *d).map(|(_, n)| n);
             if pay.is_some() {
                 median_pay = pay;
                 evidence.push(s.to_string());
@@ -168,6 +173,11 @@ mod tests {
         assert_eq!(p.ratio, Some(127.0));
         let p = pay_ratio("Our CEO pay ratio for fiscal 2025 was 312:1, and our median employee's annual total compensation was $148,000.").unwrap();
         assert_eq!((p.median_pay, p.ratio), (Some(148_000.0), Some(312.0)));
+        // A director's retainer "aligned with median practices" isn't it; a
+        // table's label then amount is.
+        let p = pay_ratio("Director compensation was adjusted to align with peer and median practices, raising the retainer from $15,000 to $20,000. \
+                           Annual total compensation of median employee $ 109,304 Ratio 254:1").unwrap();
+        assert_eq!((p.median_pay, p.ratio), (Some(109_304.0), Some(254.0)));
     }
 
     #[test]
