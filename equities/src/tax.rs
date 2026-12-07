@@ -70,11 +70,18 @@ fn brackets(tops: [f64; 6]) -> [(f64, f64); 7] {
 /// The year's figures, where this module has them.
 pub fn schedule(year: i32, status: Status) -> Option<Schedule> {
     let (standard_deduction, tops, zero_rate_to, fifteen_rate_to, niit_threshold) = match (year, status) {
+        // 2024: Rev. Proc. 2023-34, Tables 1 and 3, the standard deduction
+        // and §1(h)'s maximum zero and 15% rate amounts (checked against the
+        // document, 2026-12-07). 2025: Rev. Proc. 2024-40 likewise, but the
+        // standard deduction as the One Big Beautiful Bill Act (P.L. 119-21,
+        // §70102) raised it, from $15,000 and $30,000.
         (2024, Status::Single) => (14_600.0, [11_600.0, 47_150.0, 100_525.0, 191_950.0, 243_725.0, 609_350.0], 47_025.0, 518_900.0, 200_000.0),
         (2024, Status::MarriedJointly) => (29_200.0, [23_200.0, 94_300.0, 201_050.0, 383_900.0, 487_450.0, 731_200.0], 94_050.0, 583_750.0, 250_000.0),
         (2025, Status::Single) => (15_750.0, [11_925.0, 48_475.0, 103_350.0, 197_300.0, 250_525.0, 626_350.0], 48_350.0, 533_400.0, 200_000.0),
         (2025, Status::MarriedJointly) => (31_500.0, [23_850.0, 96_950.0, 206_700.0, 394_600.0, 501_050.0, 751_600.0], 96_700.0, 600_050.0, 250_000.0),
-        (2026, Status::Single) => (16_100.0, [12_400.0, 50_400.0, 105_700.0, 201_775.0, 256_225.0, 640_600.0], 49_450.0, 545_500.0, 200_000.0),
+        // Rev. Proc. 2025-32, §4.01 Table 3, §4.03, §4.14 (checked against
+        // the document, 2026-12-07).
+        (2026, Status::Single) => (16_100.0, [12_400.0, 50_400.0, 105_700.0, 201_750.0, 256_200.0, 640_600.0], 49_450.0, 545_500.0, 200_000.0),
         (2026, Status::MarriedJointly) => (32_200.0, [24_800.0, 100_800.0, 211_400.0, 403_550.0, 512_450.0, 768_700.0], 98_900.0, 613_700.0, 250_000.0),
         _ => return None,
     };

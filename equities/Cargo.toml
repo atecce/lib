@@ -30,3 +30,7 @@ zip = { version = "7.2.0", default-features = false, features = ["deflate"] }
 # MOPS's pages are Big5.
 encoding_rs = "0.8"
 
+
+[dev-dependencies]
+# Reading the law: the IRS revenue procedures behind the tax figures (examples/pdf_text).
+pdf-extract = "0.9"
