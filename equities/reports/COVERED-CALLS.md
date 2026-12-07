@@ -21,14 +21,14 @@ The notes are equity-linked notes from banks, and they carry the calls sold. Und
 
 ## What they returned
 
-Monthly total returns (Stooq), with dividends reinvested, against T-bills (SHV, 4.4% a year over three years and 4.1% since mid-2022).
+Monthly total returns (Stooq), with dividends reinvested, compounded over the 36 months to November 2026 and since June 2022, against T-bills (SHV, 4.4% a year over three years and 4.1% since mid-2022).
 
 | Fund | 3 years % a year | Volatility % | Sharpe | Since mid-2022 % | Sharpe |
 | --- | --- | --- | --- | --- | --- |
-| JEPI | 10.9 | 7.8 | 0.83 | 8.4 | 0.45 |
-| SPY | 21.1 | 12.5 | 1.34 | 15.0 | 0.72 |
-| JEPQ | 17.3 | 12.3 | 1.05 | 14.2 | 0.71 |
-| QQQ | 22.9 | 18.1 | 1.02 | 18.8 | 0.72 |
+| JEPI | 9.5 | 7.6 | 0.67 | 8.4 | 0.45 |
+| SPY | 18.3 | 11.9 | 1.17 | 15.0 | 0.72 |
+| JEPQ | 14.9 | 11.9 | 0.88 | 14.2 | 0.71 |
+| QQQ | 19.4 | 17.6 | 0.85 | 18.8 | 0.72 |
 
 ## Smaller, not safer
 
@@ -46,4 +46,4 @@ The capture is nearly the same both ways. In practice the funds are a smaller po
 - **The payout is not extra return.** It is part of the index's return, paid out in cash. A fund's total return is what counts, and the payout is only part of it.
 - **Taxes:** premium paid through the notes is taxed as ordinary income. That costs nothing in an IRA or 401(k) and a lot in a taxable account.
 - **Against holding index and cash:** JEPQ roughly matched QQQ's Sharpe in both windows, so it is a fair way to hold Nasdaq at lower volatility. JEPI trailed SPY's Sharpe in both windows: half of SPY plus half T-bills would have done as well or better.
-- **A strong three years flatters any equity fund.** A US stock fund that returned 20–22% a year from late 2023 to late 2026 earned what the market did. A manager's skill shows only against the fund's own benchmark, after fees.
+- **A strong three years flatters any equity fund.** The S&P 500 returned 18% a year over the three years to November 2026 (the years 2023 to 2025 were stronger still), and a US stock fund near that earned what the market did. A manager's skill shows only against the fund's own benchmark, after fees.
