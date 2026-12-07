@@ -12,7 +12,9 @@ pub fn text(html: &str) -> String {
         out.push_str(t);
         out.push(' ');
     }
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    // Zero-width spaces (UDR fills empty cells with them) aren't
+    // whitespace to split_whitespace: drop them first.
+    out.replace(['\u{200b}', '\u{200c}', '\u{200d}', '\u{feff}'], " ").split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]
