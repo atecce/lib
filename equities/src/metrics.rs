@@ -1,0 +1,59 @@
+//! Operating metrics companies report in prose, not statements: the
+//! numbers a company chooses to put in its shareholder letters and earnings
+//! releases (an 8-K's EX-99), which no accounting standard defines and no
+//! XBRL tag carries. Each is read by a pattern of its own, with the
+//! sentence kept as evidence, like `labor`'s.
+//!
+//! - Airbnb's long-term stays: the share of gross nights booked from stays
+//!   of 28 nights or more, in each quarter's letter (2021–Q1 2024; after
+//!   that the letters describe the trend without the share).
+
+use regex::Regex;
+use std::sync::LazyLock;
+
+/// A metric found: its name, its period as written ("Q1 2024"), its value
+/// and the sentence.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Metric {
+    pub name: &'static str,
+    pub period: String,
+    pub value: f64,
+    pub sentence: String,
+}
+
+/// The metrics in one document's text.
+pub fn read(text: &str) -> Vec<Metric> {
+    let mut out = Vec::new();
+    out.extend(long_term_stays(text));
+    out
+}
+
+/// Airbnb: "In Q1 2024, long-term stays of 28 days or more accounted for
+/// 17% of gross nights booked": the first share in the sentence is the
+/// quarter's (a comparison to an earlier one follows it).
+fn long_term_stays(text: &str) -> Option<Metric> {
+    static SENTENCE: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"(?i)[^.]*long-term stays of 28 (?:days|nights) or more[^.]*?(\d{1,2})% of (?:gross )?nights booked[^.]*\."
+    ).unwrap());
+    static PERIOD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(Q[1-4]\s+20\d\d)\b").unwrap());
+    let c = SENTENCE.captures(text)?;
+    let sentence = c.get(0).unwrap().as_str().trim().to_string();
+    let value: f64 = c.get(1)?.as_str().parse().ok()?;
+    let period = PERIOD.captures(&sentence).map(|p| p[1].split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default();
+    Some(Metric { name: "long_term_stay_share", period, value, sentence })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn airbnbs_long_term_stays() {
+        let m = read("Trip Length In Q1 2024, long-term stays of 28 days or more accounted for 17% of gross nights booked, compared to 18% in Q1 2023. Next.");
+        assert_eq!(m.len(), 1);
+        assert_eq!((m[0].name, m[0].period.as_str(), m[0].value), ("long_term_stay_share", "Q1 2024", 17.0));
+        let m = read("During Q3 2023, long-term stays of 28 days or more remained steadfast, accounting for 18% of gross nights booked.");
+        assert_eq!((m[0].period.as_str(), m[0].value), ("Q3 2023", 18.0));
+        assert!(read("Growth in short-term stays continued to outpace long-term stays (trips of 28 days or more).").is_empty());
+    }
+}
