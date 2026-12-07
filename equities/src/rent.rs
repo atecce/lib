@@ -327,3 +327,46 @@ mod amh_tests {
         assert_eq!(get("Dallas-Fort Worth, TX", "average_rent"), Some(2_381.0));
     }
 }
+
+/// One key for a metro however a source names it: the principal city,
+/// lowercase. "Atlanta, GA", "Atlanta", "Atlanta-Sandy Springs-Roswell,
+/// GA HUD Metro FMR Area" and Inside Airbnb's "atlanta" all key to
+/// "atlanta"; "New York City" and "new-york-city" to "new york". A first
+/// cut: HUD's ZIP crosswalk will key places exactly.
+#[uniffi::export]
+pub fn metro_key(name: &str) -> String {
+    // A slug ("new-york-city") spells spaces with hyphens; a name
+    // ("Atlanta-Sandy Springs-Roswell", "Dallas-Fort Worth") joins cities
+    // with them: the first is principal.
+    let slug = !name.contains(' ') && name.chars().all(|c| c.is_ascii_lowercase() || c == '-');
+    let lower = if slug { name.replace('-', " ") } else { name.split('-').next().unwrap_or(name).to_lowercase() };
+    let lower = lower.replace("&#47;", "/");
+    let lower = lower.trim_end_matches(" hud metro fmr area").trim_end_matches(" msa");
+    // The principal city: before the state (", ga"), a second city
+    // ("dallas/austin", "atlanta sandy springs"), or a suffix.
+    let city = lower.split([',', '/']).next().unwrap_or("").trim();
+    let city = city.trim_end_matches(" city").trim_end_matches(" metro").trim();
+    let aliases = [("d.c.", "washington"), ("washington dc", "washington"), ("dc", "washington"), ("dallas fort worth", "dallas"),
+                   ("san francisco bay area", "san francisco"), ("twin cities msa", "minneapolis"), ("clark county nv", "las vegas")];
+    let city = aliases.iter().find(|(a, _)| city == *a || city.starts_with(&format!("{} ", a))).map_or(city.to_string(), |(_, k)| k.to_string());
+    city.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+#[cfg(test)]
+mod key_tests {
+    use super::metro_key;
+
+    #[test]
+    fn one_key_however_named() {
+        assert_eq!(metro_key("Atlanta, GA"), "atlanta");
+        assert_eq!(metro_key("Atlanta"), "atlanta");
+        assert_eq!(metro_key("new-york-city"), "new york");
+        assert_eq!(metro_key("New York City"), "new york");
+        assert_eq!(metro_key("Dallas/Austin"), "dallas");
+        assert_eq!(metro_key("Dallas-Fort Worth, TX"), "dallas");
+        assert_eq!(metro_key("D.C. Metro"), "washington");
+        assert_eq!(metro_key("San Francisco"), "san francisco");
+        assert_eq!(metro_key("Atlanta-Sandy Springs-Roswell, GA HUD Metro FMR Area"), "atlanta");
+        assert_eq!(metro_key("New York - Suburban"), "new york");
+    }
+}
