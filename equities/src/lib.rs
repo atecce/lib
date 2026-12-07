@@ -52,6 +52,7 @@ pub mod measures;
 pub mod metrics;
 pub mod names;
 pub mod item;
+pub mod events;
 pub mod html;
 pub mod keybase;
 pub mod labor;
