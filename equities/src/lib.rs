@@ -55,6 +55,7 @@ pub mod item;
 pub mod html;
 pub mod keybase;
 pub mod labor;
+pub mod law;
 pub mod valuation;
 pub mod models;
 pub mod listing;
