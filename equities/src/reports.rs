@@ -14,6 +14,8 @@ const REPORTS: &[(&str, &str)] = &[
     ("ANT", include_str!("../reports/ANT.md")),
     // A pair: under each of its companies' pages.
     ("ANT-INTU", include_str!("../reports/ANT-INTU.md")),
+    // Two funds as a baseline: under each.
+    ("COVERED-CALLS", include_str!("../reports/COVERED-CALLS.md")),
     ("INTU", include_str!("../reports/INTU.md")),
     // A thesis: under every company it names.
     ("SOFTWARE-AND-AI", include_str!("../reports/SOFTWARE-AND-AI.md")),
@@ -163,7 +165,7 @@ mod tests {
                 assert!(rows.iter().all(|row| row.len() == header.len()), "{:?}", header);
             }
         }
-        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "INTU", "SOFTWARE-AND-AI"]);
+        assert_eq!(report_tickers(), vec!["ANT", "ANT-INTU", "COVERED-CALLS", "INTU", "SOFTWARE-AND-AI"]);
         assert_eq!(report("ANT-INTU".into()).unwrap().companies, vec!["ANT", "INTU"]);
         assert!(report("SOFTWARE-AND-AI".into()).unwrap().companies.contains(&"OKTA".to_string()));
         // Every report parses with a title, a date and its tables whole.
