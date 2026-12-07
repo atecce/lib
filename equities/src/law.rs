@@ -9,6 +9,9 @@
 //!
 //! An entry from memory is `checked: false` until it has been read against
 //! the cited text; a rule's effective date is the latest change known.
+//! The cities' codes on Municode and American Legal refuse automated
+//! reading; a city's own published text (D.C.'s council publishes its code
+//! as open XML) or a document the user downloads is what checks them.
 
 /// A level of government.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -63,6 +66,10 @@ pub fn short_term_rentals() -> Vec<ShortTermRentals> {
           "LAMC § 12.22 A.32 (Home-Sharing Ordinance, Ord. 185931)", "2019-07-01"),
         r("San Francisco", City, Some("san-francisco"), false, true, true, Some(90),
           "SF Admin. Code ch. 41A", "2017-01-01"),
+        // Checked 2026-12-07 against D.C. Law 22-307 (dccouncil/law-xml):
+        // "shall be the host's primary residence"; a license endorsement; a
+        // vacation rental "no more than 90 nights cumulatively in any
+        // calendar year". Marked checked below.
         r("Washington, D.C.", City, Some("washington-dc"), false, true, true, Some(90),
           "D.C. Law 22-307 (Short-term Rental Regulation and Affordable Housing Protection Act of 2018)", "2022-10-01"),
         r("Boston", City, Some("boston"), false, true, true, None,
@@ -80,6 +87,7 @@ pub fn short_term_rentals() -> Vec<ShortTermRentals> {
         r("San Diego", City, Some("san-diego"), false, false, true, None,
           "San Diego Mun. Code ch. 5, art. 10 (Ord. O-21305: whole-home licenses capped at 1% of housing units)", "2022-10-01"),
     ];
+    for r in out.iter_mut().filter(|r| r.jurisdiction == "Washington, D.C.") { r.checked = true }
     // Florida preempts local short-term rental rules adopted after June 1,
     // 2011: Broward's listings are almost all short (4% ask 30+ nights).
     out.push(ShortTermRentals {
