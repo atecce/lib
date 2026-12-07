@@ -385,13 +385,24 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
     };
     // The sales in the order they happened; a sale's own washes attach
     // first, then what rode in the lot it closed moves on or is claimed.
+    // Each sale's shares, over the records it closed: a sale can close a
+    // lot in several records on one day, and its washes count once.
+    let mut sold: BTreeMap<(String, String, NaiveDate, NaiveDate), f64> = BTreeMap::new();
+    for r in realized {
+        *sold.entry((r.account.clone(), r.security.clone(), r.acquired, r.closed)).or_default() += r.quantity;
+    }
+    let mut done = std::collections::BTreeSet::new();
     let mut sales: Vec<&Realized> = realized.iter().collect();
     sales.sort_by_key(|r| r.closed);
     for r in sales {
         let key: Key = (r.account.clone(), r.security.clone(), r.acquired);
-        let its = washes_of.get(&(r.account.clone(), r.security.clone(), r.acquired, r.closed)).cloned().unwrap_or_default();
-        for w in &its {
-            attach(&mut out, &mut attached, w, w.disallowed);
+        let sale = (r.account.clone(), r.security.clone(), r.acquired, r.closed);
+        let its = washes_of.get(&sale).cloned().unwrap_or_default();
+        let all_sold = sold.get(&sale).copied().unwrap_or(r.quantity).max(EPSILON);
+        if done.insert(sale) {
+            for w in &its {
+                attach(&mut out, &mut attached, w, w.disallowed);
+            }
         }
         let Some(amount) = attached.get(&key).copied().filter(|a| *a > EPSILON) else { continue };
         let total = shares.get(&key).copied().unwrap_or(r.quantity).max(EPSILON);
@@ -400,11 +411,11 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
         if let Some(s) = shares.get_mut(&key) { *s = (*s - r.quantity).max(0.0) }
         // Washed: what rode in it moves to the replacements, in proportion
         // to the shares each replaced; the rest of the sale is claimed.
-        let replaced: f64 = its.iter().map(|w| w.quantity).sum::<f64>().min(r.quantity);
+        let replaced: f64 = (its.iter().map(|w| w.quantity).sum::<f64>() / all_sold).min(1.0);
         for w in &its {
-            attach(&mut out, &mut attached, w, released * w.quantity / r.quantity);
+            attach(&mut out, &mut attached, w, released * (w.quantity / all_sold).min(1.0));
         }
-        let claimed = released * (1.0 - replaced / r.quantity);
+        let claimed = released * (1.0 - replaced);
         if claimed > EPSILON {
             *out.claimed.entry(r.closed.year()).or_default() += claimed;
         }
