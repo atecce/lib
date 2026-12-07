@@ -12,22 +12,12 @@
 //!   median employee and its ratio to the chief executive's. Median pay
 //!   times headcount is a first measure of what a company spends on people.
 //!
-//! Pure: the caller fetches the documents; these find the sentences and
-//! the figures in them, keeping the sentence as the evidence.
+//! Pure: the caller fetches the documents and reduces them to text
+//! (`crate::html`); these find the sentences and the figures in them,
+//! keeping the sentence as the evidence.
 
 use regex::Regex;
 use std::sync::LazyLock;
-
-/// The visible text of an HTML document, whitespace collapsed.
-pub fn text_of_html(html: &str) -> String {
-    let doc = scraper::Html::parse_document(html);
-    let mut out = String::with_capacity(html.len() / 4);
-    for t in doc.root_element().text() {
-        out.push_str(t);
-        out.push(' ');
-    }
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
-}
 
 /// The text in sentences, roughly: split after a period, question or
 /// exclamation mark followed by a space and a capital or a quote.
@@ -184,10 +174,5 @@ mod tests {
     fn sentences_split_before_a_curly_quote() {
         let s = sentences("We said so. “Quoted” and then. Next one.");
         assert_eq!(s, vec!["We said so.", "“Quoted” and then.", "Next one."]);
-    }
-
-    #[test]
-    fn html_to_text() {
-        assert_eq!(text_of_html("<html><body><p>We had <b>5,000</b>\n employees.</p></body></html>"), "We had 5,000 employees.");
     }
 }
