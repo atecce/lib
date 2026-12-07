@@ -16,6 +16,7 @@ pub mod factors;
 pub mod portfolio;
 pub mod filter;
 pub mod random_walk;
+pub mod simulate;
 
 /// A stock's daily adjusted closes.
 #[derive(Clone, Debug)]
