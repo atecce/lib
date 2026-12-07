@@ -16,7 +16,7 @@
 
 use std::collections::{BTreeMap, VecDeque};
 
-use chrono::{Months, NaiveDate};
+use chrono::{Datelike, Months, NaiveDate};
 
 /// What happened to a position.
 #[derive(Clone, Debug, PartialEq)]
@@ -244,8 +244,12 @@ pub struct Wash {
     pub account: String,
     pub security: String,
     pub sold: NaiveDate,
+    /// The lot sold: the day it was bought.
+    pub acquired: NaiveDate,
     /// The loss disallowed (positive), for the shares the purchases replace.
     pub disallowed: f64,
+    /// The shares replaced.
+    pub quantity: f64,
     /// The replacing purchase: its account and day.
     pub by_account: String,
     pub bought: NaiveDate,
@@ -277,8 +281,8 @@ pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
             let n = left.min(*remaining);
             *remaining -= n;
             left -= n;
-            washes.push(Wash { account: r.account.clone(), security: r.security.clone(), sold: r.closed,
-                disallowed: -r.gain() * n / r.quantity, by_account: t.account.clone(), bought: t.date });
+            washes.push(Wash { account: r.account.clone(), security: r.security.clone(), sold: r.closed, acquired: r.acquired,
+                disallowed: -r.gain() * n / r.quantity, quantity: n, by_account: t.account.clone(), bought: t.date });
         }
     }
     washes
@@ -323,5 +327,143 @@ mod wash_tests {
         // the second sale is a gain.
         assert_eq!(w.len(), 1);
         assert_eq!((w[0].sold, w[0].disallowed), (day(2026, 11, 10), 20.0));
+    }
+}
+
+/// Where washed losses went. A wash doesn't lose a loss: §1091(d) adds it to
+/// the replacement shares' basis, so it's claimed when they're sold, unless
+/// that sale is washed in turn and it moves on again. Replaced in an IRA, it
+/// is lost: an IRA's basis isn't adjusted (Rev. Rul. 2008-5).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Deferred {
+    /// Claimed, by the year the replacement was sold without a wash.
+    pub claimed: BTreeMap<i32, f64>,
+    /// Lost to purchases in an IRA.
+    pub lost: f64,
+    /// Still in the basis of shares held: claimable when they're sold.
+    pub held: Vec<Held>,
+}
+
+/// A deferred loss riding in a lot still held.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Held {
+    pub account: String,
+    pub security: String,
+    pub acquired: NaiveDate,
+    pub shares: f64,
+    pub loss: f64,
+}
+
+/// Follows each wash's disallowed loss through its replacement lot (the
+/// purchase on `bought` in `by_account`): released in proportion to the
+/// lot's shares as `realized` closes them, claimed in the year of a sale
+/// that isn't washed, passed to that sale's own replacements when it is,
+/// and lost when the replacement is in an account `is_ira` names. What's
+/// left is held. The lots are the purchases, by account, security and day.
+pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: impl Fn(&str) -> bool) -> Deferred {
+    type Key = (String, String, NaiveDate);
+    let mut shares: BTreeMap<Key, f64> = BTreeMap::new();
+    for t in trades {
+        if let Event::Buy { quantity, .. } = t.event {
+            *shares.entry((t.account.clone(), t.security.clone(), t.date)).or_default() += quantity;
+        }
+    }
+    // Each sale's washes, by the lot and day it closed.
+    let mut washes_of: BTreeMap<(String, String, NaiveDate, NaiveDate), Vec<&Wash>> = BTreeMap::new();
+    for w in washes {
+        washes_of.entry((w.account.clone(), w.security.clone(), w.acquired, w.sold)).or_default().push(w);
+    }
+    let mut attached: BTreeMap<Key, f64> = BTreeMap::new();
+    let mut out = Deferred::default();
+    // A loss attached to a replacement lot, or lost to an IRA.
+    let mut attach = |out: &mut Deferred, attached: &mut BTreeMap<Key, f64>, w: &Wash, amount: f64| {
+        if is_ira(&w.by_account) {
+            out.lost += amount;
+        } else {
+            *attached.entry((w.by_account.clone(), w.security.clone(), w.bought)).or_default() += amount;
+        }
+    };
+    // The sales in the order they happened; a sale's own washes attach
+    // first, then what rode in the lot it closed moves on or is claimed.
+    let mut sales: Vec<&Realized> = realized.iter().collect();
+    sales.sort_by_key(|r| r.closed);
+    for r in sales {
+        let key: Key = (r.account.clone(), r.security.clone(), r.acquired);
+        let its = washes_of.get(&(r.account.clone(), r.security.clone(), r.acquired, r.closed)).cloned().unwrap_or_default();
+        for w in &its {
+            attach(&mut out, &mut attached, w, w.disallowed);
+        }
+        let Some(amount) = attached.get(&key).copied().filter(|a| *a > EPSILON) else { continue };
+        let total = shares.get(&key).copied().unwrap_or(r.quantity).max(EPSILON);
+        let released = amount * (r.quantity / total).min(1.0);
+        attached.insert(key.clone(), amount - released);
+        if let Some(s) = shares.get_mut(&key) { *s = (*s - r.quantity).max(0.0) }
+        // Washed: what rode in it moves to the replacements, in proportion
+        // to the shares each replaced; the rest of the sale is claimed.
+        let replaced: f64 = its.iter().map(|w| w.quantity).sum::<f64>().min(r.quantity);
+        for w in &its {
+            attach(&mut out, &mut attached, w, released * w.quantity / r.quantity);
+        }
+        let claimed = released * (1.0 - replaced / r.quantity);
+        if claimed > EPSILON {
+            *out.claimed.entry(r.closed.year()).or_default() += claimed;
+        }
+    }
+    for ((account, security, acquired), loss) in attached {
+        let left = shares.get(&(account.clone(), security.clone(), acquired)).copied().unwrap_or(0.0);
+        if loss > 0.005 && left > EPSILON {
+            out.held.push(Held { account, security, acquired, shares: left, loss });
+        } else if loss > EPSILON {
+            // Its shares are gone without a sale on record (transferred,
+            // or sold beyond the lots): claimed, as far as these records go.
+            *out.claimed.entry(acquired.year()).or_default() += loss;
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod follow_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+    fn t(account: &str, date: NaiveDate, event: Event) -> Trade {
+        Trade { account: account.into(), security: "X".into(), date, event }
+    }
+
+    #[test]
+    fn a_washed_loss_rides_on_held_or_moves_on_and_is_claimed() {
+        // Bought at 100, sold at 60 (a 400 loss), rebought within 30 days:
+        // the 400 rides in the new lot, still held.
+        let mut trades = vec![
+            t("taxable", day(2025, 1, 5), Event::Buy { quantity: 10.0, cost: 1000.0 }),
+            t("taxable", day(2025, 11, 20), Event::Sell { quantity: 10.0, proceeds: 600.0 }),
+            t("taxable", day(2025, 12, 1), Event::Buy { quantity: 10.0, cost: 600.0 }),
+        ];
+        let b = book(&trades);
+        let w = wash_sales(&b.realized, &trades);
+        let d = follow(&w, &b.realized, &trades, |a| a == "ira");
+        assert_eq!(d.held.len(), 1);
+        assert!((d.held[0].loss - 400.0).abs() < 1e-9 && d.held[0].acquired == day(2025, 12, 1));
+        // Sold in 2026 with nothing rebought: claimed that year.
+        trades.push(t("taxable", day(2026, 6, 1), Event::Sell { quantity: 10.0, proceeds: 650.0 }));
+        let b = book(&trades);
+        let w = wash_sales(&b.realized, &trades);
+        let d = follow(&w, &b.realized, &trades, |a| a == "ira");
+        assert!(d.held.is_empty());
+        assert!((d.claimed[&2026] - 400.0).abs() < 1e-9, "{:?}", d);
+    }
+
+    #[test]
+    fn replaced_in_an_ira_it_is_lost() {
+        let trades = vec![
+            t("taxable", day(2025, 1, 5), Event::Buy { quantity: 10.0, cost: 1000.0 }),
+            t("taxable", day(2025, 11, 20), Event::Sell { quantity: 10.0, proceeds: 600.0 }),
+            t("ira", day(2025, 12, 1), Event::Buy { quantity: 10.0, cost: 600.0 }),
+        ];
+        let b = book(&trades);
+        let w = wash_sales(&b.realized, &trades);
+        let d = follow(&w, &b.realized, &trades, |a| a == "ira");
+        assert!((d.lost - 400.0).abs() < 1e-9 && d.held.is_empty());
     }
 }
