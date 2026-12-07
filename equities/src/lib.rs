@@ -60,6 +60,7 @@ pub mod lots;
 pub mod lru;
 pub mod schema;
 pub mod store;
+pub mod tax;
 pub mod sources;
 pub mod treasury;
 
