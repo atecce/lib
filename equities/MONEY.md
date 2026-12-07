@@ -33,6 +33,56 @@ deposits, which banks could by then use like checking: a break in the
 series, not a flood of money. M3 (large time deposits, institutional money
 funds, repurchase agreements) was discontinued in 2006.
 
+## Florence: the florin, the bill and the books
+
+Before metal was a theory, it was a coin, and much of what finance is
+still made of came out of Renaissance Italy, Florence above all.
+
+**Wool and silk.** Florence grew rich on cloth.
+- **The Calimala guild** bought rough cloth from Flanders and France, then dyed and finished it for the luxury market.
+- **The Arte della Lana**, the wool guild, wove its own from English and Spanish wool. By the early 1300s it employed perhaps a third of the city.
+- **Silk (the Arte di Por Santa Maria)** took over in the 1400s, when wool declined.
+
+Trade at that distance needed three things: a coin buyers trusted, a way to pay in Bruges or London without shipping coin, and accounts that a partnership of absent partners could trust.
+
+**The florin (1252).** Florence struck a gold coin of about 3.5 grams of nearly pure gold, and kept it so for centuries. It became Europe's unit of account in large trade, and Venice's ducat (1284) copied it. A reliable coin is what Gresham's law protects: good money is driven out only when bad money is let in.
+
+**The bill of exchange (lettera di cambio).**
+- **Four parties.** A merchant in Florence paid florins to a banker. The banker wrote to his correspondent in Bruges, ordering him to pay a named person the equivalent in local money after a set time (the usance, a month or more).
+- **What it bundled:**
+  - **Payment without carrying coin**, so the money crossed Europe on paper.
+  - **A currency exchange.**
+  - **Credit for the time between.** The exchange rate was set so that the round trip earned more than it cost, which made it interest in all but name.
+- **Usury.** The Church forbade interest on a loan, but not profit on an exchange whose rate might move against the lender. The bill's interest was legitimate because it carried that risk. Raymond de Roover (*The Rise and Decline of the Medici Bank*, 1963) showed that banking in this period was mostly dealing in exchange. Where no goods moved at all, the "dry exchange" (cambio secco) was a loan disguised as an exchange, and preachers condemned it.
+- **What it became.** The bill was endorsed and traded from the 1500s and discounted from the 1600s. It became the commercial paper and bankers' acceptances that money markets still run on.
+
+**Double-entry bookkeeping.**
+- **The method.** Every transaction is written twice, a debit to one account and an equal credit to another, so the books always balance. What the partners put in and what the firm earned, its capital and profit, falls out as the balance.
+- **The earliest books:**
+  - the Florentine firm of Rinieri Fini and Giovanni Farolfi kept books in this way in 1299–1300;
+  - Genoa's treasury officials (the massari) kept them in 1340;
+  - Francesco Datini of Prato, whose archive survives whole (1380s–1410), ran a network of partnerships on them.
+- **Pacioli (1494).** Luca Pacioli, a friar and a friend of Leonardo, printed the first description in his *Summa de arithmetica* (Venice), as "the method of Venice". It came three centuries after Fibonacci's *Liber Abaci* (Pisa, 1202) brought Hindu-Arabic numerals to Italy's merchants, with problems in partnership shares, exchange and interest that are early present-value arithmetic (William Goetzmann, *Money Changes Everything*, 2016).
+- **What it made possible.** Double entry separated the firm from its owners. The Medici bank (1397–1494) was a set of partnerships, one for each branch, in Rome, Venice, Geneva, Bruges, London and Avignon, with the Florentine parent holding a share of each. Each branch's books showed its capital and profit. That is the holding company, and it is what a balance sheet in this app still is: assets, liabilities, and equity as what's left.
+- **How much it mattered.** Werner Sombart claimed that capitalism could not have been thought without double entry. Basil Yamey answered that merchants made their decisions without it, and the argument is still open.
+
+**Public debt: the Monte.**
+- **Florence.** In 1345 it consolidated its forced loans into one fund, the Monte Comune. Citizens' shares paid interest and could be sold, which made it one of the first markets in government debt. The Monte delle doti (1425) invested a father's deposit until his daughter married, and the dowry it paid funded the state meanwhile.
+- **Elsewhere.** Venice had its prestiti, and Genoa's creditors ran the Casa di San Giorgio (1407) and, through it, much of the state.
+
+**States and banks.**
+- **Lending to kings.** Florence's great banks lent to kings: the Bardi and Peruzzi to Edward III of England, for his war with France. When he stopped paying in the 1340s, they failed (1343–46). The Medici were the papacy's bankers, and they became Florence's rulers.
+- **Calomiris and Haber.** Charles Calomiris and Stephen Haber (*Fragile by Design: The Political Origins of Banking Crises and Scarce Credit*, 2014) argue that this is the rule and not an accident. States and banks coevolve:
+  - **What each needs from the other.** A state needs banks to finance it. Banks need the state's charter, its courts and often its protection.
+  - **The "game of bank bargains".** A banking system is whatever deal the state, the bankers and the coalitions the state depends on can strike. Its stability, and who gets credit, follow from the bargain, not from economics alone.
+  - **Their cases:**
+    - England's Bank of England (1694), chartered to lend to William III;
+    - the US's fragile unit banks, a populist bargain, against Canada's few branch banks, which have had no crises;
+    - Mexico and Brazil under autocrats.
+- **What it means for this screen.** Florence's bankers, financing popes and kings with bills and buying a share in the state's debt, were the first round of that game. The central banks and reserves charted above are its latest.
+
+**Sources:** Raymond de Roover, *The Rise and Decline of the Medici Bank, 1397–1494* (1963); Richard Goldthwaite, *The Economy of Renaissance Florence* (2009); Luca Pacioli, *Summa de arithmetica, geometria, proportioni et proportionalità* (1494); Basil Yamey, "Scientific Bookkeeping and the Rise of Capitalism", Economic History Review (1949); William Goetzmann, *Money Changes Everything* (2016); Charles Calomiris and Stephen Haber, *Fragile by Design* (2014).
+
 ## From metal to the interest rate
 
 **Mercantilism** (Thomas Mun, *England's Treasure by Forraign Trade*,
