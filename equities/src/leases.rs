@@ -33,13 +33,38 @@ impl Quote {
     }
 }
 
+/// Where the quotes are: a property and its place on the map.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Property {
+    pub name: String,
+    pub address: String,
+    pub city: String,
+    pub state: String,
+    pub zip: String,
+    pub latitude: f64,
+    pub longitude: f64,
+}
+
+/// One of the page's `ea5.<name> = {...};` assignments, as JSON.
+fn ea5(html: &str, name: &str) -> Option<Value> {
+    let prefix = format!("ea5.{} = ", name);
+    let json = html.lines().find_map(|l| l.trim().strip_prefix(prefix.as_str()).map(|j| j.trim_end_matches(';')))?;
+    serde_json::from_str(json).ok()
+}
+
+/// The property of one of Equity Residential's pages.
+pub fn eqr_property(html: &str) -> Option<Property> {
+    let v = ea5(html, "property")?;
+    let s = |k: &str| v[k].as_str().unwrap_or("").trim().to_string();
+    Some(Property {
+        name: s("Name"), address: s("Address"), city: s("City"), state: s("State"), zip: s("Zip"),
+        latitude: v["Coordinates"]["Latitude"].as_f64()?, longitude: v["Coordinates"]["Longitude"].as_f64()?,
+    })
+}
+
 /// The quotes on one of Equity Residential's property pages.
 pub fn eqr_page(html: &str) -> Vec<Quote> {
-    let Some(json) = html.lines().find_map(|l| {
-        let l = l.trim();
-        l.strip_prefix("ea5.unitAvailability = ").map(|j| j.trim_end_matches(';'))
-    }) else { return vec![] };
-    let Ok(v) = serde_json::from_str::<Value>(json) else { return vec![] };
+    let Some(v) = ea5(html, "unitAvailability") else { return vec![] };
     let mut quotes = Vec::new();
     for bedrooms in v["BedroomTypes"].as_array().into_iter().flatten() {
         for u in bedrooms["AvailableUnits"].as_array().into_iter().flatten() {
@@ -90,6 +115,7 @@ mod tests {
     use super::*;
 
     const PAGE: &str = r#"<script>
+        ea5.property = {"Name":"Radius Uptown Apartments","Address":"1950 N. Broadway ","City":"Denver","State":"CO","Zip":"80202","Coordinates":{"Latitude":39.7469,"Longitude":-104.9857}};
         ea5.unitAvailability = {"BedroomTypes":[{"Id":0,"DisplayName":"Studio","AvailableUnits":[{"UnitId":"1102","BuildingId":1,"Bed":0,"SqFt":563,"AvailableDate":"1/21/2027","Terms":[{"Length":3,"Price":1740},{"Length":6,"Price":1390},{"Length":8,"Price":1580},{"Length":12,"Price":1390}],"FurnishedTerms":[]}]}]};
     </script>"#;
 
@@ -107,5 +133,8 @@ mod tests {
         assert!((p[0].premium - (1740.0 / 1390.0 - 1.0)).abs() < 1e-9);
         assert_eq!(p[1].premium, 0.0);
         assert_eq!(median(vec![0.3, 0.1, 0.2]), Some(0.2));
+        let p = eqr_property(PAGE).unwrap();
+        assert_eq!((p.city.as_str(), p.state.as_str(), p.address.as_str()), ("Denver", "CO", "1950 N. Broadway"));
+        assert_eq!(p.latitude, 39.7469);
     }
 }
