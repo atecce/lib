@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use equities::leases::{avb_property, avb_unit, eqr_page, eqr_property, median, premiums, season, Premium};
+use equities::leases::{avb_property, avb_unit, eqr_page, eqr_property, median, premiums, season, udr_page, Premium};
 
 fn main() {
     let mut by_term: BTreeMap<u32, Vec<f64>> = BTreeMap::new();
@@ -14,7 +14,9 @@ fn main() {
     for path in std::env::args().skip(1) {
         let html = std::fs::read_to_string(&path).unwrap_or_default();
         // Equity Residential's property pages, else AvalonBay's unit pages.
-        let (p, q) = if html.contains("ea5.unitAvailability") { (eqr_property(&html), eqr_page(&html)) } else { (avb_property(&html), avb_unit(&html)) };
+        let (p, q) = if html.contains("ea5.unitAvailability") { (eqr_property(&html), eqr_page(&html)) }
+            else if html.contains("jsonObjPropertyViewModel") { (None, udr_page(&html)) }
+            else { (avb_property(&html), avb_unit(&html)) };
         let terms: std::collections::BTreeSet<u32> = q.iter().map(|q| q.months).collect();
         println!("{} ({}, {}): {} quotes, terms {:?}", p.as_ref().map(|p| p.name.as_str()).unwrap_or(&path),
                  p.as_ref().map(|p| p.city.as_str()).unwrap_or(""), p.as_ref().map(|p| p.state.as_str()).unwrap_or(""), q.len(), terms);

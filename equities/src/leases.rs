@@ -426,3 +426,85 @@ mod debt_tests {
         assert_eq!(rate_at(&[(1.0, 4.0), (5.0, 4.4)], 3.0), Some(4.2));
     }
 }
+
+/// UDR's pricing page's view model (`window.udr.jsonObjPropertyViewModel`).
+fn udr_model(html: &str) -> Option<Value> {
+    let json = html.lines().find_map(|l| l.trim().strip_prefix("window.udr.jsonObjPropertyViewModel = ").map(|j| j.trim_end_matches(';')))?;
+    serde_json::from_str(json).ok()
+}
+
+/// A UDR property: its name and address from the pricing page, where it
+/// is from the property's main page (`"latitude":…`).
+pub fn udr_property(pricing: &str, main: &str) -> Option<Property> {
+    let v = udr_model(pricing)?;
+    let number = |key: &str| -> Option<f64> {
+        let at = main.find(&format!("\"{}\":", key))? + key.len() + 3;
+        let rest = main[at..].trim_start_matches('"');
+        let end = rest.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))?;
+        rest[..end].parse().ok()
+    };
+    // "388 Beale Street, San Francisco, CA 94105"
+    let full = v["fullAddress"].as_str().unwrap_or("");
+    let parts: Vec<&str> = full.split(", ").collect();
+    let (address, city, zip) = match parts.as_slice() {
+        [street, city, state_zip] => (street.to_string(), city.to_string(), state_zip.rsplit(' ').next().unwrap_or("").to_string()),
+        _ => (full.to_string(), String::new(), String::new()),
+    };
+    Some(Property {
+        name: v["propertyName"].as_str().unwrap_or("").to_string(), address, city,
+        state: v["stateAbbr"].as_str().unwrap_or("").to_string(), zip,
+        latitude: number("latitude")?, longitude: number("longitude")?,
+    })
+}
+
+/// A UDR pricing page's quotes: each available unit at every term, for the
+/// first move-in day and one a week after (its rents matrix runs daily),
+/// unfurnished; the corporate (furnished) rent as furnished.
+pub fn udr_page(pricing: &str) -> Vec<Quote> {
+    let Some(v) = udr_model(pricing) else { return vec![] };
+    let mut quotes = Vec::new();
+    for plan in v["floorPlans"].as_array().into_iter().flatten() {
+        for u in plan["units"].as_array().into_iter().flatten() {
+            let unit = u["marketingName"].as_str().map(String::from).unwrap_or_else(|| u["apartmentId"].to_string());
+            let bedrooms = u["bedrooms"].as_u64().unwrap_or(0) as u32;
+            let sqft = u["sqFt"].as_f64().unwrap_or(0.0);
+            let rows = u["rentsMatrix"].as_array().cloned().unwrap_or_default();
+            let mut days: Vec<NaiveDate> = rows.iter().filter_map(|r| NaiveDate::parse_from_str(r["MoveInDate"].as_str()?, "%Y-%m-%d").ok()).collect();
+            days.sort();
+            days.dedup();
+            let kept: std::collections::HashSet<NaiveDate> = days.iter().step_by(7).copied().collect();
+            for r in &rows {
+                let (Some(available), Some(months)) = (r["MoveInDate"].as_str().and_then(|d| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok()), r["LeaseTerm"].as_u64()) else { continue };
+                if !kept.contains(&available) { continue }
+                for (field, furnished) in [("Rent", false), ("CorporateRent", true)] {
+                    if let Some(price) = r[field].as_f64().filter(|p| *p > 0.0) {
+                        quotes.push(Quote { unit: unit.clone(), bedrooms, sqft, available, months: months as u32, price, furnished });
+                    }
+                }
+            }
+        }
+    }
+    quotes
+}
+
+#[cfg(test)]
+mod udr_tests {
+    use super::*;
+
+    const PRICING: &str = r#"<script>
+        window.udr.jsonObjPropertyViewModel = {"propertyName":"388 Beale","fullAddress":"388 Beale Street, San Francisco, CA 94105","stateAbbr":"CA","floorPlans":[{"units":[{"marketingName":"1411","apartmentId":9557377,"bedrooms":1,"sqFt":808,"rentsMatrix":[{"LeaseTerm":3,"MoveInDate":"2026-12-09","Rent":14543,"CorporateRent":14943},{"LeaseTerm":12,"MoveInDate":"2026-12-09","Rent":6990,"CorporateRent":null},{"LeaseTerm":3,"MoveInDate":"2026-12-10","Rent":14600}]}]}]};
+    </script>"#;
+
+    #[test]
+    fn reads_a_pricing_page() {
+        let p = udr_property(PRICING, r#"{"latitude":37.787602,"longitude":-122.392}"#).unwrap();
+        assert_eq!((p.name.as_str(), p.address.as_str(), p.city.as_str(), p.zip.as_str()), ("388 Beale", "388 Beale Street", "San Francisco", "94105"));
+        assert_eq!(p.latitude, 37.787602);
+        let q = udr_page(PRICING);
+        // The 9th only (one move-in day a week), unfurnished and corporate.
+        assert_eq!(q.len(), 3);
+        assert!(q.iter().any(|q| q.months == 3 && q.furnished && q.price == 14943.0));
+        let p = premiums(&q);
+        assert!(p.iter().any(|p| p.months == 3 && !q.is_empty() && (p.premium - (14543.0 / 6990.0 - 1.0)).abs() < 1e-9));
+    }
+}
