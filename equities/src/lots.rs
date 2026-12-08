@@ -481,7 +481,7 @@ mod follow_tests {
 
 /// A brokerage's transaction as the store keeps it (portfolio_transaction:
 /// Plaid's and Robinhood's reports): the trades are read from these.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct Row {
     pub account: String,
     /// By ticker: the brokers give one holding several ids over time.
@@ -521,7 +521,7 @@ pub fn trades(rows: &[Row]) -> (Vec<Trade>, Vec<Trade>) {
 }
 
 /// What to watch about one security today, for wash sales.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
 pub struct Watch {
     pub security: String,
     /// Sold at a loss in the last 30 days: buying it in any account before
@@ -592,5 +592,50 @@ mod watch_tests {
         // Bought Dec 2 (which washed a tenth of it): no loss sale until Jan 2.
         assert_eq!(x.no_loss_sale_until, Some(day(2027, 1, 2)));
         assert!((x.washed_this_year - 40.0).abs() < 1e-9 && (x.deferred - 40.0).abs() < 1e-9);
+    }
+}
+
+/// The whole chain from the brokerages' rows to what to watch on `today`:
+/// the lots, their washes, where the washed losses went (an IRA's
+/// purchases lose them), and each security's watch. What the server's
+/// Holdings and the phone (from the rows mirrored in iCloud) both show.
+#[uniffi::export]
+pub fn wash_watch(today: NaiveDate, rows: Vec<Row>) -> Vec<Watch> {
+    let iras: std::collections::BTreeSet<&str> = rows.iter().filter(|r| r.ira).map(|r| r.account.as_str()).collect();
+    let (taxable, everywhere) = trades(&rows);
+    let book = book(&taxable);
+    let washes = wash_sales(&book.realized, &everywhere);
+    let deferred = follow(&washes, &book.realized, &everywhere, |a| iras.contains(a));
+    watch(today, &book.realized, &everywhere, &washes, &deferred)
+}
+
+#[cfg(test)]
+mod wash_watch_tests {
+    use super::*;
+
+    fn row(account: &str, ira: bool, date: NaiveDate, ty: &str, quantity: f64, amount: f64) -> Row {
+        Row { account: account.into(), security: "NVDA".into(), kind: "equity".into(), date, ty: ty.into(), quantity, amount, ira }
+    }
+
+    #[test]
+    fn a_loss_sale_then_a_purchase_in_the_ira() {
+        let d = |m, day| NaiveDate::from_ymd_opt(2026, m, day).unwrap();
+        // Bought at 200, sold at 150: a $50 loss; bought again in the IRA
+        // ten days later: washed, and lost for good.
+        let rows = vec![
+            row("taxable", false, d(1, 5), "buy", 1.0, 200.0),
+            row("taxable", false, d(11, 2), "sell", -1.0, -150.0),
+            row("Roth IRA", true, d(11, 12), "buy", 1.0, 160.0),
+        ];
+        let w = wash_watch(d(11, 20), rows);
+        assert_eq!(w.len(), 1);
+        let nvda = &w[0];
+        assert_eq!(nvda.recent_loss, 50.0);
+        assert_eq!(nvda.no_buy_until, Some(d(12, 3)));
+        assert_eq!(nvda.no_loss_sale_until, Some(d(12, 13)));
+        assert_eq!(nvda.bought_in, vec!["Roth IRA".to_string()]);
+        assert_eq!(nvda.washed_this_year, 50.0);
+        // Lost in the IRA, so none rides in shares still held.
+        assert_eq!(nvda.deferred, 0.0);
     }
 }
