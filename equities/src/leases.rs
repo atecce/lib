@@ -334,3 +334,95 @@ mod season_tests {
         assert!((term(3) - term(6) - 0.09).abs() < 0.01, "{}", term(3) - term(6));
     }
 }
+
+/// A lessee's leases read as a bond (ASC 842 puts them on the balance
+/// sheet as debt): the payments it owes by year, as its 10-K's maturity
+/// table gives them (years 1–5 and the rest), and what they're carried at
+/// (the liability: the payments discounted at its own borrowing rate).
+#[derive(Clone, Debug, PartialEq)]
+pub struct LeaseDebt {
+    /// Years 1 to 5.
+    pub due: [f64; 5],
+    pub after_five: f64,
+    /// The liability: the present value.
+    pub liability: f64,
+}
+
+impl LeaseDebt {
+    /// The payments by year, the rest after year 5 spread at year 5's pace
+    /// (its last year a part), each paid mid-year.
+    pub fn cash_flows(&self) -> Vec<(f64, f64)> {
+        let mut flows: Vec<(f64, f64)> = self.due.iter().enumerate().map(|(i, p)| (i as f64 + 0.5, *p)).collect();
+        let pace = if self.due[4] > 0.0 { self.due[4] } else { self.due.iter().copied().fold(0.0, f64::max) };
+        if self.after_five > 0.0 && pace > 0.0 {
+            let (mut left, mut year) = (self.after_five, 5.5);
+            while left > 1e-9 && year < 100.0 {
+                let p = left.min(pace);
+                flows.push((year, p));
+                left -= p;
+                year += 1.0;
+            }
+        }
+        flows
+    }
+
+    fn present_value(flows: &[(f64, f64)], rate: f64) -> f64 {
+        flows.iter().map(|(t, p)| p / (1.0 + rate).powf(*t)).sum()
+    }
+
+    /// The rate that discounts the payments to the liability: the yield
+    /// the lessee's lease debt carries (bisection). None when it doesn't
+    /// lie between -50% and 100%.
+    pub fn implied_yield(&self) -> Option<f64> {
+        let flows = self.cash_flows();
+        let f = |r: f64| Self::present_value(&flows, r) - self.liability;
+        let (mut lo, mut hi) = (-0.5, 1.0);
+        if f(lo) * f(hi) > 0.0 { return None }
+        for _ in 0..100 {
+            let mid = (lo + hi) / 2.0;
+            if f(lo) * f(mid) <= 0.0 { hi = mid } else { lo = mid }
+        }
+        Some((lo + hi) / 2.0)
+    }
+
+    /// Macaulay duration at `rate`, in years: when, on average, the money
+    /// is paid, weighted by present value.
+    pub fn duration(&self, rate: f64) -> f64 {
+        let flows = self.cash_flows();
+        let pv = Self::present_value(&flows, rate);
+        if pv <= 0.0 { return 0.0 }
+        flows.iter().map(|(t, p)| t * p / (1.0 + rate).powf(*t)).sum::<f64>() / pv
+    }
+}
+
+/// A yield curve's rate at `years`, linearly between its points (years,
+/// rate), flat beyond the ends.
+pub fn rate_at(curve: &[(f64, f64)], years: f64) -> Option<f64> {
+    let first = curve.first()?;
+    if years <= first.0 { return Some(first.1) }
+    for w in curve.windows(2) {
+        if years <= w[1].0 {
+            let f = (years - w[0].0) / (w[1].0 - w[0].0);
+            return Some(w[0].1 + f * (w[1].1 - w[0].1));
+        }
+    }
+    curve.last().map(|l| l.1)
+}
+
+#[cfg(test)]
+mod debt_tests {
+    use super::*;
+
+    #[test]
+    fn a_lease_as_a_bond() {
+        // 100 a year for 7 years discounted at 5% (mid-year).
+        let flows: Vec<f64> = vec![100.0; 7];
+        let pv: f64 = flows.iter().enumerate().map(|(i, p)| p / 1.05f64.powf(i as f64 + 0.5)).sum();
+        let d = LeaseDebt { due: [100.0; 5], after_five: 200.0, liability: pv };
+        assert_eq!(d.cash_flows().len(), 7);
+        assert!((d.implied_yield().unwrap() - 0.05).abs() < 1e-9);
+        let dur = d.duration(0.05);
+        assert!(dur > 3.0 && dur < 3.5, "{}", dur);
+        assert_eq!(rate_at(&[(1.0, 4.0), (5.0, 4.4)], 3.0), Some(4.2));
+    }
+}
