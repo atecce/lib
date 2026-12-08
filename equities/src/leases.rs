@@ -9,9 +9,85 @@
 //! The quotes come from the landlords' own pages: Equity Residential's
 //! (equityapartments.com) carry each available unit's price at every term
 //! it offers, unfurnished and furnished, as JSON (`ea5.unitAvailability`).
+//! AvalonBay's unit pages (avaloncommunities.com/.../apartment/<unit>/)
+//! carry the unit's price at every term from 2 to 24 months, unfurnished
+//! and furnished, for each move-in day of the next weeks.
 
 use chrono::{Datelike, Months, NaiveDate};
 use serde_json::Value;
+
+/// The first JSON object in `text` starting at `key` (`{"unitId":`): the
+/// whole object, its braces balanced (outside strings).
+fn object_at(text: &str, key: &str) -> Option<Value> {
+    let start = text.find(key)?;
+    let (mut depth, mut in_string, mut escaped) = (0i32, false, false);
+    for (i, c) in text[start..].char_indices() {
+        match c {
+            _ if escaped => escaped = false,
+            '\\' if in_string => escaped = true,
+            '"' => in_string = !in_string,
+            '{' if !in_string => depth += 1,
+            '}' if !in_string => {
+                depth -= 1;
+                if depth == 0 { return serde_json::from_str(&text[start..=start + i]).ok() }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// An AvalonBay unit page's property: the community, where it is.
+pub fn avb_property(html: &str) -> Option<Property> {
+    let unit = object_at(html, "{\"unitId\":")?;
+    let a = &unit["address"];
+    let s = |v: &Value| v.as_str().unwrap_or("").trim().to_string();
+    let number = |key: &str| -> Option<f64> {
+        let at = html.find(&format!("\"{}\":", key))? + key.len() + 3;
+        let end = html[at..].find(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))?;
+        html[at..at + end].parse().ok()
+    };
+    // The street address less the unit's number ("39939 Stevenson Common 2017").
+    let line = s(&a["addressLine1"]);
+    let name = s(&unit["name"]);
+    let address = line.strip_suffix(name.as_str()).map(|l| l.trim().to_string()).unwrap_or(line);
+    // The page's title: "Avalon Fremont | AvalonBay Communities".
+    let community = html.find("<title>").map(|i| {
+        let rest = &html[i + 7..];
+        rest[..rest.find(['|', '<']).unwrap_or(0)].trim().to_string()
+    }).filter(|n| !n.is_empty());
+    Some(Property {
+        name: community.unwrap_or_else(|| s(&unit["propertyId"])), address, city: s(&a["city"]), state: s(&a["state"]),
+        zip: s(&a["zip"]), latitude: number("latitude")?, longitude: number("longitude")?,
+    })
+}
+
+/// An AvalonBay unit page's quotes: every term, unfurnished and furnished,
+/// for the first move-in day and one a week after it.
+pub fn avb_unit(html: &str) -> Vec<Quote> {
+    let Some(unit) = object_at(html, "{\"unitId\":") else { return vec![] };
+    let id = unit["unitId"].as_str().unwrap_or("").to_string();
+    let bedrooms = unit["bedroom"].as_u64().unwrap_or(0) as u32;
+    let sqft = unit["squareFeet"].as_f64().unwrap_or(0.0);
+    let mut quotes = Vec::new();
+    let days = unit["unitRentPrice"]["pricesPerMoveinDate"].as_array().cloned().unwrap_or_default();
+    for (i, day) in days.iter().enumerate() {
+        if i % 7 != 0 { continue }
+        // "12/23/2026 5:00:00 AM +00:00"
+        let Some(available) = day["moveInDate"].as_str().and_then(|d| d.split(' ').next())
+            .and_then(|d| NaiveDate::parse_from_str(d, "%m/%d/%Y").ok()) else { continue };
+        let Some(terms) = day["pricesPerTerms"].as_object() else { continue };
+        for (months, p) in terms {
+            let Ok(months) = months.parse::<u32>() else { continue };
+            for (field, furnished) in [("price", false), ("furnishedPrice", true)] {
+                if let Some(price) = p[field].as_f64().filter(|p| *p > 0.0) {
+                    quotes.push(Quote { unit: id.clone(), bedrooms, sqft, available, months, price, furnished });
+                }
+            }
+        }
+    }
+    quotes
+}
 
 /// A unit's asking rent at one term, moving in on `available`.
 #[derive(Clone, Debug, PartialEq)]
@@ -136,5 +212,25 @@ mod tests {
         let p = eqr_property(PAGE).unwrap();
         assert_eq!((p.city.as_str(), p.state.as_str(), p.address.as_str()), ("Denver", "CO", "1950 N. Broadway"));
         assert_eq!(p.latitude, 39.7469);
+    }
+}
+
+#[cfg(test)]
+mod avb_tests {
+    use super::*;
+
+    const UNIT: &str = r#"<title>Avalon Fremont | AvalonBay Communities</title><script>{"unitId":"AVB-CA001-00C-2017","propertyId":"AVB-CA001","name":"2017","address":{"addressLine1":"39939 Stevenson Common 2017","city":"Fremont","state":"CA","zip":"94538"},"bedroom":2,"squareFeet":1120,"unitRentPrice":{"pricesPerMoveinDate":[{"moveInDate":"12/23/2026 5:00:00 AM +00:00","pricesPerTerms":{"3":{"price":5505,"furnishedPrice":7005},"12":{"price":3690,"furnishedPrice":5190}}}]}} "latitude":37.543598,"longitude":-121.971816</script>"#;
+
+    #[test]
+    fn reads_a_unit_page() {
+        let p = avb_property(UNIT).unwrap();
+        assert_eq!((p.name.as_str(), p.address.as_str(), p.city.as_str()), ("Avalon Fremont", "39939 Stevenson Common", "Fremont"));
+        assert_eq!(p.longitude, -121.971816);
+        let q = avb_unit(UNIT);
+        assert_eq!(q.len(), 4);
+        let three = q.iter().find(|q| q.months == 3 && !q.furnished).unwrap();
+        assert_eq!((three.price, three.bedrooms, three.available), (5505.0, 2, NaiveDate::from_ymd_opt(2026, 12, 23).unwrap()));
+        let p = premiums(&q);
+        assert!(p.iter().any(|p| p.months == 3 && (p.premium - (5505.0 / 3690.0 - 1.0)).abs() < 1e-9));
     }
 }
