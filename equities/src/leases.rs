@@ -167,14 +167,19 @@ pub fn eqr_page(html: &str) -> Vec<Quote> {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Premium {
     pub months: u32,
+    /// The month (1–12) the lease would begin, and end.
+    pub moves_in: u32,
     pub ends_in: u32,
     pub premium: f64,
 }
 
+/// The premiums of `quotes` (one property's: units are named within it).
 pub fn premiums(quotes: &[Quote]) -> Vec<Premium> {
+    let year: std::collections::HashMap<(&str, NaiveDate, bool), f64> = quotes.iter().filter(|q| q.months == 12)
+        .map(|q| ((q.unit.as_str(), q.available, q.furnished), q.price)).collect();
     quotes.iter().filter(|q| q.months != 12).filter_map(|q| {
-        let year = quotes.iter().find(|y| y.months == 12 && y.unit == q.unit && y.available == q.available && y.furnished == q.furnished)?;
-        Some(Premium { months: q.months, ends_in: q.ends_in(), premium: q.price / year.price - 1.0 })
+        let year = year.get(&(q.unit.as_str(), q.available, q.furnished))?;
+        Some(Premium { months: q.months, moves_in: q.available.month(), ends_in: q.ends_in(), premium: q.price / year - 1.0 })
     }).collect()
 }
 
@@ -232,5 +237,100 @@ mod avb_tests {
         assert_eq!((three.price, three.bedrooms, three.available), (5505.0, 2, NaiveDate::from_ymd_opt(2026, 12, 23).unwrap()));
         let p = premiums(&q);
         assert!(p.iter().any(|p| p.months == 3 && (p.premium - (5505.0 / 3690.0 - 1.0)).abs() < 1e-9));
+    }
+}
+
+/// A unit's rents by term read as a curve, like a bond's yields by
+/// maturity: a lease is the tenant's debt, so many months at so much a
+/// month. The forward rent between two terms is what the longer lease
+/// implicitly charges for the months beyond the shorter: (b·R_b − a·R_a)
+/// / (b − a). Below the longer rent, it's what the landlord gives up for
+/// not having to lease the unit again sooner.
+pub fn forward_rent(a: u32, rent_a: f64, b: u32, rent_b: f64) -> Option<f64> {
+    (b > a).then(|| (b as f64 * rent_b - a as f64 * rent_a) / (b - a) as f64)
+}
+
+/// The premium over a year's rent split in two: one part for the lease's
+/// length, one for the month it ends, fitted together by least squares
+/// (premium = term effect + month effect), the month effects averaging
+/// zero. Within one reading most move-in days fall in the same few weeks,
+/// so a term nearly fixes the month it ends; the split sharpens as the
+/// readings span more move-in months (`move_in_months`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Season {
+    /// The premium of each term (months), in a month of average season.
+    pub terms: Vec<(u32, f64)>,
+    /// Each month's (1–12) premium over the average month, for ending a
+    /// lease in it.
+    pub months: Vec<(u32, f64)>,
+    pub quotes: usize,
+    /// How many different months the quotes move in: 1 can't separate
+    /// the season from the term.
+    pub move_in_months: usize,
+}
+
+pub fn season(premiums: &[Premium]) -> Option<Season> {
+    let mut terms: Vec<u32> = premiums.iter().map(|p| p.months).collect();
+    terms.sort();
+    terms.dedup();
+    let mut months: Vec<u32> = premiums.iter().map(|p| p.ends_in).collect();
+    months.sort();
+    months.dedup();
+    let mut moves: Vec<u32> = premiums.iter().map(|p| p.moves_in).collect();
+    moves.sort();
+    moves.dedup();
+    // A column for each term; one for each month but the first (its effect
+    // is 0, before the months are centered).
+    let x: Vec<Vec<f64>> = premiums.iter().map(|p| {
+        terms.iter().map(|t| (p.months == *t) as u8 as f64)
+            .chain(months.iter().skip(1).map(|m| (p.ends_in == *m) as u8 as f64)).collect()
+    }).collect();
+    let y: Vec<f64> = premiums.iter().map(|p| p.premium).collect();
+    // A little ridge: a term and an end month can't be told apart when the
+    // move-in days don't vary; it keeps the fit from breaking, and the
+    // split between them small, then.
+    let fit = stats::regression::least_squares(&x, &y, 1e-3)?;
+    let (t, m) = fit.coefficients.split_at(terms.len());
+    let month: Vec<f64> = std::iter::once(0.0).chain(m.iter().copied()).collect();
+    let mean = month.iter().sum::<f64>() / month.len() as f64;
+    Some(Season {
+        terms: terms.iter().zip(t).map(|(t, c)| (*t, c + mean)).collect(),
+        months: months.iter().zip(&month).map(|(m, c)| (*m, c - mean)).collect(),
+        quotes: premiums.len(),
+        move_in_months: moves.len(),
+    })
+}
+
+#[cfg(test)]
+mod season_tests {
+    use super::*;
+
+    #[test]
+    fn forward_rent_of_a_short_and_a_year() {
+        // Fremont: 3 months at $5,505, 12 at $3,690: months 4–12 at $3,085.
+        assert_eq!(forward_rent(3, 5505.0, 12, 3690.0), Some(3085.0));
+        assert_eq!(forward_rent(12, 1.0, 3, 1.0), None);
+    }
+
+    #[test]
+    fn splits_the_term_from_the_season() {
+        // Short leases cost 30% more, 3 more points a month shorter than 6;
+        // ending in June or July takes 20 points off. Moving in every month.
+        let mut p = Vec::new();
+        for moves_in in 1..=12u32 {
+            for months in [3u32, 4, 5, 6, 9] {
+                let ends_in = (moves_in - 1 + months) % 12 + 1;
+                let term = 0.3 + 0.03 * (6 - months.min(6)) as f64 - 0.02 * months.saturating_sub(6) as f64;
+                let summer = if ends_in == 6 || ends_in == 7 { -0.2 } else { 0.0 };
+                p.push(Premium { months, moves_in, ends_in, premium: term + summer });
+            }
+        }
+        let s = season(&p).unwrap();
+        assert_eq!(s.move_in_months, 12);
+        let month = |m| s.months.iter().find(|x| x.0 == m).unwrap().1;
+        let term = |t| s.terms.iter().find(|x| x.0 == t).unwrap().1;
+        // June against March: the 20 points, whatever the terms.
+        assert!((month(6) - month(3) + 0.2).abs() < 0.01, "{}", month(6) - month(3));
+        assert!((term(3) - term(6) - 0.09).abs() < 0.01, "{}", term(3) - term(6));
     }
 }
