@@ -12,6 +12,8 @@ edition = "2024"
 
 [dependencies]
 stats = { path = "../stats" }
+# Gradient-boosted trees in pure Rust, for learn (at parity with Create ML).
+forust-ml = "0.8.1"
 chrono = { version = "0.4.44", features = ["serde"] }
 regex = "1.12.4"
 serde = { version = "1.0.228", features = ["derive"] }
