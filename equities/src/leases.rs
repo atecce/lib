@@ -508,3 +508,58 @@ mod udr_tests {
         assert!(p.iter().any(|p| p.months == 3 && !q.is_empty() && (p.premium - (14543.0 / 6990.0 - 1.0)).abs() < 1e-9));
     }
 }
+
+/// Essex's quotes, as read from its site's own API (essexapartmenthomes.com,
+/// /api/properties/<id>/units/<unit>/availability: every term from 1 to 13
+/// months, for each move-in day) by a browser, one line each, tab-separated:
+///
+///     P  <path>  <name>  <address>  <city>  <state>  <zip>  <lat>  <lng>
+///     U  <path>  <unit>  <beds>  <sqft>  <move-in day>  1:<rent>,2:<rent>,…
+///
+/// Each property with its quotes, the property's page as its key.
+pub fn essex_lines(text: &str) -> Vec<(String, Property, Vec<Quote>)> {
+    let mut out: Vec<(String, Property, Vec<Quote>)> = Vec::new();
+    for line in text.lines() {
+        let f: Vec<&str> = line.split('\t').collect();
+        match f.as_slice() {
+            ["P", path, name, address, city, state, zip, lat, lng] => {
+                let (Ok(latitude), Ok(longitude)) = (lat.parse(), lng.parse()) else { continue };
+                out.push((path.to_string(), Property {
+                    name: name.to_string(), address: address.to_string(), city: city.to_string(),
+                    state: state.to_string(), zip: zip.to_string(), latitude, longitude,
+                }, Vec::new()));
+            }
+            ["U", path, unit, beds, sqft, day, terms] => {
+                let Some(p) = out.iter_mut().rev().find(|p| p.0 == *path) else { continue };
+                let Ok(available) = NaiveDate::parse_from_str(day, "%Y-%m-%d") else { continue };
+                for t in terms.split(',') {
+                    let Some((m, r)) = t.split_once(':') else { continue };
+                    let (Ok(months), Ok(price)) = (m.parse::<u32>(), r.parse::<f64>()) else { continue };
+                    if price > 0.0 {
+                        p.2.push(Quote { unit: unit.to_string(), bedrooms: beds.parse().unwrap_or(0), sqft: sqft.parse().unwrap_or(0.0),
+                                         available, months, price, furnished: false });
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod essex_tests {
+    use super::*;
+
+    #[test]
+    fn reads_the_lines() {
+        let text = "P\t/apartments/anaheim/park-viridian\tPark Viridian\t1515 E Katella Avenue\tAnaheim\tCA\t92805\t33.80431900\t-117.89307800\n\
+                    U\t/apartments/anaheim/park-viridian\t3142\t0\t593\t2026-12-09\t1:10209,2:5907,3:4647,12:2969,13:2537\n";
+        let p = essex_lines(text);
+        assert_eq!(p.len(), 1);
+        assert_eq!((p[0].1.name.as_str(), p[0].1.zip.as_str(), p[0].1.latitude), ("Park Viridian", "92805", 33.804319));
+        assert_eq!(p[0].2.len(), 5);
+        let pr = premiums(&p[0].2);
+        assert!(pr.iter().any(|x| x.months == 3 && (x.premium - (4647.0 / 2969.0 - 1.0)).abs() < 1e-9));
+    }
+}
