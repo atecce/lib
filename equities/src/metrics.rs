@@ -7,6 +7,9 @@
 //! - Airbnb's long-term stays: the share of gross nights booked from stays
 //!   of 28 nights or more, in each quarter's letter (2021–Q1 2024; after
 //!   that the letters describe the trend without the share).
+//! - Duolingo's users, subscribers and bookings: the summary table of each
+//!   shareholder letter (from Q3 2023; each with the year before's column),
+//!   and its monthly active users, in a footnote.
 //!
 //! Rents by market are `crate::rent`; headcount and pay, `crate::labor`.
 
@@ -27,6 +30,7 @@ pub struct Metric {
 pub fn read(text: &str) -> Vec<Metric> {
     let mut out = Vec::new();
     out.extend(long_term_stays(text));
+    out.extend(duolingo(text));
     out
 }
 
@@ -98,5 +102,66 @@ mod period_tests {
         assert_eq!(super::release_period("AVALONBAY SECOND QUARTER 2026 RESULTS").as_deref(), Some("Q2 2026"));
         assert_eq!(super::release_period("Units Q3 2026 Q3 2025 % Chg").as_deref(), Some("Q3 2026"));
         assert_eq!(super::release_period("Contribution 3Q26 3Q25 Growth").as_deref(), Some("Q3 2026"));
+    }
+}
+
+/// Duolingo's shareholder letters: "Summary of Financial and Key Operating
+/// Metrics (in millions) Q3 2025 Q3 2026 YoY User Metrics Daily active users
+/// (DAUs) (1) 50.5 64.9 29% Paid subscribers (period end) 11.5 13.1 …", both
+/// quarters' values, in millions; and "MAUs were 135.3 million and 153.1
+/// million for the three months ended …" in a footnote.
+fn duolingo(text: &str) -> Vec<Metric> {
+    static HEADER: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"Summary of Financial and Key Operating Metrics \(in millions\) (Q[1-4] 20\d\d) (Q[1-4] 20\d\d)"
+    ).unwrap());
+    static MAUS: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"MAUs were ([\d.]+) million and ([\d.]+) million for the three months ended [^.]*"
+    ).unwrap());
+    let Some(h) = HEADER.captures(text) else { return vec![] };
+    let (before, now) = (h[1].to_string(), h[2].to_string());
+    let table = &text[h.get(0).unwrap().end()..];
+    let table = &table[..table.len().min(1500)];
+    let mut out = Vec::new();
+    for (name, label) in [
+        ("daily_active_users", r"Daily active users \(DAUs\)(?: \(\d\))?"),
+        ("paid_subscribers", r"Paid subscribers \(period end\)(?: \(\d\))?"),
+        ("subscription_bookings", r"Subscription bookings(?: \(\d\))?"),
+        ("total_bookings", r"Total bookings(?: \(\d\))?"),
+    ] {
+        let Ok(re) = Regex::new(&format!(r"{} \$?([\d,.]+) \$?([\d,.]+)", label)) else { continue };
+        let Some(c) = re.captures(table) else { continue };
+        let sentence = c.get(0).unwrap().as_str().to_string();
+        for (period, i) in [(&before, 1), (&now, 2)] {
+            if let Ok(v) = c[i].replace(',', "").parse::<f64>() {
+                out.push(Metric { name, period: period.clone(), value: v, sentence: sentence.clone() });
+            }
+        }
+    }
+    if let Some(c) = MAUS.captures(text) {
+        let sentence = c.get(0).unwrap().as_str().to_string();
+        for (period, i) in [(&before, 1), (&now, 2)] {
+            if let Ok(v) = c[i].parse::<f64>() {
+                out.push(Metric { name: "monthly_active_users", period: period.clone(), value: v, sentence: sentence.clone() });
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod duolingo_tests {
+    use super::*;
+
+    #[test]
+    fn a_shareholder_letters_table() {
+        let m = read("Outlook Summary of Financial and Key Operating Metrics (in millions) Q3 2025 Q3 2026 YoY User Metrics Daily active users (DAUs) (1) 50.5 64.9 29% Paid subscribers (period end) 11.5 13.1 14% Operating Metrics Subscription bookings $240.3 $278.4 16% Total bookings $281.9 $316.1 12% GAAP Financial Measures Revenues $271.7 $309.0 14% (1) We primarily evaluate user engagement using DAUs. MAUs were 135.3 million and 153.1 million for the three months ended September 30, 2025 and 2026, respectively.");
+        let get = |n: &str, p: &str| m.iter().find(|x| x.name == n && x.period == p).map(|x| x.value);
+        assert_eq!(get("daily_active_users", "Q3 2026"), Some(64.9));
+        assert_eq!(get("daily_active_users", "Q3 2025"), Some(50.5));
+        assert_eq!(get("paid_subscribers", "Q3 2026"), Some(13.1));
+        assert_eq!(get("total_bookings", "Q3 2025"), Some(281.9));
+        assert_eq!(get("subscription_bookings", "Q3 2026"), Some(278.4));
+        assert_eq!(get("monthly_active_users", "Q3 2026"), Some(153.1));
+        assert_eq!(m.len(), 10);
     }
 }
