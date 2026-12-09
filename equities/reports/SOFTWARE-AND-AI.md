@@ -14,6 +14,7 @@ A disclosure: this was written by Claude, Anthropic's model, about what models l
 - **The work gets done, not tooled.** Seats are sold to people doing work; an agent doing the work needs one license, or none.
 - **Outputs commoditize.** Marketing copy, routine legal documents, scripts, songs and video, simple tax returns: what was sold as a service or a seat becomes cents of compute (Goldman: a simple return for about 12 cents, against TurboTax's $162).
 - **What's left is what can't be rebuilt in weeks:** the data no one else has, the network of other users, the license or liability someone has to hold, and the compute itself.
+- **Front ends are funnels, and they come in house.** The owner's thesis: front-end development is now aimed at converting sales, a funnel from the first screen to the purchase. Nothing in it helps the user discover anything. A vendor's interface serves the vendor's revenue model, not the user's interest. A broker paid by the trade builds an app for trading, not for deciding well (see the Robinhood report). When building is cheap, the user's side builds its own front end on the platforms that survive at the SaaS layer, and on the infrastructure under them. What the vendor keeps is the platform: the account, the license, the data, the rails. The interface goes to whoever's interest it should serve.
 
 ## What the market says
 
@@ -82,6 +83,7 @@ None of it is a product with a brand, a support desk, liability or other users: 
 - [ ] **Headcount:** software and services companies' employees per dollar of revenue keep falling (Intuit cut 17% in 2026)
 - [ ] **Margins:** gross margins hold for systems of record and fall for seat sellers, as they cut prices to keep customers
 - [ ] **The AI labs' costs:** compute's share of revenue falls as they scale; if it doesn't, cheap work is being subsidized
+- [ ] **Front ends in house:** platforms' API and usage-based revenue grows faster than their seat and app revenue, as customers build their own interfaces on them; software development postings keep falling (Indeed's software development index, on the Labor screen) while infrastructure holds
 
 ## Expressing it
 
