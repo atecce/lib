@@ -74,6 +74,12 @@ Amazon's convertible notes would take it to 23.6% if converted in full, past an 
 - **Lock-ups cover about 15.5 billion shares:** up to 180 days after the offering (about May 18, 2027), up to 365 days for the co-founders and holders of more than 0.5%. Of the 180-day shares, 3.7 billion may be sold earlier, 10% of insiders' from the first day of trading.
 - **None of the valuation models here can value it:** they fit companies with earnings and a history, and Anthropic has a year and a half of public numbers growing several times a year.
 
+## Where it sits in the thesis
+
+The owner's thesis (the software report) is about developers' work with models. Front ends are now funnels built to convert sales, and they come in house, built by the user's side on the platforms that survive at the SaaS layer and the infrastructure under them. On that view a model maker sits with the infrastructure. It sells the work of building, not the seat in the built thing. Its revenue grows with how many front ends get built, whoever builds them. The same thesis says what would make that wrong. Compute was 58% of its third-quarter revenue: if that share doesn't fall as it scales, the building is cheap because it is being subsidized. And a front end that any developer and a model can build, a model maker's own apps included, has no more moat than anyone else's.
+
+Written by Claude, Anthropic's model, about Anthropic: it recommends no position, in either direction.
+
 ## Sources
 
 - [Anthropic, PBC: final prospectus, 424B4 (2026-11-19)](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm)
