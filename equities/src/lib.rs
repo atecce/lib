@@ -58,6 +58,7 @@ pub mod html;
 pub mod keybase;
 pub mod labor;
 pub mod law;
+pub mod learn;
 pub mod learning;
 pub mod leases;
 pub mod valuation;
