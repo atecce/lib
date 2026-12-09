@@ -39,6 +39,7 @@ macro_rules! impl_reported {
 }
 
 pub mod companies;
+pub mod attention;
 pub mod captive;
 pub mod capital_gains;
 pub mod characteristics;
@@ -49,9 +50,17 @@ pub mod statements;
 pub mod reports;
 pub mod returns;
 pub mod measures;
+pub mod metrics;
 pub mod names;
 pub mod item;
+pub mod events;
+pub mod html;
 pub mod keybase;
+pub mod labor;
+pub mod law;
+pub mod learn;
+pub mod learning;
+pub mod leases;
 pub mod valuation;
 pub mod models;
 pub mod listing;
@@ -59,6 +68,7 @@ pub mod local;
 pub mod lots;
 pub mod lru;
 pub mod schema;
+pub mod rent;
 pub mod store;
 pub mod tax;
 pub mod sources;
