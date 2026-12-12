@@ -94,6 +94,31 @@ On the Mac the ratios are the same. The accuracy is at parity, with Rust slightl
 
 Both run on the CPU. Create ML's trees and regressions come from Turi Create, which Apple bought in 2016; its boosted trees are built on XGBoost. Apple's chips give these models no edge that Rust compiled for the same chip lacks. The edge from the Neural Engine, the GPU and the memory they share is for neural networks.
 
+## Companies alike, by what they do: Apple's embeddings against Rust's
+
+Each company's own words were embedded: the opening of Item 1 ("Business") of its latest 10-K, 300 words, for 458 companies. Two models did it:
+- **Apple's NaturalLanguage** sentence embedding, built into every Apple device, 512 dimensions.
+- **all-MiniLM-L6-v2** (sentence-transformers, 384 dimensions), run from Rust with candle.
+
+A good embedding puts companies in the same business near each other. The test takes each company's five nearest by cosine similarity and counts how many share its industry code (SIC).
+
+| | Five nearest share 2 digits | 3 digits | 458 texts, on the Mac's CPU |
+| --- | --- | --- | --- |
+| Apple's NaturalLanguage | 26% | 18% | 54 s |
+| MiniLM with candle (Rust) | 38% | 26% | 45 s |
+| By chance | 5% | 2% | |
+
+MiniLM is better and faster. The difference shows in the neighbors:
+
+| Company | MiniLM's nearest | Apple's nearest |
+| --- | --- | --- |
+| Intuit | Salesforce, Workday, MSCI, Tesla, ServiceNow | Paychex, Moody's, Coinbase, Jack Henry, T. Rowe Price |
+| NVIDIA | Super Micro, Tesla, Ciena, Salesforce, Palantir | HP, Monolithic Power, Super Micro, Applied Materials, Synopsys |
+
+MiniLM reads Intuit as seat software, the software report's basket. It reads NVIDIA as accelerated computing.
+
+candle's Metal backend panicked on this Mac (macOS 14.4, Xcode 15.4), so both ran on the CPU. A newer macOS is expected to run candle's GPU path.
+
 ## Apple's ecosystem
 
 - **Create ML** (training, on the Mac and in apps):
