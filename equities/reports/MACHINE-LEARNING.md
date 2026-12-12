@@ -21,6 +21,20 @@ At the end of November 2026, across up to 466 companies, the models in lib value
 | Ohlson (residual income) | 442 | 2.74× | 8% | −1.08 |
 | book | 466 | 3.78× | 6% | −2.38 |
 
+**Choosing per company works, out of sample.** For each company, the model with the smallest typical error over the month-ends from December 2021 to June 2025 was chosen. That choice was then scored on the month-ends from July 2025 on, against using one model for every company:
+
+| Companies | Chosen per company | Fitted for all | Industry P/E for all | Best in hindsight | Chosen beats fitted |
+| --- | --- | --- | --- | --- | --- |
+| all (442) | 1.50× | 1.58× | 1.59× | 1.26× | 57% of companies |
+| financials, SIC 60–67 (92) | 1.30× | 1.45× | 1.48× | 1.17× | 67% |
+| operations, the rest (350) | 1.56× | 1.62× | 1.62× | 1.29× | 55% |
+
+Choosing on a company's own history closes about a quarter of the gap between one model for all and the best in hindsight, and more for the books. Within the kinds, the winners differ:
+- **Financials and utilities:** book-based models (industry price-to-book is the most frequent winner, fitting near 1.15–1.2×).
+- **Software:** the R&D and cash-flow models; price-to-book fits it badly.
+
+That is the case for the app's design: rank the models for each company, choose by its own record, and learn its kind and its particulars.
+
 The best general model is right to within 25% for two companies in five. For some companies a particular model does much better. Berkshire's price-to-book fit is near 1.25×, because it is a book that accumulates. Apple's book is almost meaningless: it returns its earnings at once, so no book-based model can fit it. So the app's design follows the failure:
 
 1. **Every company, the general models ranked for it** ("Which models value it best" on each page). This is the reference.
