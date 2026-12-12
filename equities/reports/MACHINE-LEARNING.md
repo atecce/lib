@@ -33,6 +33,16 @@ Choosing on a company's own history closes about a quarter of the gap between on
 - **Financials and utilities:** book-based models (industry price-to-book is the most frequent winner, fitting near 1.15–1.2×).
 - **Software:** the R&D and cash-flow models; price-to-book fits it badly.
 
+**A particular model, tried: Apple's vendor non-trade receivables.** The hypothesis: Apple's receivables from its assemblers, for components it bought in bulk, lead its operating margins. The test (`examples/apple_receivables.rs`) used 58 quarters, holding out the last eight. The target is next quarter's margin change on the year before. It is predicted from this quarter's margin change, revenue growth and season, with and without the receivables' growth and their share of revenue. Mean absolute error, in points of margin:
+
+| | Without the receivables | With them |
+| --- | --- | --- |
+| Linear | 0.91 | 0.93 |
+| Boosted trees | 1.35 | 1.12 |
+| The same change as this quarter | 0.78 | |
+
+The receivables help the trees but nothing beats persistence yet, on fifty quarters to learn from. The hypothesis stays open: receivables against the next quarter's cost of sales, or supplier data monthly, are the next forms to try. Apple's page learns both versions on the device, so each new quarter tests it again.
+
 That is the case for the app's design: rank the models for each company, choose by its own record, and learn its kind and its particulars.
 
 The best general model is right to within 25% for two companies in five. For some companies a particular model does much better. Berkshire's price-to-book fit is near 1.25×, because it is a book that accumulates. Apple's book is almost meaningless: it returns its earnings at once, so no book-based model can fit it. So the app's design follows the failure:
