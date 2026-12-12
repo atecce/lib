@@ -142,6 +142,20 @@ It was scored out of fold on each December since 2016 and the latest months: 12 
 
 So the conditional factor model needs the wider characteristics before MLX can show what the GPU adds.
 
+**On the iPhone.** The same network runs through Apple's mlx-swift on the phone's GPU, compiled by Xcode Cloud; none of the app's own code is C++. It sits in the app's Apple against Rust screen beside Create ML's and Rust's learners. The valuation rows are November 2026's companies, folds 0–3 against 4; their errors are root mean squared, in log price-to-book.
+
+| Test | Create ML | Rust | MLX network (GPU) |
+| --- | --- | --- | --- |
+| Friedman, 1,000 rows (trees) | 0.25 s, 1.794 | 0.06 s, 1.712 | 6.30 s, 2.619 |
+| Friedman, 10,000 rows | 0.45 s, 1.316 | 0.13 s, 1.297 | 0.95 s, 2.443 |
+| Friedman, 50,000 rows | 1.12 s, 1.173 | 0.27 s, 1.194 | 1.44 s, 1.249 |
+| Valuation, 362 companies | 0.19 s, 0.622 | 0.06 s, 0.623 | 0.51 s, 0.644 |
+
+**What the phone shows:**
+- **MLX trains a network on the phone's GPU in about a second,** even on 50,000 rows. The first call pays for compiling its GPU kernels, the 6.3 s at 1,000 rows.
+- **The network needs data:** poor at 1,000 and 10,000 rows, nearly level with the trees at 50,000, slightly behind on 362 companies (where linear regression, 0.618–0.627, does as well as anything).
+- **On tables of a few numbers, Rust's trees are the best or within a hair, and the fastest by 2–20×.** MLX's place on the phone is bigger models: embeddings, and the wide conditional factor model.
+
 On this Mac (macOS 14.4, Xcode 15.4), MLX's Metal backend failed after many trainings in one process: first "Command buffer execution failed", then on the CPU an event timeout. Each test date in a fresh process ran cleanly on the GPU. candle's Metal path panicked outright. Both are worth trying again on a newer macOS.
 
 ## Apple's ecosystem
