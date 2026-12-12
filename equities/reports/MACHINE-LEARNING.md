@@ -33,6 +33,15 @@ Choosing on a company's own history closes about a quarter of the gap between on
 - **Financials and utilities:** book-based models (industry price-to-book is the most frequent winner, fitting near 1.15–1.2×).
 - **Software:** the R&D and cash-flow models; price-to-book fits it badly.
 
+**Refitting within a kind doesn't help; choosing does.** The test (optimates' `examples/kinds.rs`) fitted boosted trees to log price-to-book from the valuation inputs. It fitted them once on every company, and separately within each kind (financials against operations), out of fold on each December since 2016:
+
+| Boosted trees | Financials | Operations |
+| --- | --- | --- |
+| fitted on all together | 1.512× | 1.585× |
+| fitted within each kind | 1.517× | 1.584× |
+
+A flexible learner finds the kind by itself, through leverage and returns on book. So a company's kind is a guide to which model to choose for it, not a reason to refit the same model on fewer companies.
+
 **A particular model, tried: Apple's vendor non-trade receivables.** The hypothesis: Apple's receivables from its assemblers, for components it bought in bulk, lead its operating margins. The test (`examples/apple_receivables.rs`) used 58 quarters, holding out the last eight. The target is next quarter's margin change on the year before. It is predicted from this quarter's margin change, revenue growth and season, with and without the receivables' growth and their share of revenue. Mean absolute error, in points of margin:
 
 | | Without the receivables | With them |
