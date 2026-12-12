@@ -1,0 +1,148 @@
+# Choosing a model for each company: machine learning in Apple's and Rust's ecosystems
+
+2026-12-12
+
+The app's job is to guide the choice of a valuation model for each company. The general models fail: no one model values every company well, so the choice has to become particular. This report sets out what is in the app now, and what each ecosystem offers for the next steps: Apple's frameworks on the phone and the Mac, and Rust's crates in lib. It also covers the measurements of the two against each other so far. Swift is admitted for two things, drawing the screens and Apple's machine learning, so each Apple framework below is weighed against its Rust counterpart.
+
+## Why the choice has to be particular
+
+At the end of November 2026, across up to 466 companies, the models in lib valued each company out of sample. A company is valued by a model that never saw it that month. The typical error is the geometric mean of how far off each value is.
+
+| Model | Companies | Typical error | Within 25% | R² of log price-to-book |
+| --- | --- | --- | --- | --- |
+| industry P/E | 367 | 1.34× | 41% | 0.44 |
+| fitted (book, earnings, leverage, industry) | 463 | 1.39× | 35% | 0.57 |
+| fitted with R&D | 463 | 1.41× | 34% | 0.61 |
+| fitted, earnings and cash flow | 463 | 1.42× | 33% | 0.60 |
+| fitted, three years' earnings | 460 | 1.43× | 34% | 0.53 |
+| fitted, cash flow | 464 | 1.48× | 28% | 0.51 |
+| industry P/B | 390 | 1.57× | 26% | 0.22 |
+| market P/B | 466 | 1.88× | 15% | −0.03 |
+| Ohlson (residual income) | 442 | 2.74× | 8% | −1.08 |
+| book | 466 | 3.78× | 6% | −2.38 |
+
+The best general model is right to within 25% for two companies in five. For some companies a particular model does much better. Berkshire's price-to-book fit is near 1.25×, because it is a book that accumulates. Apple's book is almost meaningless: it returns its earnings at once, so no book-based model can fit it. So the app's design follows the failure:
+
+1. **Every company, the general models ranked for it** ("Which models value it best" on each page). This is the reference.
+2. **Its kind of business**, with the panels every company of the kind shares:
+   - an operation that returns its cash (Apple);
+   - a book that accumulates, with little leverage (Berkshire) or a lot (JPMorgan, Goldman Sachs);
+   - an automaker that lends (GM, Ford) or doesn't (Tesla).
+3. **Its own page as it is learned:** its own operating metrics, and models fitted to its own figures. Apple's tests whether vendor non-trade receivables lead its operating margins.
+4. **Next: one model whose loadings are particular.** Each company's exposures are learned from its own characteristics (Gu, Kelly and Xiu, below). It is general in form and particular in effect, and it gives the measure of how much of each company's value is its own.
+
+## What the app learns on the phone now
+
+| What | How | Apple's | Rust's |
+| --- | --- | --- | --- |
+| The brief: a company's figures in sentences | Foundation Models (Apple's on-device language model), guided generation into a fixed structure | yes | none on the device |
+| What the owner opens next ("Likely next") | Boosted-tree classifier on the device's visit history (lib's `attention` rows) | Create ML | forust-ml (lib's `learn`) |
+| A model per company page | Linear regression on its quarterly figures, lagged a quarter (lib's `learning::lagged`), judged on four unseen quarters | Create ML | least squares (lib's `learn`) |
+| The general valuation models | Least squares and present values, on the server and the device | none | lib's `valuation` |
+
+## Apple against Rust, measured
+
+The same rows, with the same settings, fitted by Create ML and by lib's `learn::fit_predict`. The data is Friedman's first benchmark table (ten features, five that matter, a sine and a square among them), seeded so every device makes the same table. Errors are root mean squared error, or the share classified wrong, on rows neither learner saw.
+
+**On the iPhone:**
+
+| Rows | Learner | Create ML | Rust | Create ML's error | Rust's error |
+| --- | --- | --- | --- | --- | --- |
+| 1,000 | linear | 0.080 s | 0.002 s | 2.642 | 2.638 |
+| 10,000 | linear | 0.118 s | 0.003 s | 2.631 | 2.631 |
+| 50,000 | linear | 0.549 s | 0.013 s | 2.628 | 2.628 |
+| 1,000 | boosted trees | 0.191 s | 0.050 s | 1.794 | 1.712 |
+| 10,000 | boosted trees | 0.336 s | 0.070 s | 1.316 | 1.297 |
+| 50,000 | boosted trees | 0.758 s | 0.172 s | 1.173 | 1.194 |
+| 10,000 | logistic (classification) | 0.223 s | 0.010 s | 16.6% | 16.6% |
+| 10,000 | boosted trees (classification) | 0.422 s | 0.089 s | 6.6% | 7.1% |
+
+On the Mac the ratios are the same. The accuracy is at parity, with Rust slightly ahead at the smaller sizes and Create ML at the larger. Rust is 4–5× faster on trees, about 40× on linear regression and about 20× on logistic regression.
+
+Both run on the CPU. Create ML's trees and regressions come from Turi Create, which Apple bought in 2016; its boosted trees are built on XGBoost. Apple's chips give these models no edge that Rust compiled for the same chip lacks. The edge from the Neural Engine, the GPU and the memory they share is for neural networks.
+
+## Apple's ecosystem
+
+- **Create ML** (training, on the Mac and in apps):
+  - Tabular: linear and logistic regression, boosted trees, random forests, decision trees.
+  - A recommender, which learns which items go together from what a user chose.
+  - Text and word classifiers.
+  - Image, sound and activity classifiers, which have no use here.
+  - Use here: the tabular learners, now matched by Rust. The recommender could suggest companies like the ones the owner studies.
+- **Core ML** (running models on the device, on the CPU, GPU or Neural Engine):
+  - Runs models trained elsewhere: Create ML's, MLX's, or converted ones. Converting from PyTorch needs Apple's coremltools, which is Python.
+  - Updatable models can be fine-tuned on the device for nearest-neighbor classifiers and neural networks.
+  - Use here: running a neural factor model on the phone.
+- **MLX** (2023: arrays, automatic differentiation and neural networks on Apple silicon's shared memory, with Swift, C++ and Python front ends):
+  - Trains on the Mac's GPU without copying data between processor and GPU.
+  - mlx-swift runs on the iPhone.
+  - Use here: training the conditional factor model on every company's history.
+- **NaturalLanguage:**
+  - Word and sentence embeddings on the device, and contextual embeddings in a BERT-like model.
+  - Use here: embedding each company's 10-K business description and letters, to find companies alike. These decide which baskets they belong in: the LLM basket against the seat-SaaS basket, for instance.
+- **Foundation Models** (iOS 26: the on-device language model, guided generation into Swift types, tool calling, trainable adapters):
+  - Use here: the brief. Next, briefs that call the app's own tools (the store, the models' rankings), and an adapter trained on the reports' style.
+  - Rust has no counterpart on the device.
+- **Vision:**
+  - Text recognition (OCR) on the device.
+  - Use here: brokerage statements, 1099s and the IRS's PDFs, read privately, for the tax and wash-sale work.
+- **Accelerate:**
+  - BLAS, LAPACK and vector routines, tuned for Apple's chips (including the matrix units in their CPUs).
+  - Rust can link it too, so it is not a reason for Swift.
+
+## Rust's ecosystem
+
+- **Linear algebra:**
+  - nalgebra, ndarray, and faer (fast dense factorizations).
+  - lib's own normal equations, in `stats::least_squares`, which is enough for the few dozen columns here.
+- **Classical learning:**
+  - linfa: scikit-learn's kind, with linear and logistic regression, elastic net, trees, k-means, PCA and SVMs.
+  - smartcore: random forests and more.
+- **Boosted trees:**
+  - forust-ml, in lib now: pure Rust, XGBoost-style Newton steps and histograms.
+  - perpetual, from forust's author, which needs no hyperparameter tuning.
+  - Bindings to LightGBM and XGBoost (C++ underneath).
+- **Neural networks:**
+  - candle (Hugging Face): CPU, CUDA and Metal; inference and training; runs sentence embedders and small language models.
+  - burn: training and inference, with backends for the GPU through wgpu and Metal.
+  - mlx-rs: bindings to MLX.
+  - tch: bindings to PyTorch's C++ library.
+- **Running trained models:**
+  - ort, ONNX Runtime from Rust. Its Core ML execution provider hands the work to Apple's Neural Engine and GPU, so a Rust program on the phone can reach the same hardware Core ML does.
+
+## How each step of choosing a model maps
+
+| Step | What it needs | Apple's | Rust's | Where |
+| --- | --- | --- | --- | --- |
+| Rank the general models per company | Least squares, present values, out-of-sample scoring | — | lib's `valuation` | done |
+| Fit models per kind of business (books, operations, lenders) and test them against the general ones | Pooled regressions and trees within a kind | Create ML | `learn` (least squares, forust) | next |
+| A company's own model (Apple's receivables) | Small regressions on its quarters | Create ML | `learn` | started (the learners) |
+| Companies alike, by what they do | Text embeddings of filings | NaturalLanguage, Core ML | candle, ort | to build |
+| One model with particular loadings (conditional factors) | A neural network trained on every company's history | MLX to train, Core ML to run | candle or burn on Metal | to build; where the GPU matters |
+| Explain a company's figures in words | An on-device language model | Foundation Models | none on the device | done (the brief) |
+| Read documents privately | OCR | Vision | — | to build |
+
+**Gu, Kelly and Xiu's results**, the literature behind the conditional step:
+- "Empirical Asset Pricing via Machine Learning" (Review of Financial Studies, 2020) found that trees and neural networks predict returns from companies' characteristics better than linear models. The gains came from interactions between characteristics.
+- "Autoencoder Asset Pricing Models" (Journal of Econometrics, 2021) made each company's factor loadings a learned function of its characteristics.
+
+For this app that is exactly the bridge between "no general model" and having to hand-build every company's page. The network learns which characteristics matter for which kind of company, and its residual is each company's own.
+
+## Where this points
+
+- **Models in lib's Rust.** At parity in accuracy and several times faster, the same code runs on the server, the Mac and the phone. The attention model and the company learners can move to `learn` with a line each.
+- **Apple's frameworks where nothing in Rust does the same on the device:** Foundation Models for language, Vision for documents, and the Neural Engine for large networks. For the last, Core ML runs them, or ort reaches the Neural Engine through Core ML from Rust.
+- **The next experiments, in order:**
+  1. Per-kind models against the general ones, on the same out-of-sample scoring.
+  2. Apple's receivables as a ratio and through trees.
+  3. Filing embeddings for company similarity.
+  4. The conditional factor model on MLX, against candle on Metal.
+
+## Sources
+
+- Leo Breiman, "Statistical Modeling: The Two Cultures", Statistical Science, 2001.
+- Jerome Friedman, "Multivariate Adaptive Regression Splines", Annals of Statistics, 1991 (the benchmark table).
+- Shihao Gu, Bryan Kelly and Dacheng Xiu, "Empirical Asset Pricing via Machine Learning", Review of Financial Studies, 2020; "Autoencoder Asset Pricing Models", Journal of Econometrics, 2021.
+- James Ohlson, "Earnings, Book Values, and Dividends in Equity Valuation", Contemporary Accounting Research, 1995.
+- Apple's documentation for Create ML, Core ML, MLX, NaturalLanguage, Foundation Models, Vision and Accelerate; the crates' documentation (forust-ml, linfa, smartcore, candle, burn, ort, faer).
+- This repository: `learn`, `learning`, `attention`, `valuation`; the app's Apple against Rust screen.

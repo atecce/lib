@@ -26,6 +26,8 @@ const REPORTS: &[(&str, &str)] = &[
     // Not a company's: headcount and median pay, under each it names.
     ("LABOR-COSTS", include_str!("../reports/LABOR-COSTS.md")),
     ("LEASES", include_str!("../reports/LEASES.md")),
+    // Not a company's: choosing a model for each, in Apple's and Rust's ecosystems.
+    ("MACHINE-LEARNING", include_str!("../reports/MACHINE-LEARNING.md")),
     ("NVDA", include_str!("../reports/NVDA.md")),
     // Not a company's: portfolio theory, and baskets against baskets.
     ("PORTFOLIO-THEORY", include_str!("../reports/PORTFOLIO-THEORY.md")),
@@ -179,7 +181,7 @@ mod tests {
                 assert!(rows.iter().all(|row| row.len() == header.len()), "{:?}", header);
             }
         }
-        assert_eq!(report_tickers(), vec!["AAPL", "ANT", "ANT-INTU", "BRK-B", "COVERED-CALLS", "DUOL", "GRADIENT-BOOSTING", "HOOD", "INTU", "LABOR-COSTS", "LEASES", "NVDA", "PORTFOLIO-THEORY", "SHARPE-RATIO", "SOFTWARE-AND-AI"]);
+        assert_eq!(report_tickers(), vec!["AAPL", "ANT", "ANT-INTU", "BRK-B", "COVERED-CALLS", "DUOL", "GRADIENT-BOOSTING", "HOOD", "INTU", "LABOR-COSTS", "LEASES", "MACHINE-LEARNING", "NVDA", "PORTFOLIO-THEORY", "SHARPE-RATIO", "SOFTWARE-AND-AI"]);
         assert_eq!(report("ANT-INTU".into()).unwrap().companies, vec!["ANT", "INTU"]);
         assert!(report("SOFTWARE-AND-AI".into()).unwrap().companies.contains(&"OKTA".to_string()));
         // Every report parses with a title, a date and its tables whole.
