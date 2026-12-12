@@ -119,6 +119,31 @@ MiniLM reads Intuit as seat software, the software report's basket. It reads NVI
 
 candle's Metal backend panicked on this Mac (macOS 14.4, Xcode 15.4), so both ran on the CPU. A newer macOS is expected to run candle's GPU path.
 
+## A neural valuation model on Apple's GPU (MLX) against boosted trees
+
+The test (optimates' `data/mlx`, `mlx-valuation`) predicted log price-to-book from the eight valuation inputs:
+- book, return on equity, three years' earnings, cash flow, leverage, R&D, the cost of equity, persistence.
+
+It was scored out of fold on each December since 2016 and the latest months: 12 dates, about 4,950 company-values. Two methods:
+- **A network trained by Apple's MLX on the Mac's GPU:** two hidden layers of 64, Adam, mini-batches. It ran from Rust through mlx-rs 0.21, the newest MLX that Xcode 15.4's Metal compiler builds.
+- **forust's boosted trees, on the CPU.**
+
+| | Typical error | Time, all dates |
+| --- | --- | --- |
+| Boosted trees, trained on the month | 1.570× | 6.4 s |
+| Boosted trees, trained on five years | 1.576× | 15.9 s |
+| MLX network, trained on the month | 1.577× | 46.9 s |
+| MLX network, trained on five years | 1.623× | 85.6 s |
+
+**What it shows:**
+- **The network matches the trees but doesn't beat them,** at about seven times the time, GPU and all.
+- **Five years of history make both worse:** valuations drift, and the latest month is the better guide.
+- **On a table of eight numbers per company, trees remain the tool.** Networks earn their cost with many characteristics and their interactions (Gu, Kelly and Xiu used 94), or with text.
+
+So the conditional factor model needs the wider characteristics before MLX can show what the GPU adds.
+
+On this Mac (macOS 14.4, Xcode 15.4), MLX's Metal backend failed after many trainings in one process: first "Command buffer execution failed", then on the CPU an event timeout. Each test date in a fresh process ran cleanly on the GPU. candle's Metal path panicked outright. Both are worth trying again on a newer macOS.
+
 ## Apple's ecosystem
 
 - **Create ML** (training, on the Mac and in apps):
