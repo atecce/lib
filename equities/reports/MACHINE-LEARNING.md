@@ -158,6 +158,35 @@ So the conditional factor model needs the wider characteristics before MLX can s
 
 On this Mac (macOS 14.4, Xcode 15.4), MLX's Metal backend failed after many trainings in one process: first "Command buffer execution failed", then on the CPU an event timeout. Each test date in a fresh process ran cleanly on the GPU. candle's Metal path panicked outright. Both are worth trying again on a newer macOS.
 
+## The conditional factor model: loadings from each company's characteristics
+
+The question from the start was whether a model can be general in form and particular in effect. The conditional factor model is that kind of model. Next month's excess return is a few factors times loadings that are each company's own, computed from its characteristics. There are two versions:
+- **IPCA** (Kelly, Pruitt and Su, 2019): the loadings are linear in the characteristics. It lives in lib as `backtest::ipca`, fitted by alternating least squares.
+- **The conditional autoencoder** (Gu, Kelly and Xiu, 2021): the loadings come from a network of the characteristics, and the factors from the characteristic-managed portfolios. It is trained by MLX on the Mac's GPU (optimates' `mlx-factors`).
+
+**The panel:** 78,039 company-months over 184 months, with 13 characteristics ranked each month:
+- the valuation inputs: book, return on equity, three years' earnings, cash flow and R&D to book, leverage, the cost of equity, persistence;
+- price-to-book and size;
+- momentum, last month's return and volatility.
+
+The returns are next month's excess returns (Stooq's total-return closes less the three-month bill).
+
+**The test:** refitted each January from 2017 on every month before, and judged on the months of each year as the papers judge them:
+- **total R²:** with the month's own factors;
+- **predictive R²:** with the factors' earlier mean, a forecast.
+
+| Factors | IPCA total | IPCA predictive | Autoencoder total | Autoencoder predictive |
+| --- | --- | --- | --- | --- |
+| 1 | 27.5% | 1.70% | 27.6% | 1.74% |
+| 3 | 34.3% | 1.66% | 30.2% | 1.83% |
+| 5 | 36.5% | 1.66% | 30.4% | 1.81% |
+
+**What it shows:**
+- **A few factors whose loadings come from what a company is explain about a third of individual monthly returns** on companies the fit never saw. That's more than across all US stocks, as expected for large companies.
+- **The predictive R² is a genuine monthly forecast, near 1.7–1.8%,** large for individual stocks.
+- **The network forecasts a little better and explains each month a little less,** the pattern of Gu, Kelly and Xiu.
+- **With 13 characteristics its edge is small.** The method's case rests on many characteristics and their interactions, so widening them is the next step: filings' items, the operating metrics, the embeddings of what each company does.
+
 ## Apple's ecosystem
 
 - **Create ML** (training, on the Mac and in apps):
