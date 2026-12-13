@@ -250,16 +250,21 @@ pub struct Wash {
     pub disallowed: f64,
     /// The shares replaced.
     pub quantity: f64,
-    /// The replacing purchase: its account and day.
+    /// The replacing purchase: its account and day, and what it bought (the
+    /// security sold, or a call on it).
     pub by_account: String,
     pub bought: NaiveDate,
+    pub by_security: String,
 }
 
 /// The wash sales among `realized` losses: each loss's shares matched,
-/// earliest purchase first, with purchases in `trades` of the same security
-/// within 30 days of the sale (not the lot sold itself, bought on its own
-/// day), each purchase replacing shares once. Simplified from the rule
-/// (no substantially identical securities, no options on the stock).
+/// earliest purchase first, with purchases in `trades` within 30 days of
+/// the sale (not the lot sold itself, bought on its own day) of the same
+/// security or, for a stock, of a call on it (an option to acquire it,
+/// §1091(a); its quantity the shares it covers, as the brokers record
+/// it), each purchase replacing shares once. Simplified from the rule: no
+/// other substantially identical securities, and an option sold at a loss
+/// is washed only by the same contract.
 pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
     let mut buys: Vec<(&Trade, f64)> = trades.iter().filter_map(|t| match t.event {
         Event::Buy { quantity, .. } => Some((t, quantity)),
@@ -273,7 +278,9 @@ pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
         let mut left = r.quantity;
         for (t, remaining) in buys.iter_mut() {
             if left <= EPSILON { break }
-            if t.security != r.security || *remaining <= EPSILON { continue }
+            let replaces = t.security == r.security
+                || (occ(&r.security).is_none() && occ(&t.security).is_some_and(|(root, _, call, _)| call && root == r.security));
+            if !replaces || *remaining <= EPSILON { continue }
             let days = (t.date - r.closed).num_days();
             if !(-30..=30).contains(&days) { continue }
             // The lot sold isn't its own replacement.
@@ -282,7 +289,8 @@ pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
             *remaining -= n;
             left -= n;
             washes.push(Wash { account: r.account.clone(), security: r.security.clone(), sold: r.closed, acquired: r.acquired,
-                disallowed: -r.gain() * n / r.quantity, quantity: n, by_account: t.account.clone(), bought: t.date });
+                disallowed: -r.gain() * n / r.quantity, quantity: n, by_account: t.account.clone(), bought: t.date,
+                by_security: t.security.clone() });
         }
     }
     washes
@@ -380,7 +388,7 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
         if is_ira(&w.by_account) {
             out.lost += amount;
         } else {
-            *attached.entry((w.by_account.clone(), w.security.clone(), w.bought)).or_default() += amount;
+            *attached.entry((w.by_account.clone(), w.by_security.clone(), w.bought)).or_default() += amount;
         }
     };
     // The sales in the order they happened; a sale's own washes attach
@@ -802,6 +810,28 @@ mod position_tests {
         assert!(p.options[0].call && p.options[0].strike == 100.0 && (p.options[0].quantity - 1.0).abs() < 1e-9);
         // One of two contracts, cost 250, sold for 400.
         assert!((p.options_realized_this_year - 150.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_call_bought_washes_a_loss_on_its_stock() {
+        let opt = |security: &str, date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: security.into(),
+            kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![
+            row("taxable", false, "X", day(2026, 1, 5), "buy", 100.0, 10_000.0),
+            row("taxable", false, "X", day(2026, 3, 2), "sell", -100.0, -8_000.0),
+            // A call on 100 shares ten days later: the 2,000 loss is washed into it.
+            opt("X260918C00090000", day(2026, 3, 12), "buy", 100.0, 500.0),
+            // A put isn't an option to acquire: it washes nothing.
+            opt("X260918P00070000", day(2026, 3, 13), "buy", 100.0, 300.0),
+        ];
+        let (taxable, everywhere) = trades(&rows);
+        let b = book(&taxable);
+        let w = wash_sales(&b.realized, &everywhere);
+        assert_eq!(w.len(), 1);
+        assert_eq!(w[0].by_security, "X260918C00090000");
+        assert!((w[0].disallowed - 2_000.0).abs() < 1e-9);
+        let p = position(day(2026, 4, 1), rows, "X".into(), None);
+        assert!((p.options_deferred - 2_000.0).abs() < 1e-9);
     }
 
     #[test]
