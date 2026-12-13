@@ -1,0 +1,168 @@
+//! A filing's inline XBRL (its 10-Q's or 10-K's primary document, as filed
+//! since 2019): the facts the statements' totals break down into, which
+//! the SEC's company facts leave out because they carry a dimension.
+//!
+//! For now, revenue and cost of revenue by product line: the facts whose
+//! context's only dimension is `srt:ProductOrServiceAxis` (Apple's iPhone,
+//! Mac, iPad, Wearables, Home and Accessories, and Services; Tesla's
+//! automotive sales, regulatory credits and leasing, energy, and services).
+//! A company tags what it reports and no finer: Tesla no revenue by model,
+//! Apple cost only for products and services.
+
+use std::collections::{BTreeMap, HashMap};
+use std::sync::LazyLock;
+
+use chrono::NaiveDate;
+use regex::Regex;
+
+/// What a product line's fact measures.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Measure {
+    Revenue,
+    Cost,
+}
+
+impl Measure {
+    fn of(concept: &str) -> Option<Measure> {
+        Some(match concept {
+            "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" | "us-gaap:Revenues" | "us-gaap:SalesRevenueNet" => Measure::Revenue,
+            "us-gaap:CostOfGoodsAndServicesSold" | "us-gaap:CostOfRevenue" => Measure::Cost,
+            _ => return None,
+        })
+    }
+}
+
+/// A product line's revenue or cost over a period: the member's own name,
+/// prefix and "Member" dropped ("tsla:AutomotiveSalesMember" →
+/// "AutomotiveSales"), from `start` to `end`, both days in.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ProductFact {
+    pub member: String,
+    pub measure: Measure,
+    pub start: NaiveDate,
+    pub end: NaiveDate,
+    pub value: f64,
+}
+
+/// The product lines' revenue and cost in one document, each fact once.
+pub fn product_lines(html: &str) -> Vec<ProductFact> {
+    static CONTEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r#"(?s)<xbrli:context id="([^"]+)">(.*?)</xbrli:context>"#
+    ).unwrap());
+    static MEMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"dimension="([^"]+)"\s*>\s*([^<\s]+)\s*<"#).unwrap());
+    static START: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"startDate>\s*(\d{4}-\d\d-\d\d)").unwrap());
+    static END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"endDate>\s*(\d{4}-\d\d-\d\d)").unwrap());
+    static FACT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?s)<ix:nonFraction\b([^>]*)>(.*?)</ix:nonFraction>"#).unwrap());
+    static ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"([A-Za-z]+)="([^"]*)""#).unwrap());
+    static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<[^>]+>").unwrap());
+
+    // The contexts with one dimension, the product axis: their member and period.
+    let mut contexts: HashMap<&str, (String, NaiveDate, NaiveDate)> = HashMap::new();
+    for c in CONTEXT.captures_iter(html) {
+        let body = c.get(2).unwrap().as_str();
+        let members: Vec<(&str, &str)> = MEMBER.captures_iter(body).map(|m| (m.get(1).unwrap().as_str(), m.get(2).unwrap().as_str())).collect();
+        let [(dimension, member)] = members.as_slice() else { continue };
+        if !dimension.ends_with(":ProductOrServiceAxis") { continue }
+        let date = |re: &Regex| re.captures(body).and_then(|d| NaiveDate::parse_from_str(&d[1], "%Y-%m-%d").ok());
+        let (Some(start), Some(end)) = (date(&START), date(&END)) else { continue };
+        let name = member.rsplit(':').next().unwrap_or(member);
+        let name = name.strip_suffix("Member").unwrap_or(name).to_string();
+        contexts.insert(c.get(1).unwrap().as_str(), (name, start, end));
+    }
+    let mut out: BTreeMap<(String, Measure, NaiveDate, NaiveDate), f64> = BTreeMap::new();
+    for f in FACT.captures_iter(html) {
+        let attrs: HashMap<&str, &str> = ATTR.captures_iter(f.get(1).unwrap().as_str())
+            .map(|a| (a.get(1).unwrap().as_str(), a.get(2).unwrap().as_str())).collect();
+        let (Some(name), Some(context)) = (attrs.get("name"), attrs.get("contextRef")) else { continue };
+        let Some(measure) = Measure::of(name) else { continue };
+        let Some((member, start, end)) = contexts.get(context) else { continue };
+        let Some(value) = number(&TAGS.replace_all(f.get(2).unwrap().as_str(), ""), &attrs) else { continue };
+        out.entry((member.clone(), measure, *start, *end)).or_insert(value);
+    }
+    out.into_iter().map(|((member, measure, start, end), value)| ProductFact { member, measure, start, end, value }).collect()
+}
+
+/// An ix:nonFraction's value: its text as formatted ("21,467"; a dash for
+/// nothing), times ten to its scale, negative where its sign says.
+fn number(text: &str, attrs: &HashMap<&str, &str>) -> Option<f64> {
+    let t = text.trim();
+    let n: f64 = if attrs.get("format").is_some_and(|f| f.ends_with("fixed-zero") || f.ends_with("zerodash")) || t == "-" || t == "—" {
+        0.0
+    } else {
+        t.replace(',', "").parse().ok()?
+    };
+    let scale: i32 = attrs.get("scale").and_then(|s| s.parse().ok()).unwrap_or(0);
+    let sign = if attrs.get("sign") == Some(&"-") { -1.0 } else { 1.0 };
+    Some(sign * n * 10f64.powi(scale))
+}
+
+/// Each line's quarters: the three-month periods as filed, and those the
+/// longer periods imply (a year less its first nine months: the fourth
+/// quarter, which no 10-Q files), as (member, measure, end, value,
+/// derived). A period is a quarter when it runs 80 to 100 days.
+pub fn quarters(facts: &[ProductFact]) -> Vec<(String, Measure, NaiveDate, f64, bool)> {
+    let quarter = |start: NaiveDate, end: NaiveDate| (80..=100).contains(&(end - start).num_days());
+    // (member, measure, start) → end → value
+    let mut from: BTreeMap<(String, Measure, NaiveDate), BTreeMap<NaiveDate, f64>> = BTreeMap::new();
+    for f in facts {
+        from.entry((f.member.clone(), f.measure, f.start)).or_default().insert(f.end, f.value);
+    }
+    let mut out: BTreeMap<(String, Measure, NaiveDate), (f64, bool)> = BTreeMap::new();
+    for ((member, measure, start), ends) in &from {
+        let mut before: Option<(NaiveDate, f64)> = None;
+        for (&end, &value) in ends {
+            if quarter(*start, end) {
+                out.insert((member.clone(), *measure, end), (value, false));
+            } else if let Some((_, total)) = before.filter(|(p, _)| quarter(*p + chrono::Days::new(1), end)) {
+                out.entry((member.clone(), *measure, end)).or_insert((value - total, true));
+            }
+            before = Some((end, value));
+        }
+    }
+    out.into_iter().map(|((member, measure, end), (value, derived))| (member, measure, end, value, derived)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    const DOC: &str = r#"
+<xbrli:context id="c-1"><xbrli:entity><xbrli:identifier scheme="http://www.sec.gov/CIK">0000000001</xbrli:identifier><xbrli:segment><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">abc:WidgetsMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="c-2"><xbrli:entity><xbrli:segment><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">abc:WidgetsMember</xbrldi:explicitMember><xbrldi:explicitMember dimension="srt:StatementGeographicalAxis">country:US</xbrldi:explicitMember></xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="c-3"><xbrli:entity><xbrli:segment><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">us-gaap:ServiceMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<td><ix:nonFraction unitRef="usd" contextRef="c-1" decimals="-6" name="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" format="ixt:num-dot-decimal" scale="6" id="f-1">21,467</ix:nonFraction></td>
+<td><ix:nonFraction unitRef="usd" contextRef="c-1" decimals="-6" name="us-gaap:CostOfRevenue" format="ixt:num-dot-decimal" scale="6" id="f-2">17,<span>001</span></ix:nonFraction></td>
+<td><ix:nonFraction unitRef="usd" contextRef="c-2" name="us-gaap:Revenues" scale="6">9,000</ix:nonFraction></td>
+<td><ix:nonFraction unitRef="usd" contextRef="c-3" name="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" scale="6" sign="-">12</ix:nonFraction></td>
+"#;
+
+    #[test]
+    fn revenue_and_cost_by_product_line() {
+        let f = product_lines(DOC);
+        assert_eq!(f.len(), 3, "{f:?}");
+        let get = |m: &str, x: Measure| f.iter().find(|p| p.member == m && p.measure == x).map(|p| p.value);
+        assert_eq!(get("Widgets", Measure::Revenue), Some(21_467e6));
+        assert_eq!(get("Widgets", Measure::Cost), Some(17_001e6));
+        // A negative, by its sign; the two-dimension context left out.
+        assert_eq!(get("Service", Measure::Revenue), Some(-12e6));
+    }
+
+    #[test]
+    fn the_fourth_quarter_from_the_year() {
+        let p = |s, e, v| ProductFact { member: "W".into(), measure: Measure::Revenue, start: s, end: e, value: v };
+        let facts = vec![
+            p(day(2025, 1, 1), day(2025, 3, 31), 10.0),
+            p(day(2025, 4, 1), day(2025, 6, 30), 11.0),
+            p(day(2025, 1, 1), day(2025, 6, 30), 21.0),
+            p(day(2025, 7, 1), day(2025, 9, 30), 12.0),
+            p(day(2025, 1, 1), day(2025, 9, 30), 33.0),
+            p(day(2025, 1, 1), day(2025, 12, 31), 46.0),
+        ];
+        let q = quarters(&facts);
+        let got: Vec<(NaiveDate, f64, bool)> = q.iter().map(|(_, _, e, v, d)| (*e, *v, *d)).collect();
+        assert_eq!(got, vec![(day(2025, 3, 31), 10.0, false), (day(2025, 6, 30), 11.0, false),
+                             (day(2025, 9, 30), 12.0, false), (day(2025, 12, 31), 13.0, true)]);
+    }
+}
