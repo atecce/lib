@@ -53,6 +53,7 @@ pub mod measures;
 pub mod metrics;
 pub mod names;
 pub mod item;
+pub mod ixbrl;
 pub mod events;
 pub mod html;
 pub mod keybase;
