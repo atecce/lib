@@ -11,6 +11,9 @@
 //!   shareholder letter (from Q3 2023; each with the year before's column),
 //!   and its monthly active users, in a footnote.
 //!
+//! - The automakers' vehicles produced, delivered and shipped to dealers,
+//!   from their 10-Qs and 10-Ks (`read_filing`).
+//!
 //! Rents by market are `crate::rent`; headcount and pay, `crate::labor`.
 
 use regex::Regex;
@@ -163,5 +166,215 @@ mod duolingo_tests {
         assert_eq!(get("subscription_bookings", "Q3 2026"), Some(278.4));
         assert_eq!(get("monthly_active_users", "Q3 2026"), Some(153.1));
         assert_eq!(m.len(), 10);
+    }
+}
+
+/// The automakers' vehicles, from their 10-Qs' and 10-Ks' own text (the
+/// filing's primary document, not a release): each a quarter ("Q3 2026"),
+/// a year to date ("Q1–Q3 2026") or a year ("Q1–Q4 2026"), in vehicles;
+/// `quarters` turns the totals into quarters.
+///
+/// - Tesla, Rivian, Lucid: vehicles produced and delivered. Tesla gives the
+///   year to date ("In 2026, we produced approximately 1.32 million consumer
+///   vehicles and delivered approximately 1.32 million consumer vehicles
+///   through the third quarter"); Rivian and Lucid the quarter ("During the
+///   three months ended September 30, 2026, we produced 19,751 vehicles and
+///   delivered 19,248 vehicles").
+/// - GM: wholesale vehicle sales, its table's total ("vehicles in
+///   thousands"), the quarter's or the year's.
+/// - Ford: wholesale units, the sum of its segments' (Ford Blue, Model e,
+///   Pro, from 2023), the quarter's or the year's.
+///
+/// Wholesale is what a maker ships to its dealers; what a maker built and
+/// hasn't delivered (production less deliveries) is its own inventory's
+/// change. Neither GM nor Ford reports production or dealer stocks in its
+/// filings.
+pub fn read_filing(text: &str) -> Vec<Metric> {
+    let mut out = Vec::new();
+    out.extend(produced_and_delivered(text));
+    out.extend(gm_wholesale(text));
+    out.extend(ford_wholesale(text));
+    out
+}
+
+fn quarter_of_month(month: &str) -> Option<u32> {
+    Some(match &month.to_lowercase()[..3] { "mar" => 1, "jun" => 2, "sep" => 3, "dec" => 4, _ => return None })
+}
+
+/// "1,220,000", "1.32 million", "408 thousand" → vehicles.
+fn vehicles(number: &str, scale: Option<&str>) -> Option<f64> {
+    let n: f64 = number.replace(',', "").parse().ok()?;
+    Some(n * match scale.map(|s| s.to_lowercase()) { Some(s) if s == "million" => 1e6, Some(s) if s == "thousand" => 1e3, _ => 1.0 })
+}
+
+fn produced_and_delivered(text: &str) -> Vec<Metric> {
+    // Tesla's year to date, or the first half; "through the third quarter",
+    // or nothing for the year.
+    static YEAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"(?i)In (?:the (first half) of )?(20\d\d), we (?:have )?produced (?:approximately )?([\d,.]+)(?: (million|thousand))? (?:consumer )?vehicles and delivered (?:approximately )?([\d,.]+)(?: (million|thousand))? (?:consumer )?vehicles(?:[^.]*?through the (first|second|third) quarter)?[^.]*\."
+    ).unwrap());
+    // Rivian's and Lucid's quarter.
+    static QUARTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"(?i)During the three months ended (\w+) \d{1,2}, (20\d\d), we produced ([\d,]+) vehicles and delivered ([\d,]+) vehicles\."
+    ).unwrap());
+    let mut out = Vec::new();
+    let mut push = |period: String, produced: f64, delivered: f64, sentence: &str| {
+        out.push(Metric { name: "vehicles_produced", period: period.clone(), value: produced, sentence: sentence.to_string() });
+        out.push(Metric { name: "vehicles_delivered", period, value: delivered, sentence: sentence.to_string() });
+    };
+    for c in YEAR.captures_iter(text) {
+        let through = if c.get(1).is_some() { 2 } else {
+            match c.get(7).map(|m| m.as_str().to_lowercase()) { Some(q) if q == "first" => 1, Some(q) if q == "second" => 2, Some(q) if q == "third" => 3, _ => 4 }
+        };
+        let (Some(p), Some(d)) = (vehicles(&c[3], c.get(4).map(|m| m.as_str())), vehicles(&c[5], c.get(6).map(|m| m.as_str()))) else { continue };
+        let period = if through == 1 { format!("Q1 {}", &c[2]) } else { format!("Q1–Q{} {}", through, &c[2]) };
+        push(period, p, d, c.get(0).unwrap().as_str().trim());
+    }
+    for c in QUARTER.captures_iter(text) {
+        let (Some(q), Some(p), Some(d)) = (quarter_of_month(&c[1]), vehicles(&c[3], None), vehicles(&c[4], None)) else { continue };
+        push(format!("Q{} {}", q, &c[2]), p, d, c.get(0).unwrap().as_str().trim());
+    }
+    out
+}
+
+fn gm_wholesale(text: &str) -> Option<Metric> {
+    static TABLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"(?i)summarizes (?:total )?wholesale vehicle sales[^:]*\(vehicles in thousands\): (?:Three Months Ended (?:(?:Six|Nine) Months Ended )?(\w+) \d{1,2}, (20\d\d)|Years Ended December 31, (20\d\d))[^%]*?%.*?\bTotal ([\d,]+) [\d.]+ %"
+    ).unwrap());
+    let c = TABLE.captures(text)?;
+    let value = vehicles(&c[4], Some("thousand"))?;
+    let period = match (c.get(1), c.get(2), c.get(3)) {
+        (Some(m), Some(y), _) => format!("Q{} {}", quarter_of_month(m.as_str())?, y.as_str()),
+        (_, _, Some(y)) => format!("Q1–Q4 {}", y.as_str()),
+        _ => return None,
+    };
+    let sentence: String = c.get(0).unwrap().as_str().chars().take(400).collect();
+    Some(Metric { name: "wholesale_units", period, value, sentence })
+}
+
+fn ford_wholesale(text: &str) -> Option<Metric> {
+    // "Ford Blue Segment Third Quarter First Nine Months Key Metrics 2025
+    // 2026 H / (L) 2025 2026 H / (L) Wholesale Units (000) (a) 733 657 …":
+    // the year before, then this one. A 10-K: "Ford Blue Segment 2024 2025
+    // H / (L) Key Metrics Wholesale Units (000) (a) 2,862 2,728 (133)", the
+    // year's first (the table of the year before follows).
+    static SEGMENT: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"Ford (Blue|Model e|Pro) Segment (?:(First|Second|Third|Fourth) Quarter (?:First (?:Half|Nine Months) )?Key Metrics 20\d\d (20\d\d)|20\d\d (20\d\d) H / \(L\) Key Metrics)[^W]*?Wholesale Units \(000\)(?: \(\w\))? [\d,]+ ([\d,]+)"
+    ).unwrap());
+    let mut seen = std::collections::BTreeSet::new();
+    let (mut total, mut period, mut parts) = (0.0, None::<String>, Vec::new());
+    for c in SEGMENT.captures_iter(text) {
+        let p = match (c.get(2), c.get(3), c.get(4)) {
+            (Some(q), Some(y), _) => format!("Q{} {}", match q.as_str() { "First" => 1, "Second" => 2, "Third" => 3, _ => 4 }, y.as_str()),
+            (_, _, Some(y)) => format!("Q1–Q4 {}", y.as_str()),
+            _ => continue,
+        };
+        // Each segment once, all in the first table's period.
+        if period.as_ref().is_some_and(|q| *q != p) || !seen.insert(c[1].to_string()) { continue }
+        period = Some(p);
+        total += vehicles(&c[5], Some("thousand"))?;
+        parts.push(format!("Ford {} {}", &c[1], &c[5]));
+    }
+    (seen.len() == 3).then(|| Metric { name: "wholesale_units", period: period.unwrap(), value: total,
+        sentence: format!("Wholesale units (000), the segments' sum: {}", parts.join(", ")) })
+}
+
+/// Quarters from a metric's values by period (as `read_filing` writes
+/// them): each quarter given, and each one a year-to-date total implies
+/// (the total less the quarters before it, given or implied), as
+/// (period, value, the totals it came from).
+pub fn quarters(values: &[(String, f64)]) -> Vec<(String, f64, String)> {
+    use std::collections::BTreeMap;
+    // year → quarter → total through it.
+    let mut through: BTreeMap<i32, BTreeMap<u32, f64>> = BTreeMap::new();
+    let mut single: BTreeMap<(i32, u32), f64> = BTreeMap::new();
+    for (p, v) in values {
+        let Some((q, y)) = p.rsplit_once(' ') else { continue };
+        let Ok(y) = y.parse::<i32>() else { continue };
+        if let Some(last) = q.strip_prefix("Q1–Q").and_then(|n| n.parse::<u32>().ok()) {
+            through.entry(y).or_default().insert(last, *v);
+        } else if let Some(n) = q.strip_prefix('Q').and_then(|n| n.parse::<u32>().ok()) {
+            single.insert((y, n), *v);
+            if n == 1 { through.entry(y).or_default().insert(1, *v); }
+        }
+    }
+    // A year's totals from its quarters, where they run from Q1.
+    for (&(y, n), _) in &single {
+        if (1..=n).all(|k| single.contains_key(&(y, k))) {
+            let sum: f64 = (1..=n).map(|k| single[&(y, k)]).sum();
+            through.entry(y).or_default().entry(n).or_insert(sum);
+        }
+    }
+    let mut out = Vec::new();
+    for (&y, totals) in &through {
+        for (&n, &total) in totals {
+            if single.contains_key(&(y, n)) { continue }
+            let from = if n == 1 { Some(0.0) } else { totals.get(&(n - 1)).copied() };
+            if let Some(before) = from {
+                let source = if n == 1 { format!("Q1 {}", y) } else { format!("Q1–Q{} {} less Q1–Q{} {}", n, y, n - 1, y) };
+                out.push((format!("Q{} {}", n, y), total - before, source));
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod vehicle_tests {
+    use super::*;
+
+    fn get<'a>(m: &'a [Metric], name: &str) -> Vec<(&'a str, f64)> {
+        m.iter().filter(|x| x.name == name).map(|x| (x.period.as_str(), x.value)).collect()
+    }
+
+    #[test]
+    fn teslas_year_to_date() {
+        let m = read_filing("Highlights In 2026, we produced approximately 1.32 million consumer vehicles and delivered approximately 1.32 million consumer vehicles through the third quarter. We");
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q1–Q3 2026", 1.32e6)]);
+        let m = read_filing("In 2024, we produced approximately 1,773,000 consumer vehicles and delivered approximately 1,789,000 consumer vehicles. Next");
+        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q1–Q4 2024", 1_789_000.0)]);
+        let m = read_filing("In 2026, we produced approximately 408 thousand consumer vehicles and delivered approximately 358 thousand consumer vehicles through the first quarter.");
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q1 2026", 408_000.0)]);
+        let m = read_filing("In 2022, we have produced 563,987 vehicles and delivered 564,743 vehicles through the second quarter, despite ongoing supply chain challenges and factory shutdowns.");
+        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q1–Q2 2022", 564_743.0)]);
+        let m = read_filing("In the first half of 2020, we produced 184,944 vehicles and delivered 179,387 vehicles, including our one millionth cumulatively delivered vehicle in the second quarter.");
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q1–Q2 2020", 184_944.0)]);
+    }
+
+    #[test]
+    fn rivians_quarter() {
+        let m = read_filing("Automotive Segment During the three months ended September 30, 2026, we produced 19,751 vehicles and delivered 19,248 vehicles. During the nine months ended September 30, 2026, we produced 42,600 vehicles and delivered 41,807 vehicles.");
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q3 2026", 19_751.0)]);
+        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q3 2026", 19_248.0)]);
+    }
+
+    #[test]
+    fn gms_wholesale_table() {
+        let m = read_filing("The following table summarizes wholesale vehicle sales by our Automotive operations (vehicles in thousands): Three Months Ended Nine Months Ended September 30, 2026 September 30, 2025 September 30, 2026 September 30, 2025 GMNA 870 84.6 % 840 86.0 % 2,511 86.1 % 2,516 87.9 % GMI 159 15.4 % 137 14.0 % 407 13.9 % 346 12.1 % Total 1,028 100.0 % 977 100.0 % 2,917 100.0 % 2,862 100.0 %");
+        assert_eq!(get(&m, "wholesale_units"), vec![("Q3 2026", 1_028_000.0)]);
+        let m = read_filing("The following table summarizes wholesale vehicle sales by our Automotive operations (vehicles in thousands): Years Ended December 31, 2025 2024 2023 GMNA 3,296 86.8 % 3,464 86.4 % 3,147 83.5 % GMI 503 13.2 % 547 13.6 % 621 16.5 % Total 3,799 100.0 % 4,010 100.0 % 3,768 100.0 %");
+        assert_eq!(get(&m, "wholesale_units"), vec![("Q1–Q4 2025", 3_799_000.0)]);
+    }
+
+    #[test]
+    fn fords_segments_summed() {
+        let m = read_filing("Ford Blue Segment Third Quarter First Nine Months Key Metrics 2025 2026 H / (L) 2025 2026 H / (L) Wholesale Units (000) (a) 733 657 (76) 2,016 1,880 (137) Revenue x. Ford Model e Segment Third Quarter First Nine Months Key Metrics 2025 2026 H / (L) 2025 2026 H / (L) Wholesale Units (000) 50 34 (16) 141 97 (44) Revenue y. Ford Pro Segment Third Quarter First Nine Months Key Metrics 2025 2026 H / (L) 2025 2026 H / (L) Wholesale Units (000) (a) 373 358 (15) 1,154 1,046 (108)");
+        assert_eq!(get(&m, "wholesale_units"), vec![("Q3 2026", 1_049_000.0)]);
+        let m = read_filing("Ford Blue Segment 2024 2025 H / (L) Key Metrics Wholesale Units (000) (a) 2,862 2,728 (133) x Ford Model e Segment 2024 2025 H / (L) Key Metrics Wholesale Units (000) 105 178 73 y Ford Pro Segment 2024 2025 H / (L) Key Metrics Wholesale Units (000) (a) 1,503 1,488 (14) z Ford Blue Segment 2023 2024 H / (L) Key Metrics Wholesale Units (000) (a) 2,920 2,862 (58)");
+        assert_eq!(get(&m, "wholesale_units"), vec![("Q1–Q4 2025", 4_394_000.0)]);
+    }
+
+    #[test]
+    fn quarters_from_the_totals() {
+        let v = |p: &str, x: f64| (p.to_string(), x);
+        // Tesla: Q1 given, then totals through Q2, Q3 and the year.
+        let q = quarters(&[v("Q1 2024", 433.0), v("Q1–Q2 2024", 844.0), v("Q1–Q3 2024", 1314.0), v("Q1–Q4 2024", 1773.0)]);
+        let got: Vec<(&str, f64)> = q.iter().map(|(p, x, _)| (p.as_str(), *x)).collect();
+        assert_eq!(got, vec![("Q2 2024", 411.0), ("Q3 2024", 470.0), ("Q4 2024", 459.0)]);
+        // GM: three quarters given, the year's total; Q4 is the rest.
+        let q = quarters(&[v("Q1 2025", 900.0), v("Q2 2025", 950.0), v("Q3 2025", 1000.0), v("Q1–Q4 2025", 3800.0)]);
+        assert_eq!(q.iter().map(|(p, x, _)| (p.as_str(), *x)).collect::<Vec<_>>(), vec![("Q4 2025", 950.0)]);
+        // A quarter missing: nothing implied past it.
+        assert!(quarters(&[v("Q1 2025", 900.0), v("Q3 2025", 1000.0), v("Q1–Q4 2025", 3800.0)]).is_empty());
     }
 }
