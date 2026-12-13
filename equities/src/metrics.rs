@@ -213,9 +213,12 @@ fn produced_and_delivered(text: &str) -> Vec<Metric> {
     static YEAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(
         r"(?i)In (?:the (first half) of )?(20\d\d), we (?:have )?produced (?:approximately )?([\d,.]+)(?: (million|thousand))? (?:consumer )?vehicles and delivered (?:approximately )?([\d,.]+)(?: (million|thousand))? (?:consumer )?vehicles(?:[^.]*?through the (first|second|third) quarter)?[^.]*\."
     ).unwrap());
-    // Rivian's and Lucid's quarter.
-    static QUARTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(
-        r"(?i)During the three months ended (\w+) \d{1,2}, (20\d\d), we produced ([\d,]+) vehicles and delivered ([\d,]+) vehicles\."
+    // Rivian's and Lucid's quarter, or (Rivian, to 2025) the year to date.
+    static MONTHS: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"(?i)During (?:the )?(three|six|nine) months ended (\w+) \d{1,2}, (20\d\d), we produced ([\d,]+) vehicles and delivered ([\d,]+) vehicles\."
+    ).unwrap());
+    static YEAR_ENDED: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r"(?i)(?:During the year ended December 31, (20\d\d), we produced ([\d,]+) vehicles and delivered ([\d,]+) vehicles|We produced ([\d,]+) and delivered ([\d,]+) vehicles for the full year (20\d\d))\."
     ).unwrap());
     let mut out = Vec::new();
     let mut push = |period: String, produced: f64, delivered: f64, sentence: &str| {
@@ -230,9 +233,18 @@ fn produced_and_delivered(text: &str) -> Vec<Metric> {
         let period = if through == 1 { format!("Q1 {}", &c[2]) } else { format!("Q1–Q{} {}", through, &c[2]) };
         push(period, p, d, c.get(0).unwrap().as_str().trim());
     }
-    for c in QUARTER.captures_iter(text) {
-        let (Some(q), Some(p), Some(d)) = (quarter_of_month(&c[1]), vehicles(&c[3], None), vehicles(&c[4], None)) else { continue };
-        push(format!("Q{} {}", q, &c[2]), p, d, c.get(0).unwrap().as_str().trim());
+    for c in MONTHS.captures_iter(text) {
+        let (Some(q), Some(p), Some(d)) = (quarter_of_month(&c[2]), vehicles(&c[4], None), vehicles(&c[5], None)) else { continue };
+        let period = if c[1].eq_ignore_ascii_case("three") { format!("Q{} {}", q, &c[3]) } else { format!("Q1–Q{} {}", q, &c[3]) };
+        push(period, p, d, c.get(0).unwrap().as_str().trim());
+    }
+    for c in YEAR_ENDED.captures_iter(text) {
+        let (y, p, d) = match c.get(1) {
+            Some(y) => (y.as_str(), &c[2], &c[3]),
+            None => (&c[6], &c[4], &c[5]),
+        };
+        let (Some(p), Some(d)) = (vehicles(p, None), vehicles(d, None)) else { continue };
+        push(format!("Q1–Q4 {}", y), p, d, c.get(0).unwrap().as_str().trim());
     }
     out
 }
@@ -344,8 +356,16 @@ mod vehicle_tests {
     #[test]
     fn rivians_quarter() {
         let m = read_filing("Automotive Segment During the three months ended September 30, 2026, we produced 19,751 vehicles and delivered 19,248 vehicles. During the nine months ended September 30, 2026, we produced 42,600 vehicles and delivered 41,807 vehicles.");
-        assert_eq!(get(&m, "vehicles_produced"), vec![("Q3 2026", 19_751.0)]);
-        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q3 2026", 19_248.0)]);
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q3 2026", 19_751.0), ("Q1–Q3 2026", 42_600.0)]);
+        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q3 2026", 19_248.0), ("Q1–Q3 2026", 41_807.0)]);
+        let m = read_filing("During the nine months ended September 30, 2024, we produced 36,749 vehicles and delivered 37,396 vehicles.");
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q1–Q3 2024", 36_749.0)]);
+        let m = read_filing("Automotive Segment During three months ended March 31, 2026, we produced 10,236 vehicles and delivered 10,365 vehicles.");
+        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q1 2026", 10_365.0)]);
+        let m = read_filing("During the year ended December 31, 2024, we produced 49,476 vehicles and delivered 51,579 vehicles.");
+        assert_eq!(get(&m, "vehicles_delivered"), vec![("Q1–Q4 2024", 51_579.0)]);
+        let m = read_filing("We produced 1,015 and delivered 920 vehicles for the full year 2021.");
+        assert_eq!(get(&m, "vehicles_produced"), vec![("Q1–Q4 2021", 1_015.0)]);
     }
 
     #[test]
