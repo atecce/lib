@@ -639,3 +639,110 @@ mod wash_watch_tests {
         assert_eq!(nvda.deferred, 0.0);
     }
 }
+
+/// A lot still held, as a device shows it under its company.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct HeldLot {
+    pub account: String,
+    pub acquired: NaiveDate,
+    /// Negative: short.
+    pub quantity: f64,
+    pub cost: f64,
+    /// The first day a sale is long-term.
+    pub long_term_from: NaiveDate,
+    /// At `price`, where one was given.
+    pub gain: Option<f64>,
+}
+
+/// One security as the owner holds it on `today`: the taxable accounts'
+/// open lots, oldest first, and what they'd realize at `price`, short- and
+/// long-term; the shares in IRAs (not taxed); the gains realized this year;
+/// and its wash-sale watch, if it has one.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Position {
+    pub security: String,
+    pub shares: f64,
+    pub cost: f64,
+    pub lots: Vec<HeldLot>,
+    pub unrealized_short: f64,
+    pub unrealized_long: f64,
+    pub ira_shares: f64,
+    pub realized_short_this_year: f64,
+    pub realized_long_this_year: f64,
+    pub watch: Option<Watch>,
+    /// The records don't cover some of its trades (shares transferred in,
+    /// a sale beyond the lots): the broker's basis is the one to trust.
+    pub incomplete: bool,
+}
+
+/// `security`'s position from the brokerages' rows (see `Position`); an
+/// empty one when the owner has never traded it.
+#[uniffi::export]
+pub fn position(today: NaiveDate, rows: Vec<Row>, security: String, price: Option<f64>) -> Position {
+    let iras: std::collections::BTreeSet<&str> = rows.iter().filter(|r| r.ira).map(|r| r.account.as_str()).collect();
+    let (taxable, everywhere) = trades(&rows);
+    let b = book(&taxable);
+    let mut p = Position { security: security.clone(), ..Default::default() };
+    for l in b.open.iter().filter(|l| l.security == security && l.quantity.abs() > EPSILON) {
+        let long_term_from = l.acquired.checked_add_months(Months::new(12)).map(|d| d + chrono::Days::new(1)).unwrap_or(l.acquired);
+        let gain = price.map(|x| l.quantity * x - l.cost);
+        if let Some(g) = gain {
+            if long_term(l.acquired, today) { p.unrealized_long += g } else { p.unrealized_short += g }
+        }
+        p.shares += l.quantity;
+        p.cost += l.cost;
+        p.lots.push(HeldLot { account: l.account.clone(), acquired: l.acquired, quantity: l.quantity, cost: l.cost, long_term_from, gain });
+    }
+    p.lots.sort_by_key(|l| l.acquired);
+    for r in b.realized.iter().filter(|r| r.security == security && r.closed.year() == today.year()) {
+        if r.long_term { p.realized_long_this_year += r.gain() } else { p.realized_short_this_year += r.gain() }
+    }
+    p.incomplete = b.unmatched.iter().any(|u| u.security == security);
+    let ira_trades: Vec<Trade> = everywhere.iter().filter(|t| iras.contains(t.account.as_str()) && t.security == security).cloned().collect();
+    p.ira_shares = book(&ira_trades).open.iter().map(|l| l.quantity).sum();
+    let washes = wash_sales(&b.realized, &everywhere);
+    let deferred = follow(&washes, &b.realized, &everywhere, |a| iras.contains(a));
+    p.watch = watch(today, &b.realized, &everywhere, &washes, &deferred).into_iter().find(|w| w.security == security);
+    p
+}
+
+#[cfg(test)]
+mod position_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    fn row(account: &str, ira: bool, security: &str, date: NaiveDate, ty: &str, quantity: f64, amount: f64) -> Row {
+        Row { account: account.into(), security: security.into(), kind: "equity".into(), date, ty: ty.into(), quantity, amount, ira }
+    }
+
+    #[test]
+    fn lots_split_short_and_long_at_the_price() {
+        let rows = vec![
+            row("taxable", false, "X", day(2025, 3, 3), "buy", 10.0, 1000.0),
+            row("taxable", false, "X", day(2026, 6, 1), "buy", 5.0, 750.0),
+            row("taxable", false, "X", day(2026, 9, 1), "sell", -4.0, -480.0),
+            row("ira", true, "X", day(2026, 2, 2), "buy", 3.0, 300.0),
+            row("taxable", false, "Y", day(2026, 1, 5), "buy", 1.0, 10.0),
+        ];
+        let p = position(day(2026, 12, 7), rows, "X".into(), Some(120.0));
+        // First in, first out: the sale took 4 of the 2025 lot (cost 400, long-term, +80).
+        assert!((p.realized_long_this_year - 80.0).abs() < 1e-9 && p.realized_short_this_year == 0.0);
+        assert_eq!(p.lots.len(), 2);
+        assert!((p.shares - 11.0).abs() < 1e-9 && (p.cost - 1350.0).abs() < 1e-9);
+        // 6 left from 2025, long-term: 720 − 600; 5 from June, short-term: 600 − 750.
+        assert!((p.unrealized_long - 120.0).abs() < 1e-9);
+        assert!((p.unrealized_short + 150.0).abs() < 1e-9);
+        assert_eq!(p.lots[1].long_term_from, day(2027, 6, 2));
+        assert!((p.ira_shares - 3.0).abs() < 1e-9);
+        assert!(!p.incomplete);
+        // Bought Jun 1 and Feb 2: no recent purchase, no watch.
+        assert!(p.watch.is_none());
+    }
+
+    #[test]
+    fn a_security_never_traded_is_empty() {
+        let p = position(day(2026, 12, 7), vec![], "X".into(), Some(1.0));
+        assert!(p.lots.is_empty() && p.shares == 0.0 && p.watch.is_none());
+    }
+}
