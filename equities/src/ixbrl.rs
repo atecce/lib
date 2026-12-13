@@ -56,30 +56,44 @@ pub fn product_lines(html: &str) -> Vec<ProductFact> {
     static ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"([A-Za-z]+)="([^"]*)""#).unwrap());
     static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<[^>]+>").unwrap());
 
-    // The contexts with one dimension, the product axis: their member and period.
-    let mut contexts: HashMap<&str, (String, NaiveDate, NaiveDate)> = HashMap::new();
+    // The contexts on the product axis, alone or with a business segment
+    // (Alphabet's lines are each within Google Services or Cloud): their
+    // member, segment if any, and period.
+    let mut contexts: HashMap<&str, (String, Option<String>, NaiveDate, NaiveDate)> = HashMap::new();
     for c in CONTEXT.captures_iter(html) {
         let body = c.get(2).unwrap().as_str();
         let members: Vec<(&str, &str)> = MEMBER.captures_iter(body).map(|m| (m.get(1).unwrap().as_str(), m.get(2).unwrap().as_str())).collect();
-        let [(dimension, member)] = members.as_slice() else { continue };
-        if !dimension.ends_with(":ProductOrServiceAxis") { continue }
+        let product = members.iter().find(|(d, _)| d.ends_with(":ProductOrServiceAxis"));
+        let segment = members.iter().find(|(d, _)| d.ends_with(":StatementBusinessSegmentsAxis"));
+        let Some((_, member)) = product else { continue };
+        if members.len() > 1 + segment.is_some() as usize { continue }
         let date = |re: &Regex| re.captures(body).and_then(|d| NaiveDate::parse_from_str(&d[1], "%Y-%m-%d").ok());
         let (Some(start), Some(end)) = (date(&START), date(&END)) else { continue };
         let name = member.rsplit(':').next().unwrap_or(member);
         let name = name.strip_suffix("Member").unwrap_or(name).to_string();
-        contexts.insert(c.get(1).unwrap().as_str(), (name, start, end));
+        contexts.insert(c.get(1).unwrap().as_str(), (name, segment.map(|(_, s)| s.to_string()), start, end));
     }
-    let mut out: BTreeMap<(String, Measure, NaiveDate, NaiveDate), f64> = BTreeMap::new();
+    // A line's own fact where it's tagged alone; else the sum of its
+    // segments' (each segment's once).
+    let mut alone: BTreeMap<(String, Measure, NaiveDate, NaiveDate), f64> = BTreeMap::new();
+    let mut by_segment: BTreeMap<(String, Measure, NaiveDate, NaiveDate), BTreeMap<String, f64>> = BTreeMap::new();
     for f in FACT.captures_iter(html) {
         let attrs: HashMap<&str, &str> = ATTR.captures_iter(f.get(1).unwrap().as_str())
             .map(|a| (a.get(1).unwrap().as_str(), a.get(2).unwrap().as_str())).collect();
         let (Some(name), Some(context)) = (attrs.get("name"), attrs.get("contextRef")) else { continue };
         let Some(measure) = Measure::of(name) else { continue };
-        let Some((member, start, end)) = contexts.get(context) else { continue };
+        let Some((member, segment, start, end)) = contexts.get(context) else { continue };
         let Some(value) = number(&TAGS.replace_all(f.get(2).unwrap().as_str(), ""), &attrs) else { continue };
-        out.entry((member.clone(), measure, *start, *end)).or_insert(value);
+        let key = (member.clone(), measure, *start, *end);
+        match segment {
+            None => { alone.entry(key).or_insert(value); }
+            Some(s) => { by_segment.entry(key).or_default().entry(s.clone()).or_insert(value); }
+        }
     }
-    out.into_iter().map(|((member, measure, start, end), value)| ProductFact { member, measure, start, end, value }).collect()
+    for (key, segments) in by_segment {
+        alone.entry(key).or_insert(segments.values().sum());
+    }
+    alone.into_iter().map(|((member, measure, start, end), value)| ProductFact { member, measure, start, end, value }).collect()
 }
 
 /// An ix:nonFraction's value: its text as formatted ("21,467"; a dash for
@@ -136,17 +150,23 @@ mod tests {
 <td><ix:nonFraction unitRef="usd" contextRef="c-1" decimals="-6" name="us-gaap:CostOfRevenue" format="ixt:num-dot-decimal" scale="6" id="f-2">17,<span>001</span></ix:nonFraction></td>
 <td><ix:nonFraction unitRef="usd" contextRef="c-2" name="us-gaap:Revenues" scale="6">9,000</ix:nonFraction></td>
 <td><ix:nonFraction unitRef="usd" contextRef="c-3" name="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" scale="6" sign="-">12</ix:nonFraction></td>
+<xbrli:context id="c-4"><xbrli:entity><xbrli:segment><xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">abc:EastMember</xbrldi:explicitMember><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">abc:GadgetsMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<xbrli:context id="c-5"><xbrli:entity><xbrli:segment><xbrldi:explicitMember dimension="us-gaap:StatementBusinessSegmentsAxis">abc:WestMember</xbrldi:explicitMember><xbrldi:explicitMember dimension="srt:ProductOrServiceAxis">abc:GadgetsMember</xbrldi:explicitMember></xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>
+<td><ix:nonFraction contextRef="c-4" name="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" scale="6">5</ix:nonFraction></td>
+<td><ix:nonFraction contextRef="c-5" name="us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" scale="6">7</ix:nonFraction></td>
 "#;
 
     #[test]
     fn revenue_and_cost_by_product_line() {
         let f = product_lines(DOC);
-        assert_eq!(f.len(), 3, "{f:?}");
+        assert_eq!(f.len(), 4, "{f:?}");
         let get = |m: &str, x: Measure| f.iter().find(|p| p.member == m && p.measure == x).map(|p| p.value);
         assert_eq!(get("Widgets", Measure::Revenue), Some(21_467e6));
         assert_eq!(get("Widgets", Measure::Cost), Some(17_001e6));
         // A negative, by its sign; the two-dimension context left out.
         assert_eq!(get("Service", Measure::Revenue), Some(-12e6));
+        // Tagged only within segments: their sum.
+        assert_eq!(get("Gadgets", Measure::Revenue), Some(12e6));
     }
 
     #[test]
