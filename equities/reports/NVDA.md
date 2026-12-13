@@ -1,8 +1,37 @@
 # NVIDIA at the top of the cycle, or of a plateau
 
-2026-12-07
+2026-12-13
 
 NVIDIA designs the chips that train and run nearly every large AI model, and Taiwan Semiconductor makes them. In four fiscal years its revenue went up eightfold and its net income 27-fold. Since September 2026 its market value has fallen by two fifths. Its history since 1999, residual income and what the price implied, is in `src/companies/nvda/README.md`. This report is the present.
+
+## What price-to-book says, and what the price assumes
+
+At December 11's close NVIDIA traded at **13.4 times book**, its lowest since 2022 (it was about 62 in mid-2024). Low for NVIDIA is still high for the market:
+
+| | Price-to-book |
+| --- | --- |
+| NVIDIA, December 11 | 13.4 |
+| The median company in the store | 4.0 |
+| The 75th percentile | 7.9 |
+| The 90th percentile | 14.2 |
+| A value stock, typically | 1 to 2 |
+
+Cheap against its own past, then, and still in the top seventh of the market. The conditional factor model on the company pages ranks its price-to-book in the growth half too.
+
+Whether 13.4 is cheap turns on how long a return on equity of 117% lasts. Residual income puts it in one formula: `fair P/B = 1 + (ROE − r) · ω / (1 + r − ω)`, where r is the cost of equity (8.9%) and ω is how much of this year's return above r carries into next year's.
+
+| ω, what carries over each year | Fair price-to-book |
+| --- | --- |
+| 0.99, as estimated from its own history | 11.8 |
+| 0.95 | 8.4 |
+| 0.90 | 6.1 |
+| 0.80 | 4.0 |
+
+Solved the other way, 13.4 implies ω of about 1.0: **the market already prices NVIDIA's excess returns as close to permanent.** A singular historical event, earnings that stay high for good, is the case the price assumes, not a case it has missed. If the returns fade, even slowly, the fair multiple is a fraction of today's.
+
+Why the multiple fell is the book, not the price. Retained earnings doubled equity in a year while the market value ended where it began, so the same company now sits on twice the book.
+
+A note on words. Price-to-book is a **characteristic**: an attribute of one company (the academic literature mostly uses its inverse, book-to-market). A **factor** is a portfolio's return, built by sorting companies on a characteristic; HML, high book-to-market less low, is the value factor. A company's **loading** is how much it moves with a factor. Practitioners call price-to-book a **multiple**.
 
 ## The numbers
 
