@@ -673,6 +673,42 @@ pub struct Position {
     /// The records don't cover some of its trades (shares transferred in,
     /// a sale beyond the lots): the broker's basis is the one to trust.
     pub incomplete: bool,
+    /// Its options' open lots (contracts on it, by their OCC symbols),
+    /// soonest to expire first; their gains realized this year; and the
+    /// washed losses riding in them.
+    pub options: Vec<OptionLot>,
+    pub options_realized_this_year: f64,
+    pub options_deferred: f64,
+}
+
+/// An open option lot on a stock.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct OptionLot {
+    /// "TSLA260618C00340000"
+    pub contract: String,
+    pub call: bool,
+    pub strike: f64,
+    pub expires: NaiveDate,
+    pub account: String,
+    pub acquired: NaiveDate,
+    /// Contracts; negative: written.
+    pub quantity: f64,
+    pub cost: f64,
+}
+
+/// An OCC option symbol's parts: the underlying, the expiry, call or put,
+/// the strike ("TSLA260618C00340000" → TSLA, 2026-06-18, call, 340).
+pub fn occ(symbol: &str) -> Option<(String, NaiveDate, bool, f64)> {
+    let n = symbol.len();
+    if n < 16 || !symbol.is_ascii() { return None }
+    let (root, rest) = symbol.split_at(n - 15);
+    let (date, rest) = rest.split_at(6);
+    let (kind, strike) = rest.split_at(1);
+    if root.is_empty() || !root.chars().all(|c| c.is_ascii_uppercase() || c == '.') { return None }
+    let expires = NaiveDate::parse_from_str(date, "%y%m%d").ok()?;
+    let call = match kind { "C" => true, "P" => false, _ => return None };
+    let strike = strike.parse::<u64>().ok()? as f64 / 1000.0;
+    Some((root.to_string(), expires, call, strike))
 }
 
 /// `security`'s position from the brokerages' rows (see `Position`); an
@@ -703,6 +739,15 @@ pub fn position(today: NaiveDate, rows: Vec<Row>, security: String, price: Optio
     let washes = wash_sales(&b.realized, &everywhere);
     let deferred = follow(&washes, &b.realized, &everywhere, |a| iras.contains(a));
     p.watch = watch(today, &b.realized, &everywhere, &washes, &deferred).into_iter().find(|w| w.security == security);
+    let on_it = |s: &str| occ(s).is_some_and(|(root, ..)| root == security);
+    for l in b.open.iter().filter(|l| on_it(&l.security) && l.quantity.abs() > EPSILON) {
+        let Some((_, expires, call, strike)) = occ(&l.security) else { continue };
+        p.options.push(OptionLot { contract: l.security.clone(), call, strike, expires, account: l.account.clone(),
+                                   acquired: l.acquired, quantity: l.quantity, cost: l.cost });
+    }
+    p.options.sort_by(|a, b| (a.expires, &a.contract).cmp(&(b.expires, &b.contract)));
+    p.options_realized_this_year = b.realized.iter().filter(|r| on_it(&r.security) && r.closed.year() == today.year()).map(|r| r.gain()).sum();
+    p.options_deferred = deferred.held.iter().filter(|h| on_it(&h.security)).map(|h| h.loss).sum();
     p
 }
 
@@ -738,6 +783,25 @@ mod position_tests {
         assert!(!p.incomplete);
         // Bought Jun 1 and Feb 2: no recent purchase, no watch.
         assert!(p.watch.is_none());
+    }
+
+    #[test]
+    fn its_options_by_their_symbols() {
+        assert_eq!(occ("TSLA260618C00340000"), Some(("TSLA".into(), day(2026, 6, 18), true, 340.0)));
+        assert_eq!(occ("AFRM250117P00017500"), Some(("AFRM".into(), day(2025, 1, 17), false, 17.5)));
+        assert_eq!(occ("TSLA"), None);
+        let opt = |date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: "X260618C00100000".into(),
+            kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![
+            row("taxable", false, "X", day(2026, 1, 5), "buy", 1.0, 100.0),
+            opt(day(2026, 2, 2), "buy", 2.0, 500.0),
+            opt(day(2026, 3, 2), "sell", -1.0, -400.0),
+        ];
+        let p = position(day(2026, 12, 7), rows, "X".into(), None);
+        assert_eq!(p.options.len(), 1);
+        assert!(p.options[0].call && p.options[0].strike == 100.0 && (p.options[0].quantity - 1.0).abs() < 1e-9);
+        // One of two contracts, cost 250, sold for 400.
+        assert!((p.options_realized_this_year - 150.0).abs() < 1e-9);
     }
 
     #[test]
