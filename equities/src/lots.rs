@@ -428,9 +428,16 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
             *out.claimed.entry(r.closed.year()).or_default() += claimed;
         }
     }
+    // The records' last day: an option that expired before it isn't held,
+    // whether or not its expiry was recorded.
+    let as_of = trades.iter().map(|t| t.date).max();
     for ((account, security, acquired), loss) in attached {
         let left = shares.get(&(account.clone(), security.clone(), acquired)).copied().unwrap_or(0.0);
-        if loss > 0.005 && left > EPSILON {
+        let expired = occ(&security).and_then(|(_, expires, _, _)| as_of.filter(|d| expires < *d).map(|_| expires));
+        if let Some(expires) = expired {
+            // Expired: the loss riding in it is claimed in the year it expired.
+            if loss > EPSILON { *out.claimed.entry(expires.year()).or_default() += loss }
+        } else if loss > 0.005 && left > EPSILON {
             out.held.push(Held { account, security, acquired, shares: left, loss });
         } else if loss > EPSILON {
             // Its shares are gone without a sale on record (transferred,
@@ -832,6 +839,25 @@ mod position_tests {
         assert!((w[0].disallowed - 2_000.0).abs() < 1e-9);
         let p = position(day(2026, 4, 1), rows, "X".into(), None);
         assert!((p.options_deferred - 2_000.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_loss_in_a_call_past_its_expiry_is_claimed_then() {
+        let opt = |date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: "X260618C00090000".into(),
+            kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![
+            row("taxable", false, "X", day(2026, 1, 5), "buy", 100.0, 10_000.0),
+            row("taxable", false, "X", day(2026, 3, 2), "sell", -100.0, -8_000.0),
+            opt(day(2026, 3, 12), "buy", 100.0, 500.0),
+            // Its expiry in June never recorded; the records run to December.
+            row("taxable", false, "Y", day(2026, 12, 1), "buy", 1.0, 10.0),
+        ];
+        let (taxable, everywhere) = trades(&rows);
+        let b = book(&taxable);
+        let w = wash_sales(&b.realized, &everywhere);
+        let d = follow(&w, &b.realized, &everywhere, |_| false);
+        assert!(d.held.is_empty());
+        assert!((d.claimed[&2026] - 2_000.0).abs() < 1e-9);
     }
 
     #[test]
