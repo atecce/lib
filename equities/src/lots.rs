@@ -93,6 +93,10 @@ pub fn long_term(acquired: NaiveDate, closed: NaiveDate) -> bool {
 /// Quantities this close are the same (fractional shares, float sums).
 const EPSILON: f64 = 1e-9;
 
+/// What a fractional position can leave behind when it's sold: a position
+/// holding no more than this is flat.
+const DUST: f64 = 0.01;
+
 /// The lots and gains of `trades`, each account and security apart, in date
 /// order (a day's purchases before its sales, so a lot bought and sold the
 /// same day is matched).
@@ -103,12 +107,16 @@ pub fn book(trades: &[Trade]) -> Book {
     let mut positions: BTreeMap<(String, String), VecDeque<Lot>> = BTreeMap::new();
     let mut book = Book::default();
     // Positions ever held long: a sale beyond their lots is a gap in the
-    // record, not a short sale.
+    // record (shares that came in unrecorded), not a short sale; unless
+    // the position has been flat (no more than dust: fractional remnants)
+    // for over a month, when a sale opens a short.
     let mut held_long: std::collections::BTreeSet<(String, String)> = Default::default();
+    let mut flat_since: BTreeMap<(String, String), NaiveDate> = BTreeMap::new();
     for t in sorted {
         let at = (t.account.clone(), t.security.clone());
         let lots = positions.entry(at.clone()).or_default();
-        let long_before = held_long.contains(&at);
+        let flat_a_while = flat_since.get(&at).is_some_and(|d| (t.date - *d).num_days() > 30);
+        let long_before = held_long.contains(&at) && !flat_a_while;
         match t.event {
             Event::Split { ratio } => for l in lots.iter_mut() { l.quantity *= ratio },
             Event::Buy { quantity, cost } => close_or_open(lots, t, quantity, cost, long_before, &mut book),
@@ -123,7 +131,12 @@ pub fn book(trades: &[Trade]) -> Book {
                 }
             }
         }
-        if lots.iter().any(|l| l.quantity > 0.0) { held_long.insert(at); }
+        if lots.iter().any(|l| l.quantity > 0.0) { held_long.insert(at.clone()); }
+        if lots.iter().map(|l| l.quantity).sum::<f64>().abs() <= DUST {
+            flat_since.entry(at).or_insert(t.date);
+        } else {
+            flat_since.remove(&at);
+        }
     }
     book.open = positions.into_values().flatten().filter(|l| l.quantity.abs() > EPSILON).collect();
     book
@@ -948,5 +961,37 @@ mod holdings_tests {
         assert!((taxable.shares + 2.0).abs() < 1e-9 && (taxable.cost + 150.0).abs() < 1e-9);
         assert!((taxable.distributions + 4.0).abs() < 1e-9);
         assert_eq!(taxable.opened, Some(day(2021, 6, 1)));
+    }
+}
+
+#[cfg(test)]
+mod short_after_flat_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+    fn t(date: NaiveDate, event: Event) -> Trade { Trade { account: "a".into(), security: "Z".into(), date, event } }
+
+    #[test]
+    fn a_sale_after_months_flat_opens_a_short() {
+        let b = book(&[
+            t(day(2020, 1, 2), Event::Buy { quantity: 1.6, cost: 160.0 }),
+            // Sold all but a fractional remnant.
+            t(day(2020, 3, 2), Event::Sell { quantity: 1.597, proceeds: 150.0 }),
+            // A year later, a sale of one: a short, not a gap in the record.
+            t(day(2021, 3, 2), Event::Sell { quantity: 1.0, proceeds: 60.0 }),
+        ]);
+        let open: f64 = b.open.iter().map(|l| l.quantity).sum();
+        assert!((open + 0.997).abs() < 1e-6, "{open}");
+        assert!(b.unmatched.is_empty());
+    }
+
+    #[test]
+    fn a_sale_beyond_a_held_position_is_a_gap() {
+        let b = book(&[
+            t(day(2020, 1, 2), Event::Buy { quantity: 10.0, cost: 1000.0 }),
+            t(day(2020, 1, 20), Event::Sell { quantity: 12.0, proceeds: 1300.0 }),
+        ]);
+        assert!(b.open.is_empty());
+        assert_eq!(b.unmatched.len(), 1);
     }
 }
