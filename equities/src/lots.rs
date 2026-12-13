@@ -699,7 +699,7 @@ pub struct Position {
 /// An open option lot on a stock.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct OptionLot {
-    /// "TSLA260618C00340000"
+    /// "ABC261218C00050000"
     pub contract: String,
     pub call: bool,
     pub strike: f64,
@@ -712,7 +712,7 @@ pub struct OptionLot {
 }
 
 /// An OCC option symbol's parts: the underlying, the expiry, call or put,
-/// the strike ("TSLA260618C00340000" → TSLA, 2026-06-18, call, 340).
+/// the strike ("ABC261218C00050000" → ABC, 2026-12-18, call, 50).
 pub fn occ(symbol: &str) -> Option<(String, NaiveDate, bool, f64)> {
     let n = symbol.len();
     if n < 16 || !symbol.is_ascii() { return None }
@@ -802,8 +802,8 @@ mod position_tests {
 
     #[test]
     fn its_options_by_their_symbols() {
-        assert_eq!(occ("TSLA260618C00340000"), Some(("TSLA".into(), day(2026, 6, 18), true, 340.0)));
-        assert_eq!(occ("AFRM250117P00017500"), Some(("AFRM".into(), day(2025, 1, 17), false, 17.5)));
+        assert_eq!(occ("ABC261218C00050000"), Some(("ABC".into(), day(2026, 12, 18), true, 50.0)));
+        assert_eq!(occ("XY270115P00012500"), Some(("XY".into(), day(2027, 1, 15), false, 12.5)));
         assert_eq!(occ("TSLA"), None);
         let opt = |date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: "X260618C00100000".into(),
             kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
@@ -864,5 +864,89 @@ mod position_tests {
     fn a_security_never_traded_is_empty() {
         let p = position(day(2026, 12, 7), vec![], "X".into(), Some(1.0));
         assert!(p.lots.is_empty() && p.shares == 0.0 && p.watch.is_none());
+    }
+}
+
+/// A cash dividend's security and amount from the brokerage's description,
+/// where its record names no security: "Cash dividend of $12.50 from BOND -
+/// DIVIDEND" → (BOND, 12.5); paid on a short, "Cash dividend of $-2.00
+/// from BOND" → (BOND, -2.0): received positive, paid negative.
+pub fn dividend_of(description: &str) -> Option<(String, f64)> {
+    static RE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(
+        r"(?i)dividend of \$(-?[\d,]+(?:\.\d+)?) from ([A-Z][A-Z0-9.\-]*)"
+    ).unwrap());
+    let c = RE.captures(description)?;
+    Some((c[2].to_string(), c[1].replace(',', "").parse().ok()?))
+}
+
+/// One account's holding of a security: its open lots' shares (negative:
+/// short) and cost, when the oldest was opened, and the distributions it
+/// received on the security (negative: paid, as a short pays them).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct AccountHolding {
+    pub account: String,
+    pub ira: bool,
+    pub shares: f64,
+    pub cost: f64,
+    pub opened: Option<NaiveDate>,
+    pub distributions: f64,
+}
+
+/// `security` in each account that has traded it, the IRAs' too (rows of
+/// type "dividend" carry the distributions: received positive, paid
+/// negative), for a position held on both sides: long in one account,
+/// short in another.
+#[uniffi::export]
+pub fn holdings(rows: Vec<Row>, security: String) -> Vec<AccountHolding> {
+    let (_, everywhere) = trades(&rows);
+    let mine: Vec<Trade> = everywhere.into_iter().filter(|t| t.security == security).collect();
+    let b = book(&mine);
+    let mut by: BTreeMap<String, AccountHolding> = BTreeMap::new();
+    for r in rows.iter().filter(|r| r.security == security) {
+        by.entry(r.account.clone()).or_insert_with(|| AccountHolding {
+            account: r.account.clone(), ira: r.ira, shares: 0.0, cost: 0.0, opened: None, distributions: 0.0 });
+        if r.ty == "dividend" { by.get_mut(&r.account).unwrap().distributions += r.amount }
+    }
+    for l in &b.open {
+        let Some(h) = by.get_mut(&l.account) else { continue };
+        h.shares += l.quantity;
+        h.cost += l.cost;
+        h.opened = Some(h.opened.map_or(l.acquired, |o| o.min(l.acquired)));
+    }
+    by.into_values().collect()
+}
+
+#[cfg(test)]
+mod holdings_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    #[test]
+    fn a_dividend_named_in_its_description() {
+        assert_eq!(dividend_of("Cash dividend of $12.50 from BOND - DIVIDEND"), Some(("BOND".into(), 12.5)));
+        assert_eq!(dividend_of("Cash dividend of $-2.00 from BOND - DIVIDEND"), Some(("BOND".into(), -2.0)));
+        assert_eq!(dividend_of("Interest payment"), None);
+    }
+
+    #[test]
+    fn long_in_one_account_short_in_another() {
+        let row = |account: &str, ira: bool, date, ty: &str, q: f64, amount: f64| Row { account: account.into(), security: "Z".into(),
+            kind: "etf".into(), date, ty: ty.into(), quantity: q, amount, ira };
+        let rows = vec![
+            row("ira", true, day(2020, 1, 10), "buy", 5.0, 400.0),
+            row("taxable", false, day(2021, 6, 1), "sell", -2.0, -150.0),
+            row("ira", true, day(2021, 7, 1), "dividend", 0.0, 10.0),
+            row("taxable", false, day(2021, 7, 1), "dividend", 0.0, -4.0),
+        ];
+        let h = holdings(rows, "Z".into());
+        let ira = h.iter().find(|x| x.account == "ira").unwrap();
+        let taxable = h.iter().find(|x| x.account == "taxable").unwrap();
+        assert!((ira.shares - 5.0).abs() < 1e-9 && (ira.cost - 400.0).abs() < 1e-9 && ira.ira);
+        assert!((ira.distributions - 10.0).abs() < 1e-9);
+        // The short: 2 shares, opened for 150 received.
+        assert!((taxable.shares + 2.0).abs() < 1e-9 && (taxable.cost + 150.0).abs() < 1e-9);
+        assert!((taxable.distributions + 4.0).abs() < 1e-9);
+        assert_eq!(taxable.opened, Some(day(2021, 6, 1)));
     }
 }
