@@ -185,7 +185,26 @@ The returns are next month's excess returns (Stooq's total-return closes less th
 - **A few factors whose loadings come from what a company is explain about a third of individual monthly returns** on companies the fit never saw. That's more than across all US stocks, as expected for large companies.
 - **The predictive R² is a genuine monthly forecast, near 1.7–1.8%,** large for individual stocks.
 - **The network forecasts a little better and explains each month a little less,** the pattern of Gu, Kelly and Xiu.
-- **With 13 characteristics its edge is small.** The method's case rests on many characteristics and their interactions, so widening them is the next step: filings' items, the operating metrics, the embeddings of what each company does.
+- **With 13 characteristics its edge is small.** The method's case rests on many characteristics and their interactions.
+
+**Wider, to 34 characteristics.** The test (`examples/ipca --wide`) added 21, each as filed by the month's end:
+- from the filings: gross profitability, operating margin, accruals, asset and sales growth, R&D and SG&A to sales, capex, cash, debt, inventory and goodwill to assets, payout yield, stock pay and receivables to revenue, the current ratio, interest coverage, share issuance;
+- from prices: six-month momentum, long-term reversal, dollar volume.
+
+| Factors | IPCA | Network, unregularized | Network, early-stopped ensemble of three |
+| --- | --- | --- | --- |
+| 1 | 27.4% / 1.73% | 27.5% / 1.75% | 15.9% / 1.36% (9 of 10 years) |
+| 3 | 34.8% / 1.69% | 30.6% / 1.52% | 23.7% / 1.66% |
+| 5 | 37.2% / 1.69% | 32.6% / 1.53% | 30.8% / 1.72% |
+
+(Total R² / predictive R², out of sample, 2017–2026.)
+
+**What the wider panel shows:**
+- **Widening helps IPCA a little,** to 37.2% total with five factors.
+- **The network gains nothing.** Unregularized it overfits the wider panel: it fits each month better but forecasts worse. Stopped early and averaged, it learns too little to explain the months, and its best forecast (1.72%) is within noise of IPCA's.
+- **On about 500 large companies, the linear model is as good as the network.** Gu, Kelly and Xiu's nonlinear gains came from some 30,000 stocks, small companies included.
+
+So IPCA in lib, pure Rust and fast, is the conditional model for this app. The network waits for a wider universe of companies.
 
 ## Apple's ecosystem
 
