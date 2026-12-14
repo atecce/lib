@@ -5,7 +5,7 @@
 struct  BalanceSheet
 from    ^Cash and cash equivalents$
 to      ^Total liabilities and equity$
-scale   1000000
+scale   auto
 
 cash_and_cash_equivalents                       ^Cash and cash equivalents$
 marketable_securities                           ^Short-term (investments|marketable securities)$

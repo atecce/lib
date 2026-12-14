@@ -10,7 +10,9 @@
 #     struct  BalanceSheet
 #     from    ^Cash and cash equivalents$     the statement's first row
 #     to      ^Total liabilities and equity$  its last
-#     scale   1000000                         the figures' unit
+#     scale   1000000                         the figures' unit, or "auto":
+#                                             the filing's own ("in thousands",
+#                                             "in millions"), whichever it says most
 #     cash_and_cash_equivalents   ^Cash and cash equivalents$
 #     prepaid_expenses_and_other_current_assets   ^Prepaid expenses and other current assets$ + ^Restricted cash$
 #
@@ -39,6 +41,13 @@ for my $r (@rows) {
     last if $r->[0] =~ /$set{to}/;
 }
 die "$file: no statement from /$set{from}/ to /$set{to}/\n" unless @statement;
+if (($set{scale} // '') eq 'auto') {
+    open my $h, '<', $file or die "$file: $!\n";
+    my $html = do { local $/; <$h> };
+    my $thousands = () = $html =~ /in\s+thousands/gi;
+    my $millions = () = $html =~ /in\s+millions/gi;
+    $set{scale} = $thousands > $millions ? 1000 : 1000000;
+}
 sub figure {
     my $t = shift // return 0;
     return 0 if $t =~ /^[—–-]$/;
