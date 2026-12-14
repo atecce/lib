@@ -797,3 +797,21 @@ mod tests {
         assert!((letter / filed - 1.0).abs() < 0.01, "letter {} 10-K {}", letter, filed);
     }
 }
+
+#[cfg(test)]
+mod filed_tests {
+    /// Each filing's assets add to its liabilities and equity: the last
+    /// total of the one is the last total of the other.
+    #[test]
+    fn each_balance_sheet_balances() {
+        let schedules = super::filed::schedules();
+        let last_total = |s: &crate::schedule::Schedule| s.lines.iter().rev().find(|(l, _)| l.starts_with("Total")).map(|(_, v)| *v);
+        let mut compared = 0;
+        for a in schedules.iter().filter(|s| s.name == "assets") {
+            let Some(l) = schedules.iter().find(|s| s.name == "liabilities and equity" && s.date == a.date) else { continue };
+            assert_eq!(last_total(a), last_total(l), "{}", a.date);
+            compared += 1;
+        }
+        assert!(compared >= 30, "{compared} compared");
+    }
+}

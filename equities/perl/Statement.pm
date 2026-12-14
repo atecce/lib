@@ -62,6 +62,11 @@ sub rows {
     my @statement;
     for my $table (split /\n\n/, `"$FindBin::Bin/tables.pl" "$file"`) {
         my @rows = map { [split /\t/] } split /\n/, $table;
+        # A total printed without a label (Berkshire's before 2021: a bare
+        # "788,482  707,794") is labeled "Total".
+        for my $r (@rows) {
+            unshift @$r, 'Total' if ($r->[0] // '') =~ /^\(?[\d,]+(\.\d+)?\)?$/;
+        }
         my ($in, @run) = (0);
         for my $r (@rows) {
             $in ||= $r->[0] =~ /$spec->{from}/;
