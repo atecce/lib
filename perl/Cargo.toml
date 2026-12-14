@@ -1,0 +1,8 @@
+[package]
+name = "perl"
+version = "0.1.0"
+edition = "2024"
+description = "Perl's interpreter in a Rust process: lib's Perl modules called by name."
+
+[build-dependencies]
+cc = "1"
