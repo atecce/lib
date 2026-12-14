@@ -7,6 +7,7 @@
 pub mod aapl;
 pub mod brk;
 pub mod gs;
+pub mod jpm;
 pub mod nvda;
 pub mod smfg;
 pub mod tsm;
