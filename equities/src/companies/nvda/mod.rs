@@ -561,7 +561,7 @@ mod balance_tests {
     fn each_balance_sheet_balances() {
         use crate::BalanceSheet as _;
         let sheets = super::filed::balance_sheets();
-        assert!(sheets.len() >= 78, "{}", sheets.len());
+        assert!(sheets.len() >= 100, "{}", sheets.len());
         for s in sheets {
             let gap = s.total_assets() - s.total_liabilities_and_equity();
             assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
