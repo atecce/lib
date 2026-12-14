@@ -323,7 +323,8 @@ impl CashFlowStatement {
             + self.net_cash_provided_by_financing_activities()
             + self.effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash
     }
-    fn cash_and_cash_equivalents_and_restricted_cash_end_of_period(&self) -> f64 {
+    /// Cash at the period's end, as the statement's lines add to it.
+    pub fn cash_and_cash_equivalents_and_restricted_cash_end_of_period(&self) -> f64 {
         self.net_increase_in_cash_and_cash_equivalents_and_restricted_cash()
             + self.cash_and_cash_equivalents_and_restricted_cash_beginning_of_period
     }
