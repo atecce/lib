@@ -128,6 +128,13 @@ pub struct IncomeStatement {
     pub other_income_expense_net: f64,
 
     pub provision_for_income_taxes: f64,
+
+    /// Lines only some years' filings have (None where a filing hasn't):
+    /// restructuring costs (to fiscal 2004), an operating expense; gains
+    /// (losses) on non-current investments (fiscal 2003 and 2004), other
+    /// income.
+    pub restructuring_costs: Option<f64>,
+    pub gains_on_non_current_investments: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -141,7 +148,7 @@ impl Statement for IncomeStatement {
 
 impl IS for IncomeStatement {
     fn income_before_income_tax(&self) -> f64 {
-        self.operating_income() + self.other_income_expense_net
+        self.operating_income() + self.other_income_expense_net + self.gains_on_non_current_investments.unwrap_or(0.0)
     }
     fn net_income(&self) -> f64 {
         self.income_before_income_tax() - self.provision_for_income_taxes
@@ -161,7 +168,7 @@ impl MIS for IncomeStatement {
         self.net_sales - self.cost_of_sales
     }
     fn total_operating_expenses(&self) -> f64 {
-        self.research_and_development + self.selling_general_and_administrative
+        self.research_and_development + self.selling_general_and_administrative + self.restructuring_costs.unwrap_or(0.0)
     }
 }
 
@@ -255,6 +262,8 @@ pub const Q2_2026_INCOME_STATEMENT: IncomeStatement = IncomeStatement {
     selling_general_and_administrative: 7_477_000_000.0,
     other_income_expense_net: -52_000_000.0,
     provision_for_income_taxes: 6_255_000_000.0,
+    restructuring_costs: None,
+    gains_on_non_current_investments: None,
 };
 
 #[cfg(test)]
@@ -328,6 +337,10 @@ pub struct CashFlowStatement {
     pub depreciation_and_amortization: f64,
     pub share_based_compensation_expense: f64,
     pub deferred_income_tax_expense_benefit: Option<f64>,
+    pub loss_on_disposition_of_property_plant_and_equipment: Option<f64>,
+    /// The tax benefit of equity awards beyond their expense: subtracted in
+    /// the operating section and added in financing (fiscal 2006 to 2017).
+    pub excess_tax_benefits_operating: Option<f64>,
     pub other_operating: f64,
     pub accounts_receivable_net: f64,
     pub inventories: f64,
@@ -343,12 +356,14 @@ pub struct CashFlowStatement {
     pub proceeds_from_sales_of_marketable_securities: f64,
     pub payments_for_acquisition_of_property_plant_and_equipment: f64,
     pub payments_made_in_connection_with_business_acquisitions_net: Option<f64>,
+    pub payments_for_acquisition_of_intangible_assets: Option<f64>,
     pub purchases_of_non_marketable_securities: Option<f64>,
     pub proceeds_from_non_marketable_securities: Option<f64>,
     pub other_investing: f64,
     pub cash_from_investing_activities: f64,
 
     pub proceeds_from_issuance_of_common_stock: Option<f64>,
+    pub excess_tax_benefits_financing: Option<f64>,
     pub payments_for_taxes_related_to_net_share_settlement_of_equity_awards: f64,
     pub payments_for_dividends_and_dividend_equivalents: f64,
     pub repurchases_of_common_stock: f64,
@@ -374,6 +389,8 @@ impl CashFlowStatement {
     pub fn operating_lines(&self) -> f64 {
         self.net_income + self.depreciation_and_amortization + self.share_based_compensation_expense
             + self.deferred_income_tax_expense_benefit.unwrap_or(0.0) + self.other_operating
+            + self.loss_on_disposition_of_property_plant_and_equipment.unwrap_or(0.0)
+            + self.excess_tax_benefits_operating.unwrap_or(0.0)
             + self.accounts_receivable_net + self.inventories + self.vendor_non_trade_receivables
             + self.other_current_and_non_current_assets + self.accounts_payable + self.deferred_revenue.unwrap_or(0.0)
             + self.other_current_and_non_current_liabilities
@@ -383,12 +400,13 @@ impl CashFlowStatement {
         self.purchases_of_marketable_securities + self.proceeds_from_maturities_of_marketable_securities
             + self.proceeds_from_sales_of_marketable_securities + self.payments_for_acquisition_of_property_plant_and_equipment
             + self.payments_made_in_connection_with_business_acquisitions_net.unwrap_or(0.0)
+            + self.payments_for_acquisition_of_intangible_assets.unwrap_or(0.0)
             + self.purchases_of_non_marketable_securities.unwrap_or(0.0) + self.proceeds_from_non_marketable_securities.unwrap_or(0.0)
             + self.other_investing
     }
     /// The financing section's lines added up.
     pub fn financing_lines(&self) -> f64 {
-        self.proceeds_from_issuance_of_common_stock.unwrap_or(0.0)
+        self.proceeds_from_issuance_of_common_stock.unwrap_or(0.0) + self.excess_tax_benefits_financing.unwrap_or(0.0)
             + self.payments_for_taxes_related_to_net_share_settlement_of_equity_awards
             + self.payments_for_dividends_and_dividend_equivalents + self.repurchases_of_common_stock
             + self.proceeds_from_issuance_of_term_debt_net.unwrap_or(0.0) + self.repayments_of_term_debt

@@ -121,7 +121,8 @@ sub literal {
             for my $term (@$alternative) {
                 my ($re, $nth) = $term =~ /^(.*)@(-?\d+)$/ ? ($1, $2) : ($term, undef);
                 my @matches = grep { $_->[0] =~ /$re/ } @$statement;
-                @matches = defined $nth ? grep { defined } ($matches[$nth > 0 ? $nth - 1 : $nth]) : @matches;
+                # The nth match, if there's one (an empty list has no -1st).
+                if (defined $nth) { my $i = $nth > 0 ? $nth - 1 : @matches + $nth; @matches = $i >= 0 && $i < @matches ? ($matches[$i]) : () }
                 for my $r (@matches) { $sum += figure($r->[1 + $c], $scale); $found++ }
             }
             last if $found;
