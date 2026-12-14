@@ -192,6 +192,10 @@ sub literal {
             }
             last if $found;
         }
+        # A field the struct requires that no row reads: written 0, which
+        # can't be told from a 0 filed; said, so a field missing from
+        # some filings can be made an Option.
+        warn "$day absent: $spec->{struct}.$field\n" if !$optional && !$found;
         my $value = rust($negative ? -abs($sum) : $sum);
         $out .= "$indent    $field: " . ($optional ? ($found ? "Some($value)" : "None") : $value) . ",\n";
     }

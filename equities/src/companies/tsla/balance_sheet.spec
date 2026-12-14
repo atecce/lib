@@ -14,23 +14,23 @@ to      ^Total liabilities(,| and) (convertible preferred stock and )?(stockhold
 scale   auto
 
 cash_and_cash_equivalents                       CashAndCashEquivalents
-marketable_securities                           MarketableSecurities || ^Restricted cash and marketable securities$
+marketable_securities?                           MarketableSecurities || ^Restricted cash and marketable securities$
 accounts_receivable_net                         AccountsReceivableNet
 inventories                                     Inventories
 prepaid_expenses_and_other_current_assets       PrepaidExpensesAndOtherCurrentAssets
-operating_lease_vehicles_net                    OperatingLeaseVehiclesNet
-solar_energy_systems_net                        SolarEnergySystemsNet
+operating_lease_vehicles_net?                    OperatingLeaseVehiclesNet
+solar_energy_systems_net?                        SolarEnergySystemsNet
 property_and_equipment_net                      PropertyAndEquipmentNet
-operating_lease_assets                          OperatingLeaseAssets
-digital_assets                                  DigitalAssets
-intangible_assets_net                           IntangibleAssetsNet
-goodwill                                        Goodwill
-deferred_income_tax_assets                      DeferredIncomeTaxAssets
+operating_lease_assets?                          OperatingLeaseAssets
+digital_assets?                                  DigitalAssets
+intangible_assets_net?                           IntangibleAssetsNet
+goodwill?                                        Goodwill
+deferred_income_tax_assets?                      DeferredIncomeTaxAssets
 other_assets                                    OtherAssets
 accounts_payable                                AccountsPayable
 accrued_and_other_current_liabilities           AccruedAndOtherCurrentLiabilities
 deferred_revenue                                DeferredRevenue@1
-customer_deposits                               ^(Customer deposits|Reservation payments)$
+customer_deposits?                               ^(Customer deposits|Reservation payments)$
 current_portion_of_debt_and_finance_leases      ShortTermDebt || ^Long-term debt and capital leases$@1/2 || ^Capital lease obligations, current portion$ + ^Long-term debt, current portion$ + ^Convertible (debt|senior notes)(, current portion)?$ + ^Convertible senior notes and other debt$@1/1 || ^Capital lease obligations$@1/2 + ^Convertible senior notes and other debt$@1/2
 debt_and_finance_leases_net_of_current_portion  DebtAndFinanceLeasesNetOfCurrentPortion || ^Long-term debt and capital leases$@2/2 || ^Long-term debt and capital leases$@1/1 || ^Capital lease obligations, less current portion$ + ^Long-term debt(, net)?(, less current portion)?$ + ^Convertible (debt|senior notes( and other debt)?), less current portion$ || ^Capital lease obligations$@2/2 + ^Convertible senior notes and other debt$@2/2
 deferred_revenue_net_of_current_portion         DeferredRevenueNetOfCurrentPortion || DeferredRevenue@2/2

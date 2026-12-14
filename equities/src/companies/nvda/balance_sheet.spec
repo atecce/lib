@@ -14,17 +14,17 @@ accounts_receivable_net                  AccountsReceivableNet
 inventories                              Inventories
 prepaid_expenses_and_other_current_assets  PrepaidExpensesAndOtherCurrentAssets + ^Prepaid and deferred (income )?taxes$ + ^Restricted cash$
 property_and_equipment_net               PropertyAndEquipmentNet
-operating_lease_assets                   OperatingLeaseAssets
+operating_lease_assets?                   OperatingLeaseAssets
 goodwill                                 Goodwill + ^Goodwill and intangible assets, net$
-intangible_assets_net                    IntangibleAssetsNet
-deferred_income_tax_assets               DeferredIncomeTaxAssets
+intangible_assets_net?                    IntangibleAssetsNet
+deferred_income_tax_assets?               DeferredIncomeTaxAssets
 other_assets                             OtherAssets
 accounts_payable                         AccountsPayable
 accrued_and_other_current_liabilities    AccruedAndOtherCurrentLiabilities + ^Interest payable on convertible debenture$ + ^Deferred revenue$
-short_term_debt                          ShortTermDebt + ^(Current portion of (note and )?capital lease obligations|Notes [Pp]ayable and other)$
-long_term_debt                           LongTermDebt + ^Long-term convertible debenture$
-long_term_operating_lease_liabilities    LongTermOperatingLeaseLiabilities
-other_long_term_liabilities              OtherLongTermLiabilities + ^(long-term liabilities|Deferred income tax liabilities)$
+short_term_debt?                          ShortTermDebt + ^(Current portion of (note and )?capital lease obligations|Notes [Pp]ayable and other)$
+long_term_debt?                           LongTermDebt + ^Long-term convertible debenture$
+long_term_operating_lease_liabilities?    LongTermOperatingLeaseLiabilities
+other_long_term_liabilities?              OtherLongTermLiabilities + ^(long-term liabilities|Deferred income tax liabilities)$
 shareholders_equity                      StockholdersEquity
 marketable_equity_securities?            EquitySecuritiesFvNi
 non_marketable_securities?               ^Non-marketable (equity )?securities$
