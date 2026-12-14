@@ -359,10 +359,26 @@ mod wash_tests {
 pub struct Deferred {
     /// Claimed, by the year the replacement was sold without a wash.
     pub claimed: BTreeMap<i32, f64>,
+    /// The same claims one by one: the lot whose sale (or expiry, or
+    /// disappearance from the records) claimed each, and on what day.
+    pub claims: Vec<Claim>,
     /// Lost to purchases in an IRA.
     pub lost: f64,
     /// Still in the basis of shares held: claimable when they're sold.
     pub held: Vec<Held>,
+}
+
+/// A deferred loss claimed: on the day `on`, with the lot of `security`
+/// bought on `acquired` in `account`; `long_term` as that lot's sale was
+/// (None where no sale is on record: an expiry, or shares gone).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Claim {
+    pub account: String,
+    pub security: String,
+    pub acquired: NaiveDate,
+    pub on: NaiveDate,
+    pub amount: f64,
+    pub long_term: Option<bool>,
 }
 
 /// A deferred loss riding in a lot still held.
@@ -439,6 +455,8 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
         let claimed = released * (1.0 - replaced);
         if claimed > EPSILON {
             *out.claimed.entry(r.closed.year()).or_default() += claimed;
+            out.claims.push(Claim { account: r.account.clone(), security: r.security.clone(), acquired: r.acquired, on: r.closed,
+                                    amount: claimed, long_term: Some(r.long_term) });
         }
     }
     // The records' last day: an option that expired before it isn't held,
@@ -449,13 +467,17 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
         let expired = occ(&security).and_then(|(_, expires, _, _)| as_of.filter(|d| expires < *d).map(|_| expires));
         if let Some(expires) = expired {
             // Expired: the loss riding in it is claimed in the year it expired.
-            if loss > EPSILON { *out.claimed.entry(expires.year()).or_default() += loss }
+            if loss > EPSILON {
+                *out.claimed.entry(expires.year()).or_default() += loss;
+                out.claims.push(Claim { account, security, acquired, on: expires, amount: loss, long_term: None });
+            }
         } else if loss > 0.005 && left > EPSILON {
             out.held.push(Held { account, security, acquired, shares: left, loss });
         } else if loss > EPSILON {
             // Its shares are gone without a sale on record (transferred,
             // or sold beyond the lots): claimed, as far as these records go.
             *out.claimed.entry(acquired.year()).or_default() += loss;
+            out.claims.push(Claim { account, security, acquired, on: acquired, amount: loss, long_term: None });
         }
     }
     out
