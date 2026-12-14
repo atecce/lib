@@ -16,6 +16,8 @@ pub mod filed;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;
+/// Each filing's product warranty roll-forward (warranty.spec).
+pub mod warranty;
 
 /// Each filing's dividends per share, as filed (dividends.schedules.spec).
 pub mod dividends;

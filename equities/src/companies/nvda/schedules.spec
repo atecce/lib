@@ -9,12 +9,6 @@ schedule  other long-term liabilities
 from      ^Income tax payable$
 to        ^Total other long-term liabilities$
 
-schedule  product warranty
-from      ^Balance at beginning of period$
-to        ^Balance at end of period$
-has       ^(Additions|Utilization)$
-period    quarter
-
 schedule  deferred revenue
 from      ^Balance at beginning of period$
 to        ^Balance at end of period$
