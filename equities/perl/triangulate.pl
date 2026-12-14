@@ -23,7 +23,7 @@ for my $file (@files) {
     my $rust = `"$FindBin::Bin/statement.pl" "$spec" "$file" $day 2>/dev/null`;
     if ($? || !$rust) { print "$day: no statement read\n"; next }
     my @diff;
-    while ($rust =~ /^\s+(\w+): (-?[\d_]+)\.0,$/mg) {
+    while ($rust =~ /^\s+(\w+): (?:Some\()?(-?[\d_]+)\.0\)?,$/mg) {
         my ($field, $v) = ($1, $2); $v =~ s/_//g;
         my $item = $item_of{$field} or next;
         my $x = $fact{"$item $day"};

@@ -433,6 +433,9 @@ impl_reported! {
         OtherLongTermLiabilities => field other_long_term_liabilities,
         TotalLiabilities => method total_liabilities,
         StockholdersEquity => field stockholders_equity,
+        RestrictedCashCurrent => option restricted_cash,
+        RestrictedCashNoncurrent => option restricted_cash_net_of_current_portion,
+        LongTermAccountsNotesAndLoansReceivableNetNoncurrent => option mypower_customer_notes_receivable_net_of_current_portion,
     ]
 }
 
@@ -534,6 +537,15 @@ mod tests {
             compared += 1;
         }
         assert!(compared >= 10, "{compared} compared");
+    }
+
+    /// A line its filing shows apart is reported under its us-gaap item; one
+    /// it folds in isn't.
+    #[test]
+    fn options_report_where_filed() {
+        let has = |s: &BalanceSheet, i: crate::item::Item| s.reported().iter().find(|r| r.item == i).map(|r| r.val);
+        assert_eq!(has(&Q4_2019_BALANCE_SHEET_AS_FILED, crate::item::Item::RestrictedCashCurrent), Some(246_000_000.0));
+        assert_eq!(has(&Q4_2019_BALANCE_SHEET, crate::item::Item::RestrictedCashCurrent), None);
     }
 
     /// The 2020 10-Qs' restatement of 2019's year-end is the 10-K's sheet

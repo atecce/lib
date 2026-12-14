@@ -168,6 +168,12 @@ pub const ELEMENTS: &[(&str, Item, usize)] = &[
     ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", Item::ChangeInCashAndCashEquivalents, 3),
     ("NetCashProvidedByUsedInContinuingOperations", Item::ChangeInCashAndCashEquivalents, 4),
     ("ifrs-full_IncreaseDecreaseInCashAndCashEquivalents", Item::ChangeInCashAndCashEquivalents, 5),
+    // Named after their elements (us-gaap is the canon).
+    ("RestrictedCashCurrent", Item::RestrictedCashCurrent, 0),
+    ("RestrictedCashNoncurrent", Item::RestrictedCashNoncurrent, 0),
+    ("LongTermAccountsNotesAndLoansReceivableNetNoncurrent", Item::LongTermAccountsNotesAndLoansReceivableNetNoncurrent, 0),
+    ("EquitySecuritiesFvNi", Item::EquitySecuritiesFvNi, 0),
+    ("EquitySecuritiesFvNiCurrent", Item::EquitySecuritiesFvNi, 1),
 ];
 
 /// The item an element reports and its rank, e.g. "us-gaap_Revenues" or

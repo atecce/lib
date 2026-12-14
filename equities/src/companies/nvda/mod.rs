@@ -302,6 +302,7 @@ impl_reported! {
     [
         CashAndCashEquivalents => field cash_and_cash_equivalents,
         MarketableSecurities => field marketable_securities,
+        EquitySecuritiesFvNi => option marketable_equity_securities,
         AccountsReceivableNet => field accounts_receivable_net,
         Inventories => field inventories,
         PrepaidExpensesAndOtherCurrentAssets => field prepaid_expenses_and_other_current_assets,
