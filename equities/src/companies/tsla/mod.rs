@@ -29,6 +29,33 @@ pub fn filed_reported() -> Vec<crate::item::Reported> {
         .collect()
 }
 
+/// Its revenue each quarter by product (its sources) and by region, and
+/// each segment's revenue and gross margin (%) (segments.rs), as charts
+/// name them ("revenue:product=Automotive sales",
+/// "revenue:geography=China", "margin:segment=Energy generation and
+/// storage"): the library's own, for any device. Totals left out.
+pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
+    let s = segments::schedules();
+    let mut out = Vec::new();
+    for (name, axis) in [("revenues by source", "product"), ("revenues by region", "geography")] {
+        for (label, q) in crate::schedule::quarterly(s, name) {
+            if !label.starts_with("Total") { out.push((format!("revenue:{axis}={label}"), q)); }
+        }
+    }
+    let segments = crate::schedule::quarterly(s, "segments");
+    for (label, revenue) in &segments {
+        let Some(segment) = label.strip_suffix(" segment: Revenues") else { continue };
+        out.push((format!("revenue:segment={segment}"), revenue.clone()));
+        let Some(profit) = segments.get(&format!("{segment} segment: Gross profit")) else { continue };
+        let margin = revenue.iter().filter_map(|&(d, r)| {
+            let g = profit.iter().find(|(e, _)| *e == d)?.1;
+            (r > 0.0).then_some((d, 100.0 * g / r))
+        }).collect();
+        out.push((format!("margin:segment={segment}"), margin));
+    }
+    out
+}
+
 /// The stock's splits: the day each took effect and its ratio (public
 /// record; the closes' adjustment for them is undone by these).
 pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2020, 8, 31).unwrap(), 5.0), (NaiveDate::from_ymd_opt(2022, 8, 25).unwrap(), 3.0)];

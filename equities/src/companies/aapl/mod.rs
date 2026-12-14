@@ -36,6 +36,24 @@ pub fn filed_reported() -> Vec<crate::item::Reported> {
         .collect()
 }
 
+/// Its revenue and operating income, each quarter, by product and by
+/// region (segments.rs), as charts name them ("revenue:product=iPhone",
+/// "revenue:geography=Americas", "income:geography=Americas"): the
+/// library's own, for any device. Totals left out.
+pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
+    let s = segments::schedules();
+    let mut out = Vec::new();
+    for (name, measure, axis) in [("net sales by category", "revenue", "product"), ("net sales by segment", "revenue", "geography")] {
+        for (label, q) in crate::schedule::quarterly(s, name) {
+            if label != "Total net sales" { out.push((format!("{measure}:{axis}={label}"), q)); }
+        }
+    }
+    for (label, q) in crate::schedule::quarterly(s, "segment results") {
+        if let Some(segment) = label.strip_suffix(": Operating income") { out.push((format!("income:geography={segment}"), q)); }
+    }
+    out
+}
+
 /// The stock's splits: the day each took effect and its ratio (public
 /// record; the closes' adjustment for them is undone by these).
 pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(1987, 6, 16).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2000, 6, 21).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2005, 2, 28).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2014, 6, 9).unwrap(), 7.0), (NaiveDate::from_ymd_opt(2020, 8, 31).unwrap(), 4.0)];
