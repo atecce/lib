@@ -2,6 +2,7 @@
 # read from a 10-Q's or 10-K's text by perl/statement.pl, each line as
 # filed: the lines Tesla showed apart through 2019 are Options.
 struct  BalanceSheet
+fn      balance_sheets
 from    ^Cash and cash equivalents$
 to      ^Total liabilities and equity$
 scale   auto

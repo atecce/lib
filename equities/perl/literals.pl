@@ -1,0 +1,67 @@
+#!/usr/bin/perl
+# literals.pl CIK-DIRECTORY SPEC ...: a ticker's every 10-Q and 10-K, read
+# by each spec (Statement.pm's format), as Rust: one function per spec
+# returning the statement of each filing, oldest first, to standard output
+# for the ticker's module (companies/<ticker>/filed.rs).
+#
+# The filings come from the EDGAR cache's directory for the company
+# (edgar-documents --quarterly fetches them), their forms and period ends
+# from its submissions.json. A spec adds:
+#
+#     fn      income_statements   the function's name
+#     flow    quarter             a flow's first column: "quarter" (a 10-Q's
+#                                 three months: the income statement) or
+#                                 "ytd" (the year to date: the cash flows)
+#
+# A 10-K's flows are twelve months. Each literal is the filing's first
+# column: the period it was filed for, as filed.
+use strict; use warnings;
+use FindBin;
+use lib $FindBin::Bin;
+use JSON::PP;
+use Statement;
+
+my ($dir, @specs) = @ARGV;
+die "usage: literals.pl CIK-DIRECTORY SPEC ...\n" unless @specs;
+
+# The 10-Qs and 10-Ks, from every submissions file the cache holds.
+my %by_day;
+for my $json (glob("$dir/submissions.json"), glob("$dir/CIK*-submissions-*.json")) {
+    open my $h, '<', $json or next;
+    my $j = eval { decode_json(do { local $/; <$h> }) } or next;
+    my $r = $j->{filings}{recent} // $j;
+    for my $i (0 .. $#{$r->{form} // []}) {
+        my $form = $r->{form}[$i];
+        next unless $form eq '10-K' || $form eq '10-Q';
+        (my $acc = $r->{accessionNumber}[$i]) =~ s/-//g;
+        my $path = "$dir/$acc/$r->{primaryDocument}[$i]";
+        my $day = $r->{reportDate}[$i] or next;
+        next unless -f $path;
+        $by_day{$day} //= { form => $form, path => $path, day => $day };
+    }
+}
+my @filings = map { $by_day{$_} } sort keys %by_day;
+# Each 10-Q's place in its fiscal year: the 10-Qs since the last 10-K.
+my $since = 0;
+for my $f (@filings) {
+    if ($f->{form} eq '10-K') { $since = 0; $f->{months} = 12 } else { $since++; $f->{months} = 3 * $since }
+}
+my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'TwelveMonths');
+
+print "//! Every 10-Q's and 10-K's statements as filed, oldest first, synthesized\n";
+print "//! from the filings' text by lib's perl/literals.pl and this company's\n";
+print "//! specs. Generated: regenerate rather than edit.\n\n";
+print "use super::{", join(', ', map(Statement::spec($_)->{struct}, @specs)), "};\n";
+for my $path (@specs) {
+    my $spec = Statement::spec($path);
+    my $flow = $spec->{flow} // '';
+    print "\npub fn $spec->{fn}() -> Vec<$spec->{struct}> {\n    vec![\n";
+    for my $f (@filings) {
+        my ($rows, $scale) = Statement::rows($spec, $f->{path});
+        unless ($rows) { warn "$f->{day} $f->{form}: no $spec->{struct}\n"; next }
+        my $months = $flow eq 'quarter' && $f->{form} eq '10-Q' ? 3 : $f->{months};
+        my $period = $spec->{period} ? $period{$months} : undef;
+        print Statement::literal($spec, $rows, $scale, 0, $f->{day}, $period, '        '), ",\n";
+    }
+    print "    ]\n}\n";
+}
