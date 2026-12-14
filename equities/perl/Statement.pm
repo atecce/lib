@@ -75,6 +75,10 @@ sub rows {
             next unless $in;
             push @run, $r;
             @statement = @run if $r->[0] =~ /$spec->{to}/;
+            # "end first": the first such row ends it (Apple's 2012 tables
+            # put net sales by segment and by product, each with its
+            # total, in one).
+            last if @statement && ($spec->{end} // '') eq 'first';
         }
         # A table of percentages of revenue (its first row 100.0, as many a
         # management's discussion has) isn't the statement.
@@ -213,6 +217,7 @@ sub schedule_literal {
     my $out = "${indent}crate::schedule::Schedule {\n$indent    name: \"$b->{name}\",\n"
         . "$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n"
         . "$indent    period: " . ($period ? "Some(crate::Period::$period)" : "None") . ",\n$indent    lines: &[\n";
+    my $heading;
     for my $r (@$rows) {
         # "capture REGEX": the figure is in the label, the regex's first
         # group, as written ("Cash dividends declared and paid ($0.25 per
@@ -223,8 +228,17 @@ sub schedule_literal {
             last;
         }
         my $cell = $r->[$b->{column}];
-        next unless defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
-        $out .= "$indent        (\"" . label($r->[0]) . "\", " . rust(figure($cell, $scale)) . "),\n";
+        my $figured = defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
+        # "headings yes": a row without figures heads the rows under it,
+        # whose labels repeat under each ("Americas:" then "Net sales"):
+        # each line is labeled "Americas: Net sales".
+        if (($b->{headings} // '') eq 'yes' && !$figured && @$r == 1) {
+            ($heading = $r->[0]) =~ s/:\s*$//;
+            next;
+        }
+        next unless $figured;
+        my $name = defined $heading && ($b->{headings} // '') eq 'yes' ? "$heading: $r->[0]" : $r->[0];
+        $out .= "$indent        (\"" . label($name) . "\", " . rust(figure($cell, $scale)) . "),\n";
     }
     return undef if $out !~ /\(\"/;
     return "$out$indent    ],\n$indent}";

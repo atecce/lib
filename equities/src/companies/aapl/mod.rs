@@ -19,6 +19,10 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
+/// Revenue by product and by region, and the segments, each filing's
+/// (segments.schedules.spec).
+pub mod segments;
+
 /// Each filing's dividends per share, as filed (dividends.schedules.spec).
 pub mod dividends;
 
@@ -485,5 +489,22 @@ mod filed_tests {
             assert!((c.investing_lines() - c.cash_from_investing_activities).abs() < 1.0, "{} investing: {} against {}", c.date, c.investing_lines(), c.cash_from_investing_activities);
             assert!((c.financing_lines() - c.cash_from_financing_activities).abs() < 1.0, "{} financing: {} against {}", c.date, c.financing_lines(), c.cash_from_financing_activities);
         }
+    }
+}
+
+#[cfg(test)]
+mod segments_tests {
+    /// Each filing's net sales by segment and by category add to its total.
+    #[test]
+    fn each_breakdown_adds_to_net_sales() {
+        let mut checked = 0;
+        for s in super::segments::schedules().iter().filter(|s| s.name.starts_with("net sales by")) {
+            let (total, parts) = s.lines.split_last().unwrap();
+            assert_eq!(total.0, "Total net sales", "{} {}", s.name, s.date);
+            let sum: f64 = parts.iter().map(|(_, v)| v).sum();
+            assert!((sum - total.1).abs() <= 2e6 * parts.len() as f64, "{} {}: {sum} against {}", s.name, s.date, total.1);
+            checked += 1;
+        }
+        assert!(checked >= 100, "{checked}");
     }
 }
