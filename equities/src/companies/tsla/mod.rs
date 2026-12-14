@@ -16,6 +16,8 @@ pub mod filed;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;
+/// Each filing's product warranty roll-forward (warranty.spec).
+pub mod warranty;
 
 /// Revenue by product and by region, and the segments, each filing's
 /// (segments.schedules.spec).
