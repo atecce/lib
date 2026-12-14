@@ -513,8 +513,10 @@ mod udr_tests {
 /// /api/properties/<id>/units/<unit>/availability: every term from 1 to 13
 /// months, for each move-in day) by a browser, one line each, tab-separated:
 ///
-///     P  <path>  <name>  <address>  <city>  <state>  <zip>  <lat>  <lng>
-///     U  <path>  <unit>  <beds>  <sqft>  <move-in day>  1:<rent>,2:<rent>,…
+/// ```text
+/// P  <path>  <name>  <address>  <city>  <state>  <zip>  <lat>  <lng>
+/// U  <path>  <unit>  <beds>  <sqft>  <move-in day>  1:<rent>,2:<rent>,…
+/// ```
 ///
 /// Each property with its quotes, the property's page as its key.
 pub fn essex_lines(text: &str) -> Vec<(String, Property, Vec<Quote>)> {
