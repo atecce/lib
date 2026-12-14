@@ -23,6 +23,10 @@ pub fn cover_shares_per(member: &str) -> f64 {
 
 use chrono::NaiveDate;
 
+/// Every 10-Q's and 10-K's statements as filed, whole, as schedules
+/// (perl/literals.pl and this module's schedules.spec).
+pub mod filed;
+
 use crate::Ticker;
 use crate::Period;
 use crate::Statement;
