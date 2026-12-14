@@ -76,7 +76,10 @@ print "//! from the filings' text by lib's perl/literals.pl and this company's\n
 print "//! specs. Generated: regenerate rather than edit.\n\n";
 my @statements = grep { !/schedules\.spec$/ } @specs;
 my @schedule_specs = grep { /schedules\.spec$/ } @specs;
-print "use super::{", join(', ', map(Statement::spec($_)->{struct}, @statements)), "};\n" if @statements;
+# The company's own structs, imported; a struct named by its path (lib's
+# shared disclosures: crate::disclosures::Inventories) is written as named.
+my @own = grep { !/::/ } map(Statement::spec($_)->{struct}, @statements);
+print "use super::{", join(', ', @own), "};\n" if @own;
 for my $path (@schedule_specs) {
     print "\n/// The schedules of each filing (crate::schedule), oldest first: a\n/// static, in the binary's read-only data, filed once and so never built.\n";
     print "pub fn schedules() -> &'static [crate::schedule::Schedule] {\n    static ALL: &[crate::schedule::Schedule] = &[\n";

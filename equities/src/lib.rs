@@ -45,6 +45,7 @@ macro_rules! impl_reported {
 }
 
 pub mod companies;
+pub mod disclosures;
 pub mod attention;
 pub mod captive;
 pub mod capital_gains;
