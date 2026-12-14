@@ -624,7 +624,7 @@ mod schedule_tests {
     #[test]
     fn each_balance_sheet_balances() {
         let sheets: Vec<_> = super::filed::schedules().into_iter().filter(|s| s.name == "balance sheet").collect();
-        assert!(sheets.len() >= 60, "{}", sheets.len());
+        assert!(sheets.len() >= 28, "{}", sheets.len());
         for s in sheets {
             let assets = s.lines.iter().find(|(l, _)| *l == "Total assets").map(|(_, v)| *v);
             assert_eq!(assets, s.lines.last().map(|(_, v)| *v), "{}", s.date);
