@@ -1,0 +1,28 @@
+#!/usr/bin/perl
+# tables.pl FILE.htm: a filing's HTML tables as text, one row a line, its
+# cells split by tabs: the label, then each column's figure as filed
+# ("6,268", "(1,234)", "—"). The ground the statement specs read.
+use strict; use warnings;
+local $/;
+my $html = <>;
+$html =~ s/\r//g;
+my @rows;
+while ($html =~ m{<tr\b[^>]*>(.*?)</tr>}gsi) {
+    my $row = $1;
+    my @cells;
+    while ($row =~ m{<t[dh]\b[^>]*>(.*?)</t[dh]>}gsi) {
+        my $c = $1;
+        $c =~ s/<[^>]+>//g;
+        $c =~ s/&#160;|&nbsp;|&#xa0;|\xc2\xa0/ /gi;
+        $c =~ s/&#8217;|&#x2019;|\xe2\x80\x99/'/gi;
+        $c =~ s/&#8212;|&#x2014;|\xe2\x80\x94/—/gi;
+        $c =~ s/&amp;/&/g;
+        $c =~ s/\s+/ /g; $c =~ s/^ | $//g;
+        next if $c eq '' || $c eq '$' || $c eq ')' || $c eq '%';
+        push @cells, $c;
+    }
+    next unless @cells;
+    # A parenthesis split from its number: "(1,234" then ")" → "(1,234)".
+    @cells = map { /^\([\d,.]+$/ ? "$_)" : $_ } @cells;
+    print join("\t", @cells), "\n";
+}

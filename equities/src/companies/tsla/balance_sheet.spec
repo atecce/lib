@@ -1,0 +1,32 @@
+# Tesla's consolidated balance sheet as lib's companies::tsla::BalanceSheet,
+# read from a 10-Q's or 10-K's text by perl/statement.pl. Some fields
+# gather rows the filings have shown apart over the years (restricted cash,
+# resale value guarantees, MyPower notes).
+struct  BalanceSheet
+from    ^Cash and cash equivalents$
+to      ^Total liabilities and equity$
+scale   1000000
+
+cash_and_cash_equivalents                       ^Cash and cash equivalents$
+marketable_securities                           ^Short-term (investments|marketable securities)$
+accounts_receivable_net                         ^Accounts receivable, net$
+inventories                                     ^Inventor(y|ies)$
+prepaid_expenses_and_other_current_assets       ^Prepaid expenses and other current assets$ + ^Restricted cash$
+operating_lease_vehicles_net                    ^Operating lease vehicles, net$
+solar_energy_systems_net                        ^Solar energy systems, net$
+property_and_equipment_net                      ^Property, plant and equipment, net$
+operating_lease_assets                          ^Operating lease right-of-use assets$
+digital_assets                                  ^Digital assets(, net)?$
+intangible_assets_net                           ^Intangible assets, net$
+goodwill                                        ^Goodwill$
+deferred_income_tax_assets                      ^Deferred tax assets$
+other_assets                                    ^Other (non-current )?assets$ + ^MyPower customer notes receivable, net of current portion$ + ^Restricted cash, net of current portion$
+accounts_payable                                ^Accounts payable$
+accrued_and_other_current_liabilities           ^Accrued liabilities and other$ + ^Resale value guarantees$
+deferred_revenue                                ^Deferred revenue$
+customer_deposits                               ^Customer deposits$
+current_portion_of_debt_and_finance_leases      ^Current portion of debt and finance leases$
+debt_and_finance_leases_net_of_current_portion  ^Debt and finance leases, net of current portion$
+deferred_revenue_net_of_current_portion         ^Deferred revenue, net of current portion$
+other_long_term_liabilities                     ^Other long-term liabilities$ + ^Resale value guarantees, net of current portion$
+stockholders_equity                             ^Total stockholders' equity$
