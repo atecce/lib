@@ -2,12 +2,15 @@
 //! since 2019): the facts the statements' totals break down into, which
 //! the SEC's company facts leave out because they carry a dimension.
 //!
-//! For now, revenue and cost of revenue by product line: the facts whose
-//! context's only dimension is `srt:ProductOrServiceAxis` (Apple's iPhone,
-//! Mac, iPad, Wearables, Home and Accessories, and Services; Tesla's
-//! automotive sales, regulatory credits and leasing, energy, and services).
-//! A company tags what it reports and no finer: Tesla no revenue by model,
-//! Apple cost only for products and services.
+//! Revenue, cost of revenue and operating income by whatever a company
+//! tags them on: `product_lines`, the product axis (Apple's iPhone, Mac,
+//! iPad, Wearables, Home and Accessories, and Services; Tesla's automotive
+//! sales, regulatory credits and leasing, energy, and services); and
+//! `dimensional`, every other axis and pair of axes (geography, business
+//! segment, product within a geography...). A company tags what it
+//! reports and no finer: Tesla no revenue by model, Apple cost only for
+//! products and services. Each line is a characteristic a company's own
+//! model could take.
 
 use std::collections::{BTreeMap, HashMap};
 use std::sync::LazyLock;
@@ -20,6 +23,7 @@ use regex::Regex;
 pub enum Measure {
     Revenue,
     Cost,
+    OperatingIncome,
 }
 
 impl Measure {
@@ -27,9 +31,77 @@ impl Measure {
         Some(match concept {
             "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax" | "us-gaap:Revenues" | "us-gaap:SalesRevenueNet" => Measure::Revenue,
             "us-gaap:CostOfGoodsAndServicesSold" | "us-gaap:CostOfRevenue" => Measure::Cost,
+            "us-gaap:OperatingIncomeLoss" => Measure::OperatingIncome,
             _ => return None,
         })
     }
+
+    /// Its name in a metric's: "revenue", "cost", "income".
+    pub fn name(self) -> &'static str {
+        match self { Measure::Revenue => "revenue", Measure::Cost => "cost", Measure::OperatingIncome => "income" }
+    }
+}
+
+/// An axis's short name: "product", "geography", "segment", or its own
+/// name less "Axis" ("srt:ConsolidationItemsAxis" → "ConsolidationItems").
+fn axis_name(dimension: &str) -> String {
+    let local = dimension.rsplit(':').next().unwrap_or(dimension);
+    match local {
+        "ProductOrServiceAxis" => "product".into(),
+        "StatementGeographicalAxis" => "geography".into(),
+        "StatementBusinessSegmentsAxis" => "segment".into(),
+        _ => local.strip_suffix("Axis").unwrap_or(local).to_string(),
+    }
+}
+
+/// A member's own name: prefix and "Member" dropped ("aapl:AmericasSegmentMember"
+/// → "AmericasSegment", "country:US" → "US").
+fn member_name(member: &str) -> String {
+    let local = member.rsplit(':').next().unwrap_or(member);
+    local.strip_suffix("Member").unwrap_or(local).to_string()
+}
+
+/// Every revenue, cost and operating income fact tagged on one or two
+/// axes, but for those `product_lines` reads (the product axis alone, or
+/// with a business segment), as ProductFacts whose member is the axes and
+/// members, by axis: "geography=US", "product=IPhone|segment=AmericasSegment".
+pub fn dimensional(html: &str) -> Vec<ProductFact> {
+    static CONTEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+        r#"(?s)<xbrli:context id="([^"]+)">(.*?)</xbrli:context>"#
+    ).unwrap());
+    static MEMBER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"dimension="([^"]+)"\s*>\s*([^<\s]+)\s*<"#).unwrap());
+    static START: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"startDate>\s*(\d{4}-\d\d-\d\d)").unwrap());
+    static END: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"endDate>\s*(\d{4}-\d\d-\d\d)").unwrap());
+    static FACT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"(?s)<ix:nonFraction\b([^>]*)>(.*?)</ix:nonFraction>"#).unwrap());
+    static ATTR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"([A-Za-z]+)="([^"]*)""#).unwrap());
+    static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<[^>]+>").unwrap());
+
+    let mut contexts: HashMap<&str, (String, NaiveDate, NaiveDate)> = HashMap::new();
+    for c in CONTEXT.captures_iter(html) {
+        let body = c.get(2).unwrap().as_str();
+        let mut dims: Vec<(String, String)> = MEMBER.captures_iter(body)
+            .map(|m| (axis_name(m.get(1).unwrap().as_str()), member_name(m.get(2).unwrap().as_str()))).collect();
+        if dims.is_empty() || dims.len() > 2 { continue }
+        let axes: Vec<&str> = dims.iter().map(|(a, _)| a.as_str()).collect();
+        // product_lines' own: the product axis alone, or with a segment.
+        if axes == ["product"] || (axes.contains(&"product") && axes.contains(&"segment")) { continue }
+        dims.sort();
+        let date = |re: &Regex| re.captures(body).and_then(|d| NaiveDate::parse_from_str(&d[1], "%Y-%m-%d").ok());
+        let (Some(start), Some(end)) = (date(&START), date(&END)) else { continue };
+        let key = dims.iter().map(|(a, m)| format!("{}={}", a, m)).collect::<Vec<_>>().join("|");
+        contexts.insert(c.get(1).unwrap().as_str(), (key, start, end));
+    }
+    let mut out: BTreeMap<(String, Measure, NaiveDate, NaiveDate), f64> = BTreeMap::new();
+    for f in FACT.captures_iter(html) {
+        let attrs: HashMap<&str, &str> = ATTR.captures_iter(f.get(1).unwrap().as_str())
+            .map(|a| (a.get(1).unwrap().as_str(), a.get(2).unwrap().as_str())).collect();
+        let (Some(name), Some(context)) = (attrs.get("name"), attrs.get("contextRef")) else { continue };
+        let Some(measure) = Measure::of(name) else { continue };
+        let Some((key, start, end)) = contexts.get(context) else { continue };
+        let Some(value) = number(&TAGS.replace_all(f.get(2).unwrap().as_str(), ""), &attrs) else { continue };
+        out.entry((key.clone(), measure, *start, *end)).or_insert(value);
+    }
+    out.into_iter().map(|((member, measure, start, end), value)| ProductFact { member, measure, start, end, value }).collect()
 }
 
 /// A product line's revenue or cost over a period: the member's own name,
@@ -167,6 +239,31 @@ mod tests {
         assert_eq!(get("Service", Measure::Revenue), Some(-12e6));
         // Tagged only within segments: their sum.
         assert_eq!(get("Gadgets", Measure::Revenue), Some(12e6));
+    }
+
+    #[test]
+    fn every_other_axis_and_pair() {
+        let ctx = |id: &str, dims: &[(&str, &str)]| format!(
+            r#"<xbrli:context id="{id}"><xbrli:entity><xbrli:segment>{}</xbrli:segment></xbrli:entity><xbrli:period><xbrli:startDate>2026-07-01</xbrli:startDate><xbrli:endDate>2026-09-30</xbrli:endDate></xbrli:period></xbrli:context>"#,
+            dims.iter().map(|(d, m)| format!(r#"<xbrldi:explicitMember dimension="{d}">{m}</xbrldi:explicitMember>"#)).collect::<String>());
+        let fact = |id: &str, name: &str, v: &str| format!(r#"<ix:nonFraction contextRef="{id}" name="{name}" scale="6">{v}</ix:nonFraction>"#);
+        let doc = [
+            ctx("g", &[("srt:StatementGeographicalAxis", "country:US")]),
+            ctx("s", &[("us-gaap:StatementBusinessSegmentsAxis", "abc:EastMember")]),
+            ctx("pg", &[("srt:ProductOrServiceAxis", "abc:WidgetsMember"), ("srt:StatementGeographicalAxis", "country:CN")]),
+            ctx("p", &[("srt:ProductOrServiceAxis", "abc:WidgetsMember")]),
+            fact("g", "us-gaap:Revenues", "40"),
+            fact("s", "us-gaap:OperatingIncomeLoss", "9"),
+            fact("pg", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax", "3"),
+            fact("p", "us-gaap:Revenues", "50"),
+        ].concat();
+        let f = dimensional(&doc);
+        let got: Vec<(&str, Measure, f64)> = f.iter().map(|x| (x.member.as_str(), x.measure, x.value)).collect();
+        assert_eq!(got, vec![
+            ("geography=CN|product=Widgets", Measure::Revenue, 3e6),
+            ("geography=US", Measure::Revenue, 40e6),
+            ("segment=East", Measure::OperatingIncome, 9e6),
+        ]);
     }
 
     #[test]
