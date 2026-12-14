@@ -1,11 +1,6 @@
 # NVIDIA's schedules beside its three statements (crate::schedule): each a
 # note's table, its lines as filed, read by perl/literals.pl.
 
-schedule  inventories
-from      ^Raw materials$
-to        ^Total( inventories)?$
-has       ^Work[ -]in[ -]process$
-
 schedule  accrued and other current liabilities
 from      ^Customer program accruals$
 to        ^Total accrued and other current liabilities$

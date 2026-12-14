@@ -14,6 +14,9 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
+/// Each filing's inventories by stage (inventories.spec).
+pub mod inventories;
+
 /// Revenue by product and by region, and the segments, each filing's
 /// (segments.schedules.spec).
 pub mod segments;
