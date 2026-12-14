@@ -157,8 +157,20 @@ sub literal {
                     }
                     next;
                 }
-                my ($re, $nth) = $term =~ /^(.*)@(-?\d+)$/ ? ($1, $2) : ($term, undef);
+                # "RE@n/m": the nth match only where there are m (a label
+                # filed twice, current and not, in some layouts and once in
+                # others).
+                # "RE if OTHER": the term counts only where a row matches
+                # OTHER too (Tesla's one "Restricted cash" is current beside
+                # a "Restricted cash, net of current portion", and is the
+                # non-current where it stands alone).
+                # (A copy: $term aliases the spec's own term.)
+                my ($expr, $if) = $term =~ /^(.*?)\s+if\s+(.*)$/ ? ($1, $2) : ($term, undef);
+                next if defined $if && !grep { $_->[0] =~ /$if/ } @$statement;
+                my ($re, $nth, $of) = $expr =~ m{^(.*)@(-?\d+)/(\d+)$} ? ($1, $2, $3)
+                    : $expr =~ /^(.*)@(-?\d+)$/ ? ($1, $2, undef) : ($expr, undef, undef);
                 my @matches = grep { $_->[0] =~ /$re/ } @$statement;
+                @matches = () if defined $of && @matches != $of;
                 # The nth match, if there's one (an empty list has no -1st).
                 if (defined $nth) { my $i = $nth > 0 ? $nth - 1 : @matches + $nth; @matches = $i >= 0 && $i < @matches ? ($matches[$i]) : () }
                 for my $r (@matches) { $sum += figure($r->[1 + $c], $scale); $found++ }

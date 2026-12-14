@@ -115,6 +115,27 @@ pub struct BalanceSheet {
     pub restricted_cash_net_of_current_portion: Option<f64>,
     pub resale_value_guarantees: Option<f64>,
     pub resale_value_guarantees_net_of_current_portion: Option<f64>,
+
+    // Lines of some years only (None in the others). Liabilities: the
+    // warrants' liability (the convertible preferred's in 2010, the common's
+    // to 2013, us-gaap's DerivativeLiabilitiesNoncurrent), SolarCity's
+    // solar bonds and notes to related parties (2016-2018,
+    // NotesPayableRelatedParties*).
+    pub warrant_liability: Option<f64>,
+    pub current_portion_of_solar_bonds_and_notes_to_related_parties: Option<f64>,
+    pub solar_bonds_to_related_parties_net_of_current_portion: Option<f64>,
+    pub convertible_senior_notes_to_related_parties: Option<f64>,
+    // Between liabilities and equity (temporary equity): convertible notes
+    // redeemable for cash (2013-2019, TemporaryEquityCarryingAmount...),
+    // the redeemable noncontrolling interests (2016 on,
+    // RedeemableNoncontrollingInterestEquityCarryingAmount), and before
+    // the IPO the convertible preferred stock (2010,
+    // TemporaryEquityCarryingAmountAttributableToParent).
+    pub convertible_senior_notes_in_temporary_equity: Option<f64>,
+    pub redeemable_noncontrolling_interests: Option<f64>,
+    pub convertible_preferred_stock: Option<f64>,
+    // In equity, beside the stockholders' (2016 on, MinorityInterest).
+    pub noncontrolling_interests: Option<f64>,
 }
 
 impl BalanceSheet {
@@ -134,6 +155,27 @@ impl BalanceSheet {
     /// Other long-term liabilities, long-term resale value guarantees in them.
     pub fn folded_other_long_term_liabilities(&self) -> f64 {
         self.other_long_term_liabilities + self.resale_value_guarantees_net_of_current_portion.unwrap_or(0.0)
+    }
+    /// What's between liabilities and equity: convertible notes redeemable
+    /// for cash, redeemable noncontrolling interests.
+    pub fn temporary_equity(&self) -> f64 {
+        self.convertible_senior_notes_in_temporary_equity.unwrap_or(0.0)
+            + self.redeemable_noncontrolling_interests.unwrap_or(0.0)
+            + self.convertible_preferred_stock.unwrap_or(0.0)
+    }
+    /// The company's own securities between liabilities and equity (its
+    /// convertible notes redeemable for cash, its convertible preferred
+    /// before its IPO), where the sheet has any.
+    pub fn temporary_equity_attributable_to_parent(&self) -> Option<f64> {
+        match (self.convertible_senior_notes_in_temporary_equity, self.convertible_preferred_stock) {
+            (None, None) => None,
+            (n, p) => Some(n.unwrap_or(0.0) + p.unwrap_or(0.0)),
+        }
+    }
+    /// The sheet's other side, as its last line: liabilities, temporary
+    /// equity, the stockholders' equity and the noncontrolling interests.
+    pub fn total_liabilities_and_equity(&self) -> f64 {
+        BS::total_liabilities(self) + self.temporary_equity() + self.stockholders_equity + self.noncontrolling_interests.unwrap_or(0.0)
     }
 }
 
@@ -164,6 +206,9 @@ impl BS for BalanceSheet {
             + self.debt_and_finance_leases_net_of_current_portion
             + self.deferred_revenue_net_of_current_portion
             + self.folded_other_long_term_liabilities()
+            + self.warrant_liability.unwrap_or(0.0)
+            + self.solar_bonds_to_related_parties_net_of_current_portion.unwrap_or(0.0)
+            + self.convertible_senior_notes_to_related_parties.unwrap_or(0.0)
     }
 }
 
@@ -181,6 +226,7 @@ impl CBS for BalanceSheet {
             + self.deferred_revenue
             + self.customer_deposits
             + self.current_portion_of_debt_and_finance_leases
+            + self.current_portion_of_solar_bonds_and_notes_to_related_parties.unwrap_or(0.0)
     }
 }
 
@@ -421,6 +467,14 @@ pub const Q4_2019_BALANCE_SHEET: BalanceSheet = BalanceSheet {
     restricted_cash_net_of_current_portion: None,
     resale_value_guarantees: None,
     resale_value_guarantees_net_of_current_portion: None,
+    warrant_liability: None,
+    current_portion_of_solar_bonds_and_notes_to_related_parties: None,
+    solar_bonds_to_related_parties_net_of_current_portion: None,
+    convertible_senior_notes_to_related_parties: None,
+    convertible_senior_notes_in_temporary_equity: None,
+    redeemable_noncontrolling_interests: None,
+    convertible_preferred_stock: None,
+    noncontrolling_interests: None,
 };
 
 /// 2019's year-end as Tesla's 2019 10-K filed it, the lines it showed
@@ -457,6 +511,14 @@ pub const Q4_2019_BALANCE_SHEET_AS_FILED: BalanceSheet = BalanceSheet {
     restricted_cash_net_of_current_portion: Some(269_000_000.0),
     resale_value_guarantees: Some(317_000_000.0),
     resale_value_guarantees_net_of_current_portion: Some(36_000_000.0),
+    warrant_liability: None,
+    current_portion_of_solar_bonds_and_notes_to_related_parties: None,
+    solar_bonds_to_related_parties_net_of_current_portion: None,
+    convertible_senior_notes_to_related_parties: None,
+    convertible_senior_notes_in_temporary_equity: None,
+    redeemable_noncontrolling_interests: None,
+    convertible_preferred_stock: None,
+    noncontrolling_interests: None,
 };
 
 impl_reported! {
@@ -491,6 +553,9 @@ impl_reported! {
         RestrictedCashCurrent => option restricted_cash,
         RestrictedCashNoncurrent => option restricted_cash_net_of_current_portion,
         LongTermAccountsNotesAndLoansReceivableNetNoncurrent => option mypower_customer_notes_receivable_net_of_current_portion,
+        MinorityInterest => option noncontrolling_interests,
+        RedeemableNoncontrollingInterestEquityCarryingAmount => option redeemable_noncontrolling_interests,
+        TemporaryEquityCarryingAmountAttributableToParent => optional temporary_equity_attributable_to_parent,
     ]
 }
 
@@ -618,16 +683,20 @@ mod tests {
 }
 
 #[cfg(test)]
-mod schedule_tests {
-    /// Each balance sheet, back to 2010, balances: its total assets are its
-    /// last line, the total of its liabilities and equity.
+mod balance_tests {
+    /// Each balance sheet, its first 10-Q's (2010) on, balances as typed:
+    /// its assets, as its fields add to them, are its liabilities,
+    /// temporary equity and equity, as theirs do. A line a wording left
+    /// unread, or read twice, breaks it.
     #[test]
     fn each_balance_sheet_balances() {
-        let sheets: Vec<_> = super::filed::schedules().into_iter().filter(|s| s.name == "balance sheet").collect();
-        assert!(sheets.len() >= 28, "{}", sheets.len());
+        use crate::BalanceSheet as _;
+        let sheets = super::filed::balance_sheets();
+        assert!(sheets.len() >= 66, "{}", sheets.len());
+        assert_eq!(sheets[0].date, chrono::NaiveDate::from_ymd_opt(2010, 6, 30).unwrap());
         for s in sheets {
-            let assets = s.lines.iter().find(|(l, _)| *l == "Total assets").map(|(_, v)| *v);
-            assert_eq!(assets, s.lines.last().map(|(_, v)| *v), "{}", s.date);
+            let gap = s.total_assets() - s.total_liabilities_and_equity();
+            assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
         }
     }
 }
