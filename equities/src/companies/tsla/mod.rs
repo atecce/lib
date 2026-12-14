@@ -259,6 +259,12 @@ pub struct IncomeStatement {
     /// Net income of minority holders in subsidiaries (and redeemable
     /// ones), which the parent's net income excludes.
     pub net_income_attributable_to_noncontrolling_interests: f64,
+
+    /// Development services, 2010-2014: the powertrains and battery packs
+    /// Tesla developed for Daimler and Toyota, their revenue and its cost
+    /// (None after).
+    pub development_services_revenue: Option<f64>,
+    pub development_services_cost_of_revenue: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -284,7 +290,7 @@ impl IS for IncomeStatement {
 
 impl IncomeStatement {
     /// The parent's: net income less the minority holders' share.
-    fn net_income_attributable_to_common_stockholders(&self) -> f64 {
+    pub fn net_income_attributable_to_common_stockholders(&self) -> f64 {
         IS::net_income(self) - self.net_income_attributable_to_noncontrolling_interests
     }
 }
@@ -317,6 +323,7 @@ impl IncomeStatement {
         self.total_automotive_revenues()
             + self.energy_generation_and_storage_revenue
             + self.services_and_other_revenue
+            + self.development_services_revenue.unwrap_or(0.0)
     }
     pub fn total_automotive_cost_of_revenues(&self) -> f64 {
         self.automotive_sales_cost_of_revenue
@@ -326,6 +333,7 @@ impl IncomeStatement {
         self.total_automotive_cost_of_revenues()
             + self.energy_generation_and_storage_cost_of_revenue
             + self.services_and_other_cost_of_revenue
+            + self.development_services_cost_of_revenue.unwrap_or(0.0)
     }
 }
 
@@ -372,6 +380,60 @@ pub struct CashFlowStatement {
     pub acquisitions_of_property_and_equipment_included_in_liabilities: f64,
     pub leased_assets_obtained_in_exchange_for_finance_lease_liabilities: f64,
     pub leased_assets_obtained_in_exchange_for_operating_lease_liabilities: f64,
+    /// Cash at the period's end as the statement prints it: what its lines
+    /// add to (cash_and_cash_equivalents_and_restricted_cash_end_of_period),
+    /// held to it in a test.
+    pub filed_cash_end_of_period: f64,
+
+    // Lines of some years only, each in its section (None in the others).
+    // Operating: the warrants' fair value (2010-2013); the amortization of
+    // debt discounts and issuance costs (2013-2020); fixed assets' losses
+    // on disposal; the lesser non-cash lines of a year (2010's deferred
+    // development compensation, the DOE loan costs written off, the loss
+    // on acquiring SolarCity, a discounted convertible's repaid interest);
+    // the SpaceX stake's unrealized gain (2026); and the changes in
+    // customer deposits (once "reservation payments"), resale value
+    // guarantees and other long-term liabilities.
+    pub change_in_fair_value_of_warrant_liabilities: Option<f64>,
+    pub amortization_of_debt_discounts_and_issuance_costs: Option<f64>,
+    pub loss_on_disposals_of_fixed_assets: Option<f64>,
+    pub other_non_cash_operating_activities: Option<f64>,
+    pub spacex_equity_investment_unrealized_gain: Option<f64>,
+    pub changes_in_customer_deposits: Option<f64>,
+    pub changes_in_resale_value_guarantees: Option<f64>,
+    pub changes_in_other_long_term_liabilities: Option<f64>,
+    // Investing: solar energy systems bought (2017-2024); business
+    // combinations, net of their cash; intangible assets; government
+    // grants received; digital assets bought and sold (2021-2022); the
+    // SpaceX stake (2026); the restricted cash and the DOE loan's
+    // dedicated accounts (2010-2017); the Fremont factory (2010).
+    pub purchases_of_solar_energy_systems: Option<f64>,
+    pub business_combinations_net_of_cash_acquired: Option<f64>,
+    pub purchases_of_intangible_assets: Option<f64>,
+    pub receipt_of_government_grants: Option<f64>,
+    pub purchases_of_digital_assets: Option<f64>,
+    pub proceeds_from_sales_of_digital_assets: Option<f64>,
+    pub purchase_of_spacex_equity_investment: Option<f64>,
+    pub changes_in_restricted_cash_and_doe_accounts: Option<f64>,
+    pub payments_for_fremont_factory: Option<f64>,
+    // Financing: common stock sold in offerings and placements; the
+    // collateralized lease borrowings (2014-2021); warrants sold and
+    // settled, convertible note hedges bought and settled (2013-2019);
+    // noncontrolling interests' investments (2016-2021); stock
+    // compensation's excess tax benefits (2010).
+    pub proceeds_from_issuances_of_common_stock: Option<f64>,
+    pub collateralized_lease_borrowings: Option<f64>,
+    pub proceeds_from_issuances_of_warrants: Option<f64>,
+    pub payments_for_settlements_of_warrants: Option<f64>,
+    pub purchases_of_convertible_note_hedges: Option<f64>,
+    pub proceeds_from_settlements_of_convertible_note_hedges: Option<f64>,
+    pub proceeds_from_investments_by_noncontrolling_interests: Option<f64>,
+    pub excess_tax_benefits_from_stock_based_compensation: Option<f64>,
+}
+
+/// The sum of a statement's lines of some years only.
+fn some(lines: &[Option<f64>]) -> f64 {
+    lines.iter().map(|v| v.unwrap_or(0.0)).sum()
 }
 
 impl Statement for CashFlowStatement {
@@ -399,12 +461,33 @@ impl CashFlowStatement {
             + self.changes_in_prepaid_expenses_and_other_assets
             + self.changes_in_accounts_payable_accrued_and_other_liabilities
             + self.changes_in_deferred_revenue
+            + some(&[
+                self.change_in_fair_value_of_warrant_liabilities,
+                self.amortization_of_debt_discounts_and_issuance_costs,
+                self.loss_on_disposals_of_fixed_assets,
+                self.other_non_cash_operating_activities,
+                self.spacex_equity_investment_unrealized_gain,
+                self.changes_in_customer_deposits,
+                self.changes_in_resale_value_guarantees,
+                self.changes_in_other_long_term_liabilities,
+            ])
     }
     fn net_cash_used_in_investing_activities(&self) -> f64 {
         self.purchases_of_property_and_equipment_excluding_finance_leases_net_of_sales
             + self.purchases_of_investments
             + self.proceeds_from_maturities_of_investments
             + self.proceeds_from_sales_of_investments
+            + some(&[
+                self.purchases_of_solar_energy_systems,
+                self.business_combinations_net_of_cash_acquired,
+                self.purchases_of_intangible_assets,
+                self.receipt_of_government_grants,
+                self.purchases_of_digital_assets,
+                self.proceeds_from_sales_of_digital_assets,
+                self.purchase_of_spacex_equity_investment,
+                self.changes_in_restricted_cash_and_doe_accounts,
+                self.payments_for_fremont_factory,
+            ])
     }
     fn net_cash_provided_by_financing_activities(&self) -> f64 {
         self.proceeds_from_issuances_of_debt
@@ -416,6 +499,16 @@ impl CashFlowStatement {
             + self.debt_issuance_costs
             + self.distributions_paid_to_noncontrolling_interests_in_subsidiaries
             + self.payments_for_buy_outs_of_noncontrolling_interests_in_subsidiaries
+            + some(&[
+                self.proceeds_from_issuances_of_common_stock,
+                self.collateralized_lease_borrowings,
+                self.proceeds_from_issuances_of_warrants,
+                self.payments_for_settlements_of_warrants,
+                self.purchases_of_convertible_note_hedges,
+                self.proceeds_from_settlements_of_convertible_note_hedges,
+                self.proceeds_from_investments_by_noncontrolling_interests,
+                self.excess_tax_benefits_from_stock_based_compensation,
+            ])
     }
     fn net_increase_in_cash_and_cash_equivalents_and_restricted_cash(&self) -> f64 {
         self.net_cash_provided_by_operating_activities()
@@ -697,6 +790,21 @@ mod balance_tests {
         for s in sheets {
             let gap = s.total_assets() - s.total_liabilities_and_equity();
             assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
+        }
+    }
+
+    /// Each cash flow statement, its first 10-Q's (2010) on, adds up: its
+    /// lines, from the period's opening cash, come to the cash it prints at
+    /// the period's end. A line a wording left unread, or a figure read from
+    /// another column, breaks it.
+    #[test]
+    fn each_cash_flow_statement_adds_up() {
+        let flows = super::filed::cash_flow_statements();
+        assert!(flows.len() >= 66, "{}", flows.len());
+        assert_eq!(flows[0].date, chrono::NaiveDate::from_ymd_opt(2010, 6, 30).unwrap());
+        for c in flows {
+            let gap = c.cash_and_cash_equivalents_and_restricted_cash_end_of_period() - c.filed_cash_end_of_period;
+            assert!(gap.abs() <= 1.5e6, "{} {:?}: the lines' end less the filed {gap}", c.date, c.period);
         }
     }
 }

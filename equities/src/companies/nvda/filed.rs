@@ -5434,6 +5434,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_983_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5443,6 +5444,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_984_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5452,6 +5454,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_984_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5461,6 +5464,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_985_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5470,6 +5474,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_985_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5479,6 +5484,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_986_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5488,6 +5494,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_987_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5497,6 +5504,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_987_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5506,6 +5514,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_988_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5515,6 +5524,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_988_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5524,6 +5534,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_989_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5533,6 +5544,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_990_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5542,6 +5554,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
             lines: &[
                 ("2.20% Notes Due 2021", 1_000_000_000.0),
                 ("3.20% Notes Due 2026", 1_000_000_000.0),
+                ("Net carrying amount", 1_991_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5555,6 +5568,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
                 ("3.50% Notes Due 2040", 1_000_000_000.0),
                 ("3.50% Notes Due 2050", 2_000_000_000.0),
                 ("3.70% Notes Due 2060", 500_000_000.0),
+                ("Net carrying amount", 6_959_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5568,6 +5582,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
                 ("3.50% Notes Due 2040", 1_000_000_000.0),
                 ("3.50% Notes Due 2050", 2_000_000_000.0),
                 ("3.70% Notes Due 2060", 500_000_000.0),
+                ("Net carrying amount", 6_960_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5581,6 +5596,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
                 ("3.50% Notes Due 2040", 1_000_000_000.0),
                 ("3.50% Notes Due 2050", 2_000_000_000.0),
                 ("3.70% Notes Due 2060", 500_000_000.0),
+                ("Net carrying amount", 6_961_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5672,6 +5688,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
                 ("3.50% Notes Due 2040", 1_000_000_000.0),
                 ("3.50% Notes Due 2050", 2_000_000_000.0),
                 ("3.70% Notes Due 2060", 500_000_000.0),
+                ("Net carrying amount", 10_947_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5688,6 +5705,7 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
                 ("3.50% Notes Due 2040", 1_000_000_000.0),
                 ("3.50% Notes Due 2050", 2_000_000_000.0),
                 ("3.70% Notes Due 2060", 500_000_000.0),
+                ("Net carrying amount", 10_949_000_000.0),
             ],
         },
         crate::schedule::Schedule {
@@ -5866,6 +5884,8 @@ pub fn schedules() -> &'static [crate::schedule::Schedule] {
                 ("3.50% Notes Due 2040", 1_000_000_000.0),
                 ("3.50% Notes Due 2050", 2_000_000_000.0),
                 ("3.70% Notes Due 2060", 500_000_000.0),
+                ("Unamortized debt discount and issuance costs", -32_000_000.0),
+                ("Net carrying amount", 8_468_000_000.0),
             ],
         },
         crate::schedule::Schedule {
