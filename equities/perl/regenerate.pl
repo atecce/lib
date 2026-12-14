@@ -1,0 +1,53 @@
+#!/usr/bin/perl
+# regenerate.pl [TICKER...]: every company's generated literals, from its
+# specs and its cached filings (EDGAR_CACHE, by default ~/optimates's), as
+# each was first generated: which specs into which file, from which day.
+# Each file's warnings (a filing a spec didn't read) beside it, in
+# $TMPDIR/regenerate-<ticker>-<file>.txt. Run from anywhere; prints what
+# changed.
+use strict;
+use warnings;
+use FindBin;
+
+my $cache = $ENV{EDGAR_CACHE} // "$ENV{HOME}/optimates/data/edgar/cache";
+my $companies = "$FindBin::Bin/../src/companies";
+my $tmp = $ENV{TMPDIR} // '/tmp';
+
+# ticker => [CIK, [file, since or '', specs...]...]
+my %generated = (
+    tsla => [1318605, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement)],
+                      ['segments.rs', '', qw(segments.schedules)]],
+    nvda => [1045810, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement schedules)],
+                      ['dividends.rs', '2012', qw(dividends.schedules)]],
+    aapl => [320193,  ['filed.rs', '2018-12-29', qw(balance_sheet income_statement cash_flow_statement)],
+                      ['dividends.rs', '2012', qw(dividends.schedules)],
+                      ['segments.rs', '2009', qw(segments.schedules)]],
+    gs   => [886982,  ['filed.rs', '2018-12-31', qw(balance_sheet income_statement cash_flow_statement)]],
+    jpm  => [19617,   ['filed.rs', '2018-12-31', qw(schedules)]],
+    brk  => [1067983, ['filed.rs', '2018-12-31', qw(schedules)]],
+);
+
+my @tickers = @ARGV ? @ARGV : sort keys %generated;
+for my $ticker (@tickers) {
+    my $g = $generated{$ticker} or die "no generated files for $ticker\n";
+    my ($cik, @files) = @$g;
+    for my $f (@files) {
+        my ($file, $since, @specs) = @$f;
+        my @args = ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
+                    map { "$companies/$ticker/$_.spec" } @specs);
+        my $path = "$companies/$ticker/$file";
+        my $warnings = "$tmp/regenerate-$ticker-$file.txt";
+        open my $out, '-|', join(' ', map { quotemeta } @args) . " 2>" . quotemeta($warnings) or die "literals.pl: $!\n";
+        my $text = do { local $/; <$out> };
+        close $out or die "$ticker $file: literals.pl failed (see $warnings)\n";
+        open my $old, '<', $path or die "$path: $!\n";
+        my $was = do { local $/; <$old> };
+        close $old;
+        if ($text eq $was) { print "$ticker/$file: as it was\n"; next }
+        open my $new, '>', $path or die "$path: $!\n";
+        print $new $text;
+        close $new;
+        my ($before, $after) = (scalar(() = $was =~ /\n/g), scalar(() = $text =~ /\n/g));
+        print "$ticker/$file: rewritten ($before lines, now $after)\n";
+    }
+}

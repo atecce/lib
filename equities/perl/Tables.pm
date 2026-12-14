@@ -15,12 +15,17 @@ sub text {
     $html =~ s/\r//g;
     while ($html =~ m{<table\b[^>]*>(.*?)</table>}gsi) {
         my $table = $1;
-        my $printed = 0;
+        # Each row's cells with their column (counting colspans), blank
+        # cells left out.
+        my @rows;
         while ($table =~ m{<tr\b[^>]*>(.*?)</tr>}gsi) {
             my $row = $1;
-            my @cells;
-            while ($row =~ m{<t[dh]\b[^>]*>(.*?)</t[dh]>}gsi) {
-                my $c = $1;
+            my (@cells, @at);
+            my $column = 0;
+            while ($row =~ m{<t[dh]\b([^>]*)>(.*?)</t[dh]>}gsi) {
+                my ($attributes, $c) = ($1, $2);
+                my $at = $column;
+                $column += $attributes =~ /\bcolspan\s*=\s*["']?(\d+)/i ? $1 : 1;
                 $c =~ s/<[^>]+>//g;
                 $c =~ s/&#160;|&nbsp;|&#xa0;|\xc2\xa0/ /gi;
                 $c =~ s/&#8217;|&#x2019;|\xe2\x80\x99/'/gi;
@@ -32,18 +37,54 @@ sub text {
                 $c =~ s/\s+/ /g; $c =~ s/^ | $//g;
                 next if $c eq '' || $c eq '$' || $c eq ')' || $c eq '%';
                 push @cells, $c;
+                push @at, $at;
             }
             next unless @cells;
             # A parenthesis split from its number: "(1,234" then ")" → "(1,234)".
             @cells = map { my $cell = $_; $cell =~ /^\([\d,.]+$/ ? "$cell)" : $cell } @cells;
             # A label's footnote marks ("Total inventories (1)") aren't its name.
             $cells[0] =~ s/(\s*\(\d\))+$// if @cells > 1;
-            $out .= join("\t", @cells) . "\n";
-            $printed++;
+            push @rows, [\@cells, \@at];
         }
-        $out .= "\n" if $printed;
+        $out .= join("\t", @$_) . "\n" for placed(@rows);
+        $out .= "\n" if @rows;
     }
     return $out;
+}
+
+# The rows as printed. A row with fewer figures than most of its table's
+# has blank cells: each figure goes under its own column, a blank one
+# printed empty ("Purchases of digital assets", blank this year and
+# (1,500) the last, is "...\t\t(1,500)", not "...\t(1,500)"), where each
+# of its cells' columns is one of those rows'. Every other row as it is.
+sub placed {
+    my @rows = @_;
+    # The usual count of figures (cells after the label), and the columns
+    # of the first row with that many.
+    my %count;
+    $count{ $#{ $_->[0] } }++ for grep { @{ $_->[0] } > 1 } @rows;
+    my ($usual) = sort { $count{$b} <=> $count{$a} || $b <=> $a } keys %count;
+    my @out;
+    my ($columns) = map { [ @{ $_->[1] }[1 .. $#{ $_->[1] }] ] } grep { defined $usual && $#{ $_->[0] } == $usual } @rows;
+    for my $row (@rows) {
+        my ($cells, $at) = @$row;
+        my $figures = $#$cells;
+        if (!defined $usual || $figures < 1 || $figures >= $usual || grep { $_ == $at->[0] } @$columns) {
+            push @out, [@$cells];
+            next;
+        }
+        my %column_of;
+        @column_of{@$columns} = (0 .. $#$columns);
+        my @j = map { $column_of{ $at->[$_] } } 1 .. $figures;
+        if (grep { !defined } @j or grep { $j[$_] <= $j[$_ - 1] } 1 .. $#j) {
+            push @out, [@$cells];
+            next;
+        }
+        my @fields = ('') x ($j[-1] + 1);
+        $fields[ $j[$_ - 1] ] = $cells->[$_] for 1 .. $figures;
+        push @out, [$cells->[0], @fields];
+    }
+    return @out;
 }
 
 1;
