@@ -19,6 +19,9 @@ while ($html =~ m{<table\b[^>]*>(.*?)</table>}gsi) {
         $c =~ s/&#160;|&nbsp;|&#xa0;|\xc2\xa0/ /gi;
         $c =~ s/&#8217;|&#x2019;|\xe2\x80\x99/'/gi;
         $c =~ s/&#8212;|&#x2014;|\xe2\x80\x94/—/gi;
+        # Windows-1252's codes, as older filings write them.
+        $c =~ s/&#(39|039|145|146|8216);/'/g; $c =~ s/&#(147|148|8220|8221);/"/g;
+        $c =~ s/&#150;|&#8211;/–/g; $c =~ s/&#151;/—/g;
         $c =~ s/&amp;/&/g;
         $c =~ s/\s+/ /g; $c =~ s/^ | $//g;
         next if $c eq '' || $c eq '$' || $c eq ')' || $c eq '%';

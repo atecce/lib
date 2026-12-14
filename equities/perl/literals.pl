@@ -21,8 +21,11 @@ use lib $FindBin::Bin;
 use JSON::PP;
 use Statement;
 
+# --since YEAR or DAY: only the filings for periods ending then or later.
+my $since = 0;
+if (@ARGV && $ARGV[0] eq '--since') { shift; $since = shift }
 my ($dir, @specs) = @ARGV;
-die "usage: literals.pl CIK-DIRECTORY SPEC ...\n" unless @specs;
+die "usage: literals.pl [--since YEAR] CIK-DIRECTORY SPEC ...\n" unless @specs;
 
 # The 10-Qs and 10-Ks, from every submissions file the cache holds.
 my %by_day;
@@ -42,11 +45,13 @@ for my $json (glob("$dir/submissions.json"), glob("$dir/CIK*-submissions-*.json"
 }
 my @filings = map { $by_day{$_} } sort keys %by_day;
 # Each 10-Q's place in its fiscal year: the 10-Qs since the last 10-K.
-my $since = 0;
+my $nth = 0;
 for my $f (@filings) {
-    if ($f->{form} eq '10-K') { $since = 0; $f->{months} = 12 } else { $since++; $f->{months} = 3 * $since }
+    if ($f->{form} eq '10-K') { $nth = 0; $f->{months} = 12 } else { $nth++; $f->{months} = 3 * $nth }
 }
 my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'TwelveMonths');
+# Each 10-Q placed in its year from every filing; only those from --since written.
+@filings = grep { $_->{day} ge $since } @filings;
 
 print "//! Every 10-Q's and 10-K's statements as filed, oldest first, synthesized\n";
 print "//! from the filings' text by lib's perl/literals.pl and this company's\n";
