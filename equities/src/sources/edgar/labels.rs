@@ -37,7 +37,7 @@ pub const LABELS: &[(&str, Item)] = &[
     ("Deferred income tax assets", Item::DeferredIncomeTaxAssets),
     ("Deferred tax assets", Item::DeferredIncomeTaxAssets),
     ("Non-marketable equity securities", Item::NonMarketableEquitySecurities),
-    ("Digital assets, net", Item::NonMarketableEquitySecurities),
+    ("Digital assets, net", Item::DigitalAssets),
     ("Other assets", Item::OtherAssets),
     ("Other non-current assets", Item::OtherAssets),
     ("Total non-current assets", Item::TotalNonCurrentAssets),

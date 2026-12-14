@@ -8,23 +8,23 @@ to      ^Total liabilities and shareholders' equity$
 has     ^Total assets$
 scale   auto
 
-cash_and_cash_equivalents                ^Cash and cash equivalents$
-marketable_securities                    ^Marketable securities$@1
-accounts_receivable_net                  ^Accounts receivable(, net|, less allowances.*)$
-vendor_non_trade_receivables             ^Vendor non-trade receivables$
-inventories                              ^Inventories$
-other_current_assets                     ^Other current assets$
-non_current_marketable_securities        ^Marketable securities$@-1
-property_plant_and_equipment_net         ^Property, plant and equipment, net$
-intangible_assets_net                    ^Intangible assets, net$
-other_non_current_assets                 ^Other non-current assets$
-accounts_payable                         ^Accounts payable$
-other_current_liabilities                ^Other current liabilities$
-deferred_revenue                         ^Deferred revenue$
-commercial_paper                         ^Commercial paper( and repurchase agreements?)?$
+cash_and_cash_equivalents                CashAndCashEquivalents
+marketable_securities                    MarketableSecurities@1
+accounts_receivable_net                  AccountsReceivableNet
+vendor_non_trade_receivables             VendorNonTradeReceivables
+inventories                              Inventories
+other_current_assets                     OtherCurrentAssets
+non_current_marketable_securities        MarketableSecurities@-1
+property_plant_and_equipment_net         PropertyAndEquipmentNet
+intangible_assets_net                    IntangibleAssetsNet
+other_non_current_assets                 OtherAssets
+accounts_payable                         AccountsPayable
+other_current_liabilities                OtherCurrentLiabilities
+deferred_revenue                         DeferredRevenue
+commercial_paper                         CommercialPaper
 term_debt                                ^Term debt$@1
 non_current_term_debt                    ^Term debt$@-1
-other_non_current_liabilities            ^Other non-current liabilities$
+other_non_current_liabilities            OtherLongTermLiabilities
 common_stock_and_additional_paid_in_capital  ^Common stock and additional paid-in capital.*$
 retained_earnings                        ^(Retained earnings|Accumulated deficit).*$
 accumulated_other_comprehensive_income   ^Accumulated other comprehensive (income|loss).*$
