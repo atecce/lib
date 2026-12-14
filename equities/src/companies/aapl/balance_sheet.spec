@@ -10,7 +10,7 @@ scale   auto
 
 cash_and_cash_equivalents                ^Cash and cash equivalents$
 marketable_securities                    ^Marketable securities$@1
-accounts_receivable_net                  ^Accounts receivable, net$
+accounts_receivable_net                  ^Accounts receivable(, net|, less allowances.*)$
 vendor_non_trade_receivables             ^Vendor non-trade receivables$
 inventories                              ^Inventories$
 other_current_assets                     ^Other current assets$
@@ -21,10 +21,10 @@ other_non_current_assets                 ^Other non-current assets$
 accounts_payable                         ^Accounts payable$
 other_current_liabilities                ^Other current liabilities$
 deferred_revenue                         ^Deferred revenue$
-commercial_paper                         ^Commercial paper$
+commercial_paper                         ^Commercial paper( and repurchase agreements?)?$
 term_debt                                ^Term debt$@1
 non_current_term_debt                    ^Term debt$@-1
 other_non_current_liabilities            ^Other non-current liabilities$
 common_stock_and_additional_paid_in_capital  ^Common stock and additional paid-in capital.*$
-retained_earnings                        ^Retained earnings.*$
+retained_earnings                        ^(Retained earnings|Accumulated deficit).*$
 accumulated_other_comprehensive_income   ^Accumulated other comprehensive (income|loss).*$

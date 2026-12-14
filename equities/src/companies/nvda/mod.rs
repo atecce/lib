@@ -94,6 +94,24 @@ pub struct BalanceSheet {
     // shows on lines of their own from fiscal 2026.
     pub marketable_equity_securities: Option<f64>,
     pub non_marketable_securities: Option<f64>,
+    /// Capital lease obligations due after a year (fiscal 2009-2016: its
+    /// Santa Clara buildings; us-gaap's CapitalLeaseObligationsNoncurrent).
+    pub capital_lease_obligations_long_term: Option<f64>,
+    /// The convertible notes' conversion obligation, between liabilities
+    /// and equity (fiscal 2016-2019: temporary equity, us-gaap's
+    /// TemporaryEquityCarryingAmountAttributableToParent).
+    pub convertible_debt_conversion_obligation: Option<f64>,
+
+    /// Total shareholders' equity, as filed: with the liabilities, what
+    /// the assets come to (a test).
+    pub shareholders_equity: f64,
+}
+
+impl BalanceSheet {
+    /// The sheet's other side: liabilities and shareholders' equity.
+    pub fn total_liabilities_and_equity(&self) -> f64 {
+        BS::total_liabilities(self) + self.convertible_debt_conversion_obligation.unwrap_or(0.0) + self.shareholders_equity
+    }
 }
 
 impl Statement for BalanceSheet {
@@ -121,6 +139,7 @@ impl BS for BalanceSheet {
             + self.long_term_debt
             + self.long_term_operating_lease_liabilities
             + self.other_long_term_liabilities
+            + self.capital_lease_obligations_long_term.unwrap_or(0.0)
     }
 }
 
@@ -524,5 +543,21 @@ mod breakdown_tests {
             checked += 1;
         }
         assert!(checked >= 40, "{checked}");
+    }
+}
+
+#[cfg(test)]
+mod balance_tests {
+    /// Each balance sheet balances: its assets, as its fields add to them,
+    /// are its liabilities, as theirs do, and its shareholders' equity.
+    #[test]
+    fn each_balance_sheet_balances() {
+        use crate::BalanceSheet as _;
+        let sheets = super::filed::balance_sheets();
+        assert!(sheets.len() >= 78, "{}", sheets.len());
+        for s in sheets {
+            let gap = s.total_assets() - s.total_liabilities_and_equity();
+            assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
+        }
     }
 }

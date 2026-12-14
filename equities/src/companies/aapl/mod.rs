@@ -526,3 +526,21 @@ mod segments_tests {
         assert!(checked >= 100, "{checked}");
     }
 }
+
+#[cfg(test)]
+mod balance_tests {
+    /// Each balance sheet balances: its assets, as its fields add to them,
+    /// are its liabilities and shareholders' equity, as theirs do.
+    #[test]
+    fn each_balance_sheet_balances() {
+        use crate::item::Item;
+        let sheets = super::filed::balance_sheets();
+        assert!(sheets.len() >= 30, "{}", sheets.len());
+        for s in sheets {
+            let items = s.reported();
+            let get = |i: Item| items.iter().find(|r| r.item == i).map(|r| r.val).unwrap();
+            let gap = get(Item::TotalAssets) - get(Item::TotalLiabilities) - get(Item::StockholdersEquity);
+            assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
+        }
+    }
+}
