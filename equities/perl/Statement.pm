@@ -45,7 +45,10 @@ sub spec {
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
         # rows it adds ("+").
-        push @fields, [$key, [map { [split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest]];
+        # "!negative" after the rows: an expense the struct keeps negative,
+        # whether the filing prints it in parentheses or not.
+        my $negative = $rest =~ s/\s+!negative$//;
+        push @fields, [$key, [map { [split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative];
     }
     return { %set, fields => \@fields, consts => \@consts };
 }
@@ -68,7 +71,7 @@ sub rows {
         }
         # A table of percentages of revenue (its first row 100.0, as many a
         # management's discussion has) isn't the statement.
-        @statement = () if @statement && ($statement[0][1] // '') =~ /^100(\.0+)?$/;
+        @statement = () if @statement && ($statement[0][1] // '') =~ /^100(\.0+)?%?$/;
         # A table that hasn't each row the spec says the statement has isn't it.
         for my $has (@{$spec->{has} // []}) {
             @statement = () unless grep { $_->[0] =~ /$has/ } @statement;
@@ -110,7 +113,7 @@ sub literal {
     $out .= "$indent    $spec->{period}: crate::Period::$period,\n" if $spec->{period} && $period;
     $out .= "$indent    $_,\n" for @{$spec->{consts}};
     for my $f (@{$spec->{fields}}) {
-        my ($name, $res) = @$f;
+        my ($name, $res, $negative) = @$f;
         my $optional = $name =~ s/\?$//r ne $name;
         (my $field = $name) =~ s/\?$//;
         my ($sum, $found) = (0, 0);
@@ -123,10 +126,65 @@ sub literal {
             }
             last if $found;
         }
-        my $value = rust($sum);
+        my $value = rust($negative ? -abs($sum) : $sum);
         $out .= "$indent    $field: " . ($optional ? ($found ? "Some($value)" : "None") : $value) . ",\n";
     }
     return "$out$indent}";
+}
+
+1;
+
+package Statement;
+
+# A schedules spec (companies/<ticker>/schedules.spec): blocks, each a
+# schedule, its lines as filed:
+#
+#     schedule  inventories          its name
+#     from      ^Raw materials$      its first row
+#     to        ^Total$              its last (the last such in its table)
+#     has       ^Work in process$    rows it must have
+#     column    1                    which figure: the first by default (a
+#                                    table whose first columns aren't
+#                                    figures, rates or terms, says)
+#     period    pit                  pit (a point in time), quarter (a 10-Q's
+#                                    three months) or ytd (the year to date)
+#     scale     auto
+sub schedules {
+    my $path = shift;
+    local $_;
+    my (@blocks, $b);
+    open my $s, '<', $path or die "$path: $!\n";
+    while (<$s>) {
+        s/#.*//; s/\s+$//; next unless /\S/;
+        my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
+        if ($key eq 'schedule') { push @blocks, $b = { name => $rest, column => 1, period => 'pit', scale => 'auto' }; next }
+        die "$path: $key before a schedule\n" unless $b;
+        if ($key eq 'has') { push @{$b->{has}}, $rest } else { $b->{$key} = $rest }
+    }
+    return @blocks;
+}
+
+# A row's label for Rust: its footnote marks dropped, quotes escaped.
+sub label {
+    my $l = shift;
+    $l =~ s/(\s*\(\d+\))+$//; $l =~ s/&#\d+;//g;
+    $l =~ s/\\/\\\\/g; $l =~ s/"/\\"/g;
+    return $l;
+}
+
+sub schedule_literal {
+    my ($b, $rows, $scale, $day, $period, $indent) = @_;
+    my ($y, $m, $d) = $day =~ /^(\d{4})-(\d\d)-(\d\d)$/;
+    my $out = "${indent}crate::schedule::Schedule {\n$indent    name: \"$b->{name}\",\n"
+        . "$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n"
+        . "$indent    period: " . ($period ? "Some(crate::Period::$period)" : "None") . ",\n$indent    lines: vec![\n";
+    for my $r (@$rows) {
+        my $cell = $r->[$b->{column}];
+        next unless defined $cell && $cell =~ /^(\(?\$?\s*[\d,]+(\.\d+)?\)?|[—–-])$/;
+        $out .= "$indent        (\"" . label($r->[0]) . "\", " . rust(figure($cell, $scale)) . "),\n";
+    }
+    return undef if $out !~ /\(\"/;
+    return "$out$indent    ],\n$indent}";
 }
 
 1;

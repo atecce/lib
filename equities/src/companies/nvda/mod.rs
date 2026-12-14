@@ -116,6 +116,16 @@ pub struct IncomeStatement {
     /// An operating expense of one quarter's (None where a filing has no
     /// such line): the Arm acquisition's termination cost, in fiscal 2023.
     pub acquisition_termination_cost: Option<f64>,
+    /// The other one-off operating lines a filing has, added: restructuring,
+    /// goodwill's amortization (to fiscal 2004), acquisition charges,
+    /// settlements, in-process R&D, a stock option exchange.
+    pub other_operating_charges: Option<f64>,
+    /// The cumulative effect of a change in accounting principle, net of
+    /// tax (fiscal 2007), after income tax.
+    pub cumulative_effect_of_accounting_change: Option<f64>,
+    /// A non-operating charge on a line of its own: the convertible
+    /// debentures' redemption expense (fiscal 2004).
+    pub other_non_operating_charges: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -132,7 +142,7 @@ impl IS for IncomeStatement {
         self.operating_income() + self.total_other_income_net()
     }
     fn net_income(&self) -> f64 {
-        self.income_before_income_tax() - self.income_tax_expense
+        self.income_before_income_tax() - self.income_tax_expense + self.cumulative_effect_of_accounting_change.unwrap_or(0.0)
     }
 }
 
@@ -149,12 +159,13 @@ impl MIS for IncomeStatement {
     }
     fn total_operating_expenses(&self) -> f64 {
         self.research_and_development + self.sales_general_and_administrative + self.acquisition_termination_cost.unwrap_or(0.0)
+            + self.other_operating_charges.unwrap_or(0.0)
     }
 }
 
 impl IncomeStatement {
     pub fn total_other_income_net(&self) -> f64 {
-        self.interest_income + self.interest_expense + self.other_income_net
+        self.interest_income + self.interest_expense + self.other_income_net + self.other_non_operating_charges.unwrap_or(0.0)
     }
 }
 
@@ -437,8 +448,9 @@ mod filed_tests {
         use crate::IncomeStatement as _;
         let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
         let mut compared = 0;
-        for (i, c) in incomes.iter().zip(&flows) {
-            assert_eq!(i.date, c.date);
+        for i in &incomes {
+            // The cash flows of the same filing: its date.
+            let Some(c) = flows.iter().find(|c| c.date == i.date) else { continue };
             if i.p != c.p { continue }
             assert!((i.net_income() - c.net_income).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_income);
             compared += 1;

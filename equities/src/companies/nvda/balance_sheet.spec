@@ -4,7 +4,7 @@
 struct  BalanceSheet
 fn      balance_sheets
 from    ^Cash and cash equivalents$
-to      ^Total liabilities and shareholders' equity$
+to      ^Total liabilities and (share|stock)holders' equity$
 has     ^Total assets$
 scale   auto
 

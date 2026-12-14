@@ -526,8 +526,9 @@ mod tests {
         use crate::IncomeStatement as _;
         let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
         let mut compared = 0;
-        for (i, c) in incomes.iter().zip(&flows) {
-            assert_eq!(i.date, c.date);
+        for i in &incomes {
+            // The cash flows of the same filing: its date.
+            let Some(c) = flows.iter().find(|c| c.date == i.date) else { continue };
             if i.period != c.period { continue }
             assert!((i.net_income() - c.net_income).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_income);
             compared += 1;

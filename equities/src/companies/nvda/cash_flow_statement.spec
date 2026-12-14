@@ -9,7 +9,7 @@ from    ^Cash flows from operating activities:?$
 to      ^(Cash and cash equivalents at end of period|Cash paid for income taxes, net)$
 scale   auto
 
-net_income                               ^Net income$
+net_income                               ^Net (income|loss|income \(loss\))$
 stock_based_compensation_expense         ^Stock-based compensation expense$
 depreciation_and_amoritization           ^Depreciation and amortization$
 deferred_income_taxes                    ^Deferred income taxes$

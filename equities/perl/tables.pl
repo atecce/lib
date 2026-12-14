@@ -27,6 +27,8 @@ while ($html =~ m{<table\b[^>]*>(.*?)</table>}gsi) {
     next unless @cells;
     # A parenthesis split from its number: "(1,234" then ")" → "(1,234)".
     @cells = map { /^\([\d,.]+$/ ? "$_)" : $_ } @cells;
+    # A label's footnote marks ("Total inventories (1)") aren't its name.
+    $cells[0] =~ s/(\s*\(\d\))+$// if @cells > 1;
     print join("\t", @cells), "\n";
     $printed++;
   }

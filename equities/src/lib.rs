@@ -71,6 +71,7 @@ pub mod lots;
 pub mod lru;
 pub mod schema;
 pub mod rent;
+pub mod schedule;
 pub mod store;
 pub mod tax;
 pub mod sources;
