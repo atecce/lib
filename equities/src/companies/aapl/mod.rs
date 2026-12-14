@@ -19,6 +19,24 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
+/// Each filing's dividends per share, as filed (dividends.schedules.spec).
+pub mod dividends;
+
+/// The stock's splits: the day each took effect and its ratio (public
+/// record; the closes' adjustment for them is undone by these).
+pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(1987, 6, 16).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2000, 6, 21).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2005, 2, 28).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2014, 6, 9).unwrap(), 7.0), (NaiveDate::from_ymd_opt(2020, 8, 31).unwrap(), 4.0)];
+
+/// The stock's daily closes as traded, oldest first (days since 1970):
+/// the compiled closes (crate::prices) with their adjustment for splits and
+/// dividends (the filed, by their estimated ex-dividend days) undone.
+/// Empty where the binary has no closes.
+pub fn actual_closes() -> Vec<(i32, f64)> {
+    let closes = crate::prices::closes("AAPL");
+    let Some(&(last, _)) = closes.last() else { return Vec::new() };
+    let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(dividends::schedules()), crate::prices::date(last));
+    crate::prices::actual(closes, SPLITS, &crate::prices::ex_dividends(&quarterly, SPLITS))
+}
+
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(320193)];

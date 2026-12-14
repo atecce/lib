@@ -14,6 +14,18 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
+/// The stock's splits: the day each took effect and its ratio (public
+/// record; the closes' adjustment for them is undone by these).
+pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2020, 8, 31).unwrap(), 5.0), (NaiveDate::from_ymd_opt(2022, 8, 25).unwrap(), 3.0)];
+
+/// The stock's daily closes as traded, oldest first (days since 1970):
+/// the compiled closes (crate::prices) with their adjustment for splits undone.
+/// Empty where the binary has no closes.
+pub fn actual_closes() -> Vec<(i32, f64)> {
+    let dividends = [];
+    crate::prices::actual(crate::prices::closes("TSLA"), SPLITS, &dividends)
+}
+
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1318605)];

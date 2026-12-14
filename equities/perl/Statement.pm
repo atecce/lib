@@ -107,7 +107,20 @@ sub figure {
     return ($neg ? -$t : $t) * $scale;
 }
 
-sub rust { my $v = sprintf('%.0f', shift); my $neg = $v =~ s/^-//; $v = reverse join '_', unpack '(A3)*', reverse $v; ($neg ? '-' : '') . "$v.0" }
+# A figure as a Rust f64 literal: a whole number grouped by thousands
+# ("1_234.0"); a fraction (a per-share figure, unscaled) as it is ("0.26").
+sub rust {
+    my ($x) = @_;
+    if (abs($x - sprintf('%.0f', $x)) > 1e-9) {
+        my $f = sprintf('%.10f', $x);
+        $f =~ s/0+$//;
+        return $f;
+    }
+    my $v = sprintf('%.0f', $x);
+    my $neg = $v =~ s/^-//;
+    $v = reverse join '_', unpack '(A3)*', reverse $v;
+    return ($neg ? '-' : '') . "$v.0";
+}
 
 # The literal of column $c (0: the first figure column) for the day
 # ("YYYY-MM-DD") and period ("ThreeMonths"; undef for a point in time),
@@ -201,6 +214,14 @@ sub schedule_literal {
         . "$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n"
         . "$indent    period: " . ($period ? "Some(crate::Period::$period)" : "None") . ",\n$indent    lines: &[\n";
     for my $r (@$rows) {
+        # "capture REGEX": the figure is in the label, the regex's first
+        # group, as written ("Cash dividends declared and paid ($0.25 per
+        # common share)"): the first row whose label has it.
+        if (defined $b->{capture}) {
+            my ($v) = $r->[0] =~ /$b->{capture}/ or next;
+            $out .= "$indent        (\"" . label($r->[0]) . "\", " . rust($v) . "),\n";
+            last;
+        }
         my $cell = $r->[$b->{column}];
         next unless defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
         $out .= "$indent        (\"" . label($r->[0]) . "\", " . rust(figure($cell, $scale)) . "),\n";
