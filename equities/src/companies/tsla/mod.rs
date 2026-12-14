@@ -45,6 +45,38 @@ pub struct BalanceSheet {
     pub other_long_term_liabilities: f64,
 
     pub stockholders_equity: f64,
+
+    // Lines a filing shows apart, or folds into another (None): restricted
+    // cash, MyPower notes and resale value guarantees stood alone through
+    // the 2019 10-K; from 2020 they're in prepaid expenses, other assets,
+    // accrued liabilities and other long-term liabilities, and the 2020
+    // filings restate 2019's year-end so. A sheet says what its filing
+    // said; the folded_* methods give the later presentation for any.
+    pub restricted_cash: Option<f64>,
+    pub mypower_customer_notes_receivable_net_of_current_portion: Option<f64>,
+    pub restricted_cash_net_of_current_portion: Option<f64>,
+    pub resale_value_guarantees: Option<f64>,
+    pub resale_value_guarantees_net_of_current_portion: Option<f64>,
+}
+
+impl BalanceSheet {
+    /// Prepaid expenses and other current assets, restricted cash in them.
+    pub fn folded_prepaid_expenses_and_other_current_assets(&self) -> f64 {
+        self.prepaid_expenses_and_other_current_assets + self.restricted_cash.unwrap_or(0.0)
+    }
+    /// Other assets, MyPower notes and long-term restricted cash in them.
+    pub fn folded_other_assets(&self) -> f64 {
+        self.other_assets + self.mypower_customer_notes_receivable_net_of_current_portion.unwrap_or(0.0)
+            + self.restricted_cash_net_of_current_portion.unwrap_or(0.0)
+    }
+    /// Accrued liabilities and other, resale value guarantees in them.
+    pub fn folded_accrued_and_other_current_liabilities(&self) -> f64 {
+        self.accrued_and_other_current_liabilities + self.resale_value_guarantees.unwrap_or(0.0)
+    }
+    /// Other long-term liabilities, long-term resale value guarantees in them.
+    pub fn folded_other_long_term_liabilities(&self) -> f64 {
+        self.other_long_term_liabilities + self.resale_value_guarantees_net_of_current_portion.unwrap_or(0.0)
+    }
 }
 
 impl Statement for BalanceSheet {
@@ -67,13 +99,13 @@ impl BS for BalanceSheet {
             + self.intangible_assets_net
             + self.goodwill
             + self.deferred_income_tax_assets
-            + self.other_assets
+            + self.folded_other_assets()
     }
     fn total_liabilities(&self) -> f64 {
         self.total_current_liabilities()
             + self.debt_and_finance_leases_net_of_current_portion
             + self.deferred_revenue_net_of_current_portion
-            + self.other_long_term_liabilities
+            + self.folded_other_long_term_liabilities()
     }
 }
 
@@ -83,11 +115,11 @@ impl CBS for BalanceSheet {
             + self.marketable_securities
             + self.accounts_receivable_net
             + self.inventories
-            + self.prepaid_expenses_and_other_current_assets
+            + self.folded_prepaid_expenses_and_other_current_assets()
     }
     fn total_current_liabilities(&self) -> f64 {
         self.accounts_payable
-            + self.accrued_and_other_current_liabilities
+            + self.folded_accrued_and_other_current_liabilities()
             + self.deferred_revenue
             + self.customer_deposits
             + self.current_portion_of_debt_and_finance_leases
@@ -324,6 +356,48 @@ pub const Q4_2019_BALANCE_SHEET: BalanceSheet = BalanceSheet {
     other_long_term_liabilities: 2_691_000_000.0,
 
     stockholders_equity: 6_618_000_000.0,
+
+    restricted_cash: None,
+    mypower_customer_notes_receivable_net_of_current_portion: None,
+    restricted_cash_net_of_current_portion: None,
+    resale_value_guarantees: None,
+    resale_value_guarantees_net_of_current_portion: None,
+};
+
+/// 2019's year-end as Tesla's 2019 10-K filed it, the lines it showed
+/// apart as Some; generated from the filing's text by perl/statement.pl
+/// (companies/tsla/balance_sheet.spec). Q4_2019_BALANCE_SHEET is the same
+/// day as the 2020 10-Qs restate it, those lines folded in.
+pub const Q4_2019_BALANCE_SHEET_AS_FILED: BalanceSheet = BalanceSheet {
+    date: chrono::NaiveDate::from_ymd_opt(2019, 12, 31).unwrap(),
+    cash_and_cash_equivalents: 6_268_000_000.0,
+    marketable_securities: 0.0,
+    accounts_receivable_net: 1_324_000_000.0,
+    inventories: 3_552_000_000.0,
+    prepaid_expenses_and_other_current_assets: 713_000_000.0,
+    operating_lease_vehicles_net: 2_447_000_000.0,
+    solar_energy_systems_net: 6_138_000_000.0,
+    property_and_equipment_net: 10_396_000_000.0,
+    operating_lease_assets: 1_218_000_000.0,
+    digital_assets: 0.0,
+    intangible_assets_net: 339_000_000.0,
+    goodwill: 198_000_000.0,
+    deferred_income_tax_assets: 0.0,
+    other_assets: 808_000_000.0,
+    accounts_payable: 3_771_000_000.0,
+    accrued_and_other_current_liabilities: 2_905_000_000.0,
+    deferred_revenue: 1_163_000_000.0,
+    customer_deposits: 726_000_000.0,
+    current_portion_of_debt_and_finance_leases: 1_785_000_000.0,
+    debt_and_finance_leases_net_of_current_portion: 11_634_000_000.0,
+    deferred_revenue_net_of_current_portion: 1_207_000_000.0,
+    other_long_term_liabilities: 2_655_000_000.0,
+    stockholders_equity: 6_618_000_000.0,
+    restricted_cash: Some(246_000_000.0),
+    mypower_customer_notes_receivable_net_of_current_portion: Some(393_000_000.0),
+    restricted_cash_net_of_current_portion: Some(269_000_000.0),
+    resale_value_guarantees: Some(317_000_000.0),
+    resale_value_guarantees_net_of_current_portion: Some(36_000_000.0),
 };
 
 impl_reported! {
@@ -434,3 +508,22 @@ mod own_element_tests {
     }
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::BalanceSheet as _;
+
+    /// The 2020 10-Qs' restatement of 2019's year-end is the 10-K's sheet
+    /// with its separate lines folded in: the same totals, line by line.
+    #[test]
+    fn the_restatement_is_the_folding() {
+        let (filed, restated) = (Q4_2019_BALANCE_SHEET_AS_FILED, Q4_2019_BALANCE_SHEET);
+        assert_eq!(filed.folded_prepaid_expenses_and_other_current_assets(), restated.prepaid_expenses_and_other_current_assets);
+        assert_eq!(filed.folded_other_assets(), restated.other_assets);
+        assert_eq!(filed.folded_accrued_and_other_current_liabilities(), restated.accrued_and_other_current_liabilities);
+        assert_eq!(filed.folded_other_long_term_liabilities(), restated.other_long_term_liabilities);
+        assert_eq!(filed.total_assets(), restated.total_assets());
+        assert_eq!(filed.total_liabilities(), restated.total_liabilities());
+    }
+}
