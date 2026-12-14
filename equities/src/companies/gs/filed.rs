@@ -4,8 +4,10 @@
 
 use super::{BalanceSheet, IncomeStatement, CashFlowStatement};
 
-pub fn balance_sheets() -> Vec<BalanceSheet> {
-    vec![
+/// Each filing's BalanceSheet, oldest first: a static, in the binary's
+/// read-only data.
+pub fn balance_sheets() -> &'static [BalanceSheet] {
+    static ALL: &[BalanceSheet] = &[
         BalanceSheet {
             date: chrono::NaiveDate::from_ymd_opt(2018, 12, 31).unwrap(),
             cash_and_cash_equivalents: 130_547_000_000.0,
@@ -966,11 +968,14 @@ pub fn balance_sheets() -> Vec<BalanceSheet> {
             stock_held_in_treasury: -132_981_000_000.0,
             common_shares_outstanding: 288_604_588.0,
         },
-    ]
+    ];
+    ALL
 }
 
-pub fn income_statements() -> Vec<IncomeStatement> {
-    vec![
+/// Each filing's IncomeStatement, oldest first: a static, in the binary's
+/// read-only data.
+pub fn income_statements() -> &'static [IncomeStatement] {
+    static ALL: &[IncomeStatement] = &[
         IncomeStatement {
             date: chrono::NaiveDate::from_ymd_opt(2018, 12, 31).unwrap(),
             p: crate::Period::TwelveMonths,
@@ -1707,11 +1712,14 @@ pub fn income_statements() -> Vec<IncomeStatement> {
             preferred_stock_dividends: 172_000_000.0,
             diluted_average_common_shares: 301_100_000.0,
         },
-    ]
+    ];
+    ALL
 }
 
-pub fn cash_flow_statements() -> Vec<CashFlowStatement> {
-    vec![
+/// Each filing's CashFlowStatement, oldest first: a static, in the binary's
+/// read-only data.
+pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
+    static ALL: &[CashFlowStatement] = &[
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2022, 12, 31).unwrap(),
             p: crate::Period::TwelveMonths,
@@ -2368,5 +2376,6 @@ pub fn cash_flow_statements() -> Vec<CashFlowStatement> {
             other_financing_net: -111_000_000.0,
             effect_of_exchange_rate_changes: -906_000_000.0,
         },
-    ]
+    ];
+    ALL
 }

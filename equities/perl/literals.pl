@@ -60,8 +60,8 @@ my @statements = grep { !/schedules\.spec$/ } @specs;
 my @schedule_specs = grep { /schedules\.spec$/ } @specs;
 print "use super::{", join(', ', map(Statement::spec($_)->{struct}, @statements)), "};\n" if @statements;
 for my $path (@schedule_specs) {
-    print "\n/// The schedules of each filing (crate::schedule), oldest first.\n";
-    print "pub fn schedules() -> Vec<crate::schedule::Schedule> {\n    vec![\n";
+    print "\n/// The schedules of each filing (crate::schedule), oldest first: a\n/// static, in the binary's read-only data, filed once and so never built.\n";
+    print "pub fn schedules() -> &'static [crate::schedule::Schedule] {\n    static ALL: &[crate::schedule::Schedule] = &[\n";
     for my $b (Statement::schedules($path)) {
         for my $f (@filings) {
             my ($rows, $scale) = Statement::rows($b, $f->{path});
@@ -72,12 +72,13 @@ for my $path (@schedule_specs) {
             print $literal, ",\n";
         }
     }
-    print "    ]\n}\n";
+    print "    ];\n    ALL\n}\n";
 }
 for my $path (@statements) {
     my $spec = Statement::spec($path);
     my $flow = $spec->{flow} // '';
-    print "\npub fn $spec->{fn}() -> Vec<$spec->{struct}> {\n    vec![\n";
+    print "\n/// Each filing's $spec->{struct}, oldest first: a static, in the binary's\n/// read-only data.\n";
+    print "pub fn $spec->{fn}() -> &'static [$spec->{struct}] {\n    static ALL: &[$spec->{struct}] = &[\n";
     for my $f (@filings) {
         my ($rows, $scale) = Statement::rows($spec, $f->{path});
         unless ($rows) { warn "$f->{day} $f->{form}: no $spec->{struct}\n"; next }
@@ -85,5 +86,5 @@ for my $path (@statements) {
         my $period = $spec->{period} ? $period{$months} : undef;
         print Statement::literal($spec, $rows, $scale, 0, $f->{day}, $period, '        '), ",\n";
     }
-    print "    ]\n}\n";
+    print "    ];\n    ALL\n}\n";
 }
