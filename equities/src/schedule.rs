@@ -19,8 +19,8 @@ pub struct Schedule {
     /// A flow's period; None for a point in time.
     pub period: Option<Period>,
     /// Each row's label and figure, as filed (rows without a figure, the
-    /// headings, left out).
-    pub lines: Vec<(&'static str, f64)>,
+    /// headings, left out): static, as what's filed is.
+    pub lines: &'static [(&'static str, f64)],
 }
 
 impl Schedule {

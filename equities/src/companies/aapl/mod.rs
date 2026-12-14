@@ -439,7 +439,7 @@ mod filed_tests {
         use crate::IncomeStatement as _;
         let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
         let mut compared = 0;
-        for i in &incomes {
+        for i in incomes {
             // The cash flows of the same filing: its date.
             let Some(c) = flows.iter().find(|c| c.date == i.date) else { continue };
             if i.p != c.p { continue }

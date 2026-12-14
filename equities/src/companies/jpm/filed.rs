@@ -3,14 +3,15 @@
 //! specs. Generated: regenerate rather than edit.
 
 
-/// The schedules of each filing (crate::schedule), oldest first.
-pub fn schedules() -> Vec<crate::schedule::Schedule> {
-    vec![
+/// The schedules of each filing (crate::schedule), oldest first: a
+/// static, in the binary's read-only data, filed once and so never built.
+pub fn schedules() -> &'static [crate::schedule::Schedule] {
+    static ALL: &[crate::schedule::Schedule] = &[
         crate::schedule::Schedule {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2018, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 7_550_000_000.0),
                 ("Principal transactions", 12_059_000_000.0),
                 ("Lending- and deposit-related fees", 6_052_000_000.0),
@@ -41,7 +42,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2019, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_840_000_000.0),
                 ("Principal transactions", 4_076_000_000.0),
                 ("Lending- and deposit-related fees", 1_482_000_000.0),
@@ -72,7 +73,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_866_000_000.0),
                 ("Principal transactions", 2_937_000_000.0),
                 ("Lending- and deposit-related fees(a)", 1_706_000_000.0),
@@ -103,7 +104,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_850_000_000.0),
                 ("Principal transactions", 7_621_000_000.0),
                 ("Lending- and deposit-related fees(a)", 1_431_000_000.0),
@@ -134,7 +135,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_187_000_000.0),
                 ("Principal transactions", 4_142_000_000.0),
                 ("Lending- and deposit-related fees(a)", 1_647_000_000.0),
@@ -165,7 +166,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 9_486_000_000.0),
                 ("Principal transactions", 18_021_000_000.0),
                 ("Lending- and deposit-related fees(a)", 6_511_000_000.0),
@@ -196,7 +197,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_970_000_000.0),
                 ("Principal transactions", 6_500_000_000.0),
                 ("Lending- and deposit-related fees", 1_687_000_000.0),
@@ -227,7 +228,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 3_470_000_000.0),
                 ("Principal transactions", 4_076_000_000.0),
                 ("Lending- and deposit-related fees", 1_760_000_000.0),
@@ -258,7 +259,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 3_282_000_000.0),
                 ("Principal transactions", 3_546_000_000.0),
                 ("Lending- and deposit-related fees", 1_801_000_000.0),
@@ -289,7 +290,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 13_216_000_000.0),
                 ("Principal transactions", 16_304_000_000.0),
                 ("Lending- and deposit-related fees", 7_032_000_000.0),
@@ -320,7 +321,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_008_000_000.0),
                 ("Principal transactions", 5_105_000_000.0),
                 ("Lending- and deposit-related fees", 1_839_000_000.0),
@@ -351,7 +352,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_586_000_000.0),
                 ("Principal transactions", 4_990_000_000.0),
                 ("Lending- and deposit-related fees", 1_873_000_000.0),
@@ -382,7 +383,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_674_000_000.0),
                 ("Principal transactions", 5_383_000_000.0),
                 ("Lending- and deposit-related fees", 1_731_000_000.0),
@@ -413,7 +414,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 6_686_000_000.0),
                 ("Principal transactions", 19_912_000_000.0),
                 ("Lending- and deposit-related fees", 7_098_000_000.0),
@@ -444,7 +445,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_649_000_000.0),
                 ("Principal transactions", 7_615_000_000.0),
                 ("Lending- and deposit-related fees", 1_620_000_000.0),
@@ -476,7 +477,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_513_000_000.0),
                 ("Principal transactions", 6_910_000_000.0),
                 ("Lending- and deposit-related fees", 1_828_000_000.0),
@@ -508,7 +509,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_722_000_000.0),
                 ("Principal transactions", 6_210_000_000.0),
                 ("Lending- and deposit-related fees", 2_039_000_000.0),
@@ -540,7 +541,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 6_519_000_000.0),
                 ("Principal transactions", 24_460_000_000.0),
                 ("Lending- and deposit-related fees", 7_413_000_000.0),
@@ -572,7 +573,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 1_954_000_000.0),
                 ("Principal transactions", 6_790_000_000.0),
                 ("Lending- and deposit-related fees", 1_902_000_000.0),
@@ -604,7 +605,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_304_000_000.0),
                 ("Principal transactions", 6_814_000_000.0),
                 ("Lending- and deposit-related fees", 1_828_000_000.0),
@@ -636,7 +637,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_231_000_000.0),
                 ("Principal transactions", 5_988_000_000.0),
                 ("Lending- and deposit-related fees", 1_924_000_000.0),
@@ -668,7 +669,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 8_910_000_000.0),
                 ("Principal transactions", 24_787_000_000.0),
                 ("Lending- and deposit-related fees", 7_606_000_000.0),
@@ -700,7 +701,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_178_000_000.0),
                 ("Principal transactions", 7_614_000_000.0),
                 ("Lending- and deposit-related fees", 2_132_000_000.0),
@@ -732,7 +733,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_499_000_000.0),
                 ("Principal transactions", 7_149_000_000.0),
                 ("Lending- and deposit-related fees", 2_248_000_000.0),
@@ -764,7 +765,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_612_000_000.0),
                 ("Principal transactions", 7_109_000_000.0),
                 ("Lending- and deposit-related fees", 2_349_000_000.0),
@@ -796,7 +797,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 9_615_000_000.0),
                 ("Principal transactions", 27_212_000_000.0),
                 ("Lending- and deposit-related fees", 9_093_000_000.0),
@@ -828,7 +829,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2026, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_858_000_000.0),
                 ("Principal transactions", 7_987_000_000.0),
                 ("Lending- and deposit-related fees", 2_394_000_000.0),
@@ -860,7 +861,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 3_208_000_000.0),
                 ("Principal transactions", 9_007_000_000.0),
                 ("Lending- and deposit-related fees", 2_511_000_000.0),
@@ -892,7 +893,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "income statement",
             date: chrono::NaiveDate::from_ymd_opt(2026, 9, 30).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Investment banking fees", 2_960_000_000.0),
                 ("Principal transactions", 6_516_000_000.0),
                 ("Lending- and deposit-related fees", 2_579_000_000.0),
@@ -924,7 +925,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2018, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 22_324_000_000.0),
                 ("Deposits with banks", 256_469_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included 13,235 and $14,732 at fair value)", 321_588_000_000.0),
@@ -962,7 +963,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2019, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 21_946_000_000.0),
                 ("Deposits with banks", 280_658_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $13,969 and $13,235 at fair value)", 299_140_000_000.0),
@@ -1000,7 +1001,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2019, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 23_164_000_000.0),
                 ("Deposits with banks", 244_874_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $13,982 and $13,235 at fair value)", 267_864_000_000.0),
@@ -1038,7 +1039,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2019, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 21_215_000_000.0),
                 ("Deposits with banks", 235_382_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $13,705 and $13,235 at fair value)", 257_391_000_000.0),
@@ -1076,7 +1077,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2019, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 21_704_000_000.0),
                 ("Deposits with banks", 241_927_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $14,561 and $13,235 at fair value)", 249_157_000_000.0),
@@ -1114,7 +1115,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2020, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 24_001_000_000.0),
                 ("Deposits with banks", 343_533_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $235,859 and $14,561 at fair value)", 248_580_000_000.0),
@@ -1154,7 +1155,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2020, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 20_544_000_000.0),
                 ("Deposits with banks", 473_185_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $243,953 and $14,561 at fair value)", 256_980_000_000.0),
@@ -1194,7 +1195,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2020, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 20_816_000_000.0),
                 ("Deposits with banks", 466_706_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $284,763 and $14,561 at fair value)", 319_849_000_000.0),
@@ -1234,7 +1235,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2020, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 24_874_000_000.0),
                 ("Deposits with banks", 502_735_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $238,015 and $14,561 at fair value)", 296_284_000_000.0),
@@ -1273,7 +1274,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2021, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 25_397_000_000.0),
                 ("Deposits with banks", 685_675_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $267,613 and $238,015 at fair value)", 272_481_000_000.0),
@@ -1312,7 +1313,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2021, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 26_592_000_000.0),
                 ("Deposits with banks", 678_829_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $254,574 and $238,015 at fair value)", 260_987_000_000.0),
@@ -1351,7 +1352,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2021, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 25_857_000_000.0),
                 ("Deposits with banks", 734_012_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $273,158 and $238,015 at fair value)", 282_161_000_000.0),
@@ -1390,7 +1391,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2021, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 26_438_000_000.0),
                 ("Deposits with banks", 714_396_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $252,720 and $238,015 at fair value)", 261_698_000_000.0),
@@ -1429,7 +1430,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2022, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 26_165_000_000.0),
                 ("Deposits with banks", 728_367_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $298,339 and $252,720 at fair value)", 301_875_000_000.0),
@@ -1468,7 +1469,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2022, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 27_215_000_000.0),
                 ("Deposits with banks", 642_045_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $319,188 and $252,720 at fair value)", 322_156_000_000.0),
@@ -1507,7 +1508,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2022, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 24_654_000_000.0),
                 ("Deposits with banks", 619_533_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $299,243 and $252,720 at fair value)", 301_878_000_000.0),
@@ -1546,7 +1547,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2022, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 27_697_000_000.0),
                 ("Deposits with banks", 539_537_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $311,883 and $252,720 at fair value)", 315_592_000_000.0),
@@ -1585,7 +1586,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2023, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 25_098_000_000.0),
                 ("Deposits with banks", 520_902_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $309,336 and $311,883 at fair value)", 317_111_000_000.0),
@@ -1624,7 +1625,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2023, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 26_064_000_000.0),
                 ("Deposits with banks", 469_059_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $322,579 and $311,883 at fair value)", 325_628_000_000.0),
@@ -1663,7 +1664,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2023, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 24_921_000_000.0),
                 ("Deposits with banks", 486_448_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $344,193 and $311,883 at fair value)", 350_059_000_000.0),
@@ -1702,7 +1703,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2023, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 29_066_000_000.0),
                 ("Deposits with banks", 595_085_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $259,813 and $311,883 at fair value)", 276_152_000_000.0),
@@ -1741,7 +1742,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2024, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 22_750_000_000.0),
                 ("Deposits with banks", 539_366_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $324,418 and $259,813 at fair value)", 330_559_000_000.0),
@@ -1780,7 +1781,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2024, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 27_265_000_000.0),
                 ("Deposits with banks", 503_554_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $379,930 and $259,813 at fair value)", 392_763_000_000.0),
@@ -1819,7 +1820,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2024, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 22_896_000_000.0),
                 ("Deposits with banks", 411_364_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $368,964 and $259,813 at fair value)", 390_821_000_000.0),
@@ -1858,7 +1859,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2024, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 23_372_000_000.0),
                 ("Deposits with banks", 445_945_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $286,771 and $259,813 at fair value)", 295_001_000_000.0),
@@ -1897,7 +1898,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2025, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 22_066_000_000.0),
                 ("Deposits with banks", 403_837_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $408,608 and $286,771 at fair value)", 429_506_000_000.0),
@@ -1936,7 +1937,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2025, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 23_759_000_000.0),
                 ("Deposits with banks", 396_568_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $447,781 and $286,771 at fair value)", 470_589_000_000.0),
@@ -1975,7 +1976,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2025, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 21_821_000_000.0),
                 ("Deposits with banks", 281_615_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $404,609 and $286,771 at fair value)", 425_815_000_000.0),
@@ -2014,7 +2015,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2025, 12, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 21_742_000_000.0),
                 ("Deposits with banks", 321_596_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $327,018 and $286,771 at fair value)", 336_426_000_000.0),
@@ -2053,7 +2054,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2026, 3, 31).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 22_039_000_000.0),
                 ("Deposits with banks", 290_103_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $472,506 and $327,018 at fair value)", 482_704_000_000.0),
@@ -2092,7 +2093,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 24_720_000_000.0),
                 ("Deposits with banks", 285_091_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $432,939 and $327,018 at fair value)", 446_143_000_000.0),
@@ -2131,7 +2132,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "balance sheet",
             date: chrono::NaiveDate::from_ymd_opt(2026, 9, 30).unwrap(),
             period: None,
-            lines: vec![
+            lines: &[
                 ("Cash and due from banks", 21_259_000_000.0),
                 ("Deposits with banks", 305_012_000_000.0),
                 ("Federal funds sold and securities purchased under resale agreements (included $448,482 and $327,018 at fair value)", 461_851_000_000.0),
@@ -2170,7 +2171,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2018, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 32_474_000_000.0),
                 ("Provision for credit losses", 4_871_000_000.0),
                 ("Depreciation and amortization", 7_791_000_000.0),
@@ -2218,7 +2219,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2019, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 9_179_000_000.0),
                 ("Provision for credit losses", 1_495_000_000.0),
                 ("Depreciation and amortization", 2_038_000_000.0),
@@ -2265,7 +2266,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2019, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 18_831_000_000.0),
                 ("Provision for credit losses", 2_644_000_000.0),
                 ("Depreciation and amortization", 4_084_000_000.0),
@@ -2313,7 +2314,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2019, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 27_911_000_000.0),
                 ("Provision for credit losses", 4_158_000_000.0),
                 ("Depreciation and amortization", 6_229_000_000.0),
@@ -2361,7 +2362,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2019, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 36_431_000_000.0),
                 ("Provision for credit losses", 5_585_000_000.0),
                 ("Depreciation and amortization", 8_368_000_000.0),
@@ -2409,7 +2410,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 2_865_000_000.0),
                 ("Provision for credit losses", 8_285_000_000.0),
                 ("Depreciation and amortization", 2_197_000_000.0),
@@ -2458,7 +2459,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 7_552_000_000.0),
                 ("Provision for credit losses", 18_758_000_000.0),
                 ("Depreciation and amortization", 4_346_000_000.0),
@@ -2507,7 +2508,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 16_995_000_000.0),
                 ("Provision for credit losses", 19_369_000_000.0),
                 ("Depreciation and amortization", 6_487_000_000.0),
@@ -2555,7 +2556,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2020, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 29_131_000_000.0),
                 ("Provision for credit losses", 17_480_000_000.0),
                 ("Depreciation and amortization", 8_614_000_000.0),
@@ -2603,7 +2604,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 14_300_000_000.0),
                 ("Provision for credit losses", -4_156_000_000.0),
                 ("Depreciation and amortization", 2_070_000_000.0),
@@ -2650,7 +2651,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 26_248_000_000.0),
                 ("Provision for credit losses", -6_441_000_000.0),
                 ("Depreciation and amortization", 4_073_000_000.0),
@@ -2698,7 +2699,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 37_935_000_000.0),
                 ("Provision for credit losses", -7_968_000_000.0),
                 ("Depreciation and amortization", 6_001_000_000.0),
@@ -2746,7 +2747,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2021, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 48_334_000_000.0),
                 ("Provision for credit losses", -9_256_000_000.0),
                 ("Depreciation and amortization", 7_932_000_000.0),
@@ -2794,7 +2795,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 8_282_000_000.0),
                 ("Provision for credit losses", 1_463_000_000.0),
                 ("Depreciation and amortization", 1_820_000_000.0),
@@ -2841,7 +2842,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 16_931_000_000.0),
                 ("Provision for credit losses", 2_564_000_000.0),
                 ("Depreciation and amortization", 3_609_000_000.0),
@@ -2888,7 +2889,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 26_668_000_000.0),
                 ("Provision for credit losses", 4_101_000_000.0),
                 ("Depreciation and amortization", 5_380_000_000.0),
@@ -2935,7 +2936,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2022, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 37_676_000_000.0),
                 ("Provision for credit losses", 6_389_000_000.0),
                 ("Depreciation and amortization", 7_051_000_000.0),
@@ -2982,7 +2983,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 12_622_000_000.0),
                 ("Provision for credit losses", 2_275_000_000.0),
                 ("Depreciation and amortization", 1_649_000_000.0),
@@ -3028,7 +3029,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 27_094_000_000.0),
                 ("Provision for credit losses", 5_174_000_000.0),
                 ("Depreciation and amortization", 2_156_000_000.0),
@@ -3076,7 +3077,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 40_245_000_000.0),
                 ("Provision for credit losses", 6_558_000_000.0),
                 ("Depreciation and amortization", 4_175_000_000.0),
@@ -3124,7 +3125,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2023, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 49_552_000_000.0),
                 ("Provision for credit losses", 9_320_000_000.0),
                 ("Depreciation and amortization", 7_512_000_000.0),
@@ -3172,7 +3173,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 13_419_000_000.0),
                 ("Provision for credit losses", 1_884_000_000.0),
                 ("Depreciation and amortization", 2_004_000_000.0),
@@ -3220,7 +3221,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 31_568_000_000.0),
                 ("Provision for credit losses", 4_936_000_000.0),
                 ("Depreciation and amortization", 4_006_000_000.0),
@@ -3271,7 +3272,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 44_466_000_000.0),
                 ("Provision for credit losses", 8_047_000_000.0),
                 ("Depreciation and amortization", 5_973_000_000.0),
@@ -3322,7 +3323,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2024, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 58_471_000_000.0),
                 ("Provision for credit losses", 10_678_000_000.0),
                 ("Depreciation and amortization", 7_938_000_000.0),
@@ -3373,7 +3374,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 14_643_000_000.0),
                 ("Provision for credit losses", 3_305_000_000.0),
                 ("Depreciation and amortization", 2_030_000_000.0),
@@ -3421,7 +3422,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 29_630_000_000.0),
                 ("Provision for credit losses", 6_154_000_000.0),
                 ("Depreciation and amortization", 4_240_000_000.0),
@@ -3469,7 +3470,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 44_023_000_000.0),
                 ("Provision for credit losses", 9_557_000_000.0),
                 ("Depreciation and amortization", 6_509_000_000.0),
@@ -3517,7 +3518,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2025, 12, 31).unwrap(),
             period: Some(crate::Period::TwelveMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 57_048_000_000.0),
                 ("Provision for credit losses", 14_212_000_000.0),
                 ("Depreciation and amortization", 8_821_000_000.0),
@@ -3565,7 +3566,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2026, 3, 31).unwrap(),
             period: Some(crate::Period::ThreeMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 16_494_000_000.0),
                 ("Provision for credit losses", 2_507_000_000.0),
                 ("Depreciation and amortization", 2_364_000_000.0),
@@ -3611,7 +3612,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(),
             period: Some(crate::Period::SixMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 37_649_000_000.0),
                 ("Provision for credit losses", 5_022_000_000.0),
                 ("Depreciation and amortization", 4_681_000_000.0),
@@ -3660,7 +3661,7 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
             name: "cash flow statement",
             date: chrono::NaiveDate::from_ymd_opt(2026, 9, 30).unwrap(),
             period: Some(crate::Period::NineMonths),
-            lines: vec![
+            lines: &[
                 ("Net income", 52_954_000_000.0),
                 ("Provision for credit losses", 7_765_000_000.0),
                 ("Depreciation and amortization", 7_584_000_000.0),
@@ -3705,5 +3706,6 @@ pub fn schedules() -> Vec<crate::schedule::Schedule> {
                 ("Cash and due from banks and deposits with banks at the end of the period", 326_271_000_000.0),
             ],
         },
-    ]
+    ];
+    ALL
 }

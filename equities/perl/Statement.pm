@@ -199,7 +199,7 @@ sub schedule_literal {
     my ($y, $m, $d) = $day =~ /^(\d{4})-(\d\d)-(\d\d)$/;
     my $out = "${indent}crate::schedule::Schedule {\n$indent    name: \"$b->{name}\",\n"
         . "$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n"
-        . "$indent    period: " . ($period ? "Some(crate::Period::$period)" : "None") . ",\n$indent    lines: vec![\n";
+        . "$indent    period: " . ($period ? "Some(crate::Period::$period)" : "None") . ",\n$indent    lines: &[\n";
     for my $r (@$rows) {
         my $cell = $r->[$b->{column}];
         next unless defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
