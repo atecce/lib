@@ -22,6 +22,10 @@
 
 use chrono::NaiveDate;
 
+/// Every 10-Q's and 10-K's statements as filed, synthesized from the
+/// filings' text (perl/literals.pl and this module's specs).
+pub mod filed;
+
 use crate::Ticker;
 use crate::Period;
 use crate::Statement;
@@ -623,4 +627,26 @@ mod tests {
         assert!(per_outstanding > reported && per_outstanding / reported < 1.05, "{}", per_outstanding);
     }
 
+}
+
+#[cfg(test)]
+mod filed_tests {
+    use super::*;
+
+    /// Where a filing's income statement and cash flows cover one period (a
+    /// 10-K's year, a first quarter's three months), the income statement's
+    /// net earnings are the cash flows' first line.
+    #[test]
+    fn each_filings_statements_agree() {
+        use crate::IncomeStatement as _;
+        let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
+        let mut compared = 0;
+        for i in &incomes {
+            let Some(c) = flows.iter().find(|c| c.date == i.date) else { continue };
+            if i.p != c.p { continue }
+            assert!((i.net_income() - c.net_earnings).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_earnings);
+            compared += 1;
+        }
+        assert!(compared >= 4, "{compared} compared");
+    }
 }
