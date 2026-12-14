@@ -63,9 +63,63 @@ impl ProductWarranty {
     }
 }
 
+/// Stock-based compensation over a period by the function it's charged
+/// to, as filed (in dollars): us-gaap's AllocatedShareBasedCompensationExpense
+/// on the IncomeStatementLocationAxis.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StockBasedCompensation {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    /// In cost of revenue (CostOfSalesMember).
+    pub cost_of_revenue: f64,
+    /// In research and development (ResearchAndDevelopmentExpenseMember).
+    pub research_and_development: f64,
+    /// In selling, general and administrative
+    /// (SellingGeneralAndAdministrativeExpenseMember).
+    pub selling_general_and_administrative: f64,
+    /// In restructuring and other charges, where shown apart.
+    pub restructuring_and_other: Option<f64>,
+    /// ShareBasedCompensation: the total the disclosure prints.
+    pub total: f64,
+}
+
+impl StockBasedCompensation {
+    /// The functions' sum, as the lines add to it.
+    pub fn by_function(&self) -> f64 {
+        self.cost_of_revenue + self.research_and_development + self.selling_general_and_administrative + self.restructuring_and_other.unwrap_or(0.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each company's stock-based compensation: the functions add to the
+    /// total.
+    #[test]
+    fn each_companys_stock_compensation_adds_up() {
+        use crate::companies::{nvda, tsla};
+        for (name, all) in [("TSLA", tsla::stock_compensation::stock_compensation()), ("NVDA", nvda::stock_compensation::stock_compensation())] {
+            assert!(all.len() >= 40, "{name}: {}", all.len());
+            for s in all {
+                assert!((s.by_function() - s.total).abs() <= 2e6, "{name} {} {:?}: {} against {}", s.date, s.period, s.by_function(), s.total);
+            }
+        }
+        // Where Tesla's disclosure and cash flows cover one period (a first
+        // quarter, a 10-K's year), its total is the cash flows' line, but
+        // in its 2013 10-K, which files three figures for the year: $86.9M
+        // (the equity statement), $83.7M (the disclosure), $80.7M (the cash
+        // flows), its text not saying why (amounts capitalized, likely).
+        let flows = tsla::filed::cash_flow_statements();
+        let mut compared = 0;
+        for s in tsla::stock_compensation::stock_compensation() {
+            if s.date == NaiveDate::from_ymd_opt(2013, 12, 31).unwrap() { continue }
+            let Some(c) = flows.iter().find(|c| c.date == s.date && c.period == s.period) else { continue };
+            assert!((c.stock_based_compensation - s.total).abs() <= 2e6, "TSLA {}: cash flows {} against {}", s.date, c.stock_based_compensation, s.total);
+            compared += 1;
+        }
+        assert!(compared >= 30, "{compared}");
+    }
 
     /// Each company's warranty reserve rolls forward: from its beginning,
     /// its lines come to its end.

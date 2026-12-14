@@ -43,9 +43,3 @@ schedule  notes
 from      ^\d.*Notes Due \d{4}$
 to        ^Net carrying amount$
 column    3
-
-schedule  stock-based compensation
-from      ^Cost of revenue$
-to        ^Total$
-has       ^Sales, general and administrative$
-period    quarter
