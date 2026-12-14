@@ -22,6 +22,16 @@ pub mod filed;
 /// Each filing's dividends per share, as filed (dividends.schedules.spec).
 pub mod dividends;
 
+/// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
+/// filed), oldest first: the company's figures from the library itself,
+/// which a device reads before any store or network
+/// (crate::local::with_filed).
+pub fn filed_reported() -> Vec<crate::item::Reported> {
+    filed::balance_sheets().iter().flat_map(|s| s.reported())
+        .chain(filed::income_statements().iter().flat_map(|s| s.reported()))
+        .collect()
+}
+
 /// The stock's splits: the day each took effect and its ratio (public
 /// record; the closes' adjustment for them is undone by these).
 pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(1987, 6, 16).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2000, 6, 21).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2005, 2, 28).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2014, 6, 9).unwrap(), 7.0), (NaiveDate::from_ymd_opt(2020, 8, 31).unwrap(), 4.0)];
