@@ -82,19 +82,19 @@ pub struct BalanceSheet {
     pub prepaid_expenses_and_other_current_assets: f64,
 
     pub property_and_equipment_net: f64,
-    pub operating_lease_assets: f64,
+    pub operating_lease_assets: Option<f64>,
     pub goodwill: f64,
-    pub intangible_assets_net: f64,
-    pub deferred_income_tax_assets: f64,
+    pub intangible_assets_net: Option<f64>,
+    pub deferred_income_tax_assets: Option<f64>,
     pub other_assets: f64,
 
     pub accounts_payable: f64,
     pub accrued_and_other_current_liabilities: f64,
-    pub short_term_debt: f64,
+    pub short_term_debt: Option<f64>,
 
-    pub long_term_debt: f64,
-    pub long_term_operating_lease_liabilities: f64,
-    pub other_long_term_liabilities: f64,
+    pub long_term_debt: Option<f64>,
+    pub long_term_operating_lease_liabilities: Option<f64>,
+    pub other_long_term_liabilities: Option<f64>,
 
     // Lines a filing shows apart, or doesn't have (None): the marketable
     // equity securities and the non-marketable ones NVIDIA's balance sheet
@@ -134,18 +134,18 @@ impl BS for BalanceSheet {
     fn total_assets(&self) -> f64 {
         self.total_current_assets()
             + self.property_and_equipment_net
-            + self.operating_lease_assets
+            + self.operating_lease_assets.unwrap_or(0.0)
             + self.goodwill
-            + self.intangible_assets_net
-            + self.deferred_income_tax_assets
+            + self.intangible_assets_net.unwrap_or(0.0)
+            + self.deferred_income_tax_assets.unwrap_or(0.0)
             + self.non_marketable_securities.unwrap_or(0.0)
             + self.other_assets
     }
     fn total_liabilities(&self) -> f64 {
         self.total_current_liabilities()
-            + self.long_term_debt
-            + self.long_term_operating_lease_liabilities
-            + self.other_long_term_liabilities
+            + self.long_term_debt.unwrap_or(0.0)
+            + self.long_term_operating_lease_liabilities.unwrap_or(0.0)
+            + self.other_long_term_liabilities.unwrap_or(0.0)
             + self.capital_lease_obligations_long_term.unwrap_or(0.0)
     }
 }
@@ -162,7 +162,7 @@ impl CBS for BalanceSheet {
     fn total_current_liabilities(&self) -> f64 {
         self.accounts_payable
             + self.accrued_and_other_current_liabilities
-            + self.short_term_debt
+            + self.short_term_debt.unwrap_or(0.0)
     }
 }
 
@@ -177,11 +177,11 @@ pub struct IncomeStatement {
     pub research_and_development: f64,
     pub sales_general_and_administrative: f64,
 
-    pub interest_income: f64,
-    pub interest_expense: f64,
+    pub interest_income: Option<f64>,
+    pub interest_expense: Option<f64>,
     pub other_income_net: f64,
 
-    pub income_tax_expense: f64,
+    pub income_tax_expense: Option<f64>,
 
     /// An operating expense of one quarter's (None where a filing has no
     /// such line): the Arm acquisition's termination cost, in fiscal 2023.
@@ -212,7 +212,7 @@ impl IS for IncomeStatement {
         self.operating_income() + self.total_other_income_net()
     }
     fn net_income(&self) -> f64 {
-        self.income_before_income_tax() - self.income_tax_expense + self.cumulative_effect_of_accounting_change.unwrap_or(0.0)
+        self.income_before_income_tax() - self.income_tax_expense.unwrap_or(0.0) + self.cumulative_effect_of_accounting_change.unwrap_or(0.0)
     }
 }
 
@@ -235,7 +235,7 @@ impl MIS for IncomeStatement {
 
 impl IncomeStatement {
     pub fn total_other_income_net(&self) -> f64 {
-        self.interest_income + self.interest_expense + self.other_income_net + self.other_non_operating_charges.unwrap_or(0.0)
+        self.interest_income.unwrap_or(0.0) + self.interest_expense.unwrap_or(0.0) + self.other_income_net + self.other_non_operating_charges.unwrap_or(0.0)
     }
 }
 
@@ -248,35 +248,35 @@ pub struct CashFlowStatement {
 
     pub stock_based_compensation_expense: f64,
     pub depreciation_and_amoritization: f64,
-    pub deferred_income_taxes: f64,
-    pub gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net: f64,
-    pub other: f64,
+    pub deferred_income_taxes: Option<f64>,
+    pub gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net: Option<f64>,
+    pub other: Option<f64>,
 
     pub accounts_receivable: f64,
     pub inventories: f64,
     pub prepaid_expenses_and_other_assets:f64,
     pub accounts_payable: f64,
     pub accrued_and_other_current_liabilities: f64,
-    pub other_long_term_liabilities: f64,
+    pub other_long_term_liabilities: Option<f64>,
 
     pub proceeds_from_maturities_of_marketable_securities: f64,
-    pub proceeds_from_sales_of_marketable_securities: f64,
-    pub proceeds_from_sales_of_non_marketable_equity_securities: f64,
+    pub proceeds_from_sales_of_marketable_securities: Option<f64>,
+    pub proceeds_from_sales_of_non_marketable_equity_securities: Option<f64>,
     pub purchases_of_marketable_securities: f64,
     pub purchases_related_to_property_and_equipment_and_intangible_assets: f64,
-    pub purchases_of_non_marketable_equity_securities: f64,
-    pub acquisitions_net_of_cash_acquired: f64,
+    pub purchases_of_non_marketable_equity_securities: Option<f64>,
+    pub acquisitions_net_of_cash_acquired: Option<f64>,
 
     pub proceeds_related_to_employee_stock_plans: f64,
-    pub payments_related_to_repurchases_of_common_stock: f64,
-    pub payments_related_to_employee_stock_plan_taxes: f64,
-    pub dividends_paid: f64,
-    pub principal_payments_on_property_and_equipment_and_intangible_assets: f64,
-    pub repayment_of_debt: f64,
+    pub payments_related_to_repurchases_of_common_stock: Option<f64>,
+    pub payments_related_to_employee_stock_plan_taxes: Option<f64>,
+    pub dividends_paid: Option<f64>,
+    pub principal_payments_on_property_and_equipment_and_intangible_assets: Option<f64>,
+    pub repayment_of_debt: Option<f64>,
 
     pub cash_and_cash_equivalents_at_beginning_of_period: f64,
 
-    pub cash_paid_for_income_taxes_net: f64,
+    pub cash_paid_for_income_taxes_net: Option<f64>,
     /// Cash at the period's end as the statement prints it.
     pub filed_cash_end_of_period: f64,
 
@@ -334,26 +334,26 @@ impl CashFlowStatement {
         self.net_income
             + self.stock_based_compensation_expense
             + self.depreciation_and_amoritization
-            + self.deferred_income_taxes
-            + self.gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net
-            + self.other
+            + self.deferred_income_taxes.unwrap_or(0.0)
+            + self.gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net.unwrap_or(0.0)
+            + self.other.unwrap_or(0.0)
 
             + self.accounts_receivable
             + self.inventories
             + self.prepaid_expenses_and_other_assets
             + self.accounts_payable
             + self.accrued_and_other_current_liabilities
-            + self.other_long_term_liabilities
+            + self.other_long_term_liabilities.unwrap_or(0.0)
             + some(&[self.other_non_cash_items, self.tax_benefits_from_stock_based_compensation])
     }
     fn net_cash_used_in_investing_activities(&self) -> f64 {
         self.proceeds_from_maturities_of_marketable_securities
-            + self.proceeds_from_sales_of_marketable_securities
-            + self.proceeds_from_sales_of_non_marketable_equity_securities
+            + self.proceeds_from_sales_of_marketable_securities.unwrap_or(0.0)
+            + self.proceeds_from_sales_of_non_marketable_equity_securities.unwrap_or(0.0)
             + self.purchases_of_marketable_securities
             + self.purchases_related_to_property_and_equipment_and_intangible_assets
-            + self.purchases_of_non_marketable_equity_securities
-            + self.acquisitions_net_of_cash_acquired
+            + self.purchases_of_non_marketable_equity_securities.unwrap_or(0.0)
+            + self.acquisitions_net_of_cash_acquired.unwrap_or(0.0)
             + some(&[
                 self.changes_in_restricted_cash,
                 self.proceeds_from_sales_of_long_lived_assets_and_investments,
@@ -364,11 +364,11 @@ impl CashFlowStatement {
     }
     fn net_cash_used_in_financing_activities(&self) -> f64 {
         self.proceeds_related_to_employee_stock_plans
-            + self.payments_related_to_repurchases_of_common_stock
-            + self.payments_related_to_employee_stock_plan_taxes
-            + self.dividends_paid
-            + self.principal_payments_on_property_and_equipment_and_intangible_assets
-            + self.repayment_of_debt
+            + self.payments_related_to_repurchases_of_common_stock.unwrap_or(0.0)
+            + self.payments_related_to_employee_stock_plan_taxes.unwrap_or(0.0)
+            + self.dividends_paid.unwrap_or(0.0)
+            + self.principal_payments_on_property_and_equipment_and_intangible_assets.unwrap_or(0.0)
+            + self.repayment_of_debt.unwrap_or(0.0)
             + some(&[
                 self.proceeds_from_issuance_of_debt,
                 self.payments_for_debt_issuance_costs,
@@ -400,31 +400,31 @@ impl_reported! {
         NetIncome => field net_income,
         StockBasedCompensationExpense => field stock_based_compensation_expense,
         DepreciationAndAmoritization => field depreciation_and_amoritization,
-        DeferredIncomeTaxes => field deferred_income_taxes,
-        GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet => field gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net,
-        Other => field other,
+        DeferredIncomeTaxes => option deferred_income_taxes,
+        GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet => option gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net,
+        Other => option other,
         AccountsReceivable => field accounts_receivable,
         ChangeInInventories => field inventories,
         PrepaidExpensesAndOtherAssets => field prepaid_expenses_and_other_assets,
         ChangeInAccountsPayable => field accounts_payable,
         ChangeInAccruedAndOtherCurrentLiabilities => field accrued_and_other_current_liabilities,
-        ChangeInOtherLongTermLiabilities => field other_long_term_liabilities,
+        ChangeInOtherLongTermLiabilities => option other_long_term_liabilities,
         NetCashProvidedByOperatingActivities => method net_cash_provided_by_operating_activities,
         ProceedsFromMaturitiesOfMarketableSecurities => field proceeds_from_maturities_of_marketable_securities,
-        ProceedsFromSalesOfMarketableSecurities => field proceeds_from_sales_of_marketable_securities,
-        ProceedsFromSalesOfNonMarketableEquitySecurities => field proceeds_from_sales_of_non_marketable_equity_securities,
+        ProceedsFromSalesOfMarketableSecurities => option proceeds_from_sales_of_marketable_securities,
+        ProceedsFromSalesOfNonMarketableEquitySecurities => option proceeds_from_sales_of_non_marketable_equity_securities,
         PurchasesOfMarketableSecurities => field purchases_of_marketable_securities,
         PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets => field purchases_related_to_property_and_equipment_and_intangible_assets,
-        PurchasesOfNonMarketableEquitySecurities => field purchases_of_non_marketable_equity_securities,
-        AcquisitionsNetOfCashAcquired => field acquisitions_net_of_cash_acquired,
+        PurchasesOfNonMarketableEquitySecurities => option purchases_of_non_marketable_equity_securities,
+        AcquisitionsNetOfCashAcquired => option acquisitions_net_of_cash_acquired,
         NetCashUsedInInvestingActivities => method net_cash_used_in_investing_activities,
         NetCashUsedInFinancingActivities => method net_cash_used_in_financing_activities,
         ProceedsRelatedToEmployeeStockPlans =>  field proceeds_related_to_employee_stock_plans,
-        PaymentsRelatedToRepurchasesOfCommonStock => field payments_related_to_repurchases_of_common_stock,
-        PaymentsRelatedToEmployeeStockPlanTaxes => field payments_related_to_employee_stock_plan_taxes,
-        DividendsPaid => field dividends_paid,
-        PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets => field principal_payments_on_property_and_equipment_and_intangible_assets,
-        RepaymentOfDebt => field repayment_of_debt,
+        PaymentsRelatedToRepurchasesOfCommonStock => option payments_related_to_repurchases_of_common_stock,
+        PaymentsRelatedToEmployeeStockPlanTaxes => option payments_related_to_employee_stock_plan_taxes,
+        DividendsPaid => option dividends_paid,
+        PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets => option principal_payments_on_property_and_equipment_and_intangible_assets,
+        RepaymentOfDebt => option repayment_of_debt,
         ChangeInCashAndCashEquivalents => method change_in_cash_and_cash_equivalents,
     ]
 }
@@ -440,19 +440,19 @@ impl_reported! {
         PrepaidExpensesAndOtherCurrentAssets => field prepaid_expenses_and_other_current_assets,
         TotalCurrentAssets => method total_current_assets,
         PropertyAndEquipmentNet => field property_and_equipment_net,
-        OperatingLeaseAssets => field operating_lease_assets,
+        OperatingLeaseAssets => option operating_lease_assets,
         Goodwill => field goodwill,
-        IntangibleAssetsNet => field intangible_assets_net,
-        DeferredIncomeTaxAssets => field deferred_income_tax_assets,
+        IntangibleAssetsNet => option intangible_assets_net,
+        DeferredIncomeTaxAssets => option deferred_income_tax_assets,
         OtherAssets => field other_assets,
         TotalAssets => method total_assets,
         AccountsPayable => field accounts_payable,
         AccruedAndOtherCurrentLiabilities => field accrued_and_other_current_liabilities,
-        ShortTermDebt => field short_term_debt,
+        ShortTermDebt => option short_term_debt,
         TotalCurrentLiabilities => method total_current_liabilities,
-        LongTermDebt => field long_term_debt,
-        LongTermOperatingLeaseLiabilities => field long_term_operating_lease_liabilities,
-        OtherLongTermLiabilities => field other_long_term_liabilities,
+        LongTermDebt => option long_term_debt,
+        LongTermOperatingLeaseLiabilities => option long_term_operating_lease_liabilities,
+        OtherLongTermLiabilities => option other_long_term_liabilities,
         TotalLiabilities => method total_liabilities,
     ]
 }
@@ -467,12 +467,12 @@ impl_reported! {
         SalesGeneralAndAdministrative => field sales_general_and_administrative,
         TotalOperatingExpenses => method total_operating_expenses,
         OperatingIncome => method operating_income,
-        InterestIncome => field interest_income,
-        InterestExpense => field interest_expense,
+        InterestIncome => option interest_income,
+        InterestExpense => option interest_expense,
         OtherIncomeNet => field other_income_net,
         TotalOtherIncomeNet => method total_other_income_net,
         IncomeBeforeIncomeTax => method income_before_income_tax,
-        IncomeTaxExpense => field income_tax_expense,
+        IncomeTaxExpense => option income_tax_expense,
         NetIncome => method net_income,
     ]
 }

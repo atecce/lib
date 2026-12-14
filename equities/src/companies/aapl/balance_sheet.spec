@@ -16,7 +16,7 @@ inventories                              Inventories
 other_current_assets                     OtherCurrentAssets
 non_current_marketable_securities        MarketableSecurities@-1
 property_plant_and_equipment_net         PropertyAndEquipmentNet
-intangible_assets_net                    IntangibleAssetsNet
+intangible_assets_net?                    IntangibleAssetsNet
 other_non_current_assets                 OtherAssets
 accounts_payable                         AccountsPayable
 other_current_liabilities                OtherCurrentLiabilities

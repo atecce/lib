@@ -83,26 +83,26 @@ pub struct BalanceSheet {
     pub date: NaiveDate,
 
     pub cash_and_cash_equivalents: f64,
-    pub marketable_securities: f64,
+    pub marketable_securities: Option<f64>,
     pub accounts_receivable_net: f64,
     pub inventories: f64,
     pub prepaid_expenses_and_other_current_assets: f64,
 
-    pub operating_lease_vehicles_net: f64,
-    pub solar_energy_systems_net: f64,
+    pub operating_lease_vehicles_net: Option<f64>,
+    pub solar_energy_systems_net: Option<f64>,
 
     pub property_and_equipment_net: f64,
-    pub operating_lease_assets: f64,
-    pub digital_assets: f64,
-    pub intangible_assets_net: f64,
-    pub goodwill: f64,
-    pub deferred_income_tax_assets: f64,
+    pub operating_lease_assets: Option<f64>,
+    pub digital_assets: Option<f64>,
+    pub intangible_assets_net: Option<f64>,
+    pub goodwill: Option<f64>,
+    pub deferred_income_tax_assets: Option<f64>,
     pub other_assets: f64,
 
     pub accounts_payable: f64,
     pub accrued_and_other_current_liabilities: f64,
     pub deferred_revenue: f64,
-    pub customer_deposits: f64,
+    pub customer_deposits: Option<f64>,
     pub current_portion_of_debt_and_finance_leases: f64,
 
     pub debt_and_finance_leases_net_of_current_portion: f64,
@@ -198,14 +198,14 @@ impl Statement for BalanceSheet {
 impl BS for BalanceSheet {
     fn total_assets(&self) -> f64 {
         self.total_current_assets()
-            + self.operating_lease_vehicles_net
-            + self.solar_energy_systems_net
+            + self.operating_lease_vehicles_net.unwrap_or(0.0)
+            + self.solar_energy_systems_net.unwrap_or(0.0)
             + self.property_and_equipment_net
-            + self.operating_lease_assets
-            + self.digital_assets
-            + self.intangible_assets_net
-            + self.goodwill
-            + self.deferred_income_tax_assets
+            + self.operating_lease_assets.unwrap_or(0.0)
+            + self.digital_assets.unwrap_or(0.0)
+            + self.intangible_assets_net.unwrap_or(0.0)
+            + self.goodwill.unwrap_or(0.0)
+            + self.deferred_income_tax_assets.unwrap_or(0.0)
             + self.folded_other_assets()
     }
     fn total_liabilities(&self) -> f64 {
@@ -222,7 +222,7 @@ impl BS for BalanceSheet {
 impl CBS for BalanceSheet {
     fn total_current_assets(&self) -> f64 {
         self.cash_and_cash_equivalents
-            + self.marketable_securities
+            + self.marketable_securities.unwrap_or(0.0)
             + self.accounts_receivable_net
             + self.inventories
             + self.folded_prepaid_expenses_and_other_current_assets()
@@ -231,7 +231,7 @@ impl CBS for BalanceSheet {
         self.accounts_payable
             + self.folded_accrued_and_other_current_liabilities()
             + self.deferred_revenue
-            + self.customer_deposits
+            + self.customer_deposits.unwrap_or(0.0)
             + self.current_portion_of_debt_and_finance_leases
             + self.current_portion_of_solar_bonds_and_notes_to_related_parties.unwrap_or(0.0)
     }
@@ -242,30 +242,30 @@ pub struct IncomeStatement {
     pub period: Period,
 
     pub automotive_sales_revenue: f64,
-    pub automotive_regulatory_credits: f64,
-    pub automotive_leasing_revenue: f64,
+    pub automotive_regulatory_credits: Option<f64>,
+    pub automotive_leasing_revenue: Option<f64>,
 
-    pub energy_generation_and_storage_revenue: f64,
-    pub services_and_other_revenue: f64,
+    pub energy_generation_and_storage_revenue: Option<f64>,
+    pub services_and_other_revenue: Option<f64>,
 
     pub automotive_sales_cost_of_revenue: f64,
-    pub automotive_leasing_cost_of_revenue: f64,
+    pub automotive_leasing_cost_of_revenue: Option<f64>,
 
-    pub energy_generation_and_storage_cost_of_revenue: f64,
-    pub services_and_other_cost_of_revenue: f64,
+    pub energy_generation_and_storage_cost_of_revenue: Option<f64>,
+    pub services_and_other_cost_of_revenue: Option<f64>,
 
     pub research_and_development: f64,
     pub selling_general_and_administrative: f64,
-    pub restructuring_and_other: f64,
+    pub restructuring_and_other: Option<f64>,
 
     pub interest_income: f64,
     pub interest_expense: f64,
     pub other_expense_income_net: f64,
 
-    pub provision_for_income_taxes: f64,
+    pub provision_for_income_taxes: Option<f64>,
     /// Net income of minority holders in subsidiaries (and redeemable
     /// ones), which the parent's net income excludes.
-    pub net_income_attributable_to_noncontrolling_interests: f64,
+    pub net_income_attributable_to_noncontrolling_interests: Option<f64>,
 
     /// Development services, 2010-2014: the powertrains and battery packs
     /// Tesla developed for Daimler and Toyota, their revenue and its cost
@@ -291,14 +291,14 @@ impl IS for IncomeStatement {
             + self.other_expense_income_net
     }
     fn net_income(&self) -> f64 {
-        self.income_before_income_tax() - self.provision_for_income_taxes
+        self.income_before_income_tax() - self.provision_for_income_taxes.unwrap_or(0.0)
     }
 }
 
 impl IncomeStatement {
     /// The parent's: net income less the minority holders' share.
     pub fn net_income_attributable_to_common_stockholders(&self) -> f64 {
-        IS::net_income(self) - self.net_income_attributable_to_noncontrolling_interests
+        IS::net_income(self) - self.net_income_attributable_to_noncontrolling_interests.unwrap_or(0.0)
     }
 }
 
@@ -316,30 +316,30 @@ impl MIS for IncomeStatement {
     fn total_operating_expenses(&self) -> f64 {
         self.research_and_development
             + self.selling_general_and_administrative
-            + self.restructuring_and_other
+            + self.restructuring_and_other.unwrap_or(0.0)
     }
 }
 
 impl IncomeStatement {
     pub fn total_automotive_revenues(&self) -> f64 {
         self.automotive_sales_revenue
-            + self.automotive_regulatory_credits
-            + self.automotive_leasing_revenue
+            + self.automotive_regulatory_credits.unwrap_or(0.0)
+            + self.automotive_leasing_revenue.unwrap_or(0.0)
     }
     pub fn total_revenues(&self) -> f64 {
         self.total_automotive_revenues()
-            + self.energy_generation_and_storage_revenue
-            + self.services_and_other_revenue
+            + self.energy_generation_and_storage_revenue.unwrap_or(0.0)
+            + self.services_and_other_revenue.unwrap_or(0.0)
             + self.development_services_revenue.unwrap_or(0.0)
     }
     pub fn total_automotive_cost_of_revenues(&self) -> f64 {
         self.automotive_sales_cost_of_revenue
-            + self.automotive_leasing_cost_of_revenue
+            + self.automotive_leasing_cost_of_revenue.unwrap_or(0.0)
     }
     pub fn total_cost_of_revenues(&self) -> f64 {
         self.total_automotive_cost_of_revenues()
-            + self.energy_generation_and_storage_cost_of_revenue
-            + self.services_and_other_cost_of_revenue
+            + self.energy_generation_and_storage_cost_of_revenue.unwrap_or(0.0)
+            + self.services_and_other_cost_of_revenue.unwrap_or(0.0)
             + self.development_services_cost_of_revenue.unwrap_or(0.0)
     }
 }
@@ -353,40 +353,40 @@ pub struct CashFlowStatement {
     pub depreciation_amortization_and_impairment: f64,
     pub stock_based_compensation: f64,
     pub inventory_and_purchase_commitments_write_downs: f64,
-    pub foreign_currency_transaction_net_unrealized_loss: f64,
-    pub deferred_income_taxes: f64,
-    pub non_cash_interest_and_other_operating_activities: f64,
-    pub digital_assets_gain_net: f64,
+    pub foreign_currency_transaction_net_unrealized_loss: Option<f64>,
+    pub deferred_income_taxes: Option<f64>,
+    pub non_cash_interest_and_other_operating_activities: Option<f64>,
+    pub digital_assets_gain_net: Option<f64>,
 
     pub changes_in_accounts_receivable: f64,
     pub changes_in_inventory: f64,
-    pub changes_in_operating_lease_vehicles: f64,
+    pub changes_in_operating_lease_vehicles: Option<f64>,
     pub changes_in_prepaid_expenses_and_other_assets: f64,
     pub changes_in_accounts_payable_accrued_and_other_liabilities: f64,
     pub changes_in_deferred_revenue: f64,
 
     pub purchases_of_property_and_equipment_excluding_finance_leases_net_of_sales: f64,
-    pub purchases_of_investments: f64,
-    pub proceeds_from_maturities_of_investments: f64,
-    pub proceeds_from_sales_of_investments: f64,
+    pub purchases_of_investments: Option<f64>,
+    pub proceeds_from_maturities_of_investments: Option<f64>,
+    pub proceeds_from_sales_of_investments: Option<f64>,
 
-    pub proceeds_from_issuances_of_debt: f64,
-    pub repayments_of_debt: f64,
+    pub proceeds_from_issuances_of_debt: Option<f64>,
+    pub repayments_of_debt: Option<f64>,
     pub proceeds_from_exercises_of_stock_options_and_other_stock_issuances: f64,
     pub principal_payments_on_finance_leases: f64,
-    pub proceeds_received_from_directors_in_shareholder_settlement: f64,
-    pub payment_of_legal_fees_associated_with_shareholder_settlement: f64,
-    pub debt_issuance_costs: f64,
-    pub distributions_paid_to_noncontrolling_interests_in_subsidiaries: f64,
-    pub payments_for_buy_outs_of_noncontrolling_interests_in_subsidiaries: f64,
+    pub proceeds_received_from_directors_in_shareholder_settlement: Option<f64>,
+    pub payment_of_legal_fees_associated_with_shareholder_settlement: Option<f64>,
+    pub debt_issuance_costs: Option<f64>,
+    pub distributions_paid_to_noncontrolling_interests_in_subsidiaries: Option<f64>,
+    pub payments_for_buy_outs_of_noncontrolling_interests_in_subsidiaries: Option<f64>,
 
-    pub effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash: f64,
+    pub effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash: Option<f64>,
 
     pub cash_and_cash_equivalents_and_restricted_cash_beginning_of_period: f64,
 
-    pub acquisitions_of_property_and_equipment_included_in_liabilities: f64,
-    pub leased_assets_obtained_in_exchange_for_finance_lease_liabilities: f64,
-    pub leased_assets_obtained_in_exchange_for_operating_lease_liabilities: f64,
+    pub acquisitions_of_property_and_equipment_included_in_liabilities: Option<f64>,
+    pub leased_assets_obtained_in_exchange_for_finance_lease_liabilities: Option<f64>,
+    pub leased_assets_obtained_in_exchange_for_operating_lease_liabilities: Option<f64>,
     /// Cash at the period's end as the statement prints it: what its lines
     /// add to (cash_and_cash_equivalents_and_restricted_cash_end_of_period),
     /// held to it in a test.
@@ -458,13 +458,13 @@ impl CashFlowStatement {
             + self.depreciation_amortization_and_impairment
             + self.stock_based_compensation
             + self.inventory_and_purchase_commitments_write_downs
-            + self.foreign_currency_transaction_net_unrealized_loss
-            + self.deferred_income_taxes
-            + self.non_cash_interest_and_other_operating_activities
-            + self.digital_assets_gain_net
+            + self.foreign_currency_transaction_net_unrealized_loss.unwrap_or(0.0)
+            + self.deferred_income_taxes.unwrap_or(0.0)
+            + self.non_cash_interest_and_other_operating_activities.unwrap_or(0.0)
+            + self.digital_assets_gain_net.unwrap_or(0.0)
             + self.changes_in_accounts_receivable
             + self.changes_in_inventory
-            + self.changes_in_operating_lease_vehicles
+            + self.changes_in_operating_lease_vehicles.unwrap_or(0.0)
             + self.changes_in_prepaid_expenses_and_other_assets
             + self.changes_in_accounts_payable_accrued_and_other_liabilities
             + self.changes_in_deferred_revenue
@@ -481,9 +481,9 @@ impl CashFlowStatement {
     }
     fn net_cash_used_in_investing_activities(&self) -> f64 {
         self.purchases_of_property_and_equipment_excluding_finance_leases_net_of_sales
-            + self.purchases_of_investments
-            + self.proceeds_from_maturities_of_investments
-            + self.proceeds_from_sales_of_investments
+            + self.purchases_of_investments.unwrap_or(0.0)
+            + self.proceeds_from_maturities_of_investments.unwrap_or(0.0)
+            + self.proceeds_from_sales_of_investments.unwrap_or(0.0)
             + some(&[
                 self.purchases_of_solar_energy_systems,
                 self.business_combinations_net_of_cash_acquired,
@@ -497,15 +497,15 @@ impl CashFlowStatement {
             ])
     }
     fn net_cash_provided_by_financing_activities(&self) -> f64 {
-        self.proceeds_from_issuances_of_debt
-            + self.repayments_of_debt
+        self.proceeds_from_issuances_of_debt.unwrap_or(0.0)
+            + self.repayments_of_debt.unwrap_or(0.0)
             + self.proceeds_from_exercises_of_stock_options_and_other_stock_issuances
             + self.principal_payments_on_finance_leases
-            + self.proceeds_received_from_directors_in_shareholder_settlement
-            + self.payment_of_legal_fees_associated_with_shareholder_settlement
-            + self.debt_issuance_costs
-            + self.distributions_paid_to_noncontrolling_interests_in_subsidiaries
-            + self.payments_for_buy_outs_of_noncontrolling_interests_in_subsidiaries
+            + self.proceeds_received_from_directors_in_shareholder_settlement.unwrap_or(0.0)
+            + self.payment_of_legal_fees_associated_with_shareholder_settlement.unwrap_or(0.0)
+            + self.debt_issuance_costs.unwrap_or(0.0)
+            + self.distributions_paid_to_noncontrolling_interests_in_subsidiaries.unwrap_or(0.0)
+            + self.payments_for_buy_outs_of_noncontrolling_interests_in_subsidiaries.unwrap_or(0.0)
             + some(&[
                 self.proceeds_from_issuances_of_common_stock,
                 self.collateralized_lease_borrowings,
@@ -521,7 +521,7 @@ impl CashFlowStatement {
         self.net_cash_provided_by_operating_activities()
             + self.net_cash_used_in_investing_activities()
             + self.net_cash_provided_by_financing_activities()
-            + self.effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash
+            + self.effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash.unwrap_or(0.0)
     }
     /// Cash at the period's end, as the statement's lines add to it.
     pub fn cash_and_cash_equivalents_and_restricted_cash_end_of_period(&self) -> f64 {
@@ -534,26 +534,26 @@ pub const Q4_2019_BALANCE_SHEET: BalanceSheet = BalanceSheet {
     date: chrono::NaiveDate::from_ymd_opt(2019, 12, 31).unwrap(),
 
     cash_and_cash_equivalents: 6_268_000_000.0,
-    marketable_securities: 0.0,
+    marketable_securities: None,
     accounts_receivable_net: 1_324_000_000.0,
     inventories: 3_552_000_000.0,
     prepaid_expenses_and_other_current_assets: 959_000_000.0,
 
-    operating_lease_vehicles_net: 2_447_000_000.0,
-    solar_energy_systems_net: 6_138_000_000.0,
+    operating_lease_vehicles_net: Some(2_447_000_000.0),
+    solar_energy_systems_net: Some(6_138_000_000.0),
 
     property_and_equipment_net: 10_396_000_000.0,
-    operating_lease_assets: 1_218_000_000.0,
-    digital_assets: 0.0,
-    intangible_assets_net: 339_000_000.0,
-    goodwill: 198_000_000.0,
-    deferred_income_tax_assets: 0.0,
+    operating_lease_assets: Some(1_218_000_000.0),
+    digital_assets: None,
+    intangible_assets_net: Some(339_000_000.0),
+    goodwill: Some(198_000_000.0),
+    deferred_income_tax_assets: None,
     other_assets: 1_470_000_000.0,
 
     accounts_payable: 3_771_000_000.0,
     accrued_and_other_current_liabilities: 3_222_000_000.0,
     deferred_revenue: 1_163_000_000.0,
-    customer_deposits: 726_000_000.0,
+    customer_deposits: Some(726_000_000.0),
     current_portion_of_debt_and_finance_leases: 1_785_000_000.0,
 
     debt_and_finance_leases_net_of_current_portion: 11_634_000_000.0,
@@ -584,23 +584,23 @@ pub const Q4_2019_BALANCE_SHEET: BalanceSheet = BalanceSheet {
 pub const Q4_2019_BALANCE_SHEET_AS_FILED: BalanceSheet = BalanceSheet {
     date: chrono::NaiveDate::from_ymd_opt(2019, 12, 31).unwrap(),
     cash_and_cash_equivalents: 6_268_000_000.0,
-    marketable_securities: 0.0,
+    marketable_securities: None,
     accounts_receivable_net: 1_324_000_000.0,
     inventories: 3_552_000_000.0,
     prepaid_expenses_and_other_current_assets: 713_000_000.0,
-    operating_lease_vehicles_net: 2_447_000_000.0,
-    solar_energy_systems_net: 6_138_000_000.0,
+    operating_lease_vehicles_net: Some(2_447_000_000.0),
+    solar_energy_systems_net: Some(6_138_000_000.0),
     property_and_equipment_net: 10_396_000_000.0,
-    operating_lease_assets: 1_218_000_000.0,
-    digital_assets: 0.0,
-    intangible_assets_net: 339_000_000.0,
-    goodwill: 198_000_000.0,
-    deferred_income_tax_assets: 0.0,
+    operating_lease_assets: Some(1_218_000_000.0),
+    digital_assets: None,
+    intangible_assets_net: Some(339_000_000.0),
+    goodwill: Some(198_000_000.0),
+    deferred_income_tax_assets: None,
     other_assets: 808_000_000.0,
     accounts_payable: 3_771_000_000.0,
     accrued_and_other_current_liabilities: 2_905_000_000.0,
     deferred_revenue: 1_163_000_000.0,
-    customer_deposits: 726_000_000.0,
+    customer_deposits: Some(726_000_000.0),
     current_portion_of_debt_and_finance_leases: 1_785_000_000.0,
     debt_and_finance_leases_net_of_current_portion: 11_634_000_000.0,
     deferred_revenue_net_of_current_portion: 1_207_000_000.0,
@@ -625,19 +625,19 @@ impl_reported! {
     BalanceSheet,
     [
         CashAndCashEquivalents => field cash_and_cash_equivalents,
-        MarketableSecurities => field marketable_securities,
+        MarketableSecurities => option marketable_securities,
         AccountsReceivableNet => field accounts_receivable_net,
         Inventories => field inventories,
         PrepaidExpensesAndOtherCurrentAssets => field prepaid_expenses_and_other_current_assets,
         TotalCurrentAssets => method total_current_assets,
-        OperatingLeaseVehiclesNet => field operating_lease_vehicles_net,
-        SolarEnergySystemsNet => field solar_energy_systems_net,
+        OperatingLeaseVehiclesNet => option operating_lease_vehicles_net,
+        SolarEnergySystemsNet => option solar_energy_systems_net,
         PropertyAndEquipmentNet => field property_and_equipment_net,
-        OperatingLeaseAssets => field operating_lease_assets,
-        Goodwill => field goodwill,
-        DigitalAssets => field digital_assets,
-        IntangibleAssetsNet => field intangible_assets_net,
-        DeferredIncomeTaxAssets => field deferred_income_tax_assets,
+        OperatingLeaseAssets => option operating_lease_assets,
+        Goodwill => option goodwill,
+        DigitalAssets => option digital_assets,
+        IntangibleAssetsNet => option intangible_assets_net,
+        DeferredIncomeTaxAssets => option deferred_income_tax_assets,
         OtherAssets => field other_assets,
         TotalAssets => method total_assets,
         AccountsPayable => field accounts_payable,
@@ -663,27 +663,27 @@ impl_reported! {
     IncomeStatement,
     [
 //        AutomotiveSalesRevenue => field automotive_sales_revenue,
-//        AutomotiveRegulatoryCredits => field automotive_regulatory_credits,
-//        AutomotiveLeasingRevenue => field automotive_leasing_revenue,
-//        EnergyGenerationAndStorageRevenue => field energy_generation_and_storage_revenue,
-//        ServicesAndOtherRevenue => field services_and_other_revenue,
+//        AutomotiveRegulatoryCredits => option automotive_regulatory_credits,
+//        AutomotiveLeasingRevenue => option automotive_leasing_revenue,
+//        EnergyGenerationAndStorageRevenue => option energy_generation_and_storage_revenue,
+//        ServicesAndOtherRevenue => option services_and_other_revenue,
         Revenue => method total_revenues,
 //        AutomotiveSalesCost => field automotive_sales_cost_of_revenue,
-//        AutomotiveLeasingCost => field automotive_leasing_cost_of_revenue,
-//        EnergyGenerationAndStorageCost => field energy_generation_and_storage_cost_of_revenue,
-//        ServicesAndOtherCost => field services_and_other_cost_of_revenue,
+//        AutomotiveLeasingCost => option automotive_leasing_cost_of_revenue,
+//        EnergyGenerationAndStorageCost => option energy_generation_and_storage_cost_of_revenue,
+//        ServicesAndOtherCost => option services_and_other_cost_of_revenue,
         CostOfRevenue => method total_cost_of_revenues,
         GrossProfit => method gross_profit,
         ResearchAndDevelopment => field research_and_development,
         SalesGeneralAndAdministrative => field selling_general_and_administrative,
-        RestructuringAndOther => field restructuring_and_other,
+        RestructuringAndOther => option restructuring_and_other,
         TotalOperatingExpenses => method total_operating_expenses,
         OperatingIncome => method operating_income,
         InterestIncome => field interest_income,
         InterestExpense => field interest_expense,
         OtherIncomeNet => field other_expense_income_net,
         IncomeBeforeIncomeTax => method income_before_income_tax,
-        IncomeTaxExpense => field provision_for_income_taxes,
+        IncomeTaxExpense => option provision_for_income_taxes,
         ProfitLoss => method net_income,
         NetIncome => method net_income_attributable_to_common_stockholders,
     ]

@@ -162,10 +162,10 @@ pub struct BalanceSheet {
     pub securities_purchased_under_agreements_to_resell: f64,
     pub securities_borrowed: f64,
     pub customer_and_other_receivables: f64,
-    pub trading_assets: f64,
-    pub available_for_sale_securities: f64,
-    pub held_to_maturity_securities: f64,
-    pub other_investments: f64,
+    pub trading_assets: Option<f64>,
+    pub available_for_sale_securities: Option<f64>,
+    pub held_to_maturity_securities: Option<f64>,
+    pub other_investments: Option<f64>,
     pub loans: f64,
     pub other_assets: f64,
 
@@ -174,7 +174,7 @@ pub struct BalanceSheet {
     pub securities_loaned: f64,
     pub other_secured_financings: f64,
     pub customer_and_other_payables: f64,
-    pub trading_liabilities: f64,
+    pub trading_liabilities: Option<f64>,
     pub unsecured_short_term_borrowings: f64,
     pub unsecured_long_term_borrowings: f64,
     pub other_liabilities: f64,
@@ -184,7 +184,7 @@ pub struct BalanceSheet {
     pub share_based_awards: f64,
     pub additional_paid_in_capital: f64,
     pub retained_earnings: f64,
-    pub accumulated_other_comprehensive_loss: f64,
+    pub accumulated_other_comprehensive_loss: Option<f64>,
     pub stock_held_in_treasury: f64,
     pub common_shares_outstanding: f64,
 }
@@ -205,14 +205,14 @@ impl BalanceSheet {
         self.securities_purchased_under_agreements_to_resell + self.securities_borrowed
     }
     pub fn investments(&self) -> f64 {
-        self.available_for_sale_securities + self.held_to_maturity_securities + self.other_investments
+        self.available_for_sale_securities.unwrap_or(0.0) + self.held_to_maturity_securities.unwrap_or(0.0) + self.other_investments.unwrap_or(0.0)
     }
     pub fn collateralized_financings(&self) -> f64 {
         self.securities_sold_under_agreements_to_repurchase + self.securities_loaned + self.other_secured_financings
     }
     pub fn total_shareholders_equity(&self) -> f64 {
         self.preferred_stock + self.common_stock + self.share_based_awards + self.additional_paid_in_capital
-            + self.retained_earnings + self.accumulated_other_comprehensive_loss + self.stock_held_in_treasury
+            + self.retained_earnings + self.accumulated_other_comprehensive_loss.unwrap_or(0.0) + self.stock_held_in_treasury
     }
     pub fn common_shareholders_equity(&self) -> f64 {
         self.total_shareholders_equity() - self.preferred_stock
@@ -231,7 +231,7 @@ impl BS for BalanceSheet {
         self.cash_and_cash_equivalents
             + self.collateralized_agreements()
             + self.customer_and_other_receivables
-            + self.trading_assets
+            + self.trading_assets.unwrap_or(0.0)
             + self.investments()
             + self.loans
             + self.other_assets
@@ -240,7 +240,7 @@ impl BS for BalanceSheet {
         self.deposits
             + self.collateralized_financings()
             + self.customer_and_other_payables
-            + self.trading_liabilities
+            + self.trading_liabilities.unwrap_or(0.0)
             + self.unsecured_short_term_borrowings
             + self.unsecured_long_term_borrowings
             + self.other_liabilities
@@ -332,7 +332,7 @@ pub struct CashFlowStatement {
 
     pub net_earnings: f64,
     pub depreciation_and_amortization: f64,
-    pub deferred_income_taxes: f64,
+    pub deferred_income_taxes: Option<f64>,
     pub share_based_compensation: f64,
     pub provision_for_credit_losses: f64,
     pub customer_and_other_receivables_and_payables_net: f64,
@@ -344,14 +344,14 @@ pub struct CashFlowStatement {
 
     pub purchase_of_property_leasehold_improvements_and_equipment: f64,
     pub proceeds_from_sales_of_property_leasehold_improvements_and_equipment: f64,
-    pub net_cash_received_from_business_dispositions: f64,
-    pub available_for_sale_purchases: f64,
-    pub available_for_sale_proceeds_from_sales: f64,
-    pub available_for_sale_proceeds_from_paydowns_and_maturities: f64,
-    pub held_to_maturity_purchases: f64,
-    pub held_to_maturity_proceeds_from_paydowns_and_maturities: f64,
-    pub other_investments_purchases: f64,
-    pub other_investments_proceeds: f64,
+    pub net_cash_received_from_business_dispositions: Option<f64>,
+    pub available_for_sale_purchases: Option<f64>,
+    pub available_for_sale_proceeds_from_sales: Option<f64>,
+    pub available_for_sale_proceeds_from_paydowns_and_maturities: Option<f64>,
+    pub held_to_maturity_purchases: Option<f64>,
+    pub held_to_maturity_proceeds_from_paydowns_and_maturities: Option<f64>,
+    pub other_investments_purchases: Option<f64>,
+    pub other_investments_proceeds: Option<f64>,
     pub loans_net: f64,
 
     pub unsecured_short_term_borrowings_net: f64,
@@ -362,11 +362,11 @@ pub struct CashFlowStatement {
     pub repayment_of_unsecured_long_term_borrowings: f64,
     pub derivative_contracts_with_a_financing_element_net: f64,
     pub deposits_net: f64,
-    pub preferred_stock_redemption: f64,
+    pub preferred_stock_redemption: Option<f64>,
     pub common_stock_repurchased: f64,
     pub settlement_of_share_based_awards_for_withholding_tax: f64,
     pub dividends_paid: f64,
-    pub proceeds_from_issuance_of_preferred_stock: f64,
+    pub proceeds_from_issuance_of_preferred_stock: Option<f64>,
     pub other_financing_net: f64,
 
     pub effect_of_exchange_rate_changes: f64,
@@ -385,7 +385,7 @@ impl CFS for CashFlowStatement {
     fn net_cash_from_operating_activities(&self) -> f64 {
         self.net_earnings
             + self.depreciation_and_amortization
-            + self.deferred_income_taxes
+            + self.deferred_income_taxes.unwrap_or(0.0)
             + self.share_based_compensation
             + self.provision_for_credit_losses
             + self.customer_and_other_receivables_and_payables_net
@@ -398,14 +398,14 @@ impl CFS for CashFlowStatement {
     fn net_cash_from_investing_activities(&self) -> f64 {
         self.purchase_of_property_leasehold_improvements_and_equipment
             + self.proceeds_from_sales_of_property_leasehold_improvements_and_equipment
-            + self.net_cash_received_from_business_dispositions
-            + self.available_for_sale_purchases
-            + self.available_for_sale_proceeds_from_sales
-            + self.available_for_sale_proceeds_from_paydowns_and_maturities
-            + self.held_to_maturity_purchases
-            + self.held_to_maturity_proceeds_from_paydowns_and_maturities
-            + self.other_investments_purchases
-            + self.other_investments_proceeds
+            + self.net_cash_received_from_business_dispositions.unwrap_or(0.0)
+            + self.available_for_sale_purchases.unwrap_or(0.0)
+            + self.available_for_sale_proceeds_from_sales.unwrap_or(0.0)
+            + self.available_for_sale_proceeds_from_paydowns_and_maturities.unwrap_or(0.0)
+            + self.held_to_maturity_purchases.unwrap_or(0.0)
+            + self.held_to_maturity_proceeds_from_paydowns_and_maturities.unwrap_or(0.0)
+            + self.other_investments_purchases.unwrap_or(0.0)
+            + self.other_investments_proceeds.unwrap_or(0.0)
             + self.loans_net
     }
     fn net_cash_from_financing_activities(&self) -> f64 {
@@ -417,11 +417,11 @@ impl CFS for CashFlowStatement {
             + self.repayment_of_unsecured_long_term_borrowings
             + self.derivative_contracts_with_a_financing_element_net
             + self.deposits_net
-            + self.preferred_stock_redemption
+            + self.preferred_stock_redemption.unwrap_or(0.0)
             + self.common_stock_repurchased
             + self.settlement_of_share_based_awards_for_withholding_tax
             + self.dividends_paid
-            + self.proceeds_from_issuance_of_preferred_stock
+            + self.proceeds_from_issuance_of_preferred_stock.unwrap_or(0.0)
             + self.other_financing_net
     }
     fn change_in_cash(&self) -> f64 {
@@ -478,10 +478,10 @@ pub const BALANCE_SHEET_2025: BalanceSheet = BalanceSheet {
     securities_purchased_under_agreements_to_resell: 126_007.0 * M,
     securities_borrowed: 208_208.0 * M,
     customer_and_other_receivables: 185_842.0 * M,
-    trading_assets: 656_796.0 * M,
-    available_for_sale_securities: 99_244.0 * M,
-    held_to_maturity_securities: 69_193.0 * M,
-    other_investments: 25_825.0 * M,
+    trading_assets: Some(656_796.0 * M),
+    available_for_sale_securities: Some(99_244.0 * M),
+    held_to_maturity_securities: Some(69_193.0 * M),
+    other_investments: Some(25_825.0 * M),
     loans: 237_734.0 * M,
     other_assets: 36_212.0 * M,
 
@@ -490,7 +490,7 @@ pub const BALANCE_SHEET_2025: BalanceSheet = BalanceSheet {
     securities_loaned: 53_644.0 * M,
     other_secured_financings: 28_021.0 * M,
     customer_and_other_payables: 231_865.0 * M,
-    trading_liabilities: 262_552.0 * M,
+    trading_liabilities: Some(262_552.0 * M),
     unsecured_short_term_borrowings: 70_459.0 * M,
     unsecured_long_term_borrowings: 285_500.0 * M,
     other_liabilities: 27_501.0 * M,
@@ -500,7 +500,7 @@ pub const BALANCE_SHEET_2025: BalanceSheet = BalanceSheet {
     share_based_awards: 5_795.0 * M,
     additional_paid_in_capital: 61_906.0 * M,
     retained_earnings: 165_288.0 * M,
-    accumulated_other_comprehensive_loss: -2_260.0 * M,
+    accumulated_other_comprehensive_loss: Some(-2_260.0 * M),
     stock_held_in_treasury: -120_919.0 * M,
     common_shares_outstanding: 296_476_742.0,
 };
@@ -536,7 +536,7 @@ pub const CASH_FLOW_STATEMENT_2025: CashFlowStatement = CashFlowStatement {
     p: Period::TwelveMonths,
     net_earnings: 17_176.0 * M,
     depreciation_and_amortization: 2_182.0 * M,
-    deferred_income_taxes: 204.0 * M,
+    deferred_income_taxes: Some(204.0 * M),
     share_based_compensation: 3_445.0 * M,
     provision_for_credit_losses: -1_113.0 * M,
     customer_and_other_receivables_and_payables_net: -43_206.0 * M,
@@ -548,14 +548,14 @@ pub const CASH_FLOW_STATEMENT_2025: CashFlowStatement = CashFlowStatement {
 
     purchase_of_property_leasehold_improvements_and_equipment: -2_064.0 * M,
     proceeds_from_sales_of_property_leasehold_improvements_and_equipment: 803.0 * M,
-    net_cash_received_from_business_dispositions: 1_536.0 * M,
-    available_for_sale_purchases: -77_429.0 * M,
-    available_for_sale_proceeds_from_sales: 61_325.0 * M,
-    available_for_sale_proceeds_from_paydowns_and_maturities: 43.0 * M,
-    held_to_maturity_purchases: -11_279.0 * M,
-    held_to_maturity_proceeds_from_paydowns_and_maturities: 21_687.0 * M,
-    other_investments_purchases: -9_392.0 * M,
-    other_investments_proceeds: 9_892.0 * M,
+    net_cash_received_from_business_dispositions: Some(1_536.0 * M),
+    available_for_sale_purchases: Some(-77_429.0 * M),
+    available_for_sale_proceeds_from_sales: Some(61_325.0 * M),
+    available_for_sale_proceeds_from_paydowns_and_maturities: Some(43.0 * M),
+    held_to_maturity_purchases: Some(-11_279.0 * M),
+    held_to_maturity_proceeds_from_paydowns_and_maturities: Some(21_687.0 * M),
+    other_investments_purchases: Some(-9_392.0 * M),
+    other_investments_proceeds: Some(9_892.0 * M),
     loans_net: -39_349.0 * M,
 
     unsecured_short_term_borrowings_net: 2_988.0 * M,
@@ -566,11 +566,11 @@ pub const CASH_FLOW_STATEMENT_2025: CashFlowStatement = CashFlowStatement {
     repayment_of_unsecured_long_term_borrowings: -71_502.0 * M,
     derivative_contracts_with_a_financing_element_net: 2_313.0 * M,
     deposits_net: 62_783.0 * M,
-    preferred_stock_redemption: 0.0,
+    preferred_stock_redemption: None,
     common_stock_repurchased: -12_360.0 * M,
     settlement_of_share_based_awards_for_withholding_tax: -2_156.0 * M,
     dividends_paid: -5_277.0 * M,
-    proceeds_from_issuance_of_preferred_stock: 1_895.0 * M,
+    proceeds_from_issuance_of_preferred_stock: Some(1_895.0 * M),
     other_financing_net: -82.0 * M,
 
     effect_of_exchange_rate_changes: 5_448.0 * M,

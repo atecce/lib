@@ -88,7 +88,7 @@ pub struct BalanceSheet {
 
     pub non_current_marketable_securities: f64,
     pub property_plant_and_equipment_net: f64,
-    pub intangible_assets_net: f64,
+    pub intangible_assets_net: Option<f64>,
     pub other_non_current_assets: f64,
 
     pub accounts_payable: f64,
@@ -145,7 +145,7 @@ impl BalanceSheet {
     pub fn total_non_current_assets(&self) -> f64 {
         self.non_current_marketable_securities
             + self.property_plant_and_equipment_net
-            + self.intangible_assets_net
+            + self.intangible_assets_net.unwrap_or(0.0)
             + self.other_non_current_assets
     }
     pub fn total_non_current_liabilities(&self) -> f64 {
@@ -235,7 +235,7 @@ impl_reported! {
         OtherCurrentAssets => field other_current_assets,
         TotalCurrentAssets => method total_current_assets,
         PropertyAndEquipmentNet => field property_plant_and_equipment_net,
-        IntangibleAssetsNet => field intangible_assets_net,
+        IntangibleAssetsNet => option intangible_assets_net,
         OtherAssets => field other_non_current_assets,
         TotalNonCurrentAssets => method total_non_current_assets,
         TotalAssets => method total_assets,
@@ -284,7 +284,7 @@ pub const Q2_2026_BALANCE_SHEET: BalanceSheet = BalanceSheet {
 
     non_current_marketable_securities: 78_088_000_000.0,
     property_plant_and_equipment_net: 50_116_000_000.0,
-    intangible_assets_net: 21_334_000_000.0,
+    intangible_assets_net: Some(21_334_000_000.0),
     other_non_current_assets: 77_430_000_000.0,
 
     accounts_payable: 57_349_000_000.0,
@@ -418,10 +418,10 @@ pub struct CashFlowStatement {
     pub payments_for_dividends_and_dividend_equivalents: f64,
     pub repurchases_of_common_stock: f64,
     pub proceeds_from_issuance_of_term_debt_net: Option<f64>,
-    pub repayments_of_term_debt: f64,
+    pub repayments_of_term_debt: Option<f64>,
     pub commercial_paper_net: Option<f64>,
     pub proceeds_from_repurchase_agreement: Option<f64>,
-    pub other_financing: f64,
+    pub other_financing: Option<f64>,
     pub cash_from_financing_activities: f64,
 }
 
@@ -459,9 +459,9 @@ impl CashFlowStatement {
         self.proceeds_from_issuance_of_common_stock.unwrap_or(0.0) + self.excess_tax_benefits_financing.unwrap_or(0.0)
             + self.payments_for_taxes_related_to_net_share_settlement_of_equity_awards
             + self.payments_for_dividends_and_dividend_equivalents + self.repurchases_of_common_stock
-            + self.proceeds_from_issuance_of_term_debt_net.unwrap_or(0.0) + self.repayments_of_term_debt
+            + self.proceeds_from_issuance_of_term_debt_net.unwrap_or(0.0) + self.repayments_of_term_debt.unwrap_or(0.0)
             + self.commercial_paper_net.unwrap_or(0.0) + self.proceeds_from_repurchase_agreement.unwrap_or(0.0)
-            + self.other_financing
+            + self.other_financing.unwrap_or(0.0)
     }
 }
 
