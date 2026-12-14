@@ -488,3 +488,26 @@ mod filed_tests {
         assert!(compared >= 10, "{compared} compared");
     }
 }
+
+#[cfg(test)]
+mod breakdown_tests {
+    /// Each filing's revenue by market platform adds to its total.
+    #[test]
+    fn market_platforms_add_to_revenue() {
+        let mut checked = 0;
+        for s in super::filed::schedules().iter().filter(|s| s.name == "revenue by market platform") {
+            let (total, parts) = s.lines.split_last().unwrap();
+            assert_eq!(total.0, "Total revenue", "{}", s.date);
+            // From 2024 Data Center's parts are under it (Compute and
+            // Networking; from 2026 Hyperscale and AI Clouds, Industrial, &
+            // Enterprise): with them, the lines add to the total and Data
+            // Center again.
+            let sum: f64 = parts.iter().map(|(_, v)| v).sum();
+            let again = s.line("Data Center").unwrap_or(0.0);
+            let adds = |s: f64| (s - total.1).abs() <= 2e6 * parts.len() as f64;
+            assert!(adds(sum) || adds(sum - again), "{}: {sum} against {}", s.date, total.1);
+            checked += 1;
+        }
+        assert!(checked >= 40, "{checked}");
+    }
+}

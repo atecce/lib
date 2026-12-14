@@ -27,9 +27,10 @@ has       ^Deferred revenue additions$
 period    ytd
 
 schedule  revenue by market platform
-from      ^(Data Center|Compute)$
+from      ^(Data Center|Datacenter|Compute|Gaming)$
 to        ^Total revenue$
 has       ^(Gaming|Edge Computing|Hyperscale)$
+has       ^(Data Center|Datacenter|Compute|Hyperscale)$
 period    quarter
 
 schedule  revenue by region

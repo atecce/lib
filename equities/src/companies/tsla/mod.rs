@@ -14,6 +14,10 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
+/// Revenue by product and by region, and the segments, each filing's
+/// (segments.schedules.spec).
+pub mod segments;
+
 /// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
 /// filed), oldest first: the company's figures from the library itself,
 /// which a device reads before any store or network
@@ -597,6 +601,28 @@ mod schedule_tests {
         for s in sheets {
             let assets = s.lines.iter().find(|(l, _)| *l == "Total assets").map(|(_, v)| *v);
             assert_eq!(assets, s.lines.last().map(|(_, v)| *v), "{}", s.date);
+        }
+    }
+}
+
+#[cfg(test)]
+mod segments_tests {
+    /// Each filing's revenues by region add to their total, and each
+    /// segment's gross profit is its revenues less their cost.
+    #[test]
+    fn each_breakdown_adds_up() {
+        let schedules = super::segments::schedules();
+        for s in schedules.iter().filter(|s| s.name == "revenues by region") {
+            let (total, parts) = s.lines.split_last().unwrap();
+            let sum: f64 = parts.iter().map(|(_, v)| v).sum();
+            assert!((sum - total.1).abs() <= 2e6 * parts.len() as f64, "{}: {sum} against {}", s.date, total.1);
+        }
+        for s in schedules.iter().filter(|s| s.name == "segments") {
+            for segment in ["Automotive segment", "Automotive & services and other segment", "Energy generation and storage segment"] {
+                let line = |l: &str| s.line(&format!("{segment}: {l}"));
+                let (Some(r), Some(c), Some(g)) = (line("Revenues"), line("Cost of revenues"), line("Gross profit")) else { continue };
+                assert!((r - c - g).abs() <= 2e6, "{} {segment}: {r} - {c} against {g}", s.date);
+            }
         }
     }
 }
