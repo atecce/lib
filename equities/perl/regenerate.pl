@@ -17,10 +17,10 @@ my $tmp = $ENV{TMPDIR} // '/tmp';
 my %generated = (
     tsla => [1318605, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement)],
                       ['segments.rs', '', qw(segments.schedules)],
-                      ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)]],
+                      ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)]],
     nvda => [1045810, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement schedules)],
                       ['dividends.rs', '2012', qw(dividends.schedules)],
-                      ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)]],
+                      ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)]],
     aapl => [320193,  ['filed.rs', '2018-12-29', qw(balance_sheet income_statement cash_flow_statement)],
                       ['dividends.rs', '2012', qw(dividends.schedules)],
                       ['segments.rs', '2009', qw(segments.schedules)]],
