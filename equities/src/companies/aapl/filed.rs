@@ -138,7 +138,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             accounts_payable: 32_421_000_000.0,
             other_current_liabilities: 37_324_000_000.0,
             deferred_revenue: 5_928_000_000.0,
-            commercial_paper: 0.0,
+            commercial_paper: 10_029_000_000.0,
             term_debt: 10_392_000_000.0,
             non_current_term_debt: 89_086_000_000.0,
             other_non_current_liabilities: 56_795_000_000.0,
@@ -161,7 +161,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             accounts_payable: 35_325_000_000.0,
             other_current_liabilities: 35_005_000_000.0,
             deferred_revenue: 6_313_000_000.0,
-            commercial_paper: 0.0,
+            commercial_paper: 11_166_000_000.0,
             term_debt: 7_509_000_000.0,
             non_current_term_debt: 94_048_000_000.0,
             other_non_current_liabilities: 55_696_000_000.0,
@@ -465,7 +465,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 95_281_000_000.0,
             other_non_current_liabilities: 49_848_000_000.0,
             common_stock_and_additional_paid_in_capital: 73_812_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -214_000_000.0,
             accumulated_other_comprehensive_income: -11_452_000_000.0,
         },
         BalanceSheet {
@@ -534,7 +534,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 86_196_000_000.0,
             other_non_current_liabilities: 47_084_000_000.0,
             common_stock_and_additional_paid_in_capital: 79_850_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -4_726_000_000.0,
             accumulated_other_comprehensive_income: -8_416_000_000.0,
         },
         BalanceSheet {
@@ -557,7 +557,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 85_750_000_000.0,
             other_non_current_liabilities: 45_888_000_000.0,
             common_stock_and_additional_paid_in_capital: 83_276_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -19_154_000_000.0,
             accumulated_other_comprehensive_income: -7_172_000_000.0,
         },
         BalanceSheet {
@@ -580,7 +580,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 83_956_000_000.0,
             other_non_current_liabilities: 49_006_000_000.0,
             common_stock_and_additional_paid_in_capital: 84_768_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -11_221_000_000.0,
             accumulated_other_comprehensive_income: -6_789_000_000.0,
         },
         BalanceSheet {
@@ -603,7 +603,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 78_566_000_000.0,
             other_non_current_liabilities: 41_300_000_000.0,
             common_stock_and_additional_paid_in_capital: 88_711_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -15_552_000_000.0,
             accumulated_other_comprehensive_income: -6_363_000_000.0,
         },
         BalanceSheet {
@@ -626,7 +626,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 82_430_000_000.0,
             other_non_current_liabilities: 42_115_000_000.0,
             common_stock_and_additional_paid_in_capital: 89_806_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -17_607_000_000.0,
             accumulated_other_comprehensive_income: -6_369_000_000.0,
         },
         BalanceSheet {
@@ -649,7 +649,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 78_328_000_000.0,
             other_non_current_liabilities: 41_549_000_000.0,
             common_stock_and_additional_paid_in_capital: 93_568_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -14_264_000_000.0,
             accumulated_other_comprehensive_income: -5_571_000_000.0,
         },
         BalanceSheet {
@@ -672,7 +672,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             non_current_term_debt: 76_685_000_000.0,
             other_non_current_liabilities: 52_055_000_000.0,
             common_stock_and_additional_paid_in_capital: 95_221_000_000.0,
-            retained_earnings: 0.0,
+            retained_earnings: -2_177_000_000.0,
             accumulated_other_comprehensive_income: -4_854_000_000.0,
         },
         BalanceSheet {
