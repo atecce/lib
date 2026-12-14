@@ -17,7 +17,9 @@
 #     prepaid_expenses_and_other_current_assets   ^Prepaid expenses and other current assets$ + ^Restricted cash$
 #
 # Each field: the rows whose labels match, added ("+"); a field no row
-# matches is 0.0. Figures as filed: "(1,234)" negative, "—" nothing.
+# matches is 0.0. A field named with a "?" is an Option: Some where a row
+# matches, None where the filing has no such line (it folds it into
+# another). Figures as filed: "(1,234)" negative, "—" nothing.
 use strict; use warnings;
 use FindBin;
 
@@ -62,11 +64,13 @@ for my $c (0 .. $#dates) {
     print "$set{struct} {\n    date: chrono::NaiveDate::from_ymd_opt($y, ", $m + 0, ", ", $d + 0, ").unwrap(),\n";
     for my $f (@fields) {
         my ($name, $res) = @$f;
-        my $sum = 0;
+        my $optional = $name =~ s/\?$//;
+        my ($sum, $found) = (0, 0);
         for my $re (@$res) {
-            for my $r (grep { $_->[0] =~ /$re/ } @statement) { $sum += figure($r->[1 + $c]) }
+            for my $r (grep { $_->[0] =~ /$re/ } @statement) { $sum += figure($r->[1 + $c]); $found++ }
         }
-        print "    $name: ", rust($sum), ",\n";
+        my $value = rust($sum);
+        print "    $name: ", ($optional ? ($found ? "Some($value)" : "None") : $value), ",\n";
     }
     print "},\n";
 }
