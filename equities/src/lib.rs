@@ -15,27 +15,32 @@ macro_rules! count_items {
 macro_rules! impl_reported {
     ($name:ident, [ $($variant:ident => $kind:ident $source:ident),* $(,)? ]) => {
         impl $name {
-            pub fn reported(&self) -> [$crate::item::Reported; $crate::count_items!($($variant)*)] {
-                [
-                    $(
-                        $crate::item::Reported {
+            /// Each item it reports: a field's or method's value, an
+            /// Option's where the filing has the line.
+            pub fn reported(&self) -> Vec<$crate::item::Reported> {
+                let mut out = Vec::new();
+                $(
+                    if let Some(val) = impl_reported!(@val self, $kind $source) {
+                        out.push($crate::item::Reported {
                             ticker: $crate::Statement::ticker(self),
                             date: self.date,
                             p: $crate::Statement::period(self),
                             item: $crate::item::Item::$variant,
                             currency: $crate::Currency::USD,
-                            val: impl_reported!(@val self, $kind $source),
+                            val,
                             filing: None,
                             derived: false,
-                        },
-                    )*
-                ]
+                        });
+                    }
+                )*
+                out
             }
         }
     };
 
-    (@val $self:ident, field $source:ident) => { $self.$source };
-    (@val $self:ident, method $source:ident) => { $self.$source() };
+    (@val $self:ident, field $source:ident) => { Some($self.$source) };
+    (@val $self:ident, method $source:ident) => { Some($self.$source()) };
+    (@val $self:ident, option $source:ident) => { $self.$source };
 }
 
 pub mod companies;

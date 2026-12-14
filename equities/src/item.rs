@@ -17,7 +17,7 @@ macro_rules! items {
 
         impl $item {
             /// Every item.
-            pub const ALL: [$item; 98] = [
+            pub const ALL: [$item; 102] = [
                 $($item::$variant,)*
             ];
         }
@@ -270,6 +270,18 @@ items! {
         RepaymentOfDebt,
         // 現金及び現金同等物の増減額 (genkin oyobi genkin dōtōbutsu no zōgengaku): net change in cash and cash equivalents
         ChangeInCashAndCashEquivalents,
+
+        // From December 2026 each new item is named after the us-gaap
+        // element that reports it, the canon (other taxonomies map onto
+        // it), and goes last, so the wire's numbers for the others hold.
+        RestrictedCashCurrent,
+        RestrictedCashNoncurrent,
+        // Notes and loans owed to the company, due after a year (Tesla's
+        // MyPower customer notes).
+        LongTermAccountsNotesAndLoansReceivableNetNoncurrent,
+        // Equity securities at fair value through income (NVIDIA's
+        // marketable equity securities).
+        EquitySecuritiesFvNi,
     }
 }
 
