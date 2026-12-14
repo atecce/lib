@@ -14,6 +14,17 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
+/// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
+/// filed), oldest first: the company's figures from the library itself,
+/// which a device reads before any store or network
+/// (crate::local::with_filed).
+pub fn filed_reported() -> Vec<crate::item::Reported> {
+    filed::balance_sheets().iter().flat_map(|s| s.reported())
+        .chain(filed::income_statements().iter().flat_map(|s| s.reported()))
+        .chain(filed::cash_flow_statements().iter().flat_map(|s| s.reported()))
+        .collect()
+}
+
 /// The stock's splits: the day each took effect and its ratio (public
 /// record; the closes' adjustment for them is undone by these).
 pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2020, 8, 31).unwrap(), 5.0), (NaiveDate::from_ymd_opt(2022, 8, 25).unwrap(), 3.0)];
