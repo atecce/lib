@@ -277,6 +277,47 @@ pub struct CashFlowStatement {
     pub cash_and_cash_equivalents_at_beginning_of_period: f64,
 
     pub cash_paid_for_income_taxes_net: f64,
+    /// Cash at the period's end as the statement prints it.
+    pub filed_cash_end_of_period: f64,
+
+    // Lines of some years only, each in its section (None in the others).
+    // Operating: a year's lesser non-cash lines (bad debts, in-process
+    // R&D, debt discounts' amortization, gains and losses on disposals
+    // and investments, impairments, restructuring, the Arm acquisition's
+    // termination cost...); the tax benefits of stock compensation
+    // (2002-2016).
+    pub other_non_cash_items: Option<f64>,
+    pub tax_benefits_from_stock_based_compensation: Option<f64>,
+    // Investing: restricted cash deposited and released (2002); long-lived
+    // assets and investments sold (2014-2018); payments under a patent
+    // licensing arrangement (2008-2011); the headquarters' development
+    // costs the banks reimbursed (2016).
+    pub changes_in_restricted_cash: Option<f64>,
+    pub proceeds_from_sales_of_long_lived_assets_and_investments: Option<f64>,
+    pub payments_under_patent_licensing_arrangement: Option<f64>,
+    pub reimbursement_of_headquarters_building_costs: Option<f64>,
+    // Financing: debt issued and its costs; stock options bought back
+    // (2009); warrants sold (2014); common stock sold (2002); lease
+    // financings (2002-2003); stock compensation's excess tax benefits
+    // (2006-2013).
+    pub proceeds_from_issuance_of_debt: Option<f64>,
+    pub payments_for_debt_issuance_costs: Option<f64>,
+    pub payments_related_to_stock_option_purchase: Option<f64>,
+    pub proceeds_from_sale_of_common_stock_warrants: Option<f64>,
+    pub proceeds_from_sale_of_common_stock: Option<f64>,
+    pub lease_financing: Option<f64>,
+    pub excess_tax_benefits_from_stock_based_compensation: Option<f64>,
+    // And financing's own "Other" line, the second "Other" in a statement
+    // (the first is operating's); convertible note hedges bought (2014).
+    pub other_financing: Option<f64>,
+    /// Investing's own "Other" line, where all three sections have one.
+    pub other_investing: Option<f64>,
+    pub purchases_of_convertible_note_hedges: Option<f64>,
+}
+
+/// The sum of a statement's lines of some years only.
+fn some(lines: &[Option<f64>]) -> f64 {
+    lines.iter().map(|v| v.unwrap_or(0.0)).sum()
 }
 
 impl Statement for CashFlowStatement {
@@ -303,6 +344,7 @@ impl CashFlowStatement {
             + self.accounts_payable
             + self.accrued_and_other_current_liabilities
             + self.other_long_term_liabilities
+            + some(&[self.other_non_cash_items, self.tax_benefits_from_stock_based_compensation])
     }
     fn net_cash_used_in_investing_activities(&self) -> f64 {
         self.proceeds_from_maturities_of_marketable_securities
@@ -312,6 +354,13 @@ impl CashFlowStatement {
             + self.purchases_related_to_property_and_equipment_and_intangible_assets
             + self.purchases_of_non_marketable_equity_securities
             + self.acquisitions_net_of_cash_acquired
+            + some(&[
+                self.changes_in_restricted_cash,
+                self.proceeds_from_sales_of_long_lived_assets_and_investments,
+                self.payments_under_patent_licensing_arrangement,
+                self.reimbursement_of_headquarters_building_costs,
+                self.other_investing,
+            ])
     }
     fn net_cash_used_in_financing_activities(&self) -> f64 {
         self.proceeds_related_to_employee_stock_plans
@@ -320,6 +369,17 @@ impl CashFlowStatement {
             + self.dividends_paid
             + self.principal_payments_on_property_and_equipment_and_intangible_assets
             + self.repayment_of_debt
+            + some(&[
+                self.proceeds_from_issuance_of_debt,
+                self.payments_for_debt_issuance_costs,
+                self.payments_related_to_stock_option_purchase,
+                self.proceeds_from_sale_of_common_stock_warrants,
+                self.proceeds_from_sale_of_common_stock,
+                self.lease_financing,
+                self.excess_tax_benefits_from_stock_based_compensation,
+                self.other_financing,
+                self.purchases_of_convertible_note_hedges,
+            ])
     }
     fn change_in_cash_and_cash_equivalents(&self) -> f64 {
         self.net_cash_provided_by_operating_activities()
@@ -327,9 +387,11 @@ impl CashFlowStatement {
             + self.net_cash_used_in_financing_activities()
     }
 
-//    fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64 {
-//        self.change_in_cash_and_cash_equivalents() + self.cash_and_cash_equivalents_at_beginning_of_period
-//    }
+    /// Cash at the period's end, as the statement's lines add to it: its
+    /// filed_cash_end_of_period (a test).
+    pub fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64 {
+        self.change_in_cash_and_cash_equivalents() + self.cash_and_cash_equivalents_at_beginning_of_period
+    }
 }
 
 impl_reported! {
@@ -565,6 +627,22 @@ mod balance_tests {
         for s in sheets {
             let gap = s.total_assets() - s.total_liabilities_and_equity();
             assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
+        }
+    }
+}
+
+#[cfg(test)]
+mod cash_flow_tests {
+    /// Each cash flow statement, 2002 on, adds up: its lines, from the
+    /// period's opening cash, come to the cash it prints at the period's
+    /// end. A line a wording left unread, or read twice, breaks it.
+    #[test]
+    fn each_cash_flow_statement_adds_up() {
+        let flows = super::filed::cash_flow_statements();
+        assert!(flows.len() >= 100, "{}", flows.len());
+        for c in flows {
+            let gap = c.cash_and_cash_equivalents_at_end_of_period() - c.filed_cash_end_of_period;
+            assert!(gap.abs() <= 1.5e6, "{} {:?}: the lines' end less the filed {gap}", c.date, c.p);
         }
     }
 }
