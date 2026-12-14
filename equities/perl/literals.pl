@@ -51,8 +51,25 @@ my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'Tw
 print "//! Every 10-Q's and 10-K's statements as filed, oldest first, synthesized\n";
 print "//! from the filings' text by lib's perl/literals.pl and this company's\n";
 print "//! specs. Generated: regenerate rather than edit.\n\n";
-print "use super::{", join(', ', map(Statement::spec($_)->{struct}, @specs)), "};\n";
-for my $path (@specs) {
+my @statements = grep { !/schedules\.spec$/ } @specs;
+my @schedule_specs = grep { /schedules\.spec$/ } @specs;
+print "use super::{", join(', ', map(Statement::spec($_)->{struct}, @statements)), "};\n" if @statements;
+for my $path (@schedule_specs) {
+    print "\n/// The schedules of each filing (crate::schedule), oldest first.\n";
+    print "pub fn schedules() -> Vec<crate::schedule::Schedule> {\n    vec![\n";
+    for my $b (Statement::schedules($path)) {
+        for my $f (@filings) {
+            my ($rows, $scale) = Statement::rows($b, $f->{path});
+            next unless $rows;
+            my $months = $b->{period} eq 'quarter' && $f->{form} eq '10-Q' ? 3 : $f->{months};
+            my $period = $b->{period} eq 'pit' ? undef : $period{$months};
+            my $literal = Statement::schedule_literal($b, $rows, $scale, $f->{day}, $period, '        ') or next;
+            print $literal, ",\n";
+        }
+    }
+    print "    ]\n}\n";
+}
+for my $path (@statements) {
     my $spec = Statement::spec($path);
     my $flow = $spec->{flow} // '';
     print "\npub fn $spec->{fn}() -> Vec<$spec->{struct}> {\n    vec![\n";
