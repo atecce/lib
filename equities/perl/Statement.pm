@@ -11,12 +11,17 @@ package Statement;
 #     scale   auto                            the figures' unit: a number, or
 #                                             "auto", the filing's own ("in
 #                                             thousands", "in millions")
+#     has     ^Cost of revenue$               a row the statement must have (a
+#                                             table of selected data can run
+#                                             from its first row to its last too)
 #     period  p                               a flow's period field, if any
 #     const   ticker: Ticker::new("NVDA")     a field every literal has, as written
 #     cash_and_cash_equivalents   ^Cash and cash equivalents$
 #     restricted_cash?            ^Restricted cash$
 #
-# Each field: the rows whose labels match, added ("+"); a field no row
+# Each field: the rows whose labels match, added ("+"), or of alternatives
+# ("||"), the first that matches a row ("^Other, net$ || ^Other income,
+# net$": a subtotal only where its parts aren't shown); a field no row
 # matches is 0.0. A label repeated in a statement (Tesla's "Automotive
 # sales", under revenues and under cost of revenues) takes its first match
 # with "@1", its last with "@-1": "^Automotive sales$@-1". A field named
@@ -37,7 +42,10 @@ sub spec {
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
         if ($key =~ /^(struct|from|to|scale|period|fn|flow)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
-        push @fields, [$key, [split /\s+\+\s+/, $rest]];
+        if ($key eq 'has') { push @{$set{has}}, $rest; next }
+        # Alternatives ("||"), the first with a matching row read; each the
+        # rows it adds ("+").
+        push @fields, [$key, [map { [split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest]];
     }
     return { %set, fields => \@fields, consts => \@consts };
 }
@@ -57,6 +65,13 @@ sub rows {
             next unless $in;
             push @run, $r;
             @statement = @run if $r->[0] =~ /$spec->{to}/;
+        }
+        # A table of percentages of revenue (its first row 100.0, as many a
+        # management's discussion has) isn't the statement.
+        @statement = () if @statement && ($statement[0][1] // '') =~ /^100(\.0+)?$/;
+        # A table that hasn't each row the spec says the statement has isn't it.
+        for my $has (@{$spec->{has} // []}) {
+            @statement = () unless grep { $_->[0] =~ /$has/ } @statement;
         }
         last if @statement;
     }
@@ -99,11 +114,14 @@ sub literal {
         my $optional = $name =~ s/\?$//r ne $name;
         (my $field = $name) =~ s/\?$//;
         my ($sum, $found) = (0, 0);
-        for my $term (@$res) {
-            my ($re, $nth) = $term =~ /^(.*)@(-?\d+)$/ ? ($1, $2) : ($term, undef);
-            my @matches = grep { $_->[0] =~ /$re/ } @$statement;
-            @matches = defined $nth ? grep { defined } ($matches[$nth > 0 ? $nth - 1 : $nth]) : @matches;
-            for my $r (@matches) { $sum += figure($r->[1 + $c], $scale); $found++ }
+        for my $alternative (@$res) {
+            for my $term (@$alternative) {
+                my ($re, $nth) = $term =~ /^(.*)@(-?\d+)$/ ? ($1, $2) : ($term, undef);
+                my @matches = grep { $_->[0] =~ /$re/ } @$statement;
+                @matches = defined $nth ? grep { defined } ($matches[$nth > 0 ? $nth - 1 : $nth]) : @matches;
+                for my $r (@matches) { $sum += figure($r->[1 + $c], $scale); $found++ }
+            }
+            last if $found;
         }
         my $value = rust($sum);
         $out .= "$indent    $field: " . ($optional ? ($found ? "Some($value)" : "None") : $value) . ",\n";

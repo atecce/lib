@@ -10,6 +10,10 @@ use crate::CashFlowStatement as CFS;
 
 use chrono::NaiveDate;
 
+/// Every 10-Q's and 10-K's statements as filed, synthesized from the
+/// filings' text (perl/literals.pl and this module's specs).
+pub mod filed;
+
 use crate::Annual;
 use crate::annual as year;
 
@@ -40,6 +44,12 @@ pub struct BalanceSheet {
     pub long_term_debt: f64,
     pub long_term_operating_lease_liabilities: f64,
     pub other_long_term_liabilities: f64,
+
+    // Lines a filing shows apart, or doesn't have (None): the marketable
+    // equity securities and the non-marketable ones NVIDIA's balance sheet
+    // shows on lines of their own from fiscal 2026.
+    pub marketable_equity_securities: Option<f64>,
+    pub non_marketable_securities: Option<f64>,
 }
 
 impl Statement for BalanceSheet {
@@ -59,6 +69,7 @@ impl BS for BalanceSheet {
             + self.goodwill
             + self.intangible_assets_net
             + self.deferred_income_tax_assets
+            + self.non_marketable_securities.unwrap_or(0.0)
             + self.other_assets
     }
     fn total_liabilities(&self) -> f64 {
@@ -73,6 +84,7 @@ impl CBS for BalanceSheet {
     fn total_current_assets(&self) -> f64 {
         self.cash_and_cash_equivalents
             + self.marketable_securities
+            + self.marketable_equity_securities.unwrap_or(0.0)
             + self.accounts_receivable_net
             + self.inventories
             + self.prepaid_expenses_and_other_current_assets
@@ -100,6 +112,10 @@ pub struct IncomeStatement {
     pub other_income_net: f64,
 
     pub income_tax_expense: f64,
+
+    /// An operating expense of one quarter's (None where a filing has no
+    /// such line): the Arm acquisition's termination cost, in fiscal 2023.
+    pub acquisition_termination_cost: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -132,7 +148,7 @@ impl MIS for IncomeStatement {
         self.revenue - self.cost_of_revenue
     }
     fn total_operating_expenses(&self) -> f64 {
-        self.research_and_development + self.sales_general_and_administrative
+        self.research_and_development + self.sales_general_and_administrative + self.acquisition_termination_cost.unwrap_or(0.0)
     }
 }
 
@@ -406,5 +422,27 @@ mod before_xbrl_tests {
         for y in &BEFORE_XBRL {
             assert!(y.net_income.abs() < y.equity, "{}", y.year_end);
         }
+    }
+}
+
+#[cfg(test)]
+mod filed_tests {
+    use super::*;
+
+    /// Where a filing's income statement and cash flows cover one period (a
+    /// 10-K's year, a first quarter's three months), the income statement's
+    /// net income is the cash flows' first line.
+    #[test]
+    fn each_filings_statements_agree() {
+        use crate::IncomeStatement as _;
+        let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
+        let mut compared = 0;
+        for (i, c) in incomes.iter().zip(&flows) {
+            assert_eq!(i.date, c.date);
+            if i.p != c.p { continue }
+            assert!((i.net_income() - c.net_income).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_income);
+            compared += 1;
+        }
+        assert!(compared >= 10, "{compared} compared");
     }
 }
