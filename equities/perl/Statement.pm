@@ -30,6 +30,8 @@ package Statement;
 # another). Figures as filed: "(1,234)" negative, "—" nothing.
 use strict; use warnings;
 use FindBin;
+use lib $FindBin::Bin;
+use Patterns;
 
 sub spec {
     my $path = shift;
@@ -65,7 +67,7 @@ sub rows {
         # A total printed without a label (Berkshire's before 2021: a bare
         # "788,482  707,794") is labeled "Total".
         for my $r (@rows) {
-            unshift @$r, 'Total' if ($r->[0] // '') =~ /^\(?[\d,]+(\.\d+)?\)?$/;
+            unshift @$r, 'Total' if ($r->[0] // '') =~ Patterns::pattern('figure');
         }
         my ($in, @run) = (0);
         for my $r (@rows) {
@@ -200,7 +202,7 @@ sub schedule_literal {
         . "$indent    period: " . ($period ? "Some(crate::Period::$period)" : "None") . ",\n$indent    lines: vec![\n";
     for my $r (@$rows) {
         my $cell = $r->[$b->{column}];
-        next unless defined $cell && $cell =~ /^(\(?\$?\s*[\d,]+(\.\d+)?\)?|[—–-])$/;
+        next unless defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
         $out .= "$indent        (\"" . label($r->[0]) . "\", " . rust(figure($cell, $scale)) . "),\n";
     }
     return undef if $out !~ /\(\"/;
