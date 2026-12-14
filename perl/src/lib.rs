@@ -4,7 +4,7 @@
 //! made it; a [`Perl`] keeps one on a thread of its own and takes calls
 //! from any thread.
 
-use std::ffi::{CStr, CString, c_char, c_int, c_void};
+use std::ffi::{CString, c_char, c_int, c_void};
 use std::fmt;
 use std::path::Path;
 use std::ptr::NonNull;
@@ -13,8 +13,8 @@ use std::sync::{Once, mpsc};
 unsafe extern "C" {
     fn pl_init();
     fn pl_new(inc: *const c_char) -> *mut c_void;
-    fn pl_eval(p: *mut c_void, code: *const c_char, failed: *mut c_int) -> *mut c_char;
-    fn pl_call(p: *mut c_void, name: *const c_char, args: *const *const c_char, n: c_int, failed: *mut c_int) -> *mut c_char;
+    fn pl_eval(p: *mut c_void, code: *const c_char, failed: *mut c_int, len: *mut usize) -> *mut c_char;
+    fn pl_call(p: *mut c_void, name: *const c_char, args: *const *const c_char, lens: *const usize, n: c_int, failed: *mut c_int, len: *mut usize) -> *mut c_char;
     fn pl_free_string(s: *mut c_char);
     fn pl_destroy(p: *mut c_void);
 }
@@ -68,20 +68,27 @@ impl Interpreter {
     /// The value of `code`, evaluated as a string of Perl.
     pub fn eval(&self, code: &str) -> Result<Option<String>, Error> {
         let code = CString::new(code).map_err(|_| Error::Nul)?;
-        let mut failed = 0;
-        let out = unsafe { pl_eval(self.0.as_ptr(), code.as_ptr(), &mut failed) };
-        result(out, failed)
+        let (mut failed, mut len) = (0, 0);
+        let out = unsafe { pl_eval(self.0.as_ptr(), code.as_ptr(), &mut failed, &mut len) };
+        text(result(out, len, failed))
     }
 
     /// The value of the sub `name` ("Patterns::first") called with `args`,
     /// in scalar context: None when it's undef.
     pub fn call(&self, name: &str, args: &[&str]) -> Result<Option<String>, Error> {
+        let args: Vec<&[u8]> = args.iter().map(|a| a.as_bytes()).collect();
+        text(self.call_bytes(name, &args))
+    }
+
+    /// As [`Interpreter::call`], with bytes in and out, as Perl has them
+    /// (a filing that isn't UTF-8).
+    pub fn call_bytes(&self, name: &str, args: &[&[u8]]) -> Result<Option<Vec<u8>>, Error> {
         let name = CString::new(name).map_err(|_| Error::Nul)?;
-        let args = args.iter().map(|a| CString::new(*a)).collect::<Result<Vec<_>, _>>().map_err(|_| Error::Nul)?;
-        let pointers: Vec<*const c_char> = args.iter().map(|a| a.as_ptr()).collect();
-        let mut failed = 0;
-        let out = unsafe { pl_call(self.0.as_ptr(), name.as_ptr(), pointers.as_ptr(), pointers.len() as c_int, &mut failed) };
-        result(out, failed)
+        let pointers: Vec<*const c_char> = args.iter().map(|a| a.as_ptr() as *const c_char).collect();
+        let lens: Vec<usize> = args.iter().map(|a| a.len()).collect();
+        let (mut failed, mut len) = (0, 0);
+        let out = unsafe { pl_call(self.0.as_ptr(), name.as_ptr(), pointers.as_ptr(), lens.as_ptr(), args.len() as c_int, &mut failed, &mut len) };
+        result(out, len, failed)
     }
 }
 
@@ -91,14 +98,20 @@ impl Drop for Interpreter {
     }
 }
 
-/// The string Perl gave back, freed, as a value or, when it died, an error.
-fn result(out: *mut c_char, failed: c_int) -> Result<Option<String>, Error> {
-    let text = (!out.is_null()).then(|| {
-        let s = unsafe { CStr::from_ptr(out) }.to_string_lossy().into_owned();
+/// The bytes Perl gave back (`len` of them), freed, as a value or, when it
+/// died, an error.
+fn result(out: *mut c_char, len: usize, failed: c_int) -> Result<Option<Vec<u8>>, Error> {
+    let bytes = (!out.is_null()).then(|| {
+        let b = unsafe { std::slice::from_raw_parts(out as *const u8, len) }.to_vec();
         unsafe { pl_free_string(out) };
-        s
+        b
     });
-    if failed != 0 { Err(Error::Died(text.unwrap_or_default())) } else { Ok(text) }
+    if failed != 0 { Err(Error::Died(String::from_utf8_lossy(&bytes.unwrap_or_default()).into_owned())) } else { Ok(bytes) }
+}
+
+/// A value as text (lossily, where it isn't UTF-8).
+fn text(value: Result<Option<Vec<u8>>, Error>) -> Result<Option<String>, Error> {
+    value.map(|v| v.map(|b| String::from_utf8_lossy(&b).into_owned()))
 }
 
 type Reply = mpsc::Sender<Result<Option<String>, Error>>;

@@ -6,3 +6,6 @@ description = "Perl's interpreter in a Rust process: lib's Perl modules called b
 
 [build-dependencies]
 cc = "1"
+
+[dev-dependencies]
+equities = { path = "../equities" }
