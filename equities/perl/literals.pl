@@ -64,6 +64,9 @@ for my $path (@schedule_specs) {
     print "pub fn schedules() -> &'static [crate::schedule::Schedule] {\n    static ALL: &[crate::schedule::Schedule] = &[\n";
     for my $b (Statement::schedules($path)) {
         for my $f (@filings) {
+            # "until DAY": the block's filings end there (where a typed
+            # struct reads the rest: a schedule isn't kept twice).
+            next if defined $b->{until} && $f->{day} gt $b->{until};
             my ($rows, $scale) = Statement::rows($b, $f->{path});
             next unless $rows;
             my $months = $b->{period} eq 'quarter' && $f->{form} eq '10-Q' ? 3 : $f->{months};
