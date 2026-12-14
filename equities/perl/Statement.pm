@@ -119,6 +119,20 @@ sub literal {
         my ($sum, $found) = (0, 0);
         for my $alternative (@$res) {
             for my $term (@$alternative) {
+                # "ROW ~ CAPTURE": the figure is in the row's label, not its
+                # cells (Goldman's shares outstanding: "... 288,604,588 and
+                # 296,476,742 shares outstanding"), the column's capture group,
+                # as written, unscaled.
+                if ($term =~ /^(.*?)\s+~\s+(.*)$/) {
+                    my ($re, $capture) = ($1, $2);
+                    for my $r (grep { $_->[0] =~ /$re/ } @$statement) {
+                        my @g = $r->[0] =~ /$capture/ or next;
+                        my $v = $g[$c] // next;
+                        $v =~ s/,//g;
+                        $sum += $v; $found++;
+                    }
+                    next;
+                }
                 my ($re, $nth) = $term =~ /^(.*)@(-?\d+)$/ ? ($1, $2) : ($term, undef);
                 my @matches = grep { $_->[0] =~ /$re/ } @$statement;
                 # The nth match, if there's one (an empty list has no -1st).
