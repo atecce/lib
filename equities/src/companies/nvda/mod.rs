@@ -28,6 +28,21 @@ pub fn filed_reported() -> Vec<crate::item::Reported> {
         .collect()
 }
 
+/// Its revenue each quarter by market platform and by region (filed.rs's
+/// schedules), as charts name them ("revenue:product=Data Center",
+/// "revenue:geography=Taiwan"): the library's own, for any device.
+/// Totals left out.
+pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
+    let s = filed::schedules();
+    let mut out = Vec::new();
+    for (name, axis) in [("revenue by market platform", "product"), ("revenue by region", "geography")] {
+        for (label, q) in crate::schedule::quarterly(s, name) {
+            if !label.starts_with("Total") { out.push((format!("revenue:{axis}={label}"), q)); }
+        }
+    }
+    out
+}
+
 /// The stock's splits: the day each took effect and its ratio (public
 /// record; the closes' adjustment for them is undone by these).
 pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2000, 6, 27).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2001, 9, 17).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2006, 4, 7).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2007, 9, 11).unwrap(), 1.5), (NaiveDate::from_ymd_opt(2021, 7, 20).unwrap(), 4.0), (NaiveDate::from_ymd_opt(2024, 6, 10).unwrap(), 10.0)];
