@@ -10,6 +10,10 @@ use crate::CashFlowStatement as CFS;
 
 use chrono::NaiveDate;
 
+/// Every 10-Q's and 10-K's statements as filed, synthesized from the
+/// filings' text (perl/literals.pl and this module's specs).
+pub mod filed;
+
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1318605)];
@@ -512,7 +516,24 @@ mod own_element_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::BalanceSheet as _;
+
+    /// Where a filing's income statement and cash flows cover one period (a
+    /// 10-K's year, a first quarter's three months), the income statement's
+    /// net income is the cash flows' first line: the statements, read apart
+    /// from the text, agree with each other.
+    #[test]
+    fn each_filings_statements_agree() {
+        use crate::IncomeStatement as _;
+        let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
+        let mut compared = 0;
+        for (i, c) in incomes.iter().zip(&flows) {
+            assert_eq!(i.date, c.date);
+            if i.period != c.period { continue }
+            assert!((i.net_income() - c.net_income).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_income);
+            compared += 1;
+        }
+        assert!(compared >= 10, "{compared} compared");
+    }
 
     /// The 2020 10-Qs' restatement of 2019's year-end is the 10-K's sheet
     /// with its separate lines folded in: the same totals, line by line.

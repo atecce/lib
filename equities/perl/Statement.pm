@@ -1,0 +1,114 @@
+package Statement;
+# A statement read from a filing's text by a declarative spec, written as
+# a Rust struct literal: the ground statement.pl (one filing) and
+# literals.pl (a ticker's every filing) share.
+#
+# A spec (lib's companies/<ticker>/<statement>.spec):
+#
+#     struct  BalanceSheet                    the struct
+#     from    ^Cash and cash equivalents$     the statement's first row
+#     to      ^Total liabilities and equity$  its last
+#     scale   auto                            the figures' unit: a number, or
+#                                             "auto", the filing's own ("in
+#                                             thousands", "in millions")
+#     period  p                               a flow's period field, if any
+#     const   ticker: Ticker::new("NVDA")     a field every literal has, as written
+#     cash_and_cash_equivalents   ^Cash and cash equivalents$
+#     restricted_cash?            ^Restricted cash$
+#
+# Each field: the rows whose labels match, added ("+"); a field no row
+# matches is 0.0. A label repeated in a statement (Tesla's "Automotive
+# sales", under revenues and under cost of revenues) takes its first match
+# with "@1", its last with "@-1": "^Automotive sales$@-1". A field named
+# with a "?" is an Option: Some where a row
+# matches, None where the filing has no such line (it folds it into
+# another). Figures as filed: "(1,234)" negative, "—" nothing.
+use strict; use warnings;
+use FindBin;
+
+sub spec {
+    my $path = shift;
+    # Its own $_: a caller's may be an alias (a map over the spec paths).
+    local $_;
+    my (%set, @fields, @consts);
+    open my $s, '<', $path or die "$path: $!\n";
+    while (<$s>) {
+        s/#.*//; s/\s+$//; next unless /\S/;
+        my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow)$/) { $set{$key} = $rest; next }
+        if ($key eq 'const') { push @consts, $rest; next }
+        push @fields, [$key, [split /\s+\+\s+/, $rest]];
+    }
+    return { %set, fields => \@fields, consts => \@consts };
+}
+
+# The statement's rows in a filing: in the first table that has its first
+# row and, after it, a row its last matches, the rows from the first to the
+# last such (a statement's supplemental lines follow its total in some
+# filings and stand apart in others); and the filing's scale.
+sub rows {
+    my ($spec, $file) = @_;
+    my @statement;
+    for my $table (split /\n\n/, `"$FindBin::Bin/tables.pl" "$file"`) {
+        my @rows = map { [split /\t/] } split /\n/, $table;
+        my ($in, @run) = (0);
+        for my $r (@rows) {
+            $in ||= $r->[0] =~ /$spec->{from}/;
+            next unless $in;
+            push @run, $r;
+            @statement = @run if $r->[0] =~ /$spec->{to}/;
+        }
+        last if @statement;
+    }
+    return unless @statement;
+    my $scale = $spec->{scale} // 1;
+    if ($scale eq 'auto') {
+        open my $h, '<', $file or die "$file: $!\n";
+        my $html = do { local $/; <$h> };
+        my $thousands = () = $html =~ /in\s+thousands/gi;
+        my $millions = () = $html =~ /in\s+millions/gi;
+        $scale = $thousands > $millions ? 1000 : 1000000;
+    }
+    return (\@statement, $scale);
+}
+
+sub figure {
+    my ($t, $scale) = @_;
+    return 0 unless defined $t;
+    return 0 if $t =~ /^[—–-]$/;
+    my $neg = $t =~ /^\(.*\)$/;
+    $t =~ s/[(),\$\s]//g;
+    return 0 unless $t =~ /^-?\d+(\.\d+)?$/;
+    return ($neg ? -$t : $t) * $scale;
+}
+
+sub rust { my $v = sprintf('%.0f', shift); my $neg = $v =~ s/^-//; $v = reverse join '_', unpack '(A3)*', reverse $v; ($neg ? '-' : '') . "$v.0" }
+
+# The literal of column $c (0: the first figure column) for the day
+# ("YYYY-MM-DD") and period ("ThreeMonths"; undef for a point in time),
+# each line indented by $indent.
+sub literal {
+    my ($spec, $statement, $scale, $c, $day, $period, $indent) = @_;
+    $indent //= '';
+    my ($y, $m, $d) = $day =~ /^(\d{4})-(\d\d)-(\d\d)$/ or die "a day: YYYY-MM-DD\n";
+    my $out = "$indent$spec->{struct} {\n$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n";
+    $out .= "$indent    $spec->{period}: crate::Period::$period,\n" if $spec->{period} && $period;
+    $out .= "$indent    $_,\n" for @{$spec->{consts}};
+    for my $f (@{$spec->{fields}}) {
+        my ($name, $res) = @$f;
+        my $optional = $name =~ s/\?$//r ne $name;
+        (my $field = $name) =~ s/\?$//;
+        my ($sum, $found) = (0, 0);
+        for my $term (@$res) {
+            my ($re, $nth) = $term =~ /^(.*)@(-?\d+)$/ ? ($1, $2) : ($term, undef);
+            my @matches = grep { $_->[0] =~ /$re/ } @$statement;
+            @matches = defined $nth ? grep { defined } ($matches[$nth > 0 ? $nth - 1 : $nth]) : @matches;
+            for my $r (@matches) { $sum += figure($r->[1 + $c], $scale); $found++ }
+        }
+        my $value = rust($sum);
+        $out .= "$indent    $field: " . ($optional ? ($found ? "Some($value)" : "None") : $value) . ",\n";
+    }
+    return "$out$indent}";
+}
+
+1;
