@@ -174,6 +174,9 @@ pub const ELEMENTS: &[(&str, Item, usize)] = &[
     ("LongTermAccountsNotesAndLoansReceivableNetNoncurrent", Item::LongTermAccountsNotesAndLoansReceivableNetNoncurrent, 0),
     ("EquitySecuritiesFvNi", Item::EquitySecuritiesFvNi, 0),
     ("EquitySecuritiesFvNiCurrent", Item::EquitySecuritiesFvNi, 1),
+    ("MinorityInterest", Item::MinorityInterest, 0),
+    ("RedeemableNoncontrollingInterestEquityCarryingAmount", Item::RedeemableNoncontrollingInterestEquityCarryingAmount, 0),
+    ("TemporaryEquityCarryingAmountAttributableToParent", Item::TemporaryEquityCarryingAmountAttributableToParent, 0),
 ];
 
 /// The item an element reports and its rank, e.g. "us-gaap_Revenues" or

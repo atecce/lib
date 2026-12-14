@@ -41,6 +41,7 @@ macro_rules! impl_reported {
     (@val $self:ident, field $source:ident) => { Some($self.$source) };
     (@val $self:ident, method $source:ident) => { Some($self.$source()) };
     (@val $self:ident, option $source:ident) => { $self.$source };
+    (@val $self:ident, optional $source:ident) => { $self.$source() };
 }
 
 pub mod companies;

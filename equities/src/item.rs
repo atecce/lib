@@ -17,7 +17,7 @@ macro_rules! items {
 
         impl $item {
             /// Every item.
-            pub const ALL: [$item; 102] = [
+            pub const ALL: [$item; 105] = [
                 $($item::$variant,)*
             ];
         }
@@ -282,6 +282,15 @@ items! {
         // Equity securities at fair value through income (NVIDIA's
         // marketable equity securities).
         EquitySecuritiesFvNi,
+        // Subsidiaries' equity held by others: within equity
+        // (noncontrolling interests), and redeemable, between liabilities
+        // and equity (Tesla's, from SolarCity's funds).
+        MinorityInterest,
+        RedeemableNoncontrollingInterestEquityCarryingAmount,
+        // The parent's own temporary equity: securities redeemable for cash
+        // (Tesla's convertible notes, 2013-2019; its convertible preferred
+        // before its IPO).
+        TemporaryEquityCarryingAmountAttributableToParent,
     }
 }
 
