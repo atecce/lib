@@ -32,6 +32,7 @@ use strict; use warnings;
 use FindBin;
 use lib $FindBin::Bin;
 use Patterns;
+use Items;
 
 sub spec {
     my $path = shift;
@@ -50,9 +51,23 @@ sub spec {
         # "!negative" after the rows: an expense the struct keeps negative,
         # whether the filing prints it in parentheses or not.
         my $negative = $rest =~ s/\s+!negative$//;
-        push @fields, [$key, [map { [split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative];
+        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative];
     }
     return { %set, fields => \@fields, consts => \@consts };
+}
+
+# A term naming an item (lib's equities::item: "Inventories",
+# "DeferredRevenue@1", "ShortTermDebt@1/2", either side of an "if") as its
+# label's regex (Items.pm), the "@" kept; any other term as it is.
+sub item_term {
+    my ($term) = @_;
+    my $resolve = sub {
+        my ($t) = @_;
+        my ($name, $at) = $t =~ m{^([A-Z][A-Za-z0-9]+)((?:@-?\d+(?:/\d+)?)?)$} or return $t;
+        my $label = Items::label($name) // die "no label for item $name\n";
+        return "$label$at";
+    };
+    return $term =~ /^(.*?)\s+if\s+(.*)$/ ? $resolve->($1) . ' if ' . $resolve->($2) : $resolve->($term);
 }
 
 # The statement's rows in a filing: in the first table that has its first

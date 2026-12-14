@@ -1,13 +1,18 @@
 use std::fmt::Display;
 use std::str::FromStr;
 
-// The items, each by its canonical name. Which XBRL elements report each,
-// and which labels, are the sources' (sources::edgar::{elements, labels},
-// sources::edinet::{elements, labels}; MOPS' labels in sources::mops).
+// The items, each by its canonical name, and (= r"...") the regex the
+// labels a filing's tables print for it match: its wordings over the
+// years and across companies, the canon the specs name it by
+// (perl/Items.pm, generated from here). Which XBRL elements report each
+// are the sources' (sources::edgar::elements, sources::edinet::elements);
+// the sources' literal labels (sources::edgar::labels...) match these.
 macro_rules! items {
+    (@label $label:literal) => { Some($label) };
+    (@label) => { None };
     (
         pub enum $item:ident {
-            $($variant:ident),* $(,)?
+            $($variant:ident $(= $label:literal)?),* $(,)?
         }
     ) => {
         #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash, serde::Serialize, uniffi::Enum)]
@@ -20,6 +25,15 @@ macro_rules! items {
             pub const ALL: [$item; 105] = [
                 $($item::$variant,)*
             ];
+
+            /// The regex (Perl's and Rust's alike) a filing's printed label
+            /// for the item matches, where it has one: every wording of it
+            /// seen, across companies and years.
+            pub fn label(&self) -> Option<&'static str> {
+                match self {
+                    $($item::$variant => items!(@label $($label)?),)*
+                }
+            }
         }
 
         /// An item by its canonical name ("Revenue", ignoring ASCII case),
@@ -56,74 +70,74 @@ impl Display for Item {
 items! {
     pub enum Item {
         // 現金及び現金同等物 (genkin oyobi genkin dōtōbutsu): cash and cash equivalents
-        CashAndCashEquivalents,
+        CashAndCashEquivalents = r"^Cash and cash equivalents$",
         // TODO(atec): Short-term investments
-        MarketableSecurities,
+        MarketableSecurities = r"^(Marketable (debt )?securities|Short-term (investments|marketable securities))$",
         // 営業債権及びその他の債権 (eigyō saiken oyobi sonota no saiken): trade and other receivables
         // 受取手形及び売掛金 (uketori tegata oyobi urikakekin): notes and accounts receivable
-        AccountsReceivableNet,
-        VendorNonTradeReceivables,
+        AccountsReceivableNet = r"^Accounts receivable(, net|, less allowances.*)?$",
+        VendorNonTradeReceivables = r"^Vendor non-trade receivables$",
         // 棚卸資産 (tanaoroshi shisan): inventories
-        Inventories,
-        PrepaidExpensesAndOtherCurrentAssets,
-        OtherCurrentAssets,
+        Inventories = r"^Inventor(y|ies)(, net)?$",
+        PrepaidExpensesAndOtherCurrentAssets = r"^Prepaid expenses and other( current assets)?$",
+        OtherCurrentAssets = r"^Other current assets$",
         // 流動資産 (ryūdō shisan): current assets
         // 流動資産合計 (ryūdō shisan gōkei): total current assets
-        TotalCurrentAssets,
+        TotalCurrentAssets = r"^Total current assets$",
 
-        OperatingLeaseVehiclesNet,
+        OperatingLeaseVehiclesNet = r"^(Operating lease vehicles, net|Equipment on operating leases)$",
         // A car maker's lending arm: loans and leases to buyers and dealers
         // (金融事業, kin'yū jigyō, financial services, in Japanese filings).
         FinanceReceivablesCurrent,
         FinanceReceivablesNonCurrent,
-        SolarEnergySystemsNet,
+        SolarEnergySystemsNet = r"^(Solar energy systems,( leased and to be leased,)?|Energy generation and storage systems,) net$",
 
         // 有形固定資産 (yūkei kotei shisan): property, plant and equipment
-        PropertyAndEquipmentNet,
-        OperatingLeaseAssets,
+        PropertyAndEquipmentNet = r"^Property(, plant)? and equipment, net$",
+        OperatingLeaseAssets = r"^Operating lease (right-of-use )?assets$",
         // のれん (noren): goodwill (literally the shop curtain)
-        Goodwill,
-        DigitalAssets,
+        Goodwill = r"^Goodwill$",
+        DigitalAssets = r"^Digital assets(, net)?$",
         // 無形資産 (mukei shisan): intangible assets
-        IntangibleAssetsNet,
+        IntangibleAssetsNet = r"^Intangible assets, net$",
         // 繰延税金資産 (kurinobe zeikin shisan): deferred tax assets
-        DeferredIncomeTaxAssets,
+        DeferredIncomeTaxAssets = r"^Deferred (tax assets|[Ii]ncome [Tt]ax(es| assets)(, non-current)?)$",
         // TODO(atec): Digital assets, net
         NonMarketableEquitySecurities,
-        OtherAssets,
+        OtherAssets = r"^(Other (non-current )?assets|Deposits and other assets)$",
         // 非流動資産 (hi-ryūdō shisan): non-current assets
         // 固定資産 (kotei shisan): fixed assets
         TotalNonCurrentAssets,
 
         // 資産合計 (shisan gōkei): total assets
         // 総資産 (sō shisan): total assets
-        TotalAssets,
+        TotalAssets = r"^Total assets$",
 
         // 営業債務及びその他の債務 (eigyō saimu oyobi sonota no saimu): trade and other payables
         // 支払手形及び買掛金 (shiharai tegata oyobi kaikakekin): notes and accounts payable
-        AccountsPayable,
-        AccruedAndOtherCurrentLiabilities,
-        DeferredRevenue,
+        AccountsPayable = r"^Accounts payable$",
+        AccruedAndOtherCurrentLiabilities = r"^Accrued (and other current liabilities|liabilities( and other( current liabilities)?)?)$",
+        DeferredRevenue = r"^Deferred revenue$",
         // TODO(atec): Current portion of debt and finance leases
-        ShortTermDebt,
-        CommercialPaper,
+        ShortTermDebt = r"^((Convertible )?[Ss]hort-term debt|Convertible debt, short-term|Current portion of (long-term )?debt and (finance|capital) leases)$",
+        CommercialPaper = r"^Commercial paper( and repurchase agreements?)?$",
         TermDebt,
-        OtherCurrentLiabilities,
+        OtherCurrentLiabilities = r"^Other current liabilities$",
         // 流動負債 (ryūdō fusai): current liabilities
         // 流動負債合計 (ryūdō fusai gōkei): total current liabilities
-        TotalCurrentLiabilities,
-        LongTermDebt,
-        DebtAndFinanceLeasesNetOfCurrentPortion,
-        DeferredRevenueNetOfCurrentPortion,
-        LongTermOperatingLeaseLiabilities,
-        OtherLongTermLiabilities,
+        TotalCurrentLiabilities = r"^Total current liabilities$",
+        LongTermDebt = r"^Long-term debt$",
+        DebtAndFinanceLeasesNetOfCurrentPortion = r"^(Long-term )?[Dd]ebt and (finance|capital) leases, net of current portion$",
+        DeferredRevenueNetOfCurrentPortion = r"^Deferred revenue, (net of|less) current portion$",
+        LongTermOperatingLeaseLiabilities = r"^Long-term operating lease liabilities$",
+        OtherLongTermLiabilities = r"^(Other (long-term|non-current) liabilities|Long-term liabilities|Deferred tax and other long-term liabilities)$",
         OtherNonCurrentLiabilities,
         // 非流動負債 (hi-ryūdō fusai): non-current liabilities
         // 固定負債 (kotei fusai): fixed liabilities
         TotalNonCurrentLiabilities,
 
         // 負債合計 (fusai gōkei): total liabilities
-        TotalLiabilities,
+        TotalLiabilities = r"^Total liabilities$",
         // Book value: the parent's equity first, total equity where that is all
         // a company reports.
         // 親会社の所有者に帰属する持分 (oyagaisha no shoyūsha ni kizoku suru mochibun): equity attributable to owners of the parent
@@ -135,7 +149,7 @@ items! {
         // into its vehicles and its lending arm (sections named as for revenue).
         AutomotiveDebt,
         FinancialServicesDebt,
-        StockholdersEquity,
+        StockholdersEquity = r"^Total (stock|share)holders' (equity|deficit)( \(deficit\))?$",
 
         // 売上高 (uriagedaka): net sales
         // 売上収益 (uriage shūeki): revenue
@@ -278,15 +292,15 @@ items! {
         RestrictedCashNoncurrent,
         // Notes and loans owed to the company, due after a year (Tesla's
         // MyPower customer notes).
-        LongTermAccountsNotesAndLoansReceivableNetNoncurrent,
+        LongTermAccountsNotesAndLoansReceivableNetNoncurrent = r"^MyPower customer notes receivable, net of current portion$",
         // Equity securities at fair value through income (NVIDIA's
         // marketable equity securities).
-        EquitySecuritiesFvNi,
+        EquitySecuritiesFvNi = r"^Marketable equity securities$",
         // Subsidiaries' equity held by others: within equity
         // (noncontrolling interests), and redeemable, between liabilities
         // and equity (Tesla's, from SolarCity's funds).
-        MinorityInterest,
-        RedeemableNoncontrollingInterestEquityCarryingAmount,
+        MinorityInterest = r"^Noncontrolling interests in subsidiaries$",
+        RedeemableNoncontrollingInterestEquityCarryingAmount = r"^Redeemable noncontrolling interests in subsidiaries$",
         // The parent's own temporary equity: securities redeemable for cash
         // (Tesla's convertible notes, 2013-2019; its convertible preferred
         // before its IPO).
@@ -412,3 +426,55 @@ pub struct Filed {
     pub period_end: Option<chrono::NaiveDate>,
 }
 
+
+/// Perl's copy of the items' labels (perl/Items.pm): generated from the
+/// items! macro, the one source, by
+/// `cargo run -p equities --example items_pm > equities/perl/Items.pm`.
+pub fn perl_module() -> String {
+    let mut out = String::from(
+        "package Items;\n# Generated from lib's equities::item (items!): the regex each item's\n\
+         # printed label matches. Regenerate rather than edit:\n\
+         #     cargo run -p equities --example items_pm > equities/perl/Items.pm\n\
+         use strict;\nuse warnings;\n\nour %LABEL = (\n",
+    );
+    for item in Item::ALL {
+        if let Some(label) = item.label() {
+            out.push_str(&format!("    {:?} => q{{{label}}},\n", item));
+        }
+    }
+    out.push_str(");\n\n# The label regex of the item NAME, or undef.\nsub label { $LABEL{$_[0]} }\n\n1;\n");
+    out
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::*;
+
+    /// Each item's label is a regex Rust's regex crate takes (Perl's
+    /// takes a superset), and the sources' literal labels of an item
+    /// match it, ignoring case as they're matched.
+    #[test]
+    fn labels_compile_and_the_sources_labels_match_them() {
+        let (mut checked, mut unmatched) = (0, Vec::new());
+        for item in Item::ALL {
+            let Some(label) = item.label() else { continue };
+            let re = regex::Regex::new(&format!("(?i){label}")).unwrap_or_else(|e| panic!("{item:?}: {e}"));
+            // An XBRL axis member's name ("... [Member]") is a tag, not a
+            // printed label.
+            for (l, _) in crate::sources::edgar::labels::LABELS.iter().filter(|(l, i)| *i == item && !l.ends_with("[Member]")) {
+                if !re.is_match(l) { unmatched.push(format!("{item:?}: {l:?}")) }
+                checked += 1;
+            }
+        }
+        assert!(unmatched.is_empty(), "EDGAR's labels not their items':\n{}", unmatched.join("\n"));
+        assert!(checked >= 30, "{checked}");
+    }
+
+    /// perl/Items.pm is the macro's.
+    #[test]
+    fn perls_copy_is_current() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/perl/Items.pm");
+        assert_eq!(std::fs::read_to_string(path).unwrap_or_default(), perl_module(),
+                   "regenerate: cargo run -p equities --example items_pm > equities/perl/Items.pm");
+    }
+}
