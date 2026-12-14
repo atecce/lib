@@ -15,6 +15,10 @@ use crate::MultiStepIncomeStatement as MIS;
 
 use chrono::NaiveDate;
 
+/// Every 10-Q's and 10-K's statements as filed, synthesized from the
+/// filings' text (perl/literals.pl and this module's specs).
+pub mod filed;
+
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(320193)];
@@ -309,3 +313,130 @@ pub const BEFORE_XBRL: [Annual; 20] = [
     year(2009, 9, 26, 5704.0, 27832.0, Some(21030.0), 900.678473, "0001193125-09-214859"),
     year(2010, 9, 25, 14013.0, 47791.0, Some(31640.0), 917.307099, "0001193125-10-238044"),
 ];
+
+/// Apple's consolidated statement of cash flows, each line as filed (from
+/// its 10-Qs' and 10-Ks' text: companies/aapl/filed.rs), its sections'
+/// totals with it, so that each filing's lines are checked against its own
+/// totals. Lines only some years' filings show are Options.
+pub struct CashFlowStatement {
+    pub date: NaiveDate,
+    pub p: Period,
+
+    pub cash_cash_equivalents_and_restricted_cash_beginning_balances: f64,
+
+    pub net_income: f64,
+    pub depreciation_and_amortization: f64,
+    pub share_based_compensation_expense: f64,
+    pub deferred_income_tax_expense_benefit: Option<f64>,
+    pub other_operating: f64,
+    pub accounts_receivable_net: f64,
+    pub inventories: f64,
+    pub vendor_non_trade_receivables: f64,
+    pub other_current_and_non_current_assets: f64,
+    pub accounts_payable: f64,
+    pub deferred_revenue: Option<f64>,
+    pub other_current_and_non_current_liabilities: f64,
+    pub cash_generated_by_operating_activities: f64,
+
+    pub purchases_of_marketable_securities: f64,
+    pub proceeds_from_maturities_of_marketable_securities: f64,
+    pub proceeds_from_sales_of_marketable_securities: f64,
+    pub payments_for_acquisition_of_property_plant_and_equipment: f64,
+    pub payments_made_in_connection_with_business_acquisitions_net: Option<f64>,
+    pub purchases_of_non_marketable_securities: Option<f64>,
+    pub proceeds_from_non_marketable_securities: Option<f64>,
+    pub other_investing: f64,
+    pub cash_from_investing_activities: f64,
+
+    pub proceeds_from_issuance_of_common_stock: Option<f64>,
+    pub payments_for_taxes_related_to_net_share_settlement_of_equity_awards: f64,
+    pub payments_for_dividends_and_dividend_equivalents: f64,
+    pub repurchases_of_common_stock: f64,
+    pub proceeds_from_issuance_of_term_debt_net: Option<f64>,
+    pub repayments_of_term_debt: f64,
+    pub commercial_paper_net: Option<f64>,
+    pub proceeds_from_repurchase_agreement: Option<f64>,
+    pub other_financing: f64,
+    pub cash_from_financing_activities: f64,
+}
+
+impl Statement for CashFlowStatement {
+    fn ticker(&self) -> Ticker {
+        Ticker::new("AAPL")
+    }
+    fn period(&self) -> Period {
+        self.p
+    }
+}
+
+impl CashFlowStatement {
+    /// The operating section's lines added up (against the total filed).
+    pub fn operating_lines(&self) -> f64 {
+        self.net_income + self.depreciation_and_amortization + self.share_based_compensation_expense
+            + self.deferred_income_tax_expense_benefit.unwrap_or(0.0) + self.other_operating
+            + self.accounts_receivable_net + self.inventories + self.vendor_non_trade_receivables
+            + self.other_current_and_non_current_assets + self.accounts_payable + self.deferred_revenue.unwrap_or(0.0)
+            + self.other_current_and_non_current_liabilities
+    }
+    /// The investing section's lines added up.
+    pub fn investing_lines(&self) -> f64 {
+        self.purchases_of_marketable_securities + self.proceeds_from_maturities_of_marketable_securities
+            + self.proceeds_from_sales_of_marketable_securities + self.payments_for_acquisition_of_property_plant_and_equipment
+            + self.payments_made_in_connection_with_business_acquisitions_net.unwrap_or(0.0)
+            + self.purchases_of_non_marketable_securities.unwrap_or(0.0) + self.proceeds_from_non_marketable_securities.unwrap_or(0.0)
+            + self.other_investing
+    }
+    /// The financing section's lines added up.
+    pub fn financing_lines(&self) -> f64 {
+        self.proceeds_from_issuance_of_common_stock.unwrap_or(0.0)
+            + self.payments_for_taxes_related_to_net_share_settlement_of_equity_awards
+            + self.payments_for_dividends_and_dividend_equivalents + self.repurchases_of_common_stock
+            + self.proceeds_from_issuance_of_term_debt_net.unwrap_or(0.0) + self.repayments_of_term_debt
+            + self.commercial_paper_net.unwrap_or(0.0) + self.proceeds_from_repurchase_agreement.unwrap_or(0.0)
+            + self.other_financing
+    }
+}
+
+impl crate::CashFlowStatement for CashFlowStatement {
+    fn net_cash_from_operating_activities(&self) -> f64 {
+        self.cash_generated_by_operating_activities
+    }
+    fn net_cash_from_investing_activities(&self) -> f64 {
+        self.cash_from_investing_activities
+    }
+    fn net_cash_from_financing_activities(&self) -> f64 {
+        self.cash_from_financing_activities
+    }
+}
+
+#[cfg(test)]
+mod filed_tests {
+    use super::*;
+
+    /// Where a filing's income statement and cash flows cover one period (a
+    /// 10-K's year, a first quarter's three months), the income statement's
+    /// net income is the cash flows' first line.
+    #[test]
+    fn each_filings_statements_agree() {
+        use crate::IncomeStatement as _;
+        let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
+        let mut compared = 0;
+        for (i, c) in incomes.iter().zip(&flows) {
+            assert_eq!(i.date, c.date);
+            if i.p != c.p { continue }
+            assert!((i.net_income() - c.net_income).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_income);
+            compared += 1;
+        }
+        assert!(compared >= 10, "{compared} compared");
+    }
+
+    /// Each filing's cash flow lines add up to its own sections' totals.
+    #[test]
+    fn each_cash_flow_statements_lines_add_up() {
+        for c in filed::cash_flow_statements() {
+            assert!((c.operating_lines() - c.cash_generated_by_operating_activities).abs() < 1.0, "{} operating: {} against {}", c.date, c.operating_lines(), c.cash_generated_by_operating_activities);
+            assert!((c.investing_lines() - c.cash_from_investing_activities).abs() < 1.0, "{} investing: {} against {}", c.date, c.investing_lines(), c.cash_from_investing_activities);
+            assert!((c.financing_lines() - c.cash_from_financing_activities).abs() < 1.0, "{} financing: {} against {}", c.date, c.financing_lines(), c.cash_from_financing_activities);
+        }
+    }
+}
