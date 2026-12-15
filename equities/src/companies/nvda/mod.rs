@@ -78,6 +78,8 @@ use crate::annual as year;
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1045810)];
+/// It designs and sells chips and the systems built of them.
+pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
 pub struct BalanceSheet {
     pub date: NaiveDate,

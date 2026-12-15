@@ -15,16 +15,40 @@ use crate::{Issuer, Ticker};
 
 /// The companies that have a module, by their issuers.
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum Company { Brk, F, Gm, Nvda, Smfg, Tm, Tsla, Tsm }
+enum Company { Aapl, Brk, F, Gm, Gs, Jpm, Nvda, Smfg, Tm, Tsla, Tsm }
 
 fn company(issuer: Issuer) -> Option<Company> {
     use Company::*;
-    let modules: [(&[Issuer], Company); 8] = [
+    let modules: [(&[Issuer], Company); 11] = [
+        (crate::companies::aapl::ISSUERS, Aapl), (crate::companies::gs::ISSUERS, Gs), (crate::companies::jpm::ISSUERS, Jpm),
         (crate::companies::brk::ISSUERS, Brk), (crate::companies::f::ISSUERS, F), (crate::companies::gm::ISSUERS, Gm),
         (crate::companies::nvda::ISSUERS, Nvda), (crate::companies::smfg::ISSUERS, Smfg), (crate::companies::tm::ISSUERS, Tm),
         (crate::companies::tsla::ISSUERS, Tsla), (crate::companies::tsm::ISSUERS, Tsm),
     ];
     modules.iter().find(|(ids, _)| ids.contains(&issuer)).map(|(_, c)| *c)
+}
+
+/// What a company does with its capital, which decides what's worth
+/// seeing of it. An operator makes and ships things: its revenue by product
+/// line and by geography, the margins it earns on them and its operating
+/// income are the company. An asset manager selects a portfolio (its
+/// insurers' float, its depositors' money, its own book): what it holds and
+/// what that earns are the company, and a product line means little.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Business { Operator, AssetManager }
+
+/// The company's business, as its module declares it (`BUSINESS`).
+pub fn business(issuer: Issuer) -> Option<Business> {
+    use crate::companies::*;
+    Some(match company(issuer)? {
+        Company::Aapl => aapl::BUSINESS,
+        Company::Nvda => nvda::BUSINESS,
+        Company::Tsla => tsla::BUSINESS,
+        Company::Brk => brk::BUSINESS,
+        Company::Gs => gs::BUSINESS,
+        Company::Jpm => jpm::BUSINESS,
+        _ => return None,
+    })
 }
 
 /// The item a company's own element reports, as its module says.
@@ -113,6 +137,19 @@ mod tests {
     const NVIDIA: Issuer = Issuer::Sec(1045810);
     const TESLA: Issuer = Issuer::Sec(1318605);
     const APPLE: Issuer = Issuer::Sec(320193);
+
+    /// The three that ship products are operators; Berkshire, Goldman and
+    /// JPMorgan, which select portfolios, asset managers; a company without
+    /// a declared business, none.
+    #[test]
+    fn each_companys_business() {
+        use Business::*;
+        for (issuer, b) in [(APPLE, Operator), (NVIDIA, Operator), (TESLA, Operator), (Issuer::Sec(1067983), AssetManager),
+                            (Issuer::Sec(886982), AssetManager), (Issuer::Sec(19617), AssetManager)] {
+            assert_eq!(business(issuer), Some(b), "{issuer:?}");
+        }
+        assert_eq!(business(FORD), None);
+    }
 
     #[test]
     fn a_companys_own_names_are_its_own() {

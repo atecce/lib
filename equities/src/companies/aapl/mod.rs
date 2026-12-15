@@ -66,6 +66,8 @@ pub fn actual_closes() -> Vec<(i32, f64)> {
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(320193)];
+/// It designs and sells devices and the services on them.
+pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
 pub struct BalanceSheet {
     pub date: NaiveDate,
