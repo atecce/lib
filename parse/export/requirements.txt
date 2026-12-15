@@ -1,0 +1,11 @@
+# The one-time export's environment (Python 3.10), as it ran. SuPar from
+# its GitHub commit: PyPI's 1.1.4 lacks the supar.config its checkpoint
+# names. transformers before 5: SuPar's checkpoint names its RoBERTa
+# tokenizer's module, which 5 removed.
+torch==2.14.1
+transformers==4.57.6
+tokenizers==0.22.2
+safetensors==0.8.0
+numpy==2.2.6
+dill==0.4.1
+supar @ git+https://github.com/yzhangcs/parser.git@bebdd350e034c517cd5b71185e056503290164fa

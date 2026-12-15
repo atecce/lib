@@ -33,7 +33,7 @@ pub mod filed_breakdowns;
 /// deliveries.spec, and their update letters'). Generated.
 pub mod filed_vehicles;
 /// Its vehicles by model before the releases tabled them, from their prose
-/// (perl/vehicles_in_prose.pl, UDPipe's parse). Generated.
+/// (perl/vehicles_in_prose.pl, lib's parse). Generated.
 pub mod filed_vehicles_in_prose;
 
 /// Its revenue each quarter by product (its sources) and by region, and
