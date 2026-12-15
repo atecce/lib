@@ -17,7 +17,7 @@ property_and_equipment_net               PropertyAndEquipmentNet
 operating_lease_assets?                   OperatingLeaseAssets
 goodwill                                 Goodwill + ^Goodwill and intangible assets, net$
 intangible_assets_net?                    IntangibleAssetsNet
-deferred_income_tax_assets?               DeferredIncomeTaxAssets
+deferred_income_tax_assets?               DeferredIncomeTaxAssets || ^Deferred [Ii]ncome [Tt]axes(, non-current)?$
 other_assets                             OtherAssets
 accounts_payable                         AccountsPayable
 accrued_and_other_current_liabilities    AccruedAndOtherCurrentLiabilities + ^Interest payable on convertible debenture$ + ^Deferred revenue$

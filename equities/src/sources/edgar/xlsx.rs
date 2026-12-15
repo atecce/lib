@@ -73,7 +73,8 @@ impl Reader {
                 let mut items = Vec::new();
                 for row in rows {
                     if let Some(label) = row.get(sheet_info.labels).and_then(|c| c.get_string()) {
-                        if let Some(item) = super::labels::item(label) {
+                        let candidates = super::labels::items(label);
+                        if let Some(&item) = candidates.iter().find(|i| !i.is_cash_flow()).or(candidates.first()) {
                             items.push(item);
                         }
                     }
@@ -102,8 +103,13 @@ impl Reader {
     /// Shared with `filing::Reader`, whose HTML tables are converted to the same rows.
     pub(crate) fn reported_items(ticker: Ticker, issuer: crate::Issuer, rows: &[&[Data]], sheet_info: SheetInfo) -> Result<Vec<Reported>, Box<dyn Error>> {
         let labels = sheet_info.labels;
+        // A label several items' ("Accounts payable") is the sheet's own of
+        // them; one only another statement's ("Net income" on the cash
+        // flows) is still read.
+        let cash_flow = sheet_info.sheet_type == CashFlowStatement;
         Self::reported_items_with(ticker, rows, sheet_info, |_, row| {
-            row.get(labels).and_then(|c| c.get_string()).and_then(|label| super::labels::label_item(issuer, label)).map(|i| (i, 0))
+            let items = super::labels::label_items(issuer, row.get(labels).and_then(|c| c.get_string())?);
+            items.iter().find(|i| i.is_cash_flow() == cash_flow).or(items.first()).map(|&i| (i, 0))
         })
     }
 
