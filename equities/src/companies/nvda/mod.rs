@@ -18,6 +18,11 @@ pub mod filed;
 pub mod inventories;
 /// Each filing's product warranty roll-forward (warranty.spec).
 pub mod warranty;
+
+/// Property, plant and equipment by category (property.rs), each filing's
+/// as filed (filed_property.rs, from property.spec).
+pub mod property;
+pub mod filed_property;
 /// Each filing's stock-based compensation by function (stock_compensation.spec).
 pub mod stock_compensation;
 

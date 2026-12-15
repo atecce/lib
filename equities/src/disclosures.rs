@@ -175,6 +175,22 @@ impl DebtNotes {
     }
 }
 
+/// Property, plant and equipment at a day, as a company's note breaks it
+/// down: its categories are its own (each company's
+/// companies::<ticker>::property), its totals us-gaap's.
+pub trait PropertyAndEquipment {
+    fn date(&self) -> NaiveDate;
+    /// The categories' sum, as the note's lines add to it.
+    fn categories(&self) -> f64;
+    /// PropertyPlantAndEquipmentGross: what the categories come to.
+    fn gross(&self) -> f64;
+    /// AccumulatedDepreciationDepletionAndAmortizationPropertyPlantAndEquipment
+    /// (negative, as printed in parentheses).
+    fn accumulated_depreciation(&self) -> f64;
+    /// PropertyPlantAndEquipmentNet: the balance sheet's.
+    fn net(&self) -> f64;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -212,6 +228,34 @@ mod tests {
             compared += 1;
         }
         assert!(compared >= 30, "{compared}");
+    }
+
+    /// Each company's property and equipment: its categories add to its
+    /// gross, its gross less depreciation is its net, and its net is the
+    /// balance sheet's that day.
+    #[test]
+    fn each_companys_property_adds_up_and_is_the_balance_sheets() {
+        use crate::companies::{aapl, nvda, tsla};
+        fn check<P: PropertyAndEquipment>(name: &str, all: &[P], sheet: &dyn Fn(NaiveDate) -> Option<f64>) -> Vec<String> {
+            let mut off = Vec::new();
+            assert!(all.len() >= 20, "{name}: {}", all.len());
+            for p in all {
+                let d = p.date();
+                if (p.categories() - p.gross()).abs() > 2e6 { off.push(format!("{name} {d}: categories {} against gross {}", p.categories(), p.gross())) }
+                if (p.gross() + p.accumulated_depreciation() - p.net()).abs() > 2e6 { off.push(format!("{name} {d}: gross less depreciation {} against net {}", p.gross() + p.accumulated_depreciation(), p.net())) }
+                if let Some(s) = sheet(d) {
+                    if (s - p.net()).abs() > 1.5e6 { off.push(format!("{name} {d}: balance sheet {s} against {}", p.net())) }
+                }
+            }
+            off
+        }
+        let mut off = check("AAPL", aapl::filed_property::property_and_equipment(),
+            &|d| aapl::filed::balance_sheets().iter().find(|s| s.date == d).map(|s| s.property_plant_and_equipment_net));
+        off.extend(check("NVDA", nvda::filed_property::property_and_equipment(),
+            &|d| nvda::filed::balance_sheets().iter().find(|s| s.date == d).map(|s| s.property_and_equipment_net)));
+        off.extend(check("TSLA", tsla::filed_property::property_and_equipment(),
+            &|d| tsla::filed::balance_sheets().iter().find(|s| s.date == d).map(|s| s.property_and_equipment_net)));
+        assert!(off.is_empty(), "{}", off.join("\n"));
     }
 
     /// Each company's warranty reserve rolls forward: from its beginning,
