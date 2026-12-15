@@ -237,7 +237,11 @@ impl Panel {
 
 /// `all` as charts: a panel for each measure along each axis, and one for
 /// each line's parts; the lines a company stopped filing two years before
-/// its latest quarter left out (a product it no longer reports).
+/// its latest quarter left out (a product it no longer reports). A
+/// revenue panel's lines run largest first by the latest quarter; another
+/// measure's along the same axis in its revenue's order, so a line keeps
+/// its place (and its color) from chart to chart: Tesla's automotive
+/// first in its margins too, though energy's margin is the higher.
 pub fn panels(all: &[Series]) -> Vec<Panel> {
     let latest = all.iter().filter_map(|s| s.quarters.last().map(|q| q.0)).max();
     let mut out: Vec<Panel> = Vec::new();
@@ -251,6 +255,13 @@ pub fn panels(all: &[Series]) -> Vec<Panel> {
     }
     for p in &mut out {
         p.lines.sort_by(|a, b| b.quarters.last().map(|q| q.1).partial_cmp(&a.quarters.last().map(|q| q.1)).unwrap_or(std::cmp::Ordering::Equal));
+    }
+    let revenue: Vec<(Axis, Option<&'static str>, Vec<&'static str>)> = out.iter().filter(|p| p.measure == Measure::Revenue)
+        .map(|p| (p.axis, p.whole, p.lines.iter().map(|l| l.name).collect())).collect();
+    for p in out.iter_mut().filter(|p| p.measure != Measure::Revenue) {
+        let Some((_, _, order)) = revenue.iter().find(|(a, w, _)| *a == p.axis && *w == p.whole) else { continue };
+        // Stable: a line the revenue panel lacks keeps its place after them.
+        p.lines.sort_by_key(|l| order.iter().position(|n| *n == l.name).unwrap_or(usize::MAX));
     }
     out.sort_by_key(|p| (p.measure, p.axis, p.whole.is_some(), p.whole));
     out
