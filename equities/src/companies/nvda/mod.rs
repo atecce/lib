@@ -24,6 +24,22 @@ pub mod stock_compensation;
 /// Each filing's dividends per share, as filed (dividends.schedules.spec).
 pub mod dividends;
 
+/// Revenue by market platform, by region and by segment, each filing's,
+/// typed (crate::breakdown::Breakdown).
+pub mod breakdowns;
+pub use breakdowns::{RevenueByMarketPlatform, RevenueByRegion, RevenueBySegment};
+
+/// Each filing's breakdowns as filed, synthesized from the filings' text
+/// (perl/literals.pl and this module's breakdown specs).
+pub mod filed_breakdowns;
+
+/// Its revenue each quarter by market platform, by region and by segment
+/// (breakdowns.rs), as charts name them ("revenue:product=Data Center",
+/// "revenue:geography=Taiwan"): the library's own, for any device.
+pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
+    breakdowns::breakdowns()
+}
+
 /// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
 /// filed), oldest first: the company's figures from the library itself,
 /// which a device reads before any store or network
@@ -33,21 +49,6 @@ pub fn filed_reported() -> Vec<crate::item::Reported> {
         .chain(filed::income_statements().iter().flat_map(|s| s.reported()))
         .chain(filed::cash_flow_statements().iter().flat_map(|s| s.reported()))
         .collect()
-}
-
-/// Its revenue each quarter by market platform and by region (filed.rs's
-/// schedules), as charts name them ("revenue:product=Data Center",
-/// "revenue:geography=Taiwan"): the library's own, for any device.
-/// Totals left out.
-pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
-    let s = filed::schedules();
-    let mut out = Vec::new();
-    for (name, axis) in [("revenue by market platform", "product"), ("revenue by region", "geography")] {
-        for (label, q) in crate::schedule::quarterly(s, name) {
-            if !label.starts_with("Total") { out.push((format!("revenue:{axis}={label}"), q)); }
-        }
-    }
-    out
 }
 
 /// The stock's splits: the day each took effect and its ratio (public
@@ -589,29 +590,6 @@ mod filed_tests {
             compared += 1;
         }
         assert!(compared >= 10, "{compared} compared");
-    }
-}
-
-#[cfg(test)]
-mod breakdown_tests {
-    /// Each filing's revenue by market platform adds to its total.
-    #[test]
-    fn market_platforms_add_to_revenue() {
-        let mut checked = 0;
-        for s in super::filed::schedules().iter().filter(|s| s.name == "revenue by market platform") {
-            let (total, parts) = s.lines.split_last().unwrap();
-            assert_eq!(total.0, "Total revenue", "{}", s.date);
-            // From 2024 Data Center's parts are under it (Compute and
-            // Networking; from 2026 Hyperscale and AI Clouds, Industrial, &
-            // Enterprise): with them, the lines add to the total and Data
-            // Center again.
-            let sum: f64 = parts.iter().map(|(_, v)| v).sum();
-            let again = s.line("Data Center").unwrap_or(0.0);
-            let adds = |s: f64| (s - total.1).abs() <= 2e6 * parts.len() as f64;
-            assert!(adds(sum) || adds(sum - again), "{}: {sum} against {}", s.date, total.1);
-            checked += 1;
-        }
-        assert!(checked >= 40, "{checked}");
     }
 }
 

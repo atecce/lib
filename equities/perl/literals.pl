@@ -78,7 +78,9 @@ my @statements = grep { !/schedules\.spec$/ } @specs;
 my @schedule_specs = grep { /schedules\.spec$/ } @specs;
 # The company's own structs, imported; a struct named by its path (lib's
 # shared disclosures: crate::disclosures::Inventories) is written as named.
-my @own = grep { !/::/ } map(Statement::spec($_)->{struct}, @statements);
+# A struct two specs read (two layouts over the years) imported once.
+my %imported;
+my @own = grep { !/::/ && !$imported{$_}++ } map(Statement::spec($_)->{struct}, @statements);
 print "use super::{", join(', ', @own), "};\n" if @own;
 for my $path (@schedule_specs) {
     print "\n/// The schedules of each filing (crate::schedule), oldest first: a\n/// static, in the binary's read-only data, filed once and so never built.\n";

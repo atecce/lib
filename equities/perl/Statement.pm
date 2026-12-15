@@ -16,6 +16,12 @@ package Statement;
 #                                             from its first row to its last too)
 #     period  p                               a flow's period field, if any
 #     const   ticker: Ticker::new("NVDA")     a field every literal has, as written
+#     end     first                           the first row "to" matches ends it
+#                                             (two tables printed as one)
+#     headings yes                            a row without figures heads those
+#                                             under it: "Americas: Net sales"
+#     columns yes                             the first row heads the columns:
+#                                             "Americas: Net sales" across
 #     cash_and_cash_equivalents   ^Cash and cash equivalents$
 #     restricted_cash?            ^Restricted cash$
 #
@@ -41,9 +47,11 @@ sub spec {
     my (%set, @fields, @consts);
     open my $s, '<', $path or die "$path: $!\n";
     while (<$s>) {
-        s/#.*//; s/\s+$//; next unless /\S/;
+        # A comment starts a line or follows a space: a label's "&#174;"
+        # (Apple's "iPhone®") is in its regex.
+        s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
-        if ($key =~ /^(struct|from|to|scale|period|fn|flow)$/) { $set{$key} = $rest; next }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
@@ -141,12 +149,51 @@ sub rust {
     return ($neg ? '-' : '') . "$v.0";
 }
 
+# "headings yes": a row without figures heads the rows under it, whose
+# labels repeat under each ("Americas:", then "Net sales" and "Operating
+# income"): each such row read as "Americas: Net sales", as a schedule's
+# lines are (schedule_literal), the heading's colon dropped.
+sub headed {
+    my ($rows, $c) = @_;
+    my ($heading, @out);
+    for my $r (@$rows) {
+        my $cell = $r->[1 + $c];
+        my $figured = defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
+        if (!$figured && @$r == 1) { ($heading = $r->[0]) =~ s/:\s*$//; next }
+        push @out, defined $heading ? ["$heading: $r->[0]", @$r[1 .. $#$r]] : $r;
+    }
+    return \@out;
+}
+
+# "columns yes": a table whose first row heads its columns (Apple's
+# segments since 2025: "Americas", "Europe", ..., "Total" across, "Net
+# sales", "Operating income/(loss)" down), the first period's only: each
+# figure read as a row "Americas: Net sales", as "headings yes" reads the
+# same lines printed down. Column $c of each heading isn't asked for: a
+# period is a table of its own in this layout.
+sub columned {
+    my ($rows, $c) = @_;
+    my ($head, @rest) = @$rows;
+    my @headings = @$head;
+    my @out;
+    for my $r (@rest) {
+        for my $i (0 .. $#headings) {
+            my $cell = $r->[1 + $i];
+            next unless defined $cell && ($cell =~ Patterns::pattern('figure') || $cell =~ Patterns::pattern('dash'));
+            push @out, ["$headings[$i]: $r->[0]", $cell];
+        }
+    }
+    return \@out;
+}
+
 # The literal of column $c (0: the first figure column) for the day
 # ("YYYY-MM-DD") and period ("ThreeMonths"; undef for a point in time),
 # each line indented by $indent.
 sub literal {
     my ($spec, $statement, $scale, $c, $day, $period, $indent) = @_;
     $indent //= '';
+    $statement = headed($statement, $c) if ($spec->{headings} // '') eq 'yes';
+    ($statement, $c) = (columned($statement, $c), 0) if ($spec->{columns} // '') eq 'yes';
     my ($y, $m, $d) = $day =~ /^(\d{4})-(\d\d)-(\d\d)$/ or die "a day: YYYY-MM-DD\n";
     my $out = "$indent$spec->{struct} {\n$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n";
     $out .= "$indent    $spec->{period}: crate::Period::$period,\n" if $spec->{period} && $period;
@@ -225,7 +272,9 @@ sub schedules {
     my (@blocks, $b);
     open my $s, '<', $path or die "$path: $!\n";
     while (<$s>) {
-        s/#.*//; s/\s+$//; next unless /\S/;
+        # A comment starts a line or follows a space: a label's "&#174;"
+        # (Apple's "iPhone®") is in its regex.
+        s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
         if ($key eq 'schedule') { push @blocks, $b = { name => $rest, column => 1, period => 'pit', scale => 'auto' }; next }
         die "$path: $key before a schedule\n" unless $b;
