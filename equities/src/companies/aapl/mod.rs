@@ -423,6 +423,9 @@ pub struct CashFlowStatement {
     pub proceeds_from_repurchase_agreement: Option<f64>,
     pub other_financing: Option<f64>,
     pub cash_from_financing_activities: f64,
+    /// The cash it prints at the period's end: what its lines, from its
+    /// opening cash, come to (a test).
+    pub filed_cash_end_of_period: f64,
 }
 
 impl Statement for CashFlowStatement {
@@ -463,6 +466,14 @@ impl CashFlowStatement {
             + self.commercial_paper_net.unwrap_or(0.0) + self.proceeds_from_repurchase_agreement.unwrap_or(0.0)
             + self.other_financing.unwrap_or(0.0)
     }
+    /// Cash at the period's end, as the sections' filed totals add it to
+    /// the opening cash.
+    pub fn cash_at_end_of_period(&self) -> f64 {
+        self.cash_cash_equivalents_and_restricted_cash_beginning_balances
+            + self.cash_generated_by_operating_activities
+            + self.cash_from_investing_activities
+            + self.cash_from_financing_activities
+    }
 }
 
 impl crate::CashFlowStatement for CashFlowStatement {
@@ -497,6 +508,18 @@ mod filed_tests {
             compared += 1;
         }
         assert!(compared >= 10, "{compared} compared");
+    }
+
+    /// Each statement's sections, from its opening cash, come to the cash
+    /// it prints at the period's end.
+    #[test]
+    fn each_cash_flow_statement_reaches_its_ending_cash() {
+        let flows = filed::cash_flow_statements();
+        assert!(flows.len() >= 30, "{}", flows.len());
+        for c in flows {
+            let gap = c.cash_at_end_of_period() - c.filed_cash_end_of_period;
+            assert!(gap.abs() < 1.0, "{} {:?}: the sections' end less the filed {gap}", c.date, c.p);
+        }
     }
 
     /// Each filing's cash flow lines add up to its own sections' totals.
