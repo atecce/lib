@@ -129,6 +129,59 @@ impl Breakdown for SegmentResults {
     fn total(&self, _: Measure, _: Axis) -> Option<f64> { None }
 }
 
+/// Vehicles produced or delivered (its `measure`) by model over a quarter,
+/// as its production and deliveries releases (8-Ks) table them from Q2
+/// 2019, and its update letter Q1 2019: Model S/X and Model 3 (Model 3/Y
+/// from 2020, when Model Y began) to 2023; Model 3/Y and Other Models (S,
+/// X and the Cybertruck) since. The letter prints no total.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VehiclesByModel {
+    pub date: NaiveDate,
+    pub p: Period,
+    pub measure: Measure,
+    pub model_3_y: Option<f64>,
+    pub model_s_x: Option<f64>,
+    pub other_models: Option<f64>,
+    pub total: Option<f64>,
+}
+
+/// The models' names, as charts give them: Model S/X, to 2023, and the
+/// other models since (S, X and the Cybertruck) as one line.
+const MODEL_3_Y: &str = "Model 3/Y";
+const OTHER_MODELS: &str = "Model S/X and other models";
+
+impl Breakdown for VehiclesByModel {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<Line> {
+        let line = |name, v: Option<f64>| v.map(|v| Line::new(self.measure, Axis::Product, name, v));
+        [line(MODEL_3_Y, self.model_3_y), line(OTHER_MODELS, self.other_models.or(self.model_s_x))].into_iter().flatten().collect()
+    }
+    fn total(&self, measure: Measure, axis: Axis) -> Option<f64> {
+        (measure == self.measure && axis == Axis::Product).then_some(self.total).flatten()
+    }
+}
+
+/// Each quarter's vehicles by model, oldest first: of two readings of a
+/// quarter (its release's table, its update letter's), the first's.
+fn by_quarter(readings: &[&[VehiclesByModel]]) -> Vec<VehiclesByModel> {
+    let mut by_day: std::collections::BTreeMap<NaiveDate, VehiclesByModel> = Default::default();
+    for all in readings {
+        for v in *all { by_day.entry(v.date).or_insert(*v); }
+    }
+    by_day.into_values().collect()
+}
+
+/// Its deliveries by model, each quarter from Q1 2019.
+pub fn deliveries() -> Vec<VehiclesByModel> {
+    by_quarter(&[super::filed_vehicles::deliveries(), super::filed_vehicles::deliveries_in_letters()])
+}
+
+/// Its production by model, each quarter from Q1 2019.
+pub fn production() -> Vec<VehiclesByModel> {
+    by_quarter(&[super::filed_vehicles::production(), super::filed_vehicles::production_in_letters()])
+}
+
 /// Its revenues by source and by region, each quarter, and its segments'
 /// revenues and gross margins (percent), as charts name them
 /// ("revenue:product=Automotive leasing", "margin:segment=Automotive").
@@ -145,6 +198,8 @@ pub fn series() -> Vec<crate::breakdown::Series> {
     let segments = series(filed::segment_results());
     all.extend(segments.iter().filter(|s| s.measure == Measure::Revenue).cloned());
     all.extend(margins(&segments));
+    all.extend(series(&deliveries()));
+    all.extend(series(&production()));
     all
 }
 
@@ -152,6 +207,28 @@ pub fn series() -> Vec<crate::breakdown::Series> {
 mod tests {
     use super::*;
     use crate::breakdown::gaps;
+
+    /// Its vehicles by model: every quarter from Q1 2019, none missing; the
+    /// models add to the total where it's printed; and its deliveries are
+    /// charted by model, in vehicles.
+    #[test]
+    fn vehicles_by_model_add_up_each_quarter() {
+        for (name, all) in [("deliveries", deliveries()), ("production", production())] {
+            assert!(all.len() >= 31, "{name}: {}", all.len());
+            assert_eq!(all[0].date, NaiveDate::from_ymd_opt(2019, 3, 31).unwrap(), "{name}");
+            for w in all.windows(2) {
+                let days = (w[1].date - w[0].date).num_days();
+                assert!((89..=92).contains(&days), "{name}: {} then {}", w[0].date, w[1].date);
+            }
+            let found = gaps(&all, 0.5);
+            assert!(found.is_empty(), "{name}: {}", found.join("\n"));
+            assert!(all.iter().all(|v| v.model_3_y.is_some() && (v.model_s_x.is_some() || v.other_models.is_some())), "{name}");
+        }
+        let panels = crate::breakdown::panels(&series());
+        let delivered = panels.iter().find(|p| p.measure == Measure::Deliveries).unwrap();
+        assert_eq!(delivered.title(), "deliveries by model, each quarter");
+        assert_eq!(delivered.lines.iter().map(|l| l.name).collect::<Vec<_>>(), [MODEL_3_Y, OTHER_MODELS]);
+    }
 
     /// Its segments keep their order from chart to chart: automotive first
     /// in revenue, and in gross margin too, though energy's is the higher.

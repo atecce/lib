@@ -39,9 +39,32 @@ pub enum Measure {
     OperatingIncome,
     /// Gross profit over revenue, in percent: derived (margins), not filed.
     GrossMargin,
+    /// Units delivered to customers (Tesla's vehicles).
+    Deliveries,
+    /// Units produced.
+    Production,
+}
+
+/// What a measure's figures count.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unit {
+    /// The filing's currency.
+    Money,
+    /// Percent (12.5 is 12.5%).
+    Percent,
+    /// Things made or sold: vehicles.
+    Units,
 }
 
 impl Measure {
+    /// What its figures count.
+    pub fn unit(self) -> Unit {
+        match self {
+            Measure::GrossMargin => Unit::Percent,
+            Measure::Deliveries | Measure::Production => Unit::Units,
+            _ => Unit::Money,
+        }
+    }
     /// Its name in a chart's series name ("income:geography=Japan").
     pub fn as_str(self) -> &'static str {
         match self {
@@ -50,6 +73,8 @@ impl Measure {
             Measure::GrossProfit => "gross profit",
             Measure::OperatingIncome => "income",
             Measure::GrossMargin => "margin",
+            Measure::Deliveries => "deliveries",
+            Measure::Production => "production",
         }
     }
     /// Its name for people, in a chart's title.
@@ -60,6 +85,8 @@ impl Measure {
             Measure::GrossProfit => "gross profit",
             Measure::OperatingIncome => "operating income",
             Measure::GrossMargin => "gross margin (%)",
+            Measure::Deliveries => "deliveries",
+            Measure::Production => "production",
         }
     }
 }
@@ -230,6 +257,10 @@ impl Panel {
     pub fn title(&self) -> String {
         match self.whole {
             Some(whole) => format!("{whole} {} by part, each quarter", self.measure.title()),
+            // Things counted by product are counted by model: "deliveries
+            // by model".
+            None if self.measure.unit() == Unit::Units && self.axis == Axis::Product =>
+                format!("{} by model, each quarter", self.measure.title()),
             None => format!("{} by {}, each quarter", self.measure.title(), self.axis.as_str()),
         }
     }
