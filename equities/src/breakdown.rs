@@ -42,9 +42,12 @@ impl Axis {
     }
 }
 
-/// What a breakdown's line measures.
+/// What a breakdown's line measures. Charts run in this order: a bank's
+/// assets before its revenue (what it holds, then what it earns on it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Measure {
+    /// A bank's assets, at a quarter's end.
+    Assets,
     Revenue,
     CostOfRevenue,
     GrossProfit,
@@ -55,9 +58,7 @@ pub enum Measure {
     Deliveries,
     /// Units produced.
     Production,
-    // An asset manager's, its holdings first: charts run in this order.
-    /// A bank's assets, at a quarter's end.
-    Assets,
+    // An asset manager's, its holdings first.
     /// Holdings at their fair value, at a quarter's end.
     FairValue,
     /// Holdings at what they cost.
