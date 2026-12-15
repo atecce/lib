@@ -2,8 +2,10 @@
 //! filings title them: "Note 5: Inventories") that companies file alike,
 //! typed after the us-gaap elements that report their lines. Each
 //! company's spec fills them from its filings (companies/<ticker>/
-//! <disclosure>.spec, by perl/literals.pl); what a company files of its
-//! own stays its schedules (crate::schedule).
+//! <disclosure>.spec, by perl/literals.pl). What a company files of its
+//! own is its own module's types (NVIDIA's accrued liabilities by kind,
+//! its companies::nvda::disclosures), or its schedules (crate::schedule)
+//! until it has them.
 
 use chrono::NaiveDate;
 
@@ -90,9 +92,100 @@ impl StockBasedCompensation {
     }
 }
 
+/// Cash dividends declared per share over a period (a 10-Q's quarter, a
+/// 10-K's year), as filed: per share as the shares were then, before any
+/// later split (us-gaap's CommonStockDividendsPerShareDeclared).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DividendsPerShare {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub per_share: f64,
+}
+
+/// Each filing's dividends per share, one per filing, oldest first: of
+/// two readings of one filing (two layouts, the figure in a row's cells
+/// and in its label), the first's.
+pub fn dividends_per_share(readings: &[&[DividendsPerShare]]) -> Vec<DividendsPerShare> {
+    let mut by_day: std::collections::BTreeMap<NaiveDate, DividendsPerShare> = Default::default();
+    for all in readings {
+        for d in *all { by_day.entry(d.date).or_insert(*d); }
+    }
+    by_day.into_values().collect()
+}
+
+/// Deferred revenue's roll-forward over a period (the year to date), as
+/// filed: us-gaap's ContractWithCustomerLiability at its start and end,
+/// what was deferred and what was recognized (negative) between.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DeferredRevenue {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub beginning: f64,
+    /// Deferred in the period: ContractWithCustomerLiabilityAdditions (in
+    /// us-gaap's extension taxonomies; the base has no element).
+    pub additions: f64,
+    /// ContractWithCustomerLiabilityRevenueRecognized, negative.
+    pub recognized: f64,
+    pub ending: f64,
+}
+
+impl DeferredRevenue {
+    /// The balance at the period's end, as the lines add to it.
+    pub fn rolled_forward(&self) -> f64 {
+        self.beginning + self.additions + self.recognized
+    }
+}
+
+/// A company's notes outstanding at a day, as filed: each note's label
+/// ("3.20% Notes Due 2026") and carrying amount, and their net carrying
+/// amount (the debt the balance sheet carries, its discounts and issuance
+/// costs netted).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DebtNotes {
+    pub date: NaiveDate,
+    pub notes: &'static [(&'static str, f64)],
+    /// Unamortized discounts and issuance costs, where shown (negative).
+    pub unamortized_discount_and_issuance_costs: Option<f64>,
+    pub net_carrying_amount: Option<f64>,
+}
+
+/// One note: its coupon (percent a year) and the year it's due.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Note {
+    pub rate: f64,
+    pub due: i32,
+    pub carrying_amount: f64,
+}
+
+impl DebtNotes {
+    /// Each note, its label read: "3.20% Notes Due 2026" is 3.20 percent
+    /// due 2026, "1.00% Convertible Senior Notes Due 2018" 1.00 due 2018 (a
+    /// label that isn't so, left out).
+    pub fn each(&self) -> Vec<Note> {
+        self.notes.iter().filter_map(|&(label, carrying_amount)| {
+            let (rate, rest) = label.split_once('%')?;
+            let due = rest.rsplit_once("Due")?.1.trim().parse().ok()?;
+            Some(Note { rate: rate.trim().parse().ok()?, due, carrying_amount })
+        }).collect()
+    }
+    /// The notes' carrying amounts and the discounts and costs netted, as
+    /// they add to the net carrying amount.
+    pub fn netted(&self) -> f64 {
+        self.notes.iter().map(|(_, v)| v).sum::<f64>() + self.unamortized_discount_and_issuance_costs.unwrap_or(0.0)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_notes_label_read() {
+        let n = DebtNotes { date: NaiveDate::MIN, notes: &[("3.20% Notes Due 2026", 1e9), ("0.584% Notes Due 2024", 1.25e9), ("Other", 1.0)],
+                            unamortized_discount_and_issuance_costs: Some(-1.0), net_carrying_amount: None };
+        assert_eq!(n.each(), vec![Note { rate: 3.2, due: 2026, carrying_amount: 1e9 }, Note { rate: 0.584, due: 2024, carrying_amount: 1.25e9 }]);
+        assert_eq!(n.netted(), 2.25e9);
+    }
 
     /// Each company's stock-based compensation: the functions add to the
     /// total.

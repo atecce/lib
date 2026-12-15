@@ -28,7 +28,7 @@ pub use breakdowns::{NetSalesByCategory, NetSalesBySegment, SegmentResults};
 /// (perl/literals.pl and this module's breakdown specs).
 pub mod filed_breakdowns;
 
-/// Each filing's dividends per share, as filed (dividends.schedules.spec).
+/// Each filing's dividends per share, as filed (dividends.spec).
 pub mod dividends;
 
 /// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
@@ -59,7 +59,7 @@ pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(1987, 6, 16).
 pub fn actual_closes() -> Vec<(i32, f64)> {
     let closes = crate::prices::closes("AAPL");
     let Some(&(last, _)) = closes.last() else { return Vec::new() };
-    let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(dividends::schedules()), crate::prices::date(last));
+    let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(dividends::dividends_per_share()), crate::prices::date(last));
     crate::prices::actual(closes, SPLITS, &crate::prices::ex_dividends(&quarterly, SPLITS))
 }
 

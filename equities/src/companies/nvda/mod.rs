@@ -21,8 +21,14 @@ pub mod warranty;
 /// Each filing's stock-based compensation by function (stock_compensation.spec).
 pub mod stock_compensation;
 
-/// Each filing's dividends per share, as filed (dividends.schedules.spec).
+/// Each filing's dividends per share, as filed (dividends.spec and, from
+/// 2019, dividends_in_label.spec).
 pub mod dividends;
+
+/// Its own notes' tables, typed: accrued and other current liabilities,
+/// other long-term liabilities and other income by kind.
+pub mod disclosures;
+pub use disclosures::{AccruedAndOtherCurrentLiabilities, OtherIncome, OtherLongTermLiabilities};
 
 /// Revenue by market platform, by region and by segment, each filing's,
 /// typed (crate::breakdown::Breakdown).
@@ -62,7 +68,7 @@ pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2000, 6, 27).
 pub fn actual_closes() -> Vec<(i32, f64)> {
     let closes = crate::prices::closes("NVDA");
     let Some(&(last, _)) = closes.last() else { return Vec::new() };
-    let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(dividends::schedules()), crate::prices::date(last));
+    let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(&crate::disclosures::dividends_per_share(&[dividends::dividends_per_share(), dividends::dividends_per_share_in_label()])), crate::prices::date(last));
     crate::prices::actual(closes, SPLITS, &crate::prices::ex_dividends(&quarterly, SPLITS))
 }
 
