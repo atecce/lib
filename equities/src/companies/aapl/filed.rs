@@ -1184,6 +1184,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: None,
             cash_from_financing_activities: -13_676_000_000.0,
+            filed_cash_end_of_period: 44_771_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2019, 3, 30).unwrap(),
@@ -1225,6 +1226,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-87_000_000.0),
             cash_from_financing_activities: -43_133_000_000.0,
+            filed_cash_end_of_period: 39_817_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2019, 6, 29).unwrap(),
@@ -1266,6 +1268,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-83_000_000.0),
             cash_from_financing_activities: -69_937_000_000.0,
+            filed_cash_end_of_period: 52_151_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2019, 9, 28).unwrap(),
@@ -1307,6 +1310,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-105_000_000.0),
             cash_from_financing_activities: -90_976_000_000.0,
+            filed_cash_end_of_period: 50_224_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2019, 12, 28).unwrap(),
@@ -1348,6 +1352,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-16_000_000.0),
             cash_from_financing_activities: -25_407_000_000.0,
+            filed_cash_end_of_period: 41_665_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2020, 3, 28).unwrap(),
@@ -1389,6 +1394,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: Some(2_556_000_000.0),
             other_financing: Some(-51_000_000.0),
             cash_from_financing_activities: -46_347_000_000.0,
+            filed_cash_end_of_period: 43_049_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2020, 6, 27).unwrap(),
@@ -1430,6 +1436,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: Some(5_165_000_000.0),
             other_financing: Some(-120_000_000.0),
             cash_from_financing_activities: -65_463_000_000.0,
+            filed_cash_end_of_period: 35_039_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2020, 9, 26).unwrap(),
@@ -1471,6 +1478,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-126_000_000.0),
             cash_from_financing_activities: -86_820_000_000.0,
+            filed_cash_end_of_period: 39_789_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2020, 12, 26).unwrap(),
@@ -1512,6 +1520,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-22_000_000.0),
             cash_from_financing_activities: -32_249_000_000.0,
+            filed_cash_end_of_period: 37_719_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2021, 3, 27).unwrap(),
@@ -1553,6 +1562,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: Some(0.0),
             other_financing: Some(-38_000_000.0),
             cash_from_financing_activities: -43_575_000_000.0,
+            filed_cash_end_of_period: 40_006_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2021, 6, 26).unwrap(),
@@ -1594,6 +1604,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: Some(0.0),
             other_financing: Some(-72_000_000.0),
             cash_from_financing_activities: -72_971_000_000.0,
+            filed_cash_end_of_period: 35_276_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2021, 9, 25).unwrap(),
@@ -1635,6 +1646,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-129_000_000.0),
             cash_from_financing_activities: -93_353_000_000.0,
+            filed_cash_end_of_period: 35_929_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2021, 12, 25).unwrap(),
@@ -1676,6 +1688,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-61_000_000.0),
             cash_from_financing_activities: -28_159_000_000.0,
+            filed_cash_end_of_period: 38_630_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2022, 3, 26).unwrap(),
@@ -1717,6 +1730,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-105_000_000.0),
             cash_from_financing_activities: -56_510_000_000.0,
+            filed_cash_end_of_period: 29_180_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2022, 6, 25).unwrap(),
@@ -1758,6 +1772,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-148_000_000.0),
             cash_from_financing_activities: -83_955_000_000.0,
+            filed_cash_end_of_period: 28_861_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2022, 9, 24).unwrap(),
@@ -1799,6 +1814,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-160_000_000.0),
             cash_from_financing_activities: -110_749_000_000.0,
+            filed_cash_end_of_period: 24_977_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2022, 12, 31).unwrap(),
@@ -1840,6 +1856,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-389_000_000.0),
             cash_from_financing_activities: -35_563_000_000.0,
+            filed_cash_end_of_period: 21_974_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2023, 4, 1).unwrap(),
@@ -1881,6 +1898,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-455_000_000.0),
             cash_from_financing_activities: -61_287_000_000.0,
+            filed_cash_end_of_period: 27_129_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2023, 7, 1).unwrap(),
@@ -1922,6 +1940,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-508_000_000.0),
             cash_from_financing_activities: -85_335_000_000.0,
+            filed_cash_end_of_period: 29_898_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2023, 9, 30).unwrap(),
@@ -1963,6 +1982,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-581_000_000.0),
             cash_from_financing_activities: -108_488_000_000.0,
+            filed_cash_end_of_period: 30_737_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2023, 12, 30).unwrap(),
@@ -2004,6 +2024,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-46_000_000.0),
             cash_from_financing_activities: -30_585_000_000.0,
+            filed_cash_end_of_period: 41_974_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2024, 3, 30).unwrap(),
@@ -2045,6 +2066,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-132_000_000.0),
             cash_from_financing_activities: -61_018_000_000.0,
+            filed_cash_end_of_period: 33_921_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2024, 6, 29).unwrap(),
@@ -2086,6 +2108,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-191_000_000.0),
             cash_from_financing_activities: -97_035_000_000.0,
+            filed_cash_end_of_period: 26_635_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2024, 9, 28).unwrap(),
@@ -2127,6 +2150,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-361_000_000.0),
             cash_from_financing_activities: -121_983_000_000.0,
+            filed_cash_end_of_period: 29_943_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2024, 12, 28).unwrap(),
@@ -2168,6 +2192,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-35_000_000.0),
             cash_from_financing_activities: -39_371_000_000.0,
+            filed_cash_end_of_period: 30_299_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2025, 3, 29).unwrap(),
@@ -2209,6 +2234,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-77_000_000.0),
             cash_from_financing_activities: -68_377_000_000.0,
+            filed_cash_end_of_period: 28_162_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2025, 6, 28).unwrap(),
@@ -2250,6 +2276,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-87_000_000.0),
             cash_from_financing_activities: -93_210_000_000.0,
+            filed_cash_end_of_period: 36_269_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2025, 9, 27).unwrap(),
@@ -2291,6 +2318,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-111_000_000.0),
             cash_from_financing_activities: -120_686_000_000.0,
+            filed_cash_end_of_period: 35_934_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2025, 12, 27).unwrap(),
@@ -2332,6 +2360,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-38_000_000.0),
             cash_from_financing_activities: -39_656_000_000.0,
+            filed_cash_end_of_period: 45_317_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2026, 3, 28).unwrap(),
@@ -2373,6 +2402,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-126_000_000.0),
             cash_from_financing_activities: -61_935_000_000.0,
+            filed_cash_end_of_period: 45_572_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2026, 6, 27).unwrap(),
@@ -2414,6 +2444,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-184_000_000.0),
             cash_from_financing_activities: -94_575_000_000.0,
+            filed_cash_end_of_period: 39_544_000_000.0,
         },
         CashFlowStatement {
             date: chrono::NaiveDate::from_ymd_opt(2026, 9, 26).unwrap(),
@@ -2455,6 +2486,7 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             proceeds_from_repurchase_agreement: None,
             other_financing: Some(-235_000_000.0),
             cash_from_financing_activities: -127_446_000_000.0,
+            filed_cash_end_of_period: 36_305_000_000.0,
         },
     ];
     ALL
