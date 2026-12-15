@@ -218,8 +218,8 @@ mod tests {
     /// its lines come to its end.
     #[test]
     fn each_companys_warranty_rolls_forward() {
-        use crate::companies::{nvda, tsla};
-        for (name, all) in [("TSLA", tsla::warranty::warranties()), ("NVDA", nvda::warranty::warranties())] {
+        use crate::companies::{aapl, nvda, tsla};
+        for (name, all) in [("TSLA", tsla::warranty::warranties()), ("NVDA", nvda::warranty::warranties()), ("AAPL", aapl::warranty::warranties())] {
             assert!(all.len() >= 40, "{name}: {}", all.len());
             for w in all {
                 assert!((w.rolled_forward() - w.ending).abs() <= 2e6, "{name} {} {:?}: {} against {}", w.date, w.period, w.rolled_forward(), w.ending);
