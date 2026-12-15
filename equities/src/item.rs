@@ -184,13 +184,13 @@ items! {
         // a statement's usual total still outranks them. Which companies use
         // them is said in their own modules (gs). Banks that show no total
         // (net interest income and non-interest income apart) have none.
-        Revenue @ ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet", "ifrs-full_Revenue", "ifrs-full_RevenueFromContractsWithCustomers", "RevenueNotFromContractWithCustomer", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerIncludingAssessedTax", "RegulatedAndUnregulatedOperatingRevenue", "SalesRevenueServicesNet", "jpigp_cor:RevenueIFRS", "jpigp_cor:NetSalesIFRS", "jppfs_cor:NetSales", "jppfs_cor:OperatingRevenue1", "jppfs_cor:OperatingRevenue2", "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults", "jpcrp_cor:NetSalesSummaryOfBusinessResults"],
+        Revenue => [r"^Total net sales$", r"^Net sales$", r"^Revenue$", r"^(Total )?[Rr]evenues$"] @ ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet", "ifrs-full_Revenue", "ifrs-full_RevenueFromContractsWithCustomers", "RevenueNotFromContractWithCustomer", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerIncludingAssessedTax", "RegulatedAndUnregulatedOperatingRevenue", "SalesRevenueServicesNet", "jpigp_cor:RevenueIFRS", "jpigp_cor:NetSalesIFRS", "jppfs_cor:NetSales", "jppfs_cor:OperatingRevenue1", "jppfs_cor:OperatingRevenue2", "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults", "jpcrp_cor:NetSalesSummaryOfBusinessResults"],
         // 売上原価 (uriage genka): cost of sales
         // A bank's two kinds of income; their sum is its revenue where it
         // prints no total (derive_bank_revenue).
         NetInterestIncome @ ["InterestIncomeExpenseNet", "ifrs-full_InterestRevenueExpense"],
         NoninterestIncome @ ["NoninterestIncome"],
-        CostOfRevenue @ ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "ifrs-full_CostOfSales", "jpigp_cor:CostOfSalesIFRS", "jppfs_cor:CostOfSales"],
+        CostOfRevenue => [r"^Total cost of sales$", r"^Cost of sales.*$", r"^(Total )?[Cc]ost of revenues?$"] @ ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "ifrs-full_CostOfSales", "jpigp_cor:CostOfSalesIFRS", "jppfs_cor:CostOfSales"],
 
 //        AutomotiveSalesRevenue => ["Automotive sales"],
 //        AutomotiveRegulatoryCredits => ["Automotive regulatory credits"],
@@ -206,10 +206,10 @@ items! {
         // 売上総利益 (uriage sōrieki): gross profit
         GrossProfit @ ["GrossProfit", "ifrs-full_GrossProfit", "jpigp_cor:GrossProfitIFRS", "jppfs_cor:GrossProfit"],
 
-        ResearchAndDevelopment @ ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost", "ifrs-full_ResearchAndDevelopmentExpense"],
+        ResearchAndDevelopment => [r"^Research and development.*$", r"^Research and development$", r"^Research and development\b.*$"] @ ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost", "ifrs-full_ResearchAndDevelopmentExpense"],
         // 販売費及び一般管理費 (hanbaihi oyobi ippan kanrihi): selling, general and administrative expenses
-        SalesGeneralAndAdministrative @ ["SellingGeneralAndAdministrativeExpense", "jpigp_cor:SellingGeneralAndAdministrativeExpensesIFRS", "jppfs_cor:SellingGeneralAndAdministrativeExpenses"],
-        RestructuringAndOther,
+        SalesGeneralAndAdministrative => [r"^Selling, general,? and administrative.*$", r"^Sales, general and administrative$", r"^Selling, general and administrative$"] @ ["SellingGeneralAndAdministrativeExpense", "jpigp_cor:SellingGeneralAndAdministrativeExpensesIFRS", "jppfs_cor:SellingGeneralAndAdministrativeExpenses"],
+        RestructuringAndOther => [r"^Restructuring and other$"],
         TotalOperatingExpenses @ ["OperatingExpenses", "ifrs-full_OperatingExpenseExcludingCostOfSales"],
         // 営業利益 (eigyō rieki): operating income
         OperatingIncome @ ["OperatingIncomeLoss", "ifrs-full_ProfitLossFromOperatingActivities", "jpigp_cor:OperatingProfitLossIFRS", "jppfs_cor:OperatingIncome"],
@@ -218,17 +218,17 @@ items! {
         // headline profit; US GAAP and IFRS have no such line.
         OrdinaryIncome @ ["jppfs_cor:OrdinaryIncome"],
 
-        InterestIncome @ ["InvestmentIncomeInterest", "ifrs-full_RevenueFromInterest"],
-        InterestExpense @ ["InterestExpense", "InterestExpenseNonoperating"],
-        OtherIncomeNet @ ["OtherNonoperatingIncomeExpense", "OtherNonoperatingIncome"],
-        TotalOtherIncomeNet @ ["NonoperatingIncomeExpense"],
+        InterestIncome => [r"^Interest income$"] @ ["InvestmentIncomeInterest", "ifrs-full_RevenueFromInterest"],
+        InterestExpense => [r"^Interest expense$"] @ ["InterestExpense", "InterestExpenseNonoperating"],
+        OtherIncomeNet => [r"^Other (\(expense\) income|income \(expense\)|income|expense), net$"] @ ["OtherNonoperatingIncomeExpense", "OtherNonoperatingIncome"],
+        TotalOtherIncomeNet => [r"^Other income/\(expense\), net$", r"^Other income and expense$", r"^Interest and other income, net$", r"^Total other income, net$"] @ ["NonoperatingIncomeExpense"],
         // 税引前利益 (zeibikimae rieki): profit before tax
         // 税金等調整前当期純利益 (zeikin-tō chōsei-mae tōki jun rieki): income before income taxes
         IncomeBeforeIncomeTax @ ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", "ifrs-full_ProfitLossBeforeTax", "jpigp_cor:ProfitLossBeforeTaxIFRS", "jppfs_cor:IncomeBeforeIncomeTaxes"],
 
         // 法人所得税費用 (hōjin shotokuzei hiyō): income tax expense
         // 法人税等合計 (hōjinzei-tō gōkei): total income taxes
-        IncomeTaxExpense @ ["IncomeTaxExpenseBenefit", "ifrs-full_IncomeTaxExpenseContinuingOperations", "jpigp_cor:IncomeTaxExpenseIFRS", "jppfs_cor:IncomeTaxes"],
+        IncomeTaxExpense => [r"^Provision for income taxes$", r"^Provision for taxes$", r"^Income tax expense( \(benefit\))?$", r"^(\(Benefit from\) )?[Pp]rovision for( \(benefit from\))? income taxes$"] @ ["IncomeTaxExpenseBenefit", "ifrs-full_IncomeTaxExpenseContinuingOperations", "jpigp_cor:IncomeTaxExpenseIFRS", "jppfs_cor:IncomeTaxes"],
         // 当期利益 (tōki rieki): profit for the period
         // 当期純利益 (tōki jun rieki): net income for the period
         // 親会社株主に帰属する当期純利益 (oyagaisha kabunushi ni kizoku suru tōki jun rieki): net income attributable to owners of the parent
@@ -238,7 +238,7 @@ items! {
         // stockholders (after preferred dividends) only where that isn't
         // tagged; the consolidated figure (ProfitLoss, below) where neither
         // is (derive_net_income).
-        NetIncome @ ["NetIncomeLoss", "ifrs-full_ProfitLossAttributableToOwnersOfParent", "NetIncomeLossAvailableToCommonStockholdersBasic", "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS", "jppfs_cor:ProfitLossAttributableToOwnersOfParent"],
+        NetIncome => [r"^Net ([Ii]ncome|[Ll]oss|income \(loss\)|\(loss\) income)$"] @ ["NetIncomeLoss", "ifrs-full_ProfitLossAttributableToOwnersOfParent", "NetIncomeLossAvailableToCommonStockholdersBasic", "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS", "jppfs_cor:ProfitLossAttributableToOwnersOfParent"],
         // 当期利益 (tōki rieki), 当期純利益: profit for the period, all owners.
         // The consolidated figure, minority interests included.
         ProfitLoss @ ["ProfitLoss", "ifrs-full_ProfitLoss", "jpigp_cor:ProfitLossIFRS", "jppfs_cor:ProfitLoss"],
@@ -259,42 +259,42 @@ items! {
         WeightedAverageSharesBasic @ ["WeightedAverageNumberOfSharesOutstandingBasic", "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"],
         WeightedAverageSharesDiluted @ ["WeightedAverageNumberOfDilutedSharesOutstanding"],
 
-        StockBasedCompensationExpense @ ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense", "ifrs-full_AdjustmentsForSharebasedPayments"],
+        StockBasedCompensationExpense => [r"^Share-based compensation$", r"^Stock[- ]based compensation( expense)?( related to employees)?$", r"^Stock-based compensation$"] @ ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense", "ifrs-full_AdjustmentsForSharebasedPayments"],
         // 減価償却費及び償却費 (genka shōkyakuhi oyobi shōkyakuhi): depreciation and amortization
         // 減価償却費 (genka shōkyakuhi): depreciation
-        DepreciationAndAmoritization @ ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization", "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS", "jppfs_cor:DepreciationAndAmortizationOpeCF"],
-        DeferredIncomeTaxes,
-        GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet,
-        Other,
-        AccountsReceivable,
-        ChangeInInventories @ ["IncreaseDecreaseInInventories", "ifrs-full_AdjustmentsForDecreaseIncreaseInInventories"],
+        DepreciationAndAmoritization => [r"^Depreciation and amortization$", r"^Depreciation(, amortization and impairment| and amortization)$"] @ ["DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAndAmortization", "jpigp_cor:DepreciationAndAmortizationOpeCFIFRS", "jppfs_cor:DepreciationAndAmortizationOpeCF"],
+        DeferredIncomeTaxes => [r"^Deferred income taxes$"],
+        GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet => [r"^((\(Gains\) losses|Losses \(gains\)|Gains|Losses) (on|from) (non-marketable equity securities and publicly-held )?equity securities, net|(\(Gains\) losses|Losses \(gains\)|Losses) on investments in non-affiliat.*|Realized and unrealized \(gains\) losses on investments in non-affiliat.*|Gains on investments in non-affiliated entities and publicly-held equity.*)$"],
+        Other => [r"^Others?$"],
+        AccountsReceivable => [r"^Accounts receivable$"],
+        ChangeInInventories => [r"^Inventor(y|ies)$", r"^Inventor(y|ies)( and operating lease vehicles)?$"] @ ["IncreaseDecreaseInInventories", "ifrs-full_AdjustmentsForDecreaseIncreaseInInventories"],
         PrepaidExpensesAndOtherAssets,
-        ChangeInAccountsPayable @ ["IncreaseDecreaseInAccountsPayable"],
+        ChangeInAccountsPayable => [r"^Accounts payable$"] @ ["IncreaseDecreaseInAccountsPayable"],
         ChangeInAccruedAndOtherCurrentLiabilities,
-        ChangeInOtherLongTermLiabilities,
+        ChangeInOtherLongTermLiabilities => [r"^Other long-term liabilities$"],
         // 営業活動によるキャッシュ・フロー (eigyō katsudō ni yoru kyasshu furō): cash flows from operating activities
         NetCashProvidedByOperatingActivities @ ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInOperatingActivities", "jpigp_cor:NetCashProvidedByUsedInOperatingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInOperatingActivities"],
-        ProceedsFromMaturitiesOfMarketableSecurities,
-        ProceedsFromSalesOfMarketableSecurities,
-        ProceedsFromSalesOfNonMarketableEquitySecurities,
-        PurchasesOfMarketableSecurities,
+        ProceedsFromMaturitiesOfMarketableSecurities => [r"^(Proceeds from (sales and )?maturities of (marketable( debt)?|debt) securities|Sales and maturities of marketable securities|Maturities of marketable securities)$"],
+        ProceedsFromSalesOfMarketableSecurities => [r"^Proceeds from (the )?sales? of marketable( debt)? securities$"],
+        ProceedsFromSalesOfNonMarketableEquitySecurities => [r"^Proceeds from (sales of (non-marketable )?(equity )?securities|sales of investments in non-affiliated entities|sale of investment in non-affiliates)$"],
+        PurchasesOfMarketableSecurities => [r"^Purchases? of (marketable( debt( and equity)?)?|debt) securities$"],
         // 有形固定資産の取得による支出 (yūkei kotei shisan no shutoku ni yoru shishutsu): purchase of property, plant and equipment
-        PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets @ ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "ifrs-full_PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "jpigp_cor:PurchaseOfPropertyPlantAndEquipmentInvCFIFRS", "jppfs_cor:PurchaseOfPropertyPlantAndEquipmentInvCF"],
-        PurchasesOfNonMarketableEquitySecurities,
-        AcquisitionsNetOfCashAcquired @ ["PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesAndInterestInAffiliates", "PaymentsToAcquireBusinessesGross"],
+        PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets => [r"^(Purchases related to property and equipment and intangible assets|Purchases? of property(,| and) equipment( and (intangible assets|intellectual property))?)$", r"^Purchases of property and equipment(,? excluding (finance|capital) leases(, net of sales)?)?$"] @ ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "ifrs-full_PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "jpigp_cor:PurchaseOfPropertyPlantAndEquipmentInvCFIFRS", "jppfs_cor:PurchaseOfPropertyPlantAndEquipmentInvCF"],
+        PurchasesOfNonMarketableEquitySecurities => [r"^(Purchases of (non-marketable )?(equity )?securities|Purchases of investments? in non-affiliat(es|ed entities)|Investments? in non\s*-?\s*affiliat(es|ed entities)( and other, net)?|Investments and other, net)$"],
+        AcquisitionsNetOfCashAcquired => [r"^(Acquisitions?(, net of cash acquired( and other)?| of business(es)?(, net of cash( and cash equivalents| acquired)?)?)|Business acquisition|Purchase of certain assets from various businesses|Groq, Inc\.)$"] @ ["PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesAndInterestInAffiliates", "PaymentsToAcquireBusinessesGross"],
         // 投資活動によるキャッシュ・フロー (tōshi katsudō ni yoru kyasshu furō): cash flows from investing activities
         NetCashUsedInInvestingActivities @ ["NetCashProvidedByUsedInInvestingActivities", "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInInvestingActivities", "jpigp_cor:NetCashProvidedByUsedInInvestingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInInvestingActivities"],
         // 財務活動によるキャッシュ・フロー (zaimu katsudō ni yoru kyasshu furō): cash flows from financing activities
         NetCashUsedInFinancingActivities @ ["NetCashProvidedByUsedInFinancingActivities", "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInFinancingActivities", "jpigp_cor:NetCashProvidedByUsedInFinancingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInFinancingActivities"],
-        ProceedsRelatedToEmployeeStockPlans,
+        ProceedsRelatedToEmployeeStockPlans => [r"^(Proceeds related to employee stock plans|Proceeds from issuance of common stock under employee stock plans|Common stock issued under employee stock plans|Net proceeds \(payments\) related to employee stock plans)$"],
         // 自己株式の取得による支出 (jiko kabushiki no shutoku ni yoru shishutsu): purchase of treasury shares
-        PaymentsRelatedToRepurchasesOfCommonStock @ ["PaymentsForRepurchaseOfCommonStock", "ifrs-full_PaymentsToAcquireOrRedeemEntitysShares", "jpigp_cor:PurchaseOfTreasurySharesFinCFIFRS", "jppfs_cor:PurchaseOfTreasuryStockFinCF"],
-        PaymentsRelatedToEmployeeStockPlanTaxes,
+        PaymentsRelatedToRepurchasesOfCommonStock => [r"^Common stock repurchased$", r"^(Payments related to repurchases of common stock|Payments for (stock )?repurchases( of common stock)?|Stock repurchases?|Repurchase of common stock|Retirement of common stock)$"] @ ["PaymentsForRepurchaseOfCommonStock", "ifrs-full_PaymentsToAcquireOrRedeemEntitysShares", "jpigp_cor:PurchaseOfTreasurySharesFinCFIFRS", "jppfs_cor:PurchaseOfTreasuryStockFinCF"],
+        PaymentsRelatedToEmployeeStockPlanTaxes => [r"^Payments related to (employee stock plan|tax on restricted stock units)( taxes)?$"],
         // 配当金の支払額 (haitōkin no shiharaigaku): dividends paid
         // 親会社の所有者への配当金の支払額 (oyagaisha no shoyūsha e no haitōkin no shiharaigaku): dividends paid to owners of the parent
-        DividendsPaid @ ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock", "ifrs-full_DividendsPaidClassifiedAsFinancingActivities", "jpigp_cor:DividendsPaidToOwnersOfParentFinCFIFRS", "jppfs_cor:CashDividendsPaidFinCF"],
-        PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets,
-        RepaymentOfDebt,
+        DividendsPaid => [r"^Dividends? paid$"] @ ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock", "ifrs-full_DividendsPaidClassifiedAsFinancingActivities", "jpigp_cor:DividendsPaidToOwnersOfParentFinCFIFRS", "jppfs_cor:CashDividendsPaidFinCF"],
+        PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets => [r"^(Principal payments on property and equipment( and intangible assets?)?|Payments under capital lease(s| obligations)|Principal payments on capital leases)$"],
+        RepaymentOfDebt => [r"^(Repayment of (debt|[Cc]onvertible [Nn]otes|convertible debt)|Redemption of convertible debenture|Payment of notes payable assumed from acquisition)$"],
         // 現金及び現金同等物の増減額 (genkin oyobi genkin dōtōbutsu no zōgengaku): net change in cash and cash equivalents
         ChangeInCashAndCashEquivalents @ ["CashAndCashEquivalentsPeriodIncreaseDecrease", "CashAndCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", "NetCashProvidedByUsedInContinuingOperations", "ifrs-full_IncreaseDecreaseInCashAndCashEquivalents", "jpigp_cor:NetIncreaseDecreaseInCashAndCashEquivalentsIFRS", "jppfs_cor:NetIncreaseDecreaseInCashAndCashEquivalents"],
 

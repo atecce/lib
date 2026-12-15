@@ -11,9 +11,9 @@ to      ^Effect of exchange rate changes on cash and cash equivalents$
 scale   auto
 
 net_earnings                                   ^Net earnings$
-depreciation_and_amortization                  ^Depreciation and amortization$
+depreciation_and_amortization                  DepreciationAndAmoritization
 deferred_income_taxes?                          ^Deferred income taxes$
-share_based_compensation                       ^Share-based compensation$
+share_based_compensation                       StockBasedCompensationExpense
 provision_for_credit_losses                    ^Provision for credit losses$
 customer_and_other_receivables_and_payables_net  ^Customer and other receivables and payables, net$
 collateralized_transactions_net                ^Collateralized transactions.*net$
@@ -41,7 +41,7 @@ repayment_of_unsecured_long_term_borrowings    ^Repayment of unsecured long-term
 derivative_contracts_with_a_financing_element_net  ^Derivative contracts with a financing element, net$
 deposits_net                                   ^Deposits, net$
 preferred_stock_redemption?                     ^Preferred stock redemption$
-common_stock_repurchased                       ^Common stock repurchased$
+common_stock_repurchased                       PaymentsRelatedToRepurchasesOfCommonStock
 settlement_of_share_based_awards_for_withholding_tax  ^Settlement of share-based awards in satisfaction of withholding tax requirements$
 dividends_paid                                 ^Dividends and dividend equivalents paid.*$
 proceeds_from_issuance_of_preferred_stock?      ^Proceeds from issuance of preferred stock.*$

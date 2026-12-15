@@ -112,7 +112,7 @@ pub const LABELS: &[(&str, Item)] = &[
     ("Stock-based compensation expense", Item::StockBasedCompensationExpense),
     ("Depreciation and amortization", Item::DepreciationAndAmoritization),
     ("Deferred income taxes", Item::DeferredIncomeTaxes),
-    ("securities, net", Item::GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet),
+    ("Gains on non-marketable equity securities and publicly-held equity securities, net", Item::GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet),
     ("Accounts receivable", Item::AccountsReceivable),
     ("Prepaid expenses and other assets", Item::PrepaidExpensesAndOtherAssets),
     ("Net cash provided by operating activities", Item::NetCashProvidedByOperatingActivities),

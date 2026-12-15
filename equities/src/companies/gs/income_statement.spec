@@ -14,8 +14,8 @@ investment_management             ^Investment management$
 commissions_and_fees              ^Commissions and fees$
 market_making                     ^Market making$
 other_principal_transactions      ^Other principal transactions$
-interest_income                   ^Interest income$
-interest_expense                  ^Interest expense$
+interest_income                   InterestIncome
+interest_expense                  InterestExpense
 provision_for_credit_losses       ^Provision for credit losses$
 compensation_and_benefits         ^Compensation and benefits$
 transaction_based                 ^(Transaction based|Brokerage, clearing, exchange and distribution fees)$
@@ -25,6 +25,6 @@ depreciation_and_amortization     ^Depreciation and amortization$
 occupancy                         ^Occupancy$
 professional_fees                 ^Professional fees$
 other_expenses                    ^Other expenses$
-provision_for_taxes               ^Provision for taxes$
+provision_for_taxes               IncomeTaxExpense
 preferred_stock_dividends         ^Preferred stock dividends$
 diluted_average_common_shares     ^Diluted$@-1

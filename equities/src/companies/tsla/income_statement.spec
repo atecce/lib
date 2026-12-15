@@ -22,13 +22,13 @@ automotive_sales_cost_of_revenue                ^Automotive sales$@-1 || ^Automo
 automotive_leasing_cost_of_revenue?              ^Automotive leasing$@-1
 energy_generation_and_storage_cost_of_revenue?   ^Energy generation and storage( segment)?$@-1
 services_and_other_cost_of_revenue?              ^Services and other$@-1
-research_and_development                        ^Research and development\b.*$
-selling_general_and_administrative              ^Selling, general and administrative$
-restructuring_and_other?                         ^Restructuring and other$
-interest_income                                 ^Interest income$
-interest_expense                                ^Interest expense$
-other_expense_income_net                        ^Other (\(expense\) income|income \(expense\)|income|expense), net$
-provision_for_income_taxes?                      ^(\(Benefit from\) )?[Pp]rovision for( \(benefit from\))? income taxes$
+research_and_development                        ResearchAndDevelopment
+selling_general_and_administrative              SalesGeneralAndAdministrative
+restructuring_and_other?                         RestructuringAndOther
+interest_income                                 InterestIncome
+interest_expense                                InterestExpense
+other_expense_income_net                        OtherIncomeNet
+provision_for_income_taxes?                      IncomeTaxExpense
 net_income_attributable_to_noncontrolling_interests?  ^Net (income|loss|income \(loss\)) attributable to noncontrolling interests.*$
 development_services_revenue?                   ^Development services$@1/2
 development_services_cost_of_revenue?           ^Development services$@2/2
