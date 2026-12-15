@@ -27,6 +27,9 @@ pub enum Axis {
     Industry,
     /// The companies it holds: Apple, American Express.
     Holding,
+    /// What a bank's assets or revenue are: loans, securities, trading
+    /// assets; net interest income, fees, trading revenue.
+    Kind,
 }
 
 impl Axis {
@@ -34,7 +37,7 @@ impl Axis {
     pub fn as_str(self) -> &'static str {
         match self {
             Axis::Product => "product", Axis::Geography => "geography", Axis::Segment => "segment",
-            Axis::Industry => "industry", Axis::Holding => "holding",
+            Axis::Industry => "industry", Axis::Holding => "holding", Axis::Kind => "kind",
         }
     }
 }
@@ -53,6 +56,8 @@ pub enum Measure {
     /// Units produced.
     Production,
     // An asset manager's, its holdings first: charts run in this order.
+    /// A bank's assets, at a quarter's end.
+    Assets,
     /// Holdings at their fair value, at a quarter's end.
     FairValue,
     /// Holdings at what they cost.
@@ -96,6 +101,7 @@ impl Measure {
             Measure::Production => "production",
             Measure::OperatingEarnings => "operating earnings",
             Measure::InvestmentGains => "investment gains",
+            Measure::Assets => "assets",
             Measure::FairValue => "fair value",
             Measure::Cost => "cost basis",
         }
@@ -112,6 +118,7 @@ impl Measure {
             Measure::Production => "production",
             Measure::OperatingEarnings => "operating earnings (after tax)",
             Measure::InvestmentGains => "investment and derivative gains (after tax)",
+            Measure::Assets => "assets",
             Measure::FairValue => "holdings at fair value",
             Measure::Cost => "holdings at cost",
         }
