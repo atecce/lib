@@ -153,6 +153,17 @@ mod tests {
     use super::*;
     use crate::breakdown::gaps;
 
+    /// Its segments keep their order from chart to chart: automotive first
+    /// in revenue, and in gross margin too, though energy's is the higher.
+    #[test]
+    fn segments_keep_their_order() {
+        let panels = crate::breakdown::panels(&series());
+        let names = |m| panels.iter().find(|p| p.measure == m && p.axis == Axis::Segment).unwrap()
+            .lines.iter().map(|l| l.name).collect::<Vec<_>>();
+        assert_eq!(names(Measure::Revenue), [AUTOMOTIVE, ENERGY]);
+        assert_eq!(names(Measure::GrossMargin), [AUTOMOTIVE, ENERGY]);
+    }
+
     /// Each table's lines add to its totals; revenues by source's sales and
     /// services to its subtotal; each segment's revenues less its cost (where
     /// filed) are its gross profit; and the segments' revenues are the
