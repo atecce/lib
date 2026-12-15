@@ -237,14 +237,14 @@ mod tests {
         }
     }
 
-    /// Its charts: revenue and assets by kind, net interest income and loans
-    /// the largest.
+    /// Its charts: what it holds, then what it earns on it (assets, then
+    /// revenue, by kind), loans and net interest income the largest.
     #[test]
     fn its_panels() {
         let panels = crate::breakdown::panels(&series());
         let titles: Vec<String> = panels.iter().map(|p| p.title()).collect();
-        assert_eq!(titles, ["revenue by kind, each quarter", "assets by kind, each quarter"]);
-        assert_eq!(panels[0].lines[0].name, "Net interest income");
-        assert_eq!(panels[1].lines[0].name, "Loans, net");
+        assert_eq!(titles, ["assets by kind, each quarter", "revenue by kind, each quarter"]);
+        assert_eq!(panels[0].lines[0].name, "Loans, net");
+        assert_eq!(panels[1].lines[0].name, "Net interest income");
     }
 }
