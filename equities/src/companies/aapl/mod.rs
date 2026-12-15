@@ -292,6 +292,21 @@ impl_reported! {
     ]
 }
 
+impl_reported! {
+    CashFlowStatement,
+    [
+        DepreciationAndAmoritization => field depreciation_and_amortization,
+        StockBasedCompensationExpense => option share_based_compensation_expense,
+        ChangeInInventories => field inventories,
+        NetCashProvidedByOperatingActivities => field cash_generated_by_operating_activities,
+        PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets => field payments_for_acquisition_of_property_plant_and_equipment,
+        NetCashUsedInInvestingActivities => field cash_from_investing_activities,
+        PaymentsRelatedToRepurchasesOfCommonStock => option repurchases_of_common_stock,
+        DividendsPaid => option payments_for_dividends_and_dividend_equivalents,
+        NetCashUsedInFinancingActivities => field cash_from_financing_activities,
+    ]
+}
+
 /// The balance sheet at March 28, 2026, from the 10-Q (dollars; the filing
 /// states millions).
 pub const Q2_2026_BALANCE_SHEET: BalanceSheet = BalanceSheet {
