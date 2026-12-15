@@ -268,7 +268,15 @@ pub fn series() -> Vec<crate::breakdown::Series> {
     use crate::breakdown::series;
     let mut all = series(filed::income_statements());
     all.extend(series(filed::balance_sheets()));
+    // Its bank's deposits by what the money stock counts (its Call Reports).
+    all.extend(series(super::call_reports::deposits()));
     all
+}
+
+/// What of its bank's deposits M1 and M2 count, each quarter's end from
+/// 1984, but June 1984's, unfiled (crate::banking): (date, M1's, M2's).
+pub fn money_counted() -> Vec<(NaiveDate, f64, f64)> {
+    super::call_reports::deposits().iter().filter_map(|d| Some((d.date, d.m1()?, d.m2()?))).collect()
 }
 
 #[cfg(test)]
@@ -350,14 +358,20 @@ mod tests {
         assert!(compared >= 10, "{compared}");
     }
 
-    /// Its charts: what it holds, then what it earns on it (assets, then
-    /// revenue, by kind), loans and net interest income the largest.
+    /// Its charts: what it holds, its deposits by what the money stock
+    /// counts, then what it earns (assets, deposits, revenue, by kind);
+    /// loans, savings and net interest income the largest; and what M1 and
+    /// M2 count of its deposits, from 1984.
     #[test]
     fn its_panels() {
         let panels = crate::breakdown::panels(&series());
         let titles: Vec<String> = panels.iter().map(|p| p.title()).collect();
-        assert_eq!(titles, ["assets by kind, each quarter", "revenue by kind, each quarter"]);
+        assert_eq!(titles, ["assets by kind, each quarter", "deposits by kind, each quarter", "revenue by kind, each quarter"]);
         assert_eq!(panels[0].lines[0].name, "Loans, net");
-        assert_eq!(panels[1].lines[0].name, "Net interest income");
+        assert_eq!(panels[1].lines[0].name, "M1: savings and money market");
+        assert_eq!(panels[2].lines[0].name, "Net interest income");
+        let counted = money_counted();
+        assert_eq!(counted[0].0, NaiveDate::from_ymd_opt(1984, 3, 31).unwrap());
+        assert!(counted.len() >= 170);
     }
 }
