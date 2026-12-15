@@ -5,6 +5,12 @@
 //! year, so a schedule is its lines as filed: each row's label and figure,
 //! in the order filed. Companies' schedules are synthesized from their
 //! filings' text (perl/literals.pl and a company's schedules.spec).
+//!
+//! A schedule is a step on the way to a type: once a company's table is
+//! read by a struct spec into its own struct (a crate::disclosures, a
+//! crate::breakdown::Breakdown, a company module's), its schedule goes.
+//! Apple's, NVIDIA's and Tesla's are all typed; JPMorgan's and
+//! Berkshire's statements are schedules still.
 
 use chrono::NaiveDate;
 

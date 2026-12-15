@@ -22,6 +22,10 @@ package Statement;
 #                                             under it: "Americas: Net sales"
 #     columns yes                             the first row heads the columns:
 #                                             "Americas: Net sales" across
+#     column  3                               the figure's cell, 1 the first;
+#                                             -2 the second from the end
+#     notes*  ^\d.*Notes Due \d{4}$           a list: each row matched, its label
+#                                             and figure
 #     cash_and_cash_equivalents   ^Cash and cash equivalents$
 #     restricted_cash?            ^Restricted cash$
 #
@@ -51,7 +55,7 @@ sub spec {
         # (Apple's "iPhone®") is in its regex.
         s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
-        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns)$/) { $set{$key} = $rest; next }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
@@ -198,8 +202,24 @@ sub literal {
     my $out = "$indent$spec->{struct} {\n$indent    date: chrono::NaiveDate::from_ymd_opt($y, " . ($m + 0) . ", " . ($d + 0) . ").unwrap(),\n";
     $out .= "$indent    $spec->{period}: crate::Period::$period,\n" if $spec->{period} && $period;
     $out .= "$indent    $_,\n" for @{$spec->{consts}};
+    # "column N": the figure in the row's Nth cell, not its first (a
+    # table whose first columns aren't the period's); "column -N", the Nth
+    # from the row's end (NVIDIA's notes: a note's amounts after its term
+    # and rate, its total's alone, each this period's and then the last
+    # year end's: -2 both).
+    my $column = $spec->{column} // 1;
+    my $cell = sub { my ($r) = @_; $column < 0 ? $r->[@$r + $column - $c] : $r->[$column + $c] };
     for my $f (@{$spec->{fields}}) {
         my ($name, $res, $negative) = @$f;
+        # "field*": a list, every row its regexes match, each as a label and
+        # its figure: &[("3.20% Notes Due 2026", 1_000_000_000.0), ...] (a
+        # table whose rows come and go: a company's notes outstanding).
+        if ($name =~ s/\*$//) {
+            my @rows = grep { my $r = $_; grep { my $re = $_; $r->[0] =~ /$re/ } map { @$_ } @$res } @$statement;
+            my @pairs = map { '("' . label($_->[0]) . '", ' . rust(figure($cell->($_), $scale)) . ')' } @rows;
+            $out .= "$indent    $name: &[" . join(', ', @pairs) . "],\n";
+            next;
+        }
         my $optional = $name =~ s/\?$//r ne $name;
         (my $field = $name) =~ s/\?$//;
         my ($sum, $found) = (0, 0);
@@ -211,7 +231,12 @@ sub literal {
                 # as written, unscaled.
                 if ($term =~ /^(.*?)\s+~\s+(.*)$/) {
                     my ($re, $capture) = ($1, $2);
-                    for my $r (grep { $_->[0] =~ /$re/ } @$statement) {
+                    # "RE@n ~ CAPTURE": the nth such row only (an equity
+                    # statement's row repeated each quarter: the first).
+                    my $nth = $re =~ s/@(-?\d+)$// ? $1 : undef;
+                    my @rows = grep { $_->[0] =~ /$re/ } @$statement;
+                    if (defined $nth) { my $i = $nth > 0 ? $nth - 1 : @rows + $nth; @rows = $i >= 0 && $i < @rows ? ($rows[$i]) : () }
+                    for my $r (@rows) {
                         my @g = $r->[0] =~ /$capture/ or next;
                         my $v = $g[$c] // next;
                         $v =~ s/,//g;
@@ -235,7 +260,7 @@ sub literal {
                 @matches = () if defined $of && @matches != $of;
                 # The nth match, if there's one (an empty list has no -1st).
                 if (defined $nth) { my $i = $nth > 0 ? $nth - 1 : @matches + $nth; @matches = $i >= 0 && $i < @matches ? ($matches[$i]) : () }
-                for my $r (@matches) { $sum += figure($r->[1 + $c], $scale); $found++ }
+                for my $r (@matches) { $sum += figure($cell->($r), $scale); $found++ }
             }
             last if $found;
         }

@@ -51,20 +51,19 @@ pub fn actual(adjusted: &[(i32, f64)], splits: &[(NaiveDate, f64)], dividends: &
     out
 }
 
-/// A company's dividends per share by quarter, from its filed schedules of
-/// them (a fiscal quarter's end and its period: a 10-Q's three months, a
+/// A company's dividends per share by quarter, from its filed dividends
+/// per share (crate::disclosures::DividendsPerShare: a fiscal quarter's end and its period: a 10-Q's three months, a
 /// 10-K's twelve, whose fourth quarter's figure isn't its own): each
 /// quarter's dividend, the fourth quarter's being the third's (dividends
 /// change rarely, and not in the fourth quarter so far) unless none came
 /// before it (a first dividend: the year's). With each, the quarter end of
 /// the filing its figure is from: a figure is per share as the shares were
 /// when that was filed.
-pub fn quarterly_dividends(schedules: &[crate::schedule::Schedule]) -> Vec<(NaiveDate, f64, NaiveDate)> {
+pub fn quarterly_dividends(filed: &[crate::disclosures::DividendsPerShare]) -> Vec<(NaiveDate, f64, NaiveDate)> {
     let mut by_end: std::collections::BTreeMap<NaiveDate, (Option<crate::Period>, f64)> = Default::default();
-    for s in schedules {
-        let Some(&(_, v)) = s.lines.first() else { continue };
-        // The first schedule read for a quarter is kept.
-        by_end.entry(s.date).or_insert((s.period, v));
+    for d in filed {
+        // The first read for a quarter is kept.
+        by_end.entry(d.date).or_insert((Some(d.period), d.per_share));
     }
     let mut out: Vec<(NaiveDate, f64, NaiveDate)> = Vec::new();
     for (end, (period, v)) in by_end {
@@ -148,17 +147,17 @@ mod tests {
 
     #[test]
     fn a_fourth_quarter_repeats_the_third() {
-        let s = |end, period, v: &'static [(&'static str, f64)]| crate::schedule::Schedule { name: "dividends", date: end, period: Some(period), lines: v };
+        let s = |date, period, per_share| crate::disclosures::DividendsPerShare { date, period, per_share };
         let filed = [
-            s(d(2025, 6, 28), crate::Period::ThreeMonths, &[("per share", 0.26)]),
-            s(d(2025, 9, 27), crate::Period::TwelveMonths, &[("per share", 1.04)]),
-            s(d(2025, 12, 27), crate::Period::ThreeMonths, &[("per share", 0.26)]),
+            s(d(2025, 6, 28), crate::Period::ThreeMonths, 0.26),
+            s(d(2025, 9, 27), crate::Period::TwelveMonths, 1.04),
+            s(d(2025, 12, 27), crate::Period::ThreeMonths, 0.26),
         ];
         assert_eq!(quarterly_dividends(&filed), [
             (d(2025, 6, 28), 0.26, d(2025, 6, 28)), (d(2025, 9, 27), 0.26, d(2025, 6, 28)), (d(2025, 12, 27), 0.26, d(2025, 12, 27)),
         ]);
         // A first dividend, in a fourth quarter: the year's.
-        let first = [s(d(2013, 1, 27), crate::Period::TwelveMonths, &[("per share", 0.075)])];
+        let first = [s(d(2013, 1, 27), crate::Period::TwelveMonths, 0.075)];
         assert_eq!(quarterly_dividends(&first), [(d(2013, 1, 27), 0.075, d(2013, 1, 27))]);
     }
 
