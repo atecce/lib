@@ -24,11 +24,14 @@ pub mod stock_compensation;
 /// Revenues by source and by region, and the segments' results, each
 /// filing's, typed (crate::breakdown::Breakdown).
 pub mod breakdowns;
-pub use breakdowns::{RevenuesByRegion, RevenuesBySource, SegmentResults};
+pub use breakdowns::{RevenuesByRegion, RevenuesBySource, SegmentResults, VehiclesByModel};
 
 /// Each filing's breakdowns as filed, synthesized from the filings' text
 /// (perl/literals.pl and this module's breakdown specs).
 pub mod filed_breakdowns;
+/// Its vehicles by model, from its results 8-Ks (production.spec,
+/// deliveries.spec, and their update letters'). Generated.
+pub mod filed_vehicles;
 
 /// Its revenue each quarter by product (its sources) and by region, and
 /// each segment's revenue and gross margin (%) (breakdowns.rs), as charts

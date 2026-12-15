@@ -44,6 +44,40 @@ for my $json (glob("$dir/submissions.json"), glob("$dir/CIK*-submissions-*.json"
     }
 }
 my @filings = map { $by_day{$_} } sort keys %by_day;
+
+# The 8-Ks reporting results (item 2.02), for a spec of "form 8-K": each
+# exhibit the cache holds (not the 8-K's cover, nor its index), under the
+# calendar quarter it reports, the last to end before it (a company whose
+# fiscal quarters are the calendar's: Tesla's), in the order filed.
+my %results;
+for my $json (glob("$dir/submissions.json"), glob("$dir/CIK*-submissions-*.json")) {
+    open my $h, '<', $json or next;
+    my $j = eval { decode_json(do { local $/; <$h> }) } or next;
+    my $r = $j->{filings}{recent} // $j;
+    for my $i (0 .. $#{$r->{form} // []}) {
+        next unless $r->{form}[$i] eq '8-K' && ($r->{items}[$i] // '') =~ /\b2\.02\b/;
+        (my $acc = $r->{accessionNumber}[$i]) =~ s/-//g;
+        opendir my $d, "$dir/$acc" or next;
+        my @exhibits = sort grep { /\.htm$/ && $_ ne 'index.htm' && $_ ne $r->{primaryDocument}[$i] } readdir $d;
+        closedir $d;
+        my $filed = $r->{filingDate}[$i];
+        # The day filed, not the report's: Tesla's Q3 2019 release reports
+        # September 26th, inside the quarter it tells.
+        my $day = quarter_before($filed);
+        push @{$results{$day}}, map { [$filed, "$dir/$acc/$_"] } @exhibits;
+    }
+}
+$_ = [map { $_->[1] } sort { $a->[0] cmp $b->[0] } @$_] for values %results;
+
+# The last calendar quarter's end before a "YYYY-MM-DD".
+sub quarter_before {
+    my ($y, $m, $d) = split /-/, shift;
+    my @ends = ([3, 31], [6, 30], [9, 30], [12, 31]);
+    for my $e (reverse @ends) {
+        return sprintf '%04d-%02d-%02d', $y, @$e if $m > $e->[0] || ($m == $e->[0] && $d > $e->[1]);
+    }
+    return sprintf '%04d-12-31', $y - 1;
+}
 # Each 10-Q's place in its fiscal year: the 10-Qs since the last 10-K;
 # before the first 10-K (a company's first 10-Q needn't be its first
 # quarter: Tesla's, after its IPO, was its second), the quarters left
@@ -71,9 +105,15 @@ my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'Tw
 # Each 10-Q placed in its year from every filing; only those from --since written.
 @filings = grep { $_->{day} ge $since } @filings;
 
-print "//! Every 10-Q's and 10-K's statements as filed, oldest first, synthesized\n";
-print "//! from the filings' text by lib's perl/literals.pl and this company's\n";
-print "//! specs. Generated: regenerate rather than edit.\n\n";
+if (!grep { (Statement::spec($_)->{form} // '') ne '8-K' } @specs) {
+    print "//! Every results 8-K's tables as filed (each quarter's first that has\n";
+    print "//! them), oldest first, synthesized from the exhibits' text by lib's\n";
+    print "//! perl/literals.pl and this company's specs. Generated: regenerate\n//! rather than edit.\n\n";
+} else {
+    print "//! Every 10-Q's and 10-K's statements as filed, oldest first, synthesized\n";
+    print "//! from the filings' text by lib's perl/literals.pl and this company's\n";
+    print "//! specs. Generated: regenerate rather than edit.\n\n";
+}
 my @statements = grep { !/schedules\.spec$/ } @specs;
 my @schedule_specs = grep { /schedules\.spec$/ } @specs;
 # The company's own structs, imported; a struct named by its path (lib's
@@ -105,6 +145,20 @@ for my $path (@statements) {
     my $flow = $spec->{flow} // '';
     print "\n/// Each filing's $spec->{struct}, oldest first: a static, in the binary's\n/// read-only data.\n";
     print "pub fn $spec->{fn}() -> &'static [$spec->{struct}] {\n    static ALL: &[$spec->{struct}] = &[\n";
+    if (($spec->{form} // '') eq '8-K') {
+        # Each quarter's first exhibit that has the table: a quarter's
+        # results come in several (a deliveries release, then the update
+        # letter), not each with it.
+        for my $day (grep { $_ ge $since } sort keys %results) {
+            my ($rows, $scale);
+            for my $path (@{$results{$day}}) { ($rows, $scale) = Statement::rows($spec, $path); last if $rows }
+            unless ($rows) { warn "$day 8-K: no $spec->{struct}\n"; next }
+            my $period = $spec->{period} ? 'ThreeMonths' : undef;
+            print Statement::literal($spec, $rows, $scale, 0, $day, $period, '        '), ",\n";
+        }
+        print "    ];\n    ALL\n}\n";
+        next;
+    }
     for my $f (@filings) {
         my ($rows, $scale) = Statement::rows($spec, $f->{path});
         unless ($rows) { warn "$f->{day} $f->{form}: no $spec->{struct}\n"; next }

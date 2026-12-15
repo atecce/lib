@@ -22,6 +22,10 @@ package Statement;
 #                                             under it: "Americas: Net sales"
 #     columns yes                             the first row heads the columns:
 #                                             "Americas: Net sales" across
+#     form    8-K                             the filings read: the 10-Qs and
+#                                             10-Ks (by default), or the 8-Ks
+#                                             reporting results (item 2.02),
+#                                             each exhibit 99 tried
 #     column  3                               the figure's cell, 1 the first;
 #                                             -2 the second from the end
 #     notes*  ^\d.*Notes Due \d{4}$           a list: each row matched, its label
@@ -55,7 +59,7 @@ sub spec {
         # (Apple's "iPhone®") is in its regex.
         s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
-        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column)$/) { $set{$key} = $rest; next }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
