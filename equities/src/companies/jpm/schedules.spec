@@ -1,20 +1,7 @@
-# JPMorgan Chase's three statements, whole, as schedules (crate::schedule):
-# each line as filed, until typed structs are drawn from them; and its
-# notes' schedules.
-
-schedule  income statement
-from      ^Investment banking fees$
-to        ^Net income$
-has       ^Interest income$
-has       ^Provision for credit losses$
-has       ^Income before income tax expense$
-period    quarter
-
-schedule  balance sheet
-from      ^Cash and due from banks$
-to        ^Total liabilities and stockholders' equity$
-has       ^Deposits with banks$
-has       ^Total stockholders' equity$
+# JPMorgan Chase's cash flow statement, whole, as a schedule
+# (crate::schedule): each line as filed, until a typed struct is drawn
+# from it. Its income statement and balance sheet are typed
+# (income_statement.spec, balance_sheet.spec: companies::jpm::statements).
 
 schedule  cash flow statement
 from      ^Operating activities$
