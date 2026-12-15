@@ -48,6 +48,8 @@ impl Axis {
 pub enum Measure {
     /// A bank's assets, at a quarter's end.
     Assets,
+    /// A bank's deposits, at a quarter's end (crate::banking).
+    Deposits,
     Revenue,
     CostOfRevenue,
     GrossProfit,
@@ -103,6 +105,7 @@ impl Measure {
             Measure::OperatingEarnings => "operating earnings",
             Measure::InvestmentGains => "investment gains",
             Measure::Assets => "assets",
+            Measure::Deposits => "deposits",
             Measure::FairValue => "fair value",
             Measure::Cost => "cost basis",
         }
@@ -120,6 +123,7 @@ impl Measure {
             Measure::OperatingEarnings => "operating earnings (after tax)",
             Measure::InvestmentGains => "investment and derivative gains (after tax)",
             Measure::Assets => "assets",
+            Measure::Deposits => "deposits",
             Measure::FairValue => "holdings at fair value",
             Measure::Cost => "holdings at cost",
         }
