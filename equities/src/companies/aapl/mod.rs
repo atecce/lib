@@ -34,6 +34,11 @@ pub mod dividends;
 /// Each filing's product warranty roll-forward (warranty.spec).
 pub mod warranty;
 
+/// Property, plant and equipment by category (property.rs), each filing's
+/// as filed (filed_property.rs, from property.spec).
+pub mod property;
+pub mod filed_property;
+
 /// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
 /// filed), oldest first: the company's figures from the library itself,
 /// which a device reads before any store or network
