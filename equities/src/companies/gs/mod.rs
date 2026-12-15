@@ -36,6 +36,8 @@ use crate::CashFlowStatement as CFS;
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(886982)];
+/// It deals in, finances and manages portfolios of securities.
+pub const BUSINESS: crate::company::Business = crate::company::Business::AssetManager;
 
 /// The IPO: May 4, 1999, at $53 a share.
 pub const IPO: (NaiveDate, f64) = (NaiveDate::from_ymd_opt(1999, 5, 4).unwrap(), 53.0);

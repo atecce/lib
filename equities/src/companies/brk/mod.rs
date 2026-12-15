@@ -12,6 +12,8 @@
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1067983)];
+/// It invests its insurers' float and its own capital in whole companies and stocks.
+pub const BUSINESS: crate::company::Business = crate::company::Business::AssetManager;
 
 /// A cover page's count of a class, in Class B shares, the ones the
 /// listing (BRK-B) trades: each Class A converts into 1,500 Class B, so the

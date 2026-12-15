@@ -4,6 +4,8 @@
 
 /// Who it is with the regulator it files with.
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(19617)];
+/// It lends and invests its depositors' money.
+pub const BUSINESS: crate::company::Business = crate::company::Business::AssetManager;
 
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).
