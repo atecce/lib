@@ -26,10 +26,10 @@ accrued_and_other_current_liabilities    ^Accrued (and other current liabilities
 other_long_term_liabilities?              ChangeInOtherLongTermLiabilities
 proceeds_from_maturities_of_marketable_securities  ProceedsFromMaturitiesOfMarketableSecurities
 proceeds_from_sales_of_marketable_securities?  ProceedsFromSalesOfMarketableSecurities
-proceeds_from_sales_of_non_marketable_equity_securities?  ProceedsFromSalesOfNonMarketableEquitySecurities
+proceeds_from_sales_of_non_marketable_equity_securities?  ProceedsFromSalesOfNonMarketableEquitySecurities || ^Proceeds from sales of (equity )?securities$
 purchases_of_marketable_securities       PurchasesOfMarketableSecurities
 purchases_related_to_property_and_equipment_and_intangible_assets  PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets
-purchases_of_non_marketable_equity_securities?  PurchasesOfNonMarketableEquitySecurities
+purchases_of_non_marketable_equity_securities?  PurchasesOfNonMarketableEquitySecurities || ^(Purchases of (equity )?securities|Investments and other, net)$
 acquisitions_net_of_cash_acquired?        AcquisitionsNetOfCashAcquired
 proceeds_related_to_employee_stock_plans  ProceedsRelatedToEmployeeStockPlans
 payments_related_to_repurchases_of_common_stock?  PaymentsRelatedToRepurchasesOfCommonStock

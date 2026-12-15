@@ -25,7 +25,7 @@ operating_lease_assets?                          OperatingLeaseAssets
 digital_assets?                                  DigitalAssets
 intangible_assets_net?                           IntangibleAssetsNet
 goodwill?                                        Goodwill
-deferred_income_tax_assets?                      DeferredIncomeTaxAssets
+deferred_income_tax_assets?                      DeferredIncomeTaxAssets || ^Deferred [Ii]ncome [Tt]axes(, non-current)?$
 other_assets                                    OtherAssets
 accounts_payable                                AccountsPayable
 accrued_and_other_current_liabilities           AccruedAndOtherCurrentLiabilities
