@@ -21,9 +21,22 @@ pub mod warranty;
 /// Each filing's stock-based compensation by function (stock_compensation.spec).
 pub mod stock_compensation;
 
-/// Revenue by product and by region, and the segments, each filing's
-/// (segments.schedules.spec).
-pub mod segments;
+/// Revenues by source and by region, and the segments' results, each
+/// filing's, typed (crate::breakdown::Breakdown).
+pub mod breakdowns;
+pub use breakdowns::{RevenuesByRegion, RevenuesBySource, SegmentResults};
+
+/// Each filing's breakdowns as filed, synthesized from the filings' text
+/// (perl/literals.pl and this module's breakdown specs).
+pub mod filed_breakdowns;
+
+/// Its revenue each quarter by product (its sources) and by region, and
+/// each segment's revenue and gross margin (%) (breakdowns.rs), as charts
+/// name them ("revenue:product=Automotive sales", "margin:segment=Energy
+/// generation and storage"): the library's own, for any device.
+pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
+    breakdowns::breakdowns()
+}
 
 /// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
 /// filed), oldest first: the company's figures from the library itself,
@@ -34,33 +47,6 @@ pub fn filed_reported() -> Vec<crate::item::Reported> {
         .chain(filed::income_statements().iter().flat_map(|s| s.reported()))
         .chain(filed::cash_flow_statements().iter().flat_map(|s| s.reported()))
         .collect()
-}
-
-/// Its revenue each quarter by product (its sources) and by region, and
-/// each segment's revenue and gross margin (%) (segments.rs), as charts
-/// name them ("revenue:product=Automotive sales",
-/// "revenue:geography=China", "margin:segment=Energy generation and
-/// storage"): the library's own, for any device. Totals left out.
-pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
-    let s = segments::schedules();
-    let mut out = Vec::new();
-    for (name, axis) in [("revenues by source", "product"), ("revenues by region", "geography")] {
-        for (label, q) in crate::schedule::quarterly(s, name) {
-            if !label.starts_with("Total") { out.push((format!("revenue:{axis}={label}"), q)); }
-        }
-    }
-    let segments = crate::schedule::quarterly(s, "segments");
-    for (label, revenue) in &segments {
-        let Some(segment) = label.strip_suffix(" segment: Revenues") else { continue };
-        out.push((format!("revenue:segment={segment}"), revenue.clone()));
-        let Some(profit) = segments.get(&format!("{segment} segment: Gross profit")) else { continue };
-        let margin = revenue.iter().filter_map(|&(d, r)| {
-            let g = profit.iter().find(|(e, _)| *e == d)?.1;
-            (r > 0.0).then_some((d, 100.0 * g / r))
-        }).collect();
-        out.push((format!("margin:segment={segment}"), margin));
-    }
-    out
 }
 
 /// The stock's splits: the day each took effect and its ratio (public
@@ -816,24 +802,3 @@ mod balance_tests {
     }
 }
 
-#[cfg(test)]
-mod segments_tests {
-    /// Each filing's revenues by region add to their total, and each
-    /// segment's gross profit is its revenues less their cost.
-    #[test]
-    fn each_breakdown_adds_up() {
-        let schedules = super::segments::schedules();
-        for s in schedules.iter().filter(|s| s.name == "revenues by region") {
-            let (total, parts) = s.lines.split_last().unwrap();
-            let sum: f64 = parts.iter().map(|(_, v)| v).sum();
-            assert!((sum - total.1).abs() <= 2e6 * parts.len() as f64, "{}: {sum} against {}", s.date, total.1);
-        }
-        for s in schedules.iter().filter(|s| s.name == "segments") {
-            for segment in ["Automotive segment", "Automotive & services and other segment", "Energy generation and storage segment"] {
-                let line = |l: &str| s.line(&format!("{segment}: {l}"));
-                let (Some(r), Some(c), Some(g)) = (line("Revenues"), line("Cost of revenues"), line("Gross profit")) else { continue };
-                assert!((r - c - g).abs() <= 2e6, "{} {segment}: {r} - {c} against {g}", s.date);
-            }
-        }
-    }
-}

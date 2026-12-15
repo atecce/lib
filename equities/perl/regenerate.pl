@@ -16,14 +16,15 @@ my $tmp = $ENV{TMPDIR} // '/tmp';
 # ticker => [CIK, [file, since or '', specs...]...]
 my %generated = (
     tsla => [1318605, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement)],
-                      ['segments.rs', '', qw(segments.schedules)],
+                      ['filed_breakdowns.rs', '', qw(revenues_by_source revenues_by_region segment_results)],
                       ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)]],
     nvda => [1045810, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement schedules)],
+                      ['filed_breakdowns.rs', '', qw(revenue_by_market_platform revenue_by_region revenue_by_segment)],
                       ['dividends.rs', '2012', qw(dividends.schedules)],
                       ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)]],
     aapl => [320193,  ['filed.rs', '2018-12-29', qw(balance_sheet income_statement cash_flow_statement)],
                       ['dividends.rs', '2012', qw(dividends.schedules)],
-                      ['segments.rs', '2009', qw(segments.schedules)]],
+                      ['filed_breakdowns.rs', '2009', qw(net_sales_by_category net_sales_by_segment segment_results segment_results_columns)]],
     gs   => [886982,  ['filed.rs', '2018-12-31', qw(balance_sheet income_statement cash_flow_statement)]],
     jpm  => [19617,   ['filed.rs', '2018-12-31', qw(schedules)]],
     brk  => [1067983, ['filed.rs', '2018-12-31', qw(schedules)]],

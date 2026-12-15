@@ -15,24 +15,6 @@ to        ^Balance at end of period$
 has       ^Deferred revenue additions$
 period    ytd
 
-schedule  revenue by market platform
-from      ^(Data Center|Datacenter|Compute|Gaming)$
-to        ^Total revenue$
-has       ^(Gaming|Edge Computing|Hyperscale)$
-has       ^(Data Center|Datacenter|Compute|Hyperscale)$
-period    quarter
-
-schedule  revenue by region
-from      ^United States$
-to        ^Total revenue$
-period    quarter
-
-schedule  revenue by segment
-from      ^Compute & Networking$
-to        ^Total$
-has       ^Graphics$
-period    quarter
-
 schedule  other income
 from      ^Interest income$
 to        ^Other income(, net| \(expense\), net)$

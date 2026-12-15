@@ -19,9 +19,14 @@ use chrono::NaiveDate;
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
 
-/// Revenue by product and by region, and the segments, each filing's
-/// (segments.schedules.spec).
-pub mod segments;
+/// Net sales by product and by region, and the segments' results, each
+/// filing's, typed (crate::breakdown::Breakdown).
+pub mod breakdowns;
+pub use breakdowns::{NetSalesByCategory, NetSalesBySegment, SegmentResults};
+
+/// Each filing's breakdowns as filed, synthesized from the filings' text
+/// (perl/literals.pl and this module's breakdown specs).
+pub mod filed_breakdowns;
 
 /// Each filing's dividends per share, as filed (dividends.schedules.spec).
 pub mod dividends;
@@ -37,21 +42,10 @@ pub fn filed_reported() -> Vec<crate::item::Reported> {
 }
 
 /// Its revenue and operating income, each quarter, by product and by
-/// region (segments.rs), as charts name them ("revenue:product=iPhone",
-/// "revenue:geography=Americas", "income:geography=Americas"): the
-/// library's own, for any device. Totals left out.
+/// region (breakdowns.rs), as charts name them ("revenue:product=iPhone",
+/// "income:geography=Americas"): the library's own, for any device.
 pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
-    let s = segments::schedules();
-    let mut out = Vec::new();
-    for (name, measure, axis) in [("net sales by category", "revenue", "product"), ("net sales by segment", "revenue", "geography")] {
-        for (label, q) in crate::schedule::quarterly(s, name) {
-            if label != "Total net sales" { out.push((format!("{measure}:{axis}={label}"), q)); }
-        }
-    }
-    for (label, q) in crate::schedule::quarterly(s, "segment results") {
-        if let Some(segment) = label.strip_suffix(": Operating income") { out.push((format!("income:geography={segment}"), q)); }
-    }
-    out
+    breakdowns::breakdowns()
 }
 
 /// The stock's splits: the day each took effect and its ratio (public
@@ -530,23 +524,6 @@ mod filed_tests {
             assert!((c.investing_lines() - c.cash_from_investing_activities).abs() < 1.0, "{} investing: {} against {}", c.date, c.investing_lines(), c.cash_from_investing_activities);
             assert!((c.financing_lines() - c.cash_from_financing_activities).abs() < 1.0, "{} financing: {} against {}", c.date, c.financing_lines(), c.cash_from_financing_activities);
         }
-    }
-}
-
-#[cfg(test)]
-mod segments_tests {
-    /// Each filing's net sales by segment and by category add to its total.
-    #[test]
-    fn each_breakdown_adds_to_net_sales() {
-        let mut checked = 0;
-        for s in super::segments::schedules().iter().filter(|s| s.name.starts_with("net sales by")) {
-            let (total, parts) = s.lines.split_last().unwrap();
-            assert_eq!(total.0, "Total net sales", "{} {}", s.name, s.date);
-            let sum: f64 = parts.iter().map(|(_, v)| v).sum();
-            assert!((sum - total.1).abs() <= 2e6 * parts.len() as f64, "{} {}: {sum} against {}", s.name, s.date, total.1);
-            checked += 1;
-        }
-        assert!(checked >= 100, "{checked}");
     }
 }
 
