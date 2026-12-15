@@ -28,59 +28,6 @@ use scraper::{Html, Selector};
 use crate::item::{Filed, Item, Reported, Unit};
 use crate::{Currency, Period, Ticker};
 
-/// Chinese label (the part before any English) → item, and a rank: where two
-/// lines give the same item, the lower rank wins. Amounts of lines marked
-/// `sum` are added (depreciation and amortization are two lines).
-const LABELS: &[(&str, Item, usize)] = &[
-    // 資產負債表 (balance sheet)
-    ("現金及約當現金", Item::CashAndCashEquivalents, 0),              // xiànjīn jí yuēdāng xiànjīn
-    ("現金及約當現金總額", Item::CashAndCashEquivalents, 0),
-    ("應收帳款淨額", Item::AccountsReceivableNet, 0),                 // yìngshōu zhàngkuǎn jìng'é
-    ("存貨", Item::Inventories, 0),                                   // cúnhuò
-    ("存貨合計", Item::Inventories, 0),
-    ("流動資產合計", Item::TotalCurrentAssets, 0),                    // liúdòng zīchǎn héjì
-    ("不動產、廠房及設備", Item::PropertyAndEquipmentNet, 0),         // bùdòngchǎn, chǎngfáng jí shèbèi
-    ("不動產、廠房及設備合計", Item::PropertyAndEquipmentNet, 0),
-    ("無形資產", Item::IntangibleAssetsNet, 0),                       // wúxíng zīchǎn
-    ("無形資產合計", Item::IntangibleAssetsNet, 0),
-    ("資產總計", Item::TotalAssets, 0),                               // zīchǎn zǒngjì
-    ("資產總額", Item::TotalAssets, 0),
-    ("流動負債合計", Item::TotalCurrentLiabilities, 0),               // liúdòng fùzhài héjì
-    ("負債總計", Item::TotalLiabilities, 0),                          // fùzhài zǒngjì
-    ("負債總額", Item::TotalLiabilities, 0),
-    ("歸屬於母公司業主之權益合計", Item::StockholdersEquity, 0),      // guīshǔ yú mǔgōngsī yèzhǔ zhī quányì héjì
-    // 綜合損益表 (statement of comprehensive income)
-    ("營業收入合計", Item::Revenue, 0),                               // yíngyè shōurù héjì
-    // A financial holding company's (金融控股, jīnróng kònggǔ): its net
-    // revenue, net interest revenue and net revenue other than interest.
-    ("淨收益", Item::Revenue, 1),                                     // jìng shōuyì
-    ("利息淨收益", Item::NetInterestIncome, 0),                       // lìxī jìng shōuyì
-    ("利息以外淨收益", Item::NoninterestIncome, 0),                   // lìxī yǐwài jìng shōuyì
-    ("營業成本合計", Item::CostOfRevenue, 0),                         // yíngyè chéngběn héjì
-    ("營業毛利（毛損）淨額", Item::GrossProfit, 0),                   // yíngyè máolì (máosǔn) jìng'é
-    ("營業毛利（毛損）", Item::GrossProfit, 1),
-    ("研究發展費用", Item::ResearchAndDevelopment, 0),                // yánjiū fāzhǎn fèiyòng
-    ("研究發展費用合計", Item::ResearchAndDevelopment, 0),
-    ("營業利益（損失）", Item::OperatingIncome, 0),                   // yíngyè lìyì (sǔnshī)
-    ("繼續營業單位稅前淨利（淨損）", Item::IncomeBeforeIncomeTax, 0), // jìxù yíngyè dānwèi shuìqián jìnglì
-    ("稅前淨利（淨損）", Item::IncomeBeforeIncomeTax, 1),
-    ("所得稅費用（利益）合計", Item::IncomeTaxExpense, 0),            // suǒdéshuì fèiyòng (lìyì) héjì
-    ("母公司業主（淨利／損）", Item::NetIncome, 0),                   // mǔgōngsī yèzhǔ (jìnglì/sǔn): the parent's owners'
-    ("本期淨利（淨損）", Item::NetIncome, 1),                         // běnqī jìnglì (jìngsǔn): including minorities
-    ("基本每股盈餘", Item::EarningsPerShareBasic, 1),                 // jīběn měigǔ yíngyú
-    ("基本每股盈餘合計", Item::EarningsPerShareBasic, 0),
-    ("稀釋每股盈餘", Item::EarningsPerShareDiluted, 1),               // xīshì měigǔ yíngyú
-    ("稀釋每股盈餘合計", Item::EarningsPerShareDiluted, 0),
-    // 現金流量表 (cash flow statement)
-    ("營業活動之淨現金流入（流出）", Item::NetCashProvidedByOperatingActivities, 0), // yíngyè huódòng zhī jìng xiànjīn liúrù (liúchū)
-    ("投資活動之淨現金流入（流出）", Item::NetCashUsedInInvestingActivities, 0),     // tóuzī huódòng
-    ("籌資活動之淨現金流入（流出）", Item::NetCashUsedInFinancingActivities, 0),     // chóuzī huódòng
-    ("取得不動產、廠房及設備", Item::PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets, 0), // qǔdé
-    ("發放現金股利", Item::DividendsPaid, 0),                         // fāfàng xiànjīn gǔlì
-    ("庫藏股票買回成本", Item::PaymentsRelatedToRepurchasesOfCommonStock, 0), // kùcáng gǔpiào mǎihuí chéngběn
-    ("本期現金及約當現金增加（減少）數", Item::ChangeInCashAndCashEquivalents, 0),
-];
-
 /// Lines added together into one item: depreciation (折舊費用, zhéjiù
 /// fèiyòng) and amortization (攤銷費用, tānxiāo fèiyòng).
 const SUMS: &[(&str, Item)] = &[
@@ -132,7 +79,10 @@ pub fn read_html(html: &str, ticker: Ticker, filed: &Filed) -> Vec<Reported> {
             continue;
         }
         let Some(label) = cells.iter().find(|c| c.chars().any(is_cjk)).map(|c| chinese(c)) else { continue };
-        let mapped = LABELS.iter().find(|(l, _, _)| *l == label).map(|(_, i, r)| (*i, *r, false))
+        // The item a line's label is a wording of (items!), with its rank:
+        // where two lines give the same item, the lower rank wins (a total
+        // over the line it totals). Else a part of a sum.
+        let mapped = Item::ranked(&label).first().map(|&(i, r)| (i, r, false))
             .or_else(|| SUMS.iter().find(|(l, _)| *l == label).map(|(_, i)| (*i, 0, true)));
         let Some((item, rank, sum)) = mapped else { continue };
         for &(i, date, period) in &columns {

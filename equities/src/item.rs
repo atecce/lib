@@ -83,20 +83,20 @@ impl Display for Item {
 items! {
     pub enum Item {
         // 現金及び現金同等物 (genkin oyobi genkin dōtōbutsu): cash and cash equivalents
-        CashAndCashEquivalents => [r"^Cash and cash equivalents$", r"^現金及び現金同等物$" /* genkin oyobi genkin dōtōbutsu */] @ ["CashAndCashEquivalentsAtCarryingValue", "ifrs-full_CashAndCashEquivalents", "jpigp_cor:CashAndCashEquivalentsIFRS", "jppfs_cor:CashAndCashEquivalents"],
+        CashAndCashEquivalents => [r"^Cash and cash equivalents$", r"^現金及び現金同等物$" /* genkin oyobi genkin dōtōbutsu */, r"^現金及約當現金(總額)?$" /* xiànjīn jí yuēdāng xiànjīn (zǒng'é) */] @ ["CashAndCashEquivalentsAtCarryingValue", "ifrs-full_CashAndCashEquivalents", "jpigp_cor:CashAndCashEquivalentsIFRS", "jppfs_cor:CashAndCashEquivalents"],
         // TODO(atec): Short-term investments
         MarketableSecurities => [r"^(Marketable (debt )?securities|Short-term (investments|marketable securities))$"] @ ["MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesCurrent", "DebtSecuritiesCurrent", "ShortTermInvestments", "AvailableForSaleSecuritiesDebtSecuritiesCurrent", "DebtSecuritiesAvailableForSaleExcludingAccruedInterestCurrent", "MarketableSecurities"],
         // 営業債権及びその他の債権 (eigyō saiken oyobi sonota no saiken): trade and other receivables
         // 受取手形及び売掛金 (uketori tegata oyobi urikakekin): notes and accounts receivable
-        AccountsReceivableNet => [r"^Accounts receivable(, net|, less allowances.*)?$", r"^(営業債権及びその他の債権|受取手形及び売掛金)$" /* eigyō saiken oyobi sono ta no saiken, uketori tegata oyobi urikakekin */] @ ["AccountsReceivableNetCurrent", "jpigp_cor:TradeAndOtherReceivablesCAIFRS", "jppfs_cor:NotesAndAccountsReceivableTrade"],
+        AccountsReceivableNet => [r"^Accounts receivable(, net|, less allowances.*)?$", r"^(営業債権及びその他の債権|受取手形及び売掛金)$" /* eigyō saiken oyobi sono ta no saiken, uketori tegata oyobi urikakekin */, r"^應收帳款淨額$" /* yìngshōu zhàngkuǎn jìng'é */] @ ["AccountsReceivableNetCurrent", "jpigp_cor:TradeAndOtherReceivablesCAIFRS", "jppfs_cor:NotesAndAccountsReceivableTrade"],
         VendorNonTradeReceivables => [r"^Vendor non-trade receivables$"] @ ["NontradeReceivablesCurrent"],
         // 棚卸資産 (tanaoroshi shisan): inventories
-        Inventories => [r"^Inventor(y|ies)(, net)?$", r"^棚卸資産$" /* tanaoroshi shisan */] @ ["InventoryNet", "ifrs-full_Inventories", "jpigp_cor:InventoriesCAIFRS"],
+        Inventories => [r"^Inventor(y|ies)(, net)?$", r"^棚卸資産$" /* tanaoroshi shisan */, r"^存貨(合計)?$" /* cúnhuò (héjì) */] @ ["InventoryNet", "ifrs-full_Inventories", "jpigp_cor:InventoriesCAIFRS"],
         PrepaidExpensesAndOtherCurrentAssets => [r"^Prepaid expenses and other( current assets)?$"] @ ["PrepaidExpenseAndOtherAssetsCurrent"],
         OtherCurrentAssets => [r"^Other current assets$"] @ ["OtherAssetsCurrent", "ifrs-full_OtherCurrentAssets"],
         // 流動資産 (ryūdō shisan): current assets
         // 流動資産合計 (ryūdō shisan gōkei): total current assets
-        TotalCurrentAssets => [r"^Total current assets$", r"^流動資産(合計)?$" /* ryūdō shisan (gōkei) */] @ ["AssetsCurrent", "ifrs-full_CurrentAssets", "jpigp_cor:CurrentAssetsIFRS", "jppfs_cor:CurrentAssets"],
+        TotalCurrentAssets => [r"^Total current assets$", r"^流動資産(合計)?$" /* ryūdō shisan (gōkei) */, r"^流動資產合計$" /* liúdòng zīchǎn héjì */] @ ["AssetsCurrent", "ifrs-full_CurrentAssets", "jpigp_cor:CurrentAssetsIFRS", "jppfs_cor:CurrentAssets"],
 
         OperatingLeaseVehiclesNet => [r"^(Operating lease vehicles, net|Equipment on operating leases)$", r"^Operating Lease Vehicles$"] @ ["PropertySubjectToOrAvailableForOperatingLeaseNet", "DeferredCostsLeasingNetNoncurrent"],
         // A car maker's lending arm: loans and leases to buyers and dealers
@@ -106,13 +106,13 @@ items! {
         SolarEnergySystemsNet => [r"^(Solar energy systems,( leased and to be leased,)?|Energy generation and storage systems,) net$", r"^Solar Energy Systems$"],
 
         // 有形固定資産 (yūkei kotei shisan): property, plant and equipment
-        PropertyAndEquipmentNet => [r"^Property(, plant)? and equipment, net$", r"^有形固定資産$" /* yūkei kotei shisan */] @ ["PropertyPlantAndEquipmentNet", "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization", "ifrs-full_PropertyPlantAndEquipment", "jpigp_cor:PropertyPlantAndEquipmentIFRS", "jppfs_cor:PropertyPlantAndEquipment"],
+        PropertyAndEquipmentNet => [r"^Property(, plant)? and equipment, net$", r"^有形固定資産$" /* yūkei kotei shisan */, r"^不動產、廠房及設備(合計)?$" /* bùdòngchǎn, chǎngfáng jí shèbèi (héjì) */] @ ["PropertyPlantAndEquipmentNet", "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization", "ifrs-full_PropertyPlantAndEquipment", "jpigp_cor:PropertyPlantAndEquipmentIFRS", "jppfs_cor:PropertyPlantAndEquipment"],
         OperatingLeaseAssets => [r"^Operating lease (right-of-use )?assets$"] @ ["OperatingLeaseRightOfUseAsset", "ifrs-full_RightofuseAssets"],
         // のれん (noren): goodwill (literally the shop curtain)
         Goodwill => [r"^Goodwill$", r"^のれん$" /* noren */] @ ["Goodwill", "jpigp_cor:GoodwillIFRS", "jppfs_cor:Goodwill"],
         DigitalAssets => [r"^Digital assets(, net)?$"] @ ["CryptoAssetFairValueNoncurrent"],
         // 無形資産 (mukei shisan): intangible assets
-        IntangibleAssetsNet => [r"^Intangible assets, net$", r"^無形資産$" /* mukei shisan */] @ ["IntangibleAssetsNetExcludingGoodwill", "jpigp_cor:IntangibleAssetsIFRS"],
+        IntangibleAssetsNet => [r"^Intangible assets, net$", r"^無形資産$" /* mukei shisan */, r"^無形資產(合計)?$" /* wúxíng zīchǎn (héjì) */] @ ["IntangibleAssetsNetExcludingGoodwill", "jpigp_cor:IntangibleAssetsIFRS"],
         // 繰延税金資産 (kurinobe zeikin shisan): deferred tax assets
         DeferredIncomeTaxAssets => [r"^Deferred (tax assets|[Ii]ncome [Tt]ax assets(, non-current)?)$", r"^繰延税金資産$" /* kurinobe zeikin shisan */] @ ["DeferredIncomeTaxAssetsNet", "DeferredTaxAssetsNetCurrent", "DeferredTaxAssetsLiabilitiesNetCurrent", "DeferredTaxAssetsLiabilitiesNetNoncurrent", "ifrs-full_DeferredTaxAssets", "jpigp_cor:DeferredTaxAssetsIFRS", "jppfs_cor:DeferredTaxAssets"],
         // TODO(atec): Digital assets, net
@@ -124,7 +124,7 @@ items! {
 
         // 資産合計 (shisan gōkei): total assets
         // 総資産 (sō shisan): total assets
-        TotalAssets => [r"^Total assets$", r"^(資産合計|総資産)$" /* shisan gōkei, sōshisan */] @ ["Assets", "ifrs-full_Assets", "jpigp_cor:AssetsIFRS", "jppfs_cor:Assets"],
+        TotalAssets => [r"^Total assets$", r"^(資産合計|総資産)$" /* shisan gōkei, sōshisan */, r"^資產總(計|額)$" /* zīchǎn zǒngjì, zīchǎn zǒng'é */] @ ["Assets", "ifrs-full_Assets", "jpigp_cor:AssetsIFRS", "jppfs_cor:Assets"],
 
         // 営業債務及びその他の債務 (eigyō saimu oyobi sonota no saimu): trade and other payables
         // 支払手形及び買掛金 (shiharai tegata oyobi kaikakekin): notes and accounts payable
@@ -138,7 +138,7 @@ items! {
         OtherCurrentLiabilities => [r"^Other current liabilities$"] @ ["OtherLiabilitiesCurrent"],
         // 流動負債 (ryūdō fusai): current liabilities
         // 流動負債合計 (ryūdō fusai gōkei): total current liabilities
-        TotalCurrentLiabilities => [r"^Total current liabilities$", r"^流動負債(合計)?$" /* ryūdō fusai (gōkei) */] @ ["LiabilitiesCurrent", "ifrs-full_CurrentLiabilities", "jpigp_cor:TotalCurrentLiabilitiesIFRS", "jppfs_cor:CurrentLiabilities"],
+        TotalCurrentLiabilities => [r"^Total current liabilities$", r"^流動負債(合計)?$" /* ryūdō fusai (gōkei) */, r"^流動負債合計$" /* liúdòng fùzhài héjì */] @ ["LiabilitiesCurrent", "ifrs-full_CurrentLiabilities", "jpigp_cor:TotalCurrentLiabilitiesIFRS", "jppfs_cor:CurrentLiabilities"],
         LongTermDebt => [r"^Long-term debt$"] @ ["LongTermDebtNoncurrent", "LongTermDebt"],
         DebtAndFinanceLeasesNetOfCurrentPortion => [r"^(Long-term )?[Dd]ebt and (finance|capital) leases, net of current portion$"],
         DeferredRevenueNetOfCurrentPortion => [r"^Deferred revenue, (net of|less) current portion$"] @ ["ContractWithCustomerLiabilityNoncurrent", "DeferredRevenueNoncurrent"],
@@ -152,7 +152,7 @@ items! {
         TotalNonCurrentLiabilities => [r"^Total non-current liabilities$", r"^(非流動負債|固定負債)$" /* hiryūdō fusai, kotei fusai */] @ ["LiabilitiesNoncurrent", "ifrs-full_NoncurrentLiabilities", "jpigp_cor:NonCurrentLabilitiesIFRS", "jpigp_cor:NonCurrentLiabilitiesIFRS", "jppfs_cor:NoncurrentLiabilities"],
 
         // 負債合計 (fusai gōkei): total liabilities
-        TotalLiabilities => [r"^Total liabilities$", r"^負債合計$" /* fusai gōkei */] @ ["Liabilities", "ifrs-full_Liabilities", "jpigp_cor:LiabilitiesIFRS", "jppfs_cor:Liabilities"],
+        TotalLiabilities => [r"^Total liabilities$", r"^負債合計$" /* fusai gōkei */, r"^負債總(計|額)$" /* fùzhài zǒngjì, fùzhài zǒng'é */] @ ["Liabilities", "ifrs-full_Liabilities", "jpigp_cor:LiabilitiesIFRS", "jppfs_cor:Liabilities"],
         // Book value: the parent's equity first, total equity where that is all
         // a company reports.
         // 親会社の所有者に帰属する持分 (oyagaisha no shoyūsha ni kizoku suru mochibun): equity attributable to owners of the parent
@@ -164,7 +164,7 @@ items! {
         // into its vehicles and its lending arm (sections named as for revenue).
         AutomotiveDebt,
         FinancialServicesDebt,
-        StockholdersEquity => [r"^Total (stock|share)holders' (equity|deficit)( \(deficit\))?$", r"^(親会社の所有者に帰属する持分|純資産合計)$" /* oyagaisha no shoyūsha ni kizoku suru mochibun, junshisan gōkei */] @ ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "ifrs-full_EquityAttributableToOwnersOfParent", "ifrs-full_Equity", "jpigp_cor:EquityAttributableToOwnersOfParentIFRS", "jpigp_cor:EquityIFRS", "jppfs_cor:NetAssets"],
+        StockholdersEquity => [r"^Total (stock|share)holders' (equity|deficit)( \(deficit\))?$", r"^(親会社の所有者に帰属する持分|純資産合計)$" /* oyagaisha no shoyūsha ni kizoku suru mochibun, junshisan gōkei */, r"^歸屬於母公司業主之權益合計$" /* guīshǔ yú mǔgōngsī yèzhǔ zhī quányì héjì */] @ ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "ifrs-full_EquityAttributableToOwnersOfParent", "ifrs-full_Equity", "jpigp_cor:EquityAttributableToOwnersOfParentIFRS", "jpigp_cor:EquityIFRS", "jppfs_cor:NetAssets"],
 
         // 売上高 (uriagedaka): net sales
         // 売上収益 (uriage shūeki): revenue
@@ -186,13 +186,13 @@ items! {
         // a statement's usual total still outranks them. Which companies use
         // them is said in their own modules (gs). Banks that show no total
         // (net interest income and non-interest income apart) have none.
-        Revenue => [r"^Total net sales$", r"^Net sales$", r"^Revenue$", r"^(Total )?[Rr]evenues$", r"^(売上高|売上収益|営業収益)$" /* uriagedaka, uriage shūeki, eigyō shūeki */] @ ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet", "ifrs-full_Revenue", "ifrs-full_RevenueFromContractsWithCustomers", "RevenueNotFromContractWithCustomer", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerIncludingAssessedTax", "RegulatedAndUnregulatedOperatingRevenue", "SalesRevenueServicesNet", "jpigp_cor:RevenueIFRS", "jpigp_cor:NetSalesIFRS", "jppfs_cor:NetSales", "jppfs_cor:OperatingRevenue1", "jppfs_cor:OperatingRevenue2", "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults", "jpcrp_cor:NetSalesSummaryOfBusinessResults"],
+        Revenue => [r"^Total net sales$", r"^Net sales$", r"^Revenue$", r"^(Total )?[Rr]evenues$", r"^(売上高|売上収益|営業収益)$" /* uriagedaka, uriage shūeki, eigyō shūeki */, r"^營業收入合計$" /* yíngyè shōurù héjì */, r"^淨收益$" /* jìng shōuyì: a financial holding company's net revenue */] @ ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet", "SalesRevenueGoodsNet", "ifrs-full_Revenue", "ifrs-full_RevenueFromContractsWithCustomers", "RevenueNotFromContractWithCustomer", "RevenuesNetOfInterestExpense", "RevenueFromContractWithCustomerIncludingAssessedTax", "RegulatedAndUnregulatedOperatingRevenue", "SalesRevenueServicesNet", "jpigp_cor:RevenueIFRS", "jpigp_cor:NetSalesIFRS", "jppfs_cor:NetSales", "jppfs_cor:OperatingRevenue1", "jppfs_cor:OperatingRevenue2", "jpcrp_cor:RevenueIFRSSummaryOfBusinessResults", "jpcrp_cor:NetSalesSummaryOfBusinessResults"],
         // 売上原価 (uriage genka): cost of sales
         // A bank's two kinds of income; their sum is its revenue where it
         // prints no total (derive_bank_revenue).
-        NetInterestIncome => [r"^Net interest income$"] @ ["InterestIncomeExpenseNet", "ifrs-full_InterestRevenueExpense"],
-        NoninterestIncome => [r"^(Total )?[Nn]on-?interest (income|revenue)$"] @ ["NoninterestIncome"],
-        CostOfRevenue => [r"^Total cost of sales$", r"^Cost of sales:?( ?\(\d\))?$", r"^(Total )?[Cc]ost of revenues?$", r"^売上原価$" /* uriage genka */] @ ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "ifrs-full_CostOfSales", "jpigp_cor:CostOfSalesIFRS", "jppfs_cor:CostOfSales"],
+        NetInterestIncome => [r"^Net interest income$", r"^利息淨收益$" /* lìxī jìng shōuyì */] @ ["InterestIncomeExpenseNet", "ifrs-full_InterestRevenueExpense"],
+        NoninterestIncome => [r"^(Total )?[Nn]on-?interest (income|revenue)$", r"^利息以外淨收益$" /* lìxī yǐwài jìng shōuyì */] @ ["NoninterestIncome"],
+        CostOfRevenue => [r"^Total cost of sales$", r"^Cost of sales:?( ?\(\d\))?$", r"^(Total )?[Cc]ost of revenues?$", r"^売上原価$" /* uriage genka */, r"^營業成本合計$" /* yíngyè chéngběn héjì */] @ ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold", "ifrs-full_CostOfSales", "jpigp_cor:CostOfSalesIFRS", "jppfs_cor:CostOfSales"],
 
 //        AutomotiveSalesRevenue => ["Automotive sales"],
 //        AutomotiveRegulatoryCredits => ["Automotive regulatory credits"],
@@ -206,15 +206,15 @@ items! {
 //        ServicesAndOtherCost => ["Services and other"],
 
         // 売上総利益 (uriage sōrieki): gross profit
-        GrossProfit => [r"^(Total )?[Gg]ross profit$", r"^売上総利益$" /* uriage sōrieki */] @ ["GrossProfit", "ifrs-full_GrossProfit", "jpigp_cor:GrossProfitIFRS", "jppfs_cor:GrossProfit"],
+        GrossProfit => [r"^(Total )?[Gg]ross profit$", r"^売上総利益$" /* uriage sōrieki */, r"^營業毛利（毛損）淨額$" /* yíngyè máolì (máosǔn) jìng'é */, r"^營業毛利（毛損）$" /* yíngyè máolì (máosǔn) */] @ ["GrossProfit", "ifrs-full_GrossProfit", "jpigp_cor:GrossProfitIFRS", "jppfs_cor:GrossProfit"],
 
-        ResearchAndDevelopment => [r"^Research and development.*$", r"^Research and development$", r"^Research and development\b.*$"] @ ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost", "ifrs-full_ResearchAndDevelopmentExpense"],
+        ResearchAndDevelopment => [r"^Research and development.*$", r"^Research and development$", r"^Research and development\b.*$", r"^研究發展費用(合計)?$" /* yánjiū fāzhǎn fèiyòng (héjì) */] @ ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost", "ifrs-full_ResearchAndDevelopmentExpense"],
         // 販売費及び一般管理費 (hanbaihi oyobi ippan kanrihi): selling, general and administrative expenses
         SalesGeneralAndAdministrative => [r"^Selling, general,? and administrative.*$", r"^Sales, general and administrative$", r"^Selling, general and administrative$", r"^販売費及び一般管理費$" /* hanbaihi oyobi ippan kanrihi */] @ ["SellingGeneralAndAdministrativeExpense", "jpigp_cor:SellingGeneralAndAdministrativeExpensesIFRS", "jppfs_cor:SellingGeneralAndAdministrativeExpenses"],
         RestructuringAndOther => [r"^Restructuring and other$"],
         TotalOperatingExpenses => [r"^Total operating expenses$"] @ ["OperatingExpenses", "ifrs-full_OperatingExpenseExcludingCostOfSales"],
         // 営業利益 (eigyō rieki): operating income
-        OperatingIncome => [r"^(Operating income|Income( \(loss\))? from operations)$", r"^営業利益$" /* eigyō rieki */] @ ["OperatingIncomeLoss", "ifrs-full_ProfitLossFromOperatingActivities", "jpigp_cor:OperatingProfitLossIFRS", "jppfs_cor:OperatingIncome"],
+        OperatingIncome => [r"^(Operating income|Income( \(loss\))? from operations)$", r"^営業利益$" /* eigyō rieki */, r"^營業利益（損失）$" /* yíngyè lìyì (sǔnshī) */] @ ["OperatingIncomeLoss", "ifrs-full_ProfitLossFromOperatingActivities", "jpigp_cor:OperatingProfitLossIFRS", "jppfs_cor:OperatingIncome"],
         // 経常利益 (keijō rieki): ordinary income, operating income plus
         // non-operating gains and losses, before extraordinary items. Japan's
         // headline profit; US GAAP and IFRS have no such line.
@@ -226,11 +226,11 @@ items! {
         TotalOtherIncomeNet => [r"^Other income/\(expense\), net$", r"^Other income and expense$", r"^Interest and other income, net$", r"^Total other income, net$"] @ ["NonoperatingIncomeExpense"],
         // 税引前利益 (zeibikimae rieki): profit before tax
         // 税金等調整前当期純利益 (zeikin-tō chōsei-mae tōki jun rieki): income before income taxes
-        IncomeBeforeIncomeTax => [r"^Income( \(loss\))? before income tax(es)?$", r"^(税引前利益|税金等調整前当期純利益)$" /* zeibikimae rieki, zeikintō chōseimae tōki junrieki */] @ ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", "ifrs-full_ProfitLossBeforeTax", "jpigp_cor:ProfitLossBeforeTaxIFRS", "jppfs_cor:IncomeBeforeIncomeTaxes"],
+        IncomeBeforeIncomeTax => [r"^Income( \(loss\))? before income tax(es)?$", r"^(税引前利益|税金等調整前当期純利益)$" /* zeibikimae rieki, zeikintō chōseimae tōki junrieki */, r"^繼續營業單位稅前淨利（淨損）$" /* jìxù yíngyè dānwèi shuìqián jìnglì (jìngsǔn) */, r"^稅前淨利（淨損）$" /* shuìqián jìnglì (jìngsǔn) */] @ ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", "ifrs-full_ProfitLossBeforeTax", "jpigp_cor:ProfitLossBeforeTaxIFRS", "jppfs_cor:IncomeBeforeIncomeTaxes"],
 
         // 法人所得税費用 (hōjin shotokuzei hiyō): income tax expense
         // 法人税等合計 (hōjinzei-tō gōkei): total income taxes
-        IncomeTaxExpense => [r"^Provision for income taxes$", r"^Provision for taxes$", r"^Income tax expense( \(benefit\))?$", r"^(\(Benefit from\) )?[Pp]rovision for( \(benefit from\))? income taxes$", r"^(法人所得税費用|法人税等合計)$" /* hōjin shotokuzei hiyō, hōjinzeitō gōkei */] @ ["IncomeTaxExpenseBenefit", "ifrs-full_IncomeTaxExpenseContinuingOperations", "jpigp_cor:IncomeTaxExpenseIFRS", "jppfs_cor:IncomeTaxes"],
+        IncomeTaxExpense => [r"^Provision for income taxes$", r"^Provision for taxes$", r"^Income tax expense( \(benefit\))?$", r"^(\(Benefit from\) )?[Pp]rovision for( \(benefit from\))? income taxes$", r"^(法人所得税費用|法人税等合計)$" /* hōjin shotokuzei hiyō, hōjinzeitō gōkei */, r"^所得稅費用（利益）合計$" /* suǒdéshuì fèiyòng (lìyì) héjì */] @ ["IncomeTaxExpenseBenefit", "ifrs-full_IncomeTaxExpenseContinuingOperations", "jpigp_cor:IncomeTaxExpenseIFRS", "jppfs_cor:IncomeTaxes"],
         // 当期利益 (tōki rieki): profit for the period
         // 当期純利益 (tōki jun rieki): net income for the period
         // 親会社株主に帰属する当期純利益 (oyagaisha kabunushi ni kizoku suru tōki jun rieki): net income attributable to owners of the parent
@@ -240,7 +240,7 @@ items! {
         // stockholders (after preferred dividends) only where that isn't
         // tagged; the consolidated figure (ProfitLoss, below) where neither
         // is (derive_net_income).
-        NetIncome => [r"^Net ([Ii]ncome|[Ll]oss|income \(loss\)|\(loss\) income)$", r"^親会社株主に帰属する当期純利益$" /* oyagaisha kabunushi ni kizoku suru tōki junrieki */] @ ["NetIncomeLoss", "ifrs-full_ProfitLossAttributableToOwnersOfParent", "NetIncomeLossAvailableToCommonStockholdersBasic", "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS", "jppfs_cor:ProfitLossAttributableToOwnersOfParent"],
+        NetIncome => [r"^Net ([Ii]ncome|[Ll]oss|income \(loss\)|\(loss\) income)$", r"^親会社株主に帰属する当期純利益$" /* oyagaisha kabunushi ni kizoku suru tōki junrieki */, r"^母公司業主（淨利／損）$" /* mǔgōngsī yèzhǔ (jìnglì/sǔn): the parent's owners' */, r"^本期淨利（淨損）$" /* běnqī jìnglì (jìngsǔn): including minorities */] @ ["NetIncomeLoss", "ifrs-full_ProfitLossAttributableToOwnersOfParent", "NetIncomeLossAvailableToCommonStockholdersBasic", "jpigp_cor:ProfitLossAttributableToOwnersOfParentIFRS", "jppfs_cor:ProfitLossAttributableToOwnersOfParent"],
         // 当期利益 (tōki rieki), 当期純利益: profit for the period, all owners.
         // The consolidated figure, minority interests included.
         ProfitLoss => [r"^当期(純)?利益$" /* tōki (jun)rieki */] @ ["ProfitLoss", "ifrs-full_ProfitLoss", "jpigp_cor:ProfitLossIFRS", "jppfs_cor:ProfitLoss"],
@@ -249,9 +249,9 @@ items! {
         // by tag only: their labels ("Basic", "Diluted") say nothing alone.
         // 基本的１株当たり当期利益 (kihonteki hitokabu atari tōki rieki): basic earnings per share
         // １株当たり当期純利益 (hitokabu atari tōki jun rieki): net income per share
-        EarningsPerShareBasic => [r"^(基本的１株当たり当期利益|１株当たり当期純利益)$" /* kihonteki hitokabu atari tōki rieki, hitokabu atari tōki junrieki */] @ ["EarningsPerShareBasic", "EarningsPerShareBasicAndDiluted", "ifrs-full_BasicEarningsLossPerShare", "jpigp_cor:BasicEarningsLossPerShareIFRS", "jpigp_cor:BasicAndDilutedEarningsLossPerShareIFRS", "jpcrp_cor:BasicEarningsLossPerShareIFRSSummaryOfBusinessResults", "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults"],
+        EarningsPerShareBasic => [r"^(基本的１株当たり当期利益|１株当たり当期純利益)$" /* kihonteki hitokabu atari tōki rieki, hitokabu atari tōki junrieki */, r"^基本每股盈餘合計$" /* jīběn měigǔ yíngyú héjì */, r"^基本每股盈餘$" /* jīběn měigǔ yíngyú */] @ ["EarningsPerShareBasic", "EarningsPerShareBasicAndDiluted", "ifrs-full_BasicEarningsLossPerShare", "jpigp_cor:BasicEarningsLossPerShareIFRS", "jpigp_cor:BasicAndDilutedEarningsLossPerShareIFRS", "jpcrp_cor:BasicEarningsLossPerShareIFRSSummaryOfBusinessResults", "jpcrp_cor:BasicEarningsLossPerShareSummaryOfBusinessResults"],
         // 希薄化後１株当たり当期利益 (kihakuka-go hitokabu atari tōki rieki): diluted earnings per share
-        EarningsPerShareDiluted => [r"^希薄化後１株当たり当期利益$" /* kihakugo hitokabu atari tōki rieki */] @ ["EarningsPerShareDiluted", "ifrs-full_DilutedEarningsLossPerShare", "jpigp_cor:DilutedEarningsLossPerShareIFRS", "jpcrp_cor:DilutedEarningsPerShareIFRSSummaryOfBusinessResults", "jpcrp_cor:DilutedEarningsPerShareSummaryOfBusinessResults"],
+        EarningsPerShareDiluted => [r"^希薄化後１株当たり当期利益$" /* kihakugo hitokabu atari tōki rieki */, r"^稀釋每股盈餘合計$" /* xīshì měigǔ yíngyú héjì */, r"^稀釋每股盈餘$" /* xīshì měigǔ yíngyú */] @ ["EarningsPerShareDiluted", "ifrs-full_DilutedEarningsLossPerShare", "jpigp_cor:DilutedEarningsLossPerShareIFRS", "jpcrp_cor:DilutedEarningsPerShareIFRSSummaryOfBusinessResults", "jpcrp_cor:DilutedEarningsPerShareSummaryOfBusinessResults"],
         // As stated on a filing's cover page, dated as of the cover (a few
         // weeks after the period ends): every class of common stock.
         SharesOutstanding @ ["dei_EntityCommonStockSharesOutstanding"],
@@ -275,30 +275,30 @@ items! {
         ChangeInAccruedAndOtherCurrentLiabilities,
         ChangeInOtherLongTermLiabilities => [r"^Other long-term liabilities$"],
         // 営業活動によるキャッシュ・フロー (eigyō katsudō ni yoru kyasshu furō): cash flows from operating activities
-        NetCashProvidedByOperatingActivities => [r"^Net cash provided by operating activities$", r"^営業活動によるキャッシュ・フロー$" /* eigyō katsudō ni yoru kyasshu furō */] @ ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInOperatingActivities", "jpigp_cor:NetCashProvidedByUsedInOperatingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInOperatingActivities"],
+        NetCashProvidedByOperatingActivities => [r"^Net cash provided by operating activities$", r"^営業活動によるキャッシュ・フロー$" /* eigyō katsudō ni yoru kyasshu furō */, r"^營業活動之淨現金流入（流出）$" /* yíngyè huódòng zhī jìng xiànjīn liúrù (liúchū) */] @ ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInOperatingActivities", "jpigp_cor:NetCashProvidedByUsedInOperatingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInOperatingActivities"],
         ProceedsFromMaturitiesOfMarketableSecurities => [r"^(Proceeds from (sales and )?maturities of (marketable( debt)?|debt) securities|Sales and maturities of marketable securities|Maturities of marketable securities)$"],
         ProceedsFromSalesOfMarketableSecurities => [r"^Proceeds from (the )?sales? of marketable( debt)? securities$"],
         ProceedsFromSalesOfNonMarketableEquitySecurities => [r"^Proceeds from (sales of non-marketable (equity )?securities|sales of investments in non-affiliated entities|sale of investment in non-affiliates)$"],
         PurchasesOfMarketableSecurities => [r"^Purchases? of (marketable( debt( and equity)?)?|debt) securities$"],
         // 有形固定資産の取得による支出 (yūkei kotei shisan no shutoku ni yoru shishutsu): purchase of property, plant and equipment
-        PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets => [r"^(Purchases related to property and equipment and intangible assets|Purchases? of property(,| and) equipment( and (intangible assets|intellectual property))?)$", r"^Purchases of property and equipment(,? excluding (finance|capital) leases(, net of sales)?)?$", r"^有形固定資産の取得による支出$" /* yūkei kotei shisan no shutoku ni yoru shishutsu */] @ ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "ifrs-full_PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "jpigp_cor:PurchaseOfPropertyPlantAndEquipmentInvCFIFRS", "jppfs_cor:PurchaseOfPropertyPlantAndEquipmentInvCF"],
+        PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets => [r"^(Purchases related to property and equipment and intangible assets|Purchases? of property(,| and) equipment( and (intangible assets|intellectual property))?)$", r"^Purchases of property and equipment(,? excluding (finance|capital) leases(, net of sales)?)?$", r"^有形固定資産の取得による支出$" /* yūkei kotei shisan no shutoku ni yoru shishutsu */, r"^取得不動產、廠房及設備$" /* qǔdé bùdòngchǎn, chǎngfáng jí shèbèi */] @ ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "ifrs-full_PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities", "jpigp_cor:PurchaseOfPropertyPlantAndEquipmentInvCFIFRS", "jppfs_cor:PurchaseOfPropertyPlantAndEquipmentInvCF"],
         PurchasesOfNonMarketableEquitySecurities => [r"^(Purchases of non-marketable (equity )?securities|Purchases of investments? in non-affiliat(es|ed entities)|Investments? in non\s*-?\s*affiliat(es|ed entities)( and other, net)?)$"],
         AcquisitionsNetOfCashAcquired => [r"^(Acquisitions?(, net of cash acquired( and other)?| of business(es)?(, net of cash( and cash equivalents| acquired)?)?)|Business acquisition|Purchase of certain assets from various businesses|Groq, Inc\.)$"] @ ["PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesAndInterestInAffiliates", "PaymentsToAcquireBusinessesGross"],
         // 投資活動によるキャッシュ・フロー (tōshi katsudō ni yoru kyasshu furō): cash flows from investing activities
-        NetCashUsedInInvestingActivities => [r"^Net cash used in investing activities$", r"^投資活動によるキャッシュ・フロー$" /* tōshi katsudō ni yoru kyasshu furō */] @ ["NetCashProvidedByUsedInInvestingActivities", "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInInvestingActivities", "jpigp_cor:NetCashProvidedByUsedInInvestingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInInvestingActivities"],
+        NetCashUsedInInvestingActivities => [r"^Net cash used in investing activities$", r"^投資活動によるキャッシュ・フロー$" /* tōshi katsudō ni yoru kyasshu furō */, r"^投資活動之淨現金流入（流出）$" /* tóuzī huódòng zhī jìng xiànjīn liúrù (liúchū) */] @ ["NetCashProvidedByUsedInInvestingActivities", "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInInvestingActivities", "jpigp_cor:NetCashProvidedByUsedInInvestingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInInvestingActivities"],
         // 財務活動によるキャッシュ・フロー (zaimu katsudō ni yoru kyasshu furō): cash flows from financing activities
-        NetCashUsedInFinancingActivities => [r"^Net cash used in financing activities$", r"^財務活動によるキャッシュ・フロー$" /* zaimu katsudō ni yoru kyasshu furō */] @ ["NetCashProvidedByUsedInFinancingActivities", "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInFinancingActivities", "jpigp_cor:NetCashProvidedByUsedInFinancingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInFinancingActivities"],
+        NetCashUsedInFinancingActivities => [r"^Net cash used in financing activities$", r"^財務活動によるキャッシュ・フロー$" /* zaimu katsudō ni yoru kyasshu furō */, r"^籌資活動之淨現金流入（流出）$" /* chóuzī huódòng zhī jìng xiànjīn liúrù (liúchū) */] @ ["NetCashProvidedByUsedInFinancingActivities", "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations", "ifrs-full_CashFlowsFromUsedInFinancingActivities", "jpigp_cor:NetCashProvidedByUsedInFinancingActivitiesIFRS", "jppfs_cor:NetCashProvidedByUsedInFinancingActivities"],
         ProceedsRelatedToEmployeeStockPlans => [r"^(Proceeds related to employee stock plans|Proceeds from issuance of common stock under employee stock plans|Common stock issued under employee stock plans|Net proceeds \(payments\) related to employee stock plans)$"],
         // 自己株式の取得による支出 (jiko kabushiki no shutoku ni yoru shishutsu): purchase of treasury shares
-        PaymentsRelatedToRepurchasesOfCommonStock => [r"^Common stock repurchased$", r"^(Payments related to repurchases of common stock|Payments for (stock )?repurchases( of common stock)?|Stock repurchases?|Repurchase of common stock|Retirement of common stock)$", r"^自己株式の取得による支出$" /* jiko kabushiki no shutoku ni yoru shishutsu */] @ ["PaymentsForRepurchaseOfCommonStock", "ifrs-full_PaymentsToAcquireOrRedeemEntitysShares", "jpigp_cor:PurchaseOfTreasurySharesFinCFIFRS", "jppfs_cor:PurchaseOfTreasuryStockFinCF"],
+        PaymentsRelatedToRepurchasesOfCommonStock => [r"^Common stock repurchased$", r"^(Payments related to repurchases of common stock|Payments for (stock )?repurchases( of common stock)?|Stock repurchases?|Repurchase of common stock|Retirement of common stock)$", r"^自己株式の取得による支出$" /* jiko kabushiki no shutoku ni yoru shishutsu */, r"^庫藏股票買回成本$" /* kùcáng gǔpiào mǎihuí chéngběn */] @ ["PaymentsForRepurchaseOfCommonStock", "ifrs-full_PaymentsToAcquireOrRedeemEntitysShares", "jpigp_cor:PurchaseOfTreasurySharesFinCFIFRS", "jppfs_cor:PurchaseOfTreasuryStockFinCF"],
         PaymentsRelatedToEmployeeStockPlanTaxes => [r"^Payments related to (employee stock plan|tax on restricted stock units)( taxes)?$"],
         // 配当金の支払額 (haitōkin no shiharaigaku): dividends paid
         // 親会社の所有者への配当金の支払額 (oyagaisha no shoyūsha e no haitōkin no shiharaigaku): dividends paid to owners of the parent
-        DividendsPaid => [r"^Dividends? paid$", r"^(親会社の所有者への)?配当金の支払額$" /* (oyagaisha no shoyūsha e no) haitōkin no shiharaigaku */] @ ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock", "ifrs-full_DividendsPaidClassifiedAsFinancingActivities", "jpigp_cor:DividendsPaidToOwnersOfParentFinCFIFRS", "jppfs_cor:CashDividendsPaidFinCF"],
+        DividendsPaid => [r"^Dividends? paid$", r"^(親会社の所有者への)?配当金の支払額$" /* (oyagaisha no shoyūsha e no) haitōkin no shiharaigaku */, r"^發放現金股利$" /* fāfàng xiànjīn gǔlì */] @ ["PaymentsOfDividends", "PaymentsOfDividendsCommonStock", "ifrs-full_DividendsPaidClassifiedAsFinancingActivities", "jpigp_cor:DividendsPaidToOwnersOfParentFinCFIFRS", "jppfs_cor:CashDividendsPaidFinCF"],
         PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets => [r"^(Principal payments on property and equipment( and intangible assets?)?|Payments under capital lease(s| obligations)|Principal payments on capital leases)$"],
         RepaymentOfDebt => [r"^(Repayment of (debt|[Cc]onvertible [Nn]otes|convertible debt)|Redemption of convertible debenture|Payment of notes payable assumed from acquisition)$"],
         // 現金及び現金同等物の増減額 (genkin oyobi genkin dōtōbutsu no zōgengaku): net change in cash and cash equivalents
-        ChangeInCashAndCashEquivalents => [r"^Change in cash and cash equivalents$", r"^現金及び現金同等物の増減額$" /* genkin oyobi genkin dōtōbutsu no zōgengaku */] @ ["CashAndCashEquivalentsPeriodIncreaseDecrease", "CashAndCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", "NetCashProvidedByUsedInContinuingOperations", "ifrs-full_IncreaseDecreaseInCashAndCashEquivalents", "jpigp_cor:NetIncreaseDecreaseInCashAndCashEquivalentsIFRS", "jppfs_cor:NetIncreaseDecreaseInCashAndCashEquivalents"],
+        ChangeInCashAndCashEquivalents => [r"^Change in cash and cash equivalents$", r"^現金及び現金同等物の増減額$" /* genkin oyobi genkin dōtōbutsu no zōgengaku */, r"^本期現金及約當現金增加（減少）數$" /* běnqī xiànjīn jí yuēdāng xiànjīn zēngjiā (jiǎnshǎo) shù */] @ ["CashAndCashEquivalentsPeriodIncreaseDecrease", "CashAndCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect", "NetCashProvidedByUsedInContinuingOperations", "ifrs-full_IncreaseDecreaseInCashAndCashEquivalents", "jpigp_cor:NetIncreaseDecreaseInCashAndCashEquivalentsIFRS", "jppfs_cor:NetIncreaseDecreaseInCashAndCashEquivalents"],
 
         // From December 2026 each new item is named after the us-gaap
         // element that reports it, the canon (other taxonomies map onto
@@ -471,15 +471,22 @@ impl Item {
     /// balance sheet's, and its change on the cash flows): the statement
     /// it's printed on picks among them.
     pub fn labelled(label: &str) -> Vec<Item> {
+        Item::ranked(label).into_iter().map(|(item, _)| item).collect()
+    }
+
+    /// Item::labelled, each with its rank: which of its label regexes
+    /// matched, the first 0. Where two lines of one statement report an
+    /// item, the lower rank is it (MOPS: a total over the line it
+    /// totals); wordings of equal rank are one regex.
+    pub fn ranked(label: &str) -> Vec<(Item, usize)> {
         use std::sync::LazyLock;
-        static BY_LABEL: LazyLock<Vec<(Item, regex::Regex)>> = LazyLock::new(|| {
-            Item::ALL.iter().filter_map(|&item| {
-                let label = item.label()?;
-                Some((item, regex::Regex::new(&format!("(?i){label}")).unwrap_or_else(|e| panic!("{item:?}: {e}"))))
+        static BY_LABEL: LazyLock<Vec<(Item, Vec<regex::Regex>)>> = LazyLock::new(|| {
+            Item::ALL.iter().map(|&item| {
+                (item, item.labels().iter().map(|l| regex::Regex::new(&format!("(?i){l}")).unwrap_or_else(|e| panic!("{item:?}: {e}"))).collect())
             }).collect()
         });
         let l = label.trim();
-        BY_LABEL.iter().filter(|(_, re)| re.is_match(l)).map(|&(item, _)| item).collect()
+        BY_LABEL.iter().filter_map(|(item, res)| res.iter().position(|re| re.is_match(l)).map(|rank| (*item, rank))).collect()
     }
 }
 
