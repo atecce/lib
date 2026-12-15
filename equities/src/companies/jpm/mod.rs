@@ -18,9 +18,9 @@ pub mod filed;
 
 /// Its bank's (JPMorgan Chase Bank, N.A.: FDIC certificate 628, Chase
 /// Manhattan Bank's before 2001) deposits each quarter from 1984, from its
-/// Call Reports (perl/call_reports.pl 628): what of them the money stock
-/// counts (crate::banking).
-pub mod call_reports;
+/// Call Reports (crate::banking, among the largest banks'): what of them
+/// the money stock counts.
+pub use crate::banking::cert_628 as call_reports;
 
 /// Its bank's FDIC certificate.
 pub const FDIC_CERTIFICATE: u32 = 628;
