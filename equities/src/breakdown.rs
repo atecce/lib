@@ -52,15 +52,16 @@ pub enum Measure {
     Deliveries,
     /// Units produced.
     Production,
+    // An asset manager's, its holdings first: charts run in this order.
+    /// Holdings at their fair value, at a quarter's end.
+    FairValue,
+    /// Holdings at what they cost.
+    Cost,
     /// Earnings after tax of a business a company runs (Berkshire's
     /// railroad, its insurers' underwriting), its investment gains apart.
     OperatingEarnings,
     /// Gains and losses on investments and derivatives, after tax.
     InvestmentGains,
-    /// Holdings at their fair value, at a quarter's end.
-    FairValue,
-    /// Holdings at what they cost.
-    Cost,
 }
 
 /// What a measure's figures count.
