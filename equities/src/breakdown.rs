@@ -1,9 +1,10 @@
 //! A company's revenue and income broken down: by product line, by
-//! geography, by business segment. Each company's tables of them are its
-//! own structs (Apple's net sales by category, NVIDIA's revenue by market
-//! platform), their lines its own as the years changed them; what they
-//! share is this: each gives its lines, each a measure along an axis, and
-//! the totals they add to.
+//! geography, by business segment; and an asset manager's holdings, by
+//! industry and by company. Each company's tables of them are its own
+//! structs (Apple's net sales by category, NVIDIA's revenue by market
+//! platform, Berkshire's equity securities by industry), their lines its
+//! own as the years changed them; what they share is this: each gives its
+//! lines, each a measure along an axis, and the totals they add to.
 
 use std::collections::BTreeMap;
 
@@ -21,12 +22,20 @@ pub enum Axis {
     /// The businesses it reports as segments: Tesla's automotive and
     /// energy, NVIDIA's compute & networking and graphics.
     Segment,
+    /// The industries an asset manager's holdings are in: Berkshire's
+    /// banks, insurance and finance; consumer products.
+    Industry,
+    /// The companies it holds: Apple, American Express.
+    Holding,
 }
 
 impl Axis {
     /// Its name in a chart's series name ("revenue:product=iPhone").
     pub fn as_str(self) -> &'static str {
-        match self { Axis::Product => "product", Axis::Geography => "geography", Axis::Segment => "segment" }
+        match self {
+            Axis::Product => "product", Axis::Geography => "geography", Axis::Segment => "segment",
+            Axis::Industry => "industry", Axis::Holding => "holding",
+        }
     }
 }
 
@@ -43,6 +52,15 @@ pub enum Measure {
     Deliveries,
     /// Units produced.
     Production,
+    /// Earnings after tax of a business a company runs (Berkshire's
+    /// railroad, its insurers' underwriting), its investment gains apart.
+    OperatingEarnings,
+    /// Gains and losses on investments and derivatives, after tax.
+    InvestmentGains,
+    /// Holdings at their fair value, at a quarter's end.
+    FairValue,
+    /// Holdings at what they cost.
+    Cost,
 }
 
 /// What a measure's figures count.
@@ -75,6 +93,10 @@ impl Measure {
             Measure::GrossMargin => "margin",
             Measure::Deliveries => "deliveries",
             Measure::Production => "production",
+            Measure::OperatingEarnings => "operating earnings",
+            Measure::InvestmentGains => "investment gains",
+            Measure::FairValue => "fair value",
+            Measure::Cost => "cost basis",
         }
     }
     /// Its name for people, in a chart's title.
@@ -87,6 +109,10 @@ impl Measure {
             Measure::GrossMargin => "gross margin (%)",
             Measure::Deliveries => "deliveries",
             Measure::Production => "production",
+            Measure::OperatingEarnings => "operating earnings (after tax)",
+            Measure::InvestmentGains => "investment and derivative gains (after tax)",
+            Measure::FairValue => "holdings at fair value",
+            Measure::Cost => "holdings at cost",
         }
     }
 }
@@ -141,7 +167,8 @@ pub fn quarterly<B: Breakdown>(tables: &[B]) -> BTreeMap<Key, Vec<(NaiveDate, f6
         for l in t.lines() {
             let key = (l.measure, l.axis, l.name);
             match t.period() {
-                Period::ThreeMonths => { quarters.entry(key).or_default().entry(t.date()).or_insert(l.value); }
+                // A balance at a quarter's end (holdings) is that quarter's.
+                Period::ThreeMonths | Period::PointInTime => { quarters.entry(key).or_default().entry(t.date()).or_insert(l.value); }
                 Period::TwelveMonths => years.push((key, t.date(), l.value)),
                 _ => {}
             }
@@ -274,11 +301,14 @@ impl Panel {
 /// its place (and its color) from chart to chart: Tesla's automotive
 /// first in its margins too, though energy's margin is the higher.
 pub fn panels(all: &[Series]) -> Vec<Panel> {
-    let latest = all.iter().filter_map(|s| s.quarters.last().map(|q| q.0)).max();
+    // Each chart's latest quarter: a line two years older is one no longer
+    // filed (Berkshire's holdings' values end in 2024, its earnings don't).
+    let latest = |s: &Series| all.iter().filter(|o| o.measure == s.measure && o.axis == s.axis && o.part_of == s.part_of)
+        .filter_map(|o| o.quarters.last().map(|q| q.0)).max();
     let mut out: Vec<Panel> = Vec::new();
     for s in all {
         let last = s.quarters.last();
-        if let (Some(latest), Some(&(d, _))) = (latest, last) { if d < latest - chrono::Duration::days(730) { continue } }
+        if let (Some(latest), Some(&(d, _))) = (latest(s), last) { if d < latest - chrono::Duration::days(730) { continue } }
         match out.iter_mut().find(|p| p.measure == s.measure && p.axis == s.axis && p.whole == s.part_of) {
             Some(p) => p.lines.push(s.clone()),
             None => out.push(Panel { measure: s.measure, axis: s.axis, whole: s.part_of, lines: vec![s.clone()] }),

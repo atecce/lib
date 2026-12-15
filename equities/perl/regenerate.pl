@@ -28,8 +28,12 @@ my %generated = (
                       ['filed_breakdowns.rs', '2009', qw(net_sales_by_category net_sales_by_segment segment_results segment_results_columns)]],
     gs   => [886982,  ['filed.rs', '2018-12-31', qw(balance_sheet income_statement cash_flow_statement)]],
     jpm  => [19617,   ['filed.rs', '2018-12-31', qw(schedules)]],
-    brk  => [1067983, ['filed.rs', '2018-12-31', qw(schedules)]],
+    brk  => [1067983, ['filed.rs', '2018-12-31', qw(schedules)],
+                      ['filed_holdings.rs', '', qw(equity_securities_at_fair_value equity_securities_at_cost earnings_by_business)],
+                      ['filed_concentrations.rs', '', '!concentrations.pl']],
 );
+# A file whose spec is "!SCRIPT" is that script's (in this directory), from
+# the company's cache directory, rather than literals.pl's.
 
 my @tickers = @ARGV ? @ARGV : sort keys %generated;
 for my $ticker (@tickers) {
@@ -37,7 +41,8 @@ for my $ticker (@tickers) {
     my ($cik, @files) = @$g;
     for my $f (@files) {
         my ($file, $since, @specs) = @$f;
-        my @args = ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
+        my @args = $specs[0] =~ /^!(.+)$/ ? ("$FindBin::Bin/$1", "$cache/$cik")
+                 : ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
                     map { "$companies/$ticker/$_.spec" } @specs);
         my $path = "$companies/$ticker/$file";
         my $warnings = "$tmp/regenerate-$ticker-$file.txt";

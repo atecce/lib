@@ -28,6 +28,13 @@ use chrono::NaiveDate;
 /// Every 10-Q's and 10-K's statements as filed, whole, as schedules
 /// (perl/literals.pl and this module's schedules.spec).
 pub mod filed;
+/// Its holdings and its businesses' earnings, typed (holdings.rs).
+pub mod holdings;
+pub use holdings::{Basis, EarningsByBusiness, EquitySecurities, LargestHoldings};
+/// Generated: equity_securities_at_*.spec and earnings_by_business.spec.
+pub mod filed_holdings;
+/// Generated: its largest holdings, by perl/concentrations.pl.
+pub mod filed_concentrations;
 
 use crate::Ticker;
 use crate::Period;
