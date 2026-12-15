@@ -179,6 +179,89 @@ impl Breakdown for BalanceSheet {
     }
 }
 
+/// Its consolidated statement of cash flows over the year to date, each
+/// line as filed: what uses cash negative. Held-to-maturity and
+/// available-for-sale securities apart; First Republic's acquisition
+/// (2023-24), the Visa share exchange (from 2024) and the Fed's money
+/// market facility (2020), where filed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CashFlowStatement {
+    pub date: NaiveDate,
+    pub p: Period,
+    pub net_income: f64,
+    pub provision_for_credit_losses: f64,
+    pub depreciation_and_amortization: f64,
+    pub deferred_tax: f64,
+    pub bargain_purchase_gain: Option<f64>,
+    pub visa_share_exchange_gain: Option<f64>,
+    pub other_adjustments: f64,
+    pub originations_of_loans_held_for_sale: f64,
+    pub proceeds_from_loans_held_for_sale: f64,
+    pub trading_assets: f64,
+    pub securities_borrowed: f64,
+    pub accrued_interest_and_accounts_receivable: f64,
+    pub other_assets: f64,
+    pub trading_liabilities: f64,
+    pub accounts_payable_and_other_liabilities: f64,
+    pub other_operating_adjustments: f64,
+    pub net_cash_from_operating_activities: f64,
+    pub federal_funds_sold_and_resale_agreements: f64,
+    pub held_to_maturity_paydowns_and_maturities: f64,
+    pub held_to_maturity_purchases: f64,
+    pub available_for_sale_paydowns_and_maturities: f64,
+    pub available_for_sale_sales: f64,
+    pub available_for_sale_purchases: f64,
+    pub sales_of_loans_held_for_investment: f64,
+    pub other_changes_in_loans: f64,
+    pub first_republic_acquisition: Option<f64>,
+    pub money_market_facility_purchases: Option<f64>,
+    pub all_other_investing: f64,
+    pub net_cash_from_investing_activities: f64,
+    pub deposits: f64,
+    pub federal_funds_purchased_and_repurchase_agreements: f64,
+    pub short_term_borrowings: f64,
+    pub beneficial_interests_issued_by_consolidated_vies: f64,
+    pub proceeds_from_long_term_borrowings: f64,
+    pub payments_of_long_term_borrowings: f64,
+    pub proceeds_from_preferred_stock: Option<f64>,
+    pub redemption_of_preferred_stock: Option<f64>,
+    pub treasury_stock_repurchased: f64,
+    pub dividends_paid: f64,
+    pub all_other_financing: f64,
+    pub net_cash_from_financing_activities: f64,
+    pub effect_of_exchange_rate_changes: f64,
+    pub net_change_in_cash: f64,
+    pub cash_at_beginning: f64,
+    pub cash_at_end: f64,
+}
+
+impl CashFlowStatement {
+    /// Its operating lines, as they add to net cash from operations.
+    pub fn operating_lines(&self) -> f64 {
+        self.net_income + self.provision_for_credit_losses + self.depreciation_and_amortization + self.deferred_tax
+            + self.bargain_purchase_gain.unwrap_or(0.0) + self.visa_share_exchange_gain.unwrap_or(0.0) + self.other_adjustments
+            + self.originations_of_loans_held_for_sale + self.proceeds_from_loans_held_for_sale + self.trading_assets
+            + self.securities_borrowed + self.accrued_interest_and_accounts_receivable + self.other_assets
+            + self.trading_liabilities + self.accounts_payable_and_other_liabilities + self.other_operating_adjustments
+    }
+    /// Its investing lines, as they add to net cash from investing.
+    pub fn investing_lines(&self) -> f64 {
+        self.federal_funds_sold_and_resale_agreements + self.held_to_maturity_paydowns_and_maturities
+            + self.held_to_maturity_purchases + self.available_for_sale_paydowns_and_maturities + self.available_for_sale_sales
+            + self.available_for_sale_purchases + self.sales_of_loans_held_for_investment + self.other_changes_in_loans
+            + self.first_republic_acquisition.unwrap_or(0.0) + self.money_market_facility_purchases.unwrap_or(0.0)
+            + self.all_other_investing
+    }
+    /// Its financing lines, as they add to net cash from financing.
+    pub fn financing_lines(&self) -> f64 {
+        self.deposits + self.federal_funds_purchased_and_repurchase_agreements + self.short_term_borrowings
+            + self.beneficial_interests_issued_by_consolidated_vies + self.proceeds_from_long_term_borrowings
+            + self.payments_of_long_term_borrowings + self.proceeds_from_preferred_stock.unwrap_or(0.0)
+            + self.redemption_of_preferred_stock.unwrap_or(0.0) + self.treasury_stock_repurchased + self.dividends_paid
+            + self.all_other_financing
+    }
+}
+
 /// Its revenue by kind, each quarter, and its assets by kind, each
 /// quarter's end.
 pub fn series() -> Vec<crate::breakdown::Series> {
@@ -235,6 +318,36 @@ mod tests {
             let days = (w[1].date - w[0].date).num_days();
             assert!((89..=92).contains(&days), "{} then {}", w[0].date, w[1].date);
         }
+    }
+
+    /// Each cash flow statement adds up: each section's lines to its net
+    /// cash, the three and exchange rates' effect to the net change, and
+    /// the cash at the period's start and that change to its end; and its
+    /// net income is the year to date's.
+    #[test]
+    fn each_cash_flow_statement_adds_up() {
+        let all = filed::cash_flow_statements();
+        assert!(all.len() >= 32, "{}", all.len());
+        let near = |a: f64, b: f64| (a - b).abs() < 1.5e6;
+        for c in all {
+            assert!(near(c.operating_lines(), c.net_cash_from_operating_activities), "{}: operating {} against {}", c.date, c.operating_lines(), c.net_cash_from_operating_activities);
+            assert!(near(c.investing_lines(), c.net_cash_from_investing_activities), "{}: investing {} against {}", c.date, c.investing_lines(), c.net_cash_from_investing_activities);
+            assert!(near(c.financing_lines(), c.net_cash_from_financing_activities), "{}: financing {} against {}", c.date, c.financing_lines(), c.net_cash_from_financing_activities);
+            let change = c.net_cash_from_operating_activities + c.net_cash_from_investing_activities
+                + c.net_cash_from_financing_activities + c.effect_of_exchange_rate_changes;
+            assert!(near(change, c.net_change_in_cash), "{}: change {change} against {}", c.date, c.net_change_in_cash);
+            assert!(near(c.cash_at_beginning + c.net_change_in_cash, c.cash_at_end), "{}", c.date);
+        }
+        // A 10-K's and a first quarter's net income are the income
+        // statement's (the cash flows' other periods are years to date).
+        let statements = filed::income_statements();
+        let mut compared = 0;
+        for c in all.iter().filter(|c| matches!(c.p, Period::ThreeMonths | Period::TwelveMonths)) {
+            let Some(s) = statements.iter().find(|s| s.date == c.date && s.p == c.p) else { continue };
+            assert!(near(c.net_income, s.net_income), "{}: {} against {}", c.date, c.net_income, s.net_income);
+            compared += 1;
+        }
+        assert!(compared >= 10, "{compared}");
     }
 
     /// Its charts: what it holds, then what it earns on it (assets, then
