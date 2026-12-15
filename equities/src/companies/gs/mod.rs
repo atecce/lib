@@ -25,6 +25,8 @@ use chrono::NaiveDate;
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
+/// Its assets and revenue by kind, for the asset manager's page.
+pub mod breakdowns;
 
 use crate::Ticker;
 use crate::Period;
