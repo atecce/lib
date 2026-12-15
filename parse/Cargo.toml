@@ -1,0 +1,22 @@
+[package]
+name = "parse"
+version = "0.1.0"
+edition = "2024"
+description = "Dependency parsing in Rust: SuPar's RoBERTa biaffine parser (Zhang et al.), run on candle, its weights exported once (README.md)."
+
+# Its own workspace: lib's tests don't build candle.
+[workspace]
+
+[dependencies]
+candle-core = "0.11.1"
+candle-nn = "0.11.1"
+tokenizers = { version = "0.23.2", default-features = false, features = ["onig"] }
+serde_json = "1"
+anyhow = "1"
+
+[features]
+# The Mac's GPU, through Metal.
+metal = ["candle-core/metal", "candle-nn/metal"]
+
+[profile.release]
+debug = false
