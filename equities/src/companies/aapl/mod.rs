@@ -31,6 +31,9 @@ pub mod filed_breakdowns;
 /// Each filing's dividends per share, as filed (dividends.spec).
 pub mod dividends;
 
+/// Each filing's product warranty roll-forward (warranty.spec).
+pub mod warranty;
+
 /// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
 /// filed), oldest first: the company's figures from the library itself,
 /// which a device reads before any store or network

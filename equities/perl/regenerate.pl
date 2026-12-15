@@ -25,7 +25,7 @@ my %generated = (
                       ['dividends.rs', '2012', qw(dividends dividends_in_label)],
                       ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)]],
     aapl => [320193,  ['filed.rs', '2018-12-29', qw(balance_sheet income_statement cash_flow_statement)],
-                      ['dividends.rs', '2012', qw(dividends)],
+                      ['dividends.rs', '2012', qw(dividends)], ['warranty.rs', '', qw(warranty)],
                       ['filed_breakdowns.rs', '2009', qw(net_sales_by_category net_sales_by_segment segment_results segment_results_columns)]],
     gs   => [886982,  ['filed.rs', '2018-12-31', qw(balance_sheet income_statement cash_flow_statement)]],
     jpm  => [19617,   ['filed.rs', '2018-12-31', qw(income_statement balance_sheet cash_flow_statement)]],
