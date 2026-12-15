@@ -50,6 +50,9 @@ pub enum Measure {
     Assets,
     /// A bank's deposits, at a quarter's end (crate::banking).
     Deposits,
+    /// An insurer's float, at a quarter's end: what it owes its
+    /// policyholders and holds meanwhile.
+    Float,
     Revenue,
     CostOfRevenue,
     GrossProfit,
@@ -106,6 +109,7 @@ impl Measure {
             Measure::InvestmentGains => "investment gains",
             Measure::Assets => "assets",
             Measure::Deposits => "deposits",
+            Measure::Float => "float",
             Measure::FairValue => "fair value",
             Measure::Cost => "cost basis",
         }
@@ -124,6 +128,7 @@ impl Measure {
             Measure::InvestmentGains => "investment and derivative gains (after tax)",
             Measure::Assets => "assets",
             Measure::Deposits => "deposits",
+            Measure::Float => "float",
             Measure::FairValue => "holdings at fair value",
             Measure::Cost => "holdings at cost",
         }
