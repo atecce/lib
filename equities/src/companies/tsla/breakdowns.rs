@@ -129,11 +129,15 @@ impl Breakdown for SegmentResults {
     fn total(&self, _: Measure, _: Axis) -> Option<f64> { None }
 }
 
-/// Vehicles produced or delivered (its `measure`) by model over a quarter,
+/// Vehicles produced or delivered (its `measure`) by model over a quarter:
 /// as its production and deliveries releases (8-Ks) table them from Q2
 /// 2019, and its update letter Q1 2019: Model S/X and Model 3 (Model 3/Y
-/// from 2020, when Model Y began) to 2023; Model 3/Y and Other Models (S,
-/// X and the Cybertruck) since. The letter prints no total.
+/// from 2020, when Model Y began) to 2023, Model 3/Y and Other Models (S,
+/// X and the Cybertruck) since; and before, as its releases and letters
+/// say them in prose from Q3 2012 (filed_vehicles_in_prose.rs, by
+/// perl/vehicles_in_prose.pl): Model S (alone to 2015), Model X, Model 3,
+/// or S and X as one. The letter prints no total; the prose gives what it
+/// gives.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VehiclesByModel {
     pub date: NaiveDate,
@@ -141,24 +145,52 @@ pub struct VehiclesByModel {
     pub measure: Measure,
     pub model_3_y: Option<f64>,
     pub model_s_x: Option<f64>,
+    /// Model S and Model X apart, as the prose gives them (to 2018).
+    pub model_s: Option<f64>,
+    pub model_x: Option<f64>,
     pub other_models: Option<f64>,
     pub total: Option<f64>,
+    /// Whether any figure was said approximately ("approximately 24,500",
+    /// "just over 12,000"): a release's before its letter's exact count.
+    pub approximate: bool,
 }
 
-/// The models' names, as charts give them: Model S/X, to 2023, and the
-/// other models since (S, X and the Cybertruck) as one line.
+/// The models' names, as charts give them: Model S/X (Model S alone to
+/// 2015), to 2023, and the other models since (S, X and the Cybertruck)
+/// as one line.
 const MODEL_3_Y: &str = "Model 3/Y";
 const OTHER_MODELS: &str = "Model S/X and other models";
+
+/// Model X's first deliveries were in Q3 2015, Model 3's in Q3 2017.
+const MODEL_X_FROM: NaiveDate = NaiveDate::from_ymd_opt(2015, 7, 1).unwrap();
+const MODEL_3_FROM: NaiveDate = NaiveDate::from_ymd_opt(2017, 7, 1).unwrap();
+
+impl VehiclesByModel {
+    /// Its other models than the 3/Y as one figure: as filed (Other
+    /// Models, Model S/X), else Model S's and Model X's together, or Model
+    /// S's alone before Model X; none where one of them is missing.
+    pub fn others(&self) -> Option<f64> {
+        self.other_models.or(self.model_s_x).or(match (self.model_s, self.model_x) {
+            (Some(s), Some(x)) => Some(s + x),
+            (Some(s), None) if self.date < MODEL_X_FROM => Some(s),
+            _ => None,
+        })
+    }
+}
 
 impl Breakdown for VehiclesByModel {
     fn date(&self) -> NaiveDate { self.date }
     fn period(&self) -> Period { self.p }
     fn lines(&self) -> Vec<Line> {
         let line = |name, v: Option<f64>| v.map(|v| Line::new(self.measure, Axis::Product, name, v));
-        [line(MODEL_3_Y, self.model_3_y), line(OTHER_MODELS, self.other_models.or(self.model_s_x))].into_iter().flatten().collect()
+        [line(MODEL_3_Y, self.model_3_y), line(OTHER_MODELS, self.others())].into_iter().flatten().collect()
     }
+    /// Its total, where filed, its figures exact (an approximate total
+    /// needn't be its approximate models' sum) and every model's given (Q3
+    /// 2018's production names Model 3's and the total, not S/X's).
     fn total(&self, measure: Measure, axis: Axis) -> Option<f64> {
-        (measure == self.measure && axis == Axis::Product).then_some(self.total).flatten()
+        let whole = self.others().is_some() && (self.model_3_y.is_some() || self.date < MODEL_3_FROM);
+        (measure == self.measure && axis == Axis::Product && !self.approximate && whole).then_some(self.total).flatten()
     }
 }
 
@@ -172,14 +204,17 @@ fn by_quarter(readings: &[&[VehiclesByModel]]) -> Vec<VehiclesByModel> {
     by_day.into_values().collect()
 }
 
-/// Its deliveries by model, each quarter from Q1 2019.
+/// Its deliveries by model, each quarter from Q3 2012: the tables', then
+/// the prose's.
 pub fn deliveries() -> Vec<VehiclesByModel> {
-    by_quarter(&[super::filed_vehicles::deliveries(), super::filed_vehicles::deliveries_in_letters()])
+    use super::{filed_vehicles as t, filed_vehicles_in_prose as p};
+    by_quarter(&[t::deliveries(), t::deliveries_in_letters(), p::deliveries_in_prose()])
 }
 
-/// Its production by model, each quarter from Q1 2019.
+/// Its production by model, each quarter it's said from 2012.
 pub fn production() -> Vec<VehiclesByModel> {
-    by_quarter(&[super::filed_vehicles::production(), super::filed_vehicles::production_in_letters()])
+    use super::{filed_vehicles as t, filed_vehicles_in_prose as p};
+    by_quarter(&[t::production(), t::production_in_letters(), p::production_in_prose()])
 }
 
 /// Its revenues by source and by region, each quarter, and its segments'
@@ -208,26 +243,33 @@ mod tests {
     use super::*;
     use crate::breakdown::gaps;
 
-    /// Its vehicles by model: every quarter from Q1 2019, none missing; the
-    /// models add to the total where it's printed; and its deliveries are
-    /// charted by model, in vehicles.
+    /// Its vehicles by model: deliveries every quarter from Q3 2012 (the
+    /// first Model S), none missing; production in the quarters its prose
+    /// says it, then every quarter from Q1 2019; the tables' quarters each
+    /// with Model 3/Y's and the rest; the models adding to the total where
+    /// it's printed and they're all given; and its deliveries charted by
+    /// model, in vehicles, from the first.
     #[test]
     fn vehicles_by_model_add_up_each_quarter() {
-        for (name, all) in [("deliveries", deliveries()), ("production", production())] {
-            assert!(all.len() >= 31, "{name}: {}", all.len());
-            assert_eq!(all[0].date, NaiveDate::from_ymd_opt(2019, 3, 31).unwrap(), "{name}");
-            for w in all.windows(2) {
-                let days = (w[1].date - w[0].date).num_days();
-                assert!((89..=92).contains(&days), "{name}: {} then {}", w[0].date, w[1].date);
-            }
-            let found = gaps(&all, 0.5);
+        let tabled = NaiveDate::from_ymd_opt(2019, 3, 31).unwrap();
+        let (delivered, produced) = (deliveries(), production());
+        assert_eq!(delivered[0].date, NaiveDate::from_ymd_opt(2012, 9, 30).unwrap());
+        for w in delivered.windows(2) {
+            let days = (w[1].date - w[0].date).num_days();
+            assert!((89..=92).contains(&days), "deliveries: {} then {}", w[0].date, w[1].date);
+        }
+        assert!(delivered.len() >= 57 && produced.len() >= 50, "{} {}", delivered.len(), produced.len());
+        for (name, all) in [("deliveries", &delivered), ("production", &produced)] {
+            let found = gaps(all, 0.5);
             assert!(found.is_empty(), "{name}: {}", found.join("\n"));
-            assert!(all.iter().all(|v| v.model_3_y.is_some() && (v.model_s_x.is_some() || v.other_models.is_some())), "{name}");
+            assert!(all.iter().filter(|v| v.date >= tabled).all(|v| v.model_3_y.is_some() && v.others().is_some()), "{name}");
         }
         let panels = crate::breakdown::panels(&series());
-        let delivered = panels.iter().find(|p| p.measure == Measure::Deliveries).unwrap();
-        assert_eq!(delivered.title(), "deliveries by model, each quarter");
-        assert_eq!(delivered.lines.iter().map(|l| l.name).collect::<Vec<_>>(), [MODEL_3_Y, OTHER_MODELS]);
+        let charted = panels.iter().find(|p| p.measure == Measure::Deliveries).unwrap();
+        assert_eq!(charted.title(), "deliveries by model, each quarter");
+        assert_eq!(charted.lines.iter().map(|l| l.name).collect::<Vec<_>>(), [MODEL_3_Y, OTHER_MODELS]);
+        let others = charted.lines.iter().find(|l| l.name == OTHER_MODELS).unwrap();
+        assert_eq!(others.quarters[0], (NaiveDate::from_ymd_opt(2012, 9, 30).unwrap(), 253.0));
     }
 
     /// Its segments keep their order from chart to chart: automotive first

@@ -6,6 +6,9 @@ fn      production_in_letters
 form    8-K
 period  p
 const   measure: crate::breakdown::Measure::Production
+const   model_s: None
+const   model_x: None
+const   approximate: false
 from    ^Model S/X production$
 to      ^Model 3 production$
 scale   1

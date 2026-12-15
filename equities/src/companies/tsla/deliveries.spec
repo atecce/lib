@@ -9,6 +9,9 @@ fn      deliveries
 form    8-K
 period  p
 const   measure: crate::breakdown::Measure::Deliveries
+const   model_s: None
+const   model_x: None
+const   approximate: false
 from    ^Model (S/X|3)
 to      ^Total$
 end     first
