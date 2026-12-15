@@ -12,31 +12,31 @@ from    ^Cash flows from operating activities:?$
 to      ^(Cash(,)? (and )?cash equivalents(, and restricted cash)? at end of (the )?(period|year)|Cash paid for income taxes, net)$
 scale   auto
 
-net_income                               ^Net ([Ii]ncome|[Ll]oss|income \(loss\))$
-stock_based_compensation_expense         ^Stock[- ]based compensation( expense)?( related to employees)?$
-depreciation_and_amoritization           ^Depreciation and amortization$
-deferred_income_taxes?                    ^Deferred income taxes$
-gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net?  ^((\(Gains\) losses|Losses \(gains\)|Gains|Losses) (on|from) (non-marketable equity securities and publicly-held )?equity securities, net|(\(Gains\) losses|Losses \(gains\)|Losses) on investments in non-affiliat.*|Realized and unrealized \(gains\) losses on investments in non-affiliat.*|Gains on investments in non-affiliated entities and publicly-held equity.*)$
-other?                                    ^Others?$@1
-accounts_receivable                      ^Accounts receivable$
-inventories                              ^Inventor(y|ies)$
+net_income                               NetIncome
+stock_based_compensation_expense         StockBasedCompensationExpense
+depreciation_and_amoritization           DepreciationAndAmoritization
+deferred_income_taxes?                    DeferredIncomeTaxes
+gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net?  GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet
+other?                                    Other@1
+accounts_receivable                      AccountsReceivable
+inventories                              ChangeInInventories
 prepaid_expenses_and_other_assets        ^Prepaid expenses and other (current )?assets$ + ^Deposits and other assets$ + ^Other assets$ + ^Prepaid income taxes$
-accounts_payable                         ^Accounts payable$
+accounts_payable                         ChangeInAccountsPayable
 accrued_and_other_current_liabilities    ^Accrued (and other current liabilities|liabilities( and other( current| long-term)? liabilities)?)$ + ^Deferred revenue$ + ^Microsoft advance / deferred revenue$ + ^Customer advance( / deferred revenue)?$ + ^Accrued payroll taxes related to common stock issued in exchange for.*$
-other_long_term_liabilities?              ^Other long-term liabilities$
-proceeds_from_maturities_of_marketable_securities  ^(Proceeds from (sales and )?maturities of (marketable( debt)?|debt) securities|Sales and maturities of marketable securities|Maturities of marketable securities)$
-proceeds_from_sales_of_marketable_securities?  ^Proceeds from (the )?sales? of marketable( debt)? securities$
-proceeds_from_sales_of_non_marketable_equity_securities?  ^Proceeds from (sales of (non-marketable )?(equity )?securities|sales of investments in non-affiliated entities|sale of investment in non-affiliates)$
-purchases_of_marketable_securities       ^Purchases? of (marketable( debt( and equity)?)?|debt) securities$
-purchases_related_to_property_and_equipment_and_intangible_assets  ^(Purchases related to property and equipment and intangible assets|Purchases? of property(,| and) equipment( and (intangible assets|intellectual property))?)$
-purchases_of_non_marketable_equity_securities?  ^(Purchases of (non-marketable )?(equity )?securities|Purchases of investments? in non-affiliat(es|ed entities)|Investments? in non\s*-?\s*affiliat(es|ed entities)( and other, net)?|Investments and other, net)$
-acquisitions_net_of_cash_acquired?        ^(Acquisitions?(, net of cash acquired( and other)?| of business(es)?(, net of cash( and cash equivalents| acquired)?)?)|Business acquisition|Purchase of certain assets from various businesses|Groq, Inc\.)$
-proceeds_related_to_employee_stock_plans  ^(Proceeds related to employee stock plans|Proceeds from issuance of common stock under employee stock plans|Common stock issued under employee stock plans|Net proceeds \(payments\) related to employee stock plans)$
-payments_related_to_repurchases_of_common_stock?  ^(Payments related to repurchases of common stock|Payments for (stock )?repurchases( of common stock)?|Stock repurchases?|Repurchase of common stock|Retirement of common stock)$
-payments_related_to_employee_stock_plan_taxes?  ^Payments related to (employee stock plan|tax on restricted stock units)( taxes)?$
-dividends_paid?                           ^Dividends? paid$
-principal_payments_on_property_and_equipment_and_intangible_assets?  ^(Principal payments on property and equipment( and intangible assets?)?|Payments under capital lease(s| obligations)|Principal payments on capital leases)$
-repayment_of_debt?                        ^(Repayment of (debt|[Cc]onvertible [Nn]otes|convertible debt)|Redemption of convertible debenture|Payment of notes payable assumed from acquisition)$
+other_long_term_liabilities?              ChangeInOtherLongTermLiabilities
+proceeds_from_maturities_of_marketable_securities  ProceedsFromMaturitiesOfMarketableSecurities
+proceeds_from_sales_of_marketable_securities?  ProceedsFromSalesOfMarketableSecurities
+proceeds_from_sales_of_non_marketable_equity_securities?  ProceedsFromSalesOfNonMarketableEquitySecurities
+purchases_of_marketable_securities       PurchasesOfMarketableSecurities
+purchases_related_to_property_and_equipment_and_intangible_assets  PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets
+purchases_of_non_marketable_equity_securities?  PurchasesOfNonMarketableEquitySecurities
+acquisitions_net_of_cash_acquired?        AcquisitionsNetOfCashAcquired
+proceeds_related_to_employee_stock_plans  ProceedsRelatedToEmployeeStockPlans
+payments_related_to_repurchases_of_common_stock?  PaymentsRelatedToRepurchasesOfCommonStock
+payments_related_to_employee_stock_plan_taxes?  PaymentsRelatedToEmployeeStockPlanTaxes
+dividends_paid?                           DividendsPaid
+principal_payments_on_property_and_equipment_and_intangible_assets?  PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets
+repayment_of_debt?                        RepaymentOfDebt
 cash_and_cash_equivalents_at_beginning_of_period  ^Cash(,)? (and )?cash equivalents(, and restricted cash)? at beginning of (the )?(period|year)$
 cash_paid_for_income_taxes_net?           ^Cash paid for income taxes, net$
 filed_cash_end_of_period                 ^Cash(,)? (and )?cash equivalents(, and restricted cash)? at end of (the )?(period|year)$

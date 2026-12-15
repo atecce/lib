@@ -14,20 +14,20 @@ to      ^(Cash and cash equivalents( and restricted cash)?,? (at )?end of (the )
 scale   auto
 
 net_income                                          ^Net (income|loss|income \(loss\))$
-depreciation_amortization_and_impairment            ^Depreciation(, amortization and impairment| and amortization)$
-stock_based_compensation                            ^Stock-based compensation$
+depreciation_amortization_and_impairment            DepreciationAndAmoritization
+stock_based_compensation                            StockBasedCompensationExpense
 inventory_and_purchase_commitments_write_downs      ^Inventory( and purchase commitments)? (write-downs|adjustments)$
 foreign_currency_transaction_net_unrealized_loss?    ^Foreign currency transaction.*$
 deferred_income_taxes?                               ^Deferred income taxes$
 non_cash_interest_and_other_operating_activities?    ^Non-cash interest and other operating activities$
 digital_assets_gain_net?                             ^Digital assets.*(gain|loss).*$
 changes_in_accounts_receivable                      ^Accounts receivable$
-changes_in_inventory                                ^Inventor(y|ies)( and operating lease vehicles)?$
+changes_in_inventory                                ChangeInInventories
 changes_in_operating_lease_vehicles?                 ^Operating lease (vehicles|assets)$
 changes_in_prepaid_expenses_and_other_assets        ^Prepaid expenses and other (current )?assets$ + ^Other (non-current )?assets$ + ^(MyPower customer notes receivable and other assets|Other assets and MyPower (customer )?notes receivable|MyPower notes receivable)$
 changes_in_accounts_payable_accrued_and_other_liabilities  ^Accounts payable(,| and) accrued( and other)? liabilities$ + ^Accounts payable$ + ^Accrued liabilities$
 changes_in_deferred_revenue                         ^Deferred revenue$
-purchases_of_property_and_equipment_excluding_finance_leases_net_of_sales  ^Purchases of property and equipment(,? excluding (finance|capital) leases(, net of sales)?)?$
+purchases_of_property_and_equipment_excluding_finance_leases_net_of_sales  PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets
 purchases_of_investments?                            ^Purchases? of (investments|(short-term )?marketable securities|short-term investments)$
 proceeds_from_maturities_of_investments?             ^(Proceeds from maturities of (investments|marketable securities|short-term investments)|Maturities of short-term marketable securities)$
 proceeds_from_sales_of_investments?                  ^Proceeds from sales of investments$
