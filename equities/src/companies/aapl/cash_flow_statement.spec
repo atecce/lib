@@ -20,13 +20,14 @@ cash_cash_equivalents_and_restricted_cash_beginning_balances  ^Cash(, cash equiv
 net_income                                       ^Net income( \(loss\))?$
 depreciation_and_amortization                    ^Depreciation,? amortization,? and accretion$ || ^Depreciation and amortization$
 share_based_compensation_expense?                ^(Share|Stock)[- ]based compensation expense$
-deferred_income_tax_expense_benefit?             ^Deferred income tax .*$ || ^(Provision|Benefit)( \(benefit\)| \(benefit from\))? (for|from) deferred income taxes$
+deferred_income_tax_expense_benefit?             ^Deferred income tax .*$ || ^Provision for \(benefit from\) deferred income taxes$ || ^\(Benefit from\) provision for deferred income taxes$ || ^(Provision|Benefit)( \(benefit\)| \(benefit from\))? (for|from) deferred income taxes$
 loss_on_disposition_of_property_plant_and_equipment?  ^Loss on (disposition|sale) of property, plant,? and equipment$
 excess_tax_benefits_operating?                   ^Excess tax benefits from (equity awards|stock-based compensation|stock options)$@1/2
 other_operating?                                 ^Other$@1/2 || ^Other$@1/3
 cumulative_effect_of_accounting_change?          ^Cumulative effects? of accounting changes?, net of taxes$
 non_cash_restructuring?                          ^Non-cash restructuring$
-gains_on_investments?                            ^Gains? on (sales of )?(short-term|non-current) investments(, net)?$
+gains_on_investments?                            ^Gains? on (sales of )?short-term investments(, net)?$ || ^\(Gains\) losses on investments, net$
+gains_on_non_current_investments?                ^Gains? on (sales of )?non-current investments(, net)?$ || ^\(Gains\) losses on (sales of )?non-current investments, net$
 purchased_in_process_research_and_development?   ^Purchased in-process research and development$
 unrealized_loss_on_convertible_securities?       ^Unrealized loss on convertible securities$
 gain_on_sale_of_powerschool?                     ^Gain on sale of PowerSchool net assets$
@@ -53,14 +54,14 @@ proceeds_from_sales_of_long_term_investments?    ^Proceeds from sales? of (non-c
 payments_for_strategic_investments?              ^Payments for strategic investments(, net)?$
 proceeds_from_sale_of_powerschool?               ^Proceeds from sale of PowerSchool net assets$
 proceeds_from_sale_of_property_plant_and_equipment?  ^Proceeds from sale of property, plant,? and equipment$
-other_investing?                                 ^Other$@1/1 || ^Other$@2/2 || ^Other$@2/3
+other_investing?                                 ^Other cash used for investing activities$ || ^Other$@1/1 || ^Other$@2/2 || ^Other$@2/3
 cash_from_investing_activities                   ^Cash .*investing activities$
 proceeds_from_issuance_of_common_stock?          ^Proceeds from issuance of common stock$
 excess_tax_benefits_financing?                   ^Excess tax benefits from (equity awards|stock-based compensation|stock options)$@-1
 payments_for_taxes_related_to_net_share_settlement_of_equity_awards?  ^(Payments for taxes|Taxes paid) related to net share settlement of equity awards$ || ^Cash used to net share settle equity awards$
 payments_for_dividends_and_dividend_equivalents?  ^Payments for dividends and dividend equivalents$ || ^Dividends and dividend equivalents?( rights)? paid$
 repurchases_of_common_stock?                     ^Repurchases? of common stock$ || ^Cash used for repurchase of common stock$
-proceeds_from_issuance_of_term_debt_net?         ^Proceeds from issuance of (term|long-term) debt, net$
+proceeds_from_issuance_of_term_debt_net?         ^Proceeds from issuance of (term|long-term) debt(, net)?$
 repayments_of_term_debt?                         ^Repayments of term debt$ || ^Payment of long-term debt$
 commercial_paper_net?                            ^(Proceeds from( issuance of)?|Repayments of|Proceeds from/\(Repayments of\)|Change in) commercial paper, net$
 proceeds_from_repurchase_agreement?              ^Proceeds from repurchase agreements?$
