@@ -20,7 +20,7 @@ lending_and_deposit_related_fees         ^Lending- and deposit-related fees(\([a
 asset_management_administration_and_commissions?  ^Asset management, administration and commissions(\([a-z]\))?$
 asset_management_fees?                   ^Asset management fees$
 commissions_and_other_fees?              ^Commissions and other fees$
-investment_securities_gains              ^Investment securities (gains|losses|gains/\(losses\))$
+investment_securities_gains              ^Investment securities (gains|losses|gains/\(losses\))$ || ^Securities (gains|losses|gains/\(losses\))(\([a-z]\))?$
 mortgage_fees_and_related_income         ^Mortgage fees and related income$
 card_income                              ^Card income(\([a-z]\))?$
 other_income                             ^Other income(\([a-z]\))?$
