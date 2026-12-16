@@ -375,3 +375,37 @@ mod tests {
         assert!(counted.len() >= 170);
     }
 }
+
+impl crate::Statement for IncomeStatement {
+    fn ticker(&self) -> crate::Ticker { crate::Ticker::new("JPM") }
+    fn period(&self) -> Period { self.p }
+}
+
+impl crate::Statement for BalanceSheet {
+    fn ticker(&self) -> crate::Ticker { crate::Ticker::new("JPM") }
+    fn period(&self) -> Period { Period::PointInTime }
+}
+
+crate::impl_reported! {
+    IncomeStatement,
+    [
+        Revenue => field total_net_revenue,
+        InterestIncome => field interest_income,
+        InterestExpense => field interest_expense,
+        NetInterestIncome => field net_interest_income,
+        IncomeBeforeIncomeTax => field income_before_income_tax_expense,
+        IncomeTaxExpense => field income_tax_expense,
+        NetIncome => field net_income,
+    ]
+}
+
+crate::impl_reported! {
+    BalanceSheet,
+    [
+        CashAndCashEquivalents => field cash_and_due_from_banks,
+        LongTermDebt => field long_term_debt,
+        TotalAssets => field total_assets,
+        TotalLiabilities => field total_liabilities,
+        StockholdersEquity => field total_stockholders_equity,
+    ]
+}
