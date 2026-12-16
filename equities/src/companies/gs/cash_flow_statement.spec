@@ -7,7 +7,7 @@ fn      cash_flow_statements
 period  p
 flow    ytd
 from    ^Cash flows from operating activities$
-to      ^Effect of exchange rate changes on cash and cash equivalents$
+to      ^(Effect of exchange rate changes on cash and cash equivalents|Net (increase|decrease) in cash and cash equivalents)$
 scale   auto
 
 net_earnings                                   ^Net earnings$
@@ -46,4 +46,4 @@ settlement_of_share_based_awards_for_withholding_tax  ^Settlement of share-based
 dividends_paid                                 ^Dividends and dividend equivalents paid.*$
 proceeds_from_issuance_of_preferred_stock?      ^Proceeds from issuance of preferred stock.*$
 other_financing_net                            ^Other financing, net$
-effect_of_exchange_rate_changes                ^Effect of exchange rate changes on cash and cash equivalents$
+effect_of_exchange_rate_changes?               ^Effect of exchange rate changes on cash and cash equivalents$

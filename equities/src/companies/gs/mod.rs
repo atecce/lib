@@ -267,6 +267,8 @@ pub struct IncomeStatement {
     pub provision_for_credit_losses: f64,
 
     pub compensation_and_benefits: f64,
+    /// The U.K. bank payroll tax on 2009 bonuses (2010 alone).
+    pub uk_bank_payroll_tax: Option<f64>,
     pub transaction_based: f64,
     pub market_development: f64,
     pub communications_and_technology: f64,
@@ -274,6 +276,8 @@ pub struct IncomeStatement {
     pub occupancy: f64,
     pub professional_fees: f64,
     pub other_expenses: f64,
+    /// Its reinsurance business's reserves (to 2013).
+    pub insurance_reserves: Option<f64>,
 
     pub provision_for_taxes: f64,
     pub preferred_stock_dividends: f64,
@@ -301,9 +305,9 @@ impl IncomeStatement {
         self.total_non_interest_revenues() + self.net_interest_income()
     }
     pub fn total_operating_expenses(&self) -> f64 {
-        self.compensation_and_benefits + self.transaction_based + self.market_development
+        self.compensation_and_benefits + self.uk_bank_payroll_tax.unwrap_or(0.0) + self.transaction_based + self.market_development
             + self.communications_and_technology + self.depreciation_and_amortization + self.occupancy
-            + self.professional_fees + self.other_expenses
+            + self.professional_fees + self.other_expenses + self.insurance_reserves.unwrap_or(0.0)
     }
     /// Compensation over net revenues: the partners' share, in a public
     /// company's accounts.
@@ -373,7 +377,8 @@ pub struct CashFlowStatement {
     pub proceeds_from_issuance_of_preferred_stock: Option<f64>,
     pub other_financing_net: f64,
 
-    pub effect_of_exchange_rate_changes: f64,
+    /// From 2023 (before, no line).
+    pub effect_of_exchange_rate_changes: Option<f64>,
 }
 
 impl Statement for CashFlowStatement {
@@ -432,7 +437,7 @@ impl CFS for CashFlowStatement {
         self.net_cash_from_operating_activities()
             + self.net_cash_from_investing_activities()
             + self.net_cash_from_financing_activities()
-            + self.effect_of_exchange_rate_changes
+            + self.effect_of_exchange_rate_changes.unwrap_or(0.0)
     }
 }
 
@@ -522,6 +527,7 @@ pub const INCOME_STATEMENT_2025: IncomeStatement = IncomeStatement {
     provision_for_credit_losses: -1_113.0 * M,
 
     compensation_and_benefits: 18_906.0 * M,
+    uk_bank_payroll_tax: None,
     transaction_based: 7_997.0 * M,
     market_development: 710.0 * M,
     communications_and_technology: 2_170.0 * M,
@@ -529,6 +535,7 @@ pub const INCOME_STATEMENT_2025: IncomeStatement = IncomeStatement {
     occupancy: 958.0 * M,
     professional_fees: 1_770.0 * M,
     other_expenses: 2_851.0 * M,
+    insurance_reserves: None,
 
     provision_for_taxes: 4_676.0 * M,
     preferred_stock_dividends: 876.0 * M,
@@ -577,7 +584,7 @@ pub const CASH_FLOW_STATEMENT_2025: CashFlowStatement = CashFlowStatement {
     proceeds_from_issuance_of_preferred_stock: Some(1_895.0 * M),
     other_financing_net: -82.0 * M,
 
-    effect_of_exchange_rate_changes: 5_448.0 * M,
+    effect_of_exchange_rate_changes: Some(5_448.0 * M),
 };
 
 #[cfg(test)]
