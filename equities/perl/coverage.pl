@@ -74,6 +74,10 @@ sub matches {
     return 0 unless defined $from;
     return 0 unless grep { $_->[0] =~ /$spec->{to}/ } @$rows[$from .. $#$rows];
     for my $has (@{$spec->{has} // []}) { return 0 unless grep { $_->[0] =~ /$has/ } @$rows }
+    # "noheader": a row above the first that matches rules the table out.
+    for my $no (@{$spec->{noheader} // []}) {
+        return 0 if grep { join("\t", @$_) =~ /$no/ } @$rows[0 .. $from - 1];
+    }
     return 1;
 }
 
