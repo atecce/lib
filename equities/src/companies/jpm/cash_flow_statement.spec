@@ -56,6 +56,6 @@ dividends_paid                           ^Dividends paid$
 all_other_financing                      ^All other financing activities, net$
 net_cash_from_financing_activities       ^Net cash .*financing activities$
 effect_of_exchange_rate_changes          ^Effect of exchange rate changes on cash and due from banks and deposits with banks$
-net_change_in_cash                       ^Net (increase|decrease|increase/\(decrease\)) in cash and due from banks and deposits with banks$
+net_change_in_cash                       ^Net (increase|decrease|increase/\(decrease\)|\(decrease\)/increase) in cash and due from banks and deposits with banks$
 cash_at_beginning                        ^Cash and due from banks and deposits with banks at the beginning of the period$
 cash_at_end                              ^Cash and due from banks and deposits with banks at the end of the period$
