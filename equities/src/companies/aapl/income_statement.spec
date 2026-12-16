@@ -19,6 +19,9 @@ has     ^(Total net sales|Net sales)$
 # sales to net income too.
 has     ^Research and development\b
 has     ^Provision (\(benefit\) )?for (\(benefit from\) )?income taxes$
+# Not a 10-K's quarterly data, nor a restatement's as-reported columns.
+noheader \bQuarter\b
+noheader \bAdjustments\b
 scale   auto
 
 net_sales                                Revenue || Revenue@1
