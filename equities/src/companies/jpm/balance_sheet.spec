@@ -21,29 +21,29 @@ securities_borrowed                      ^Securities borrowed(\([a-z]\))?( \(.*\
 trading_assets                           ^Trading assets(\([a-z]\))?( \(.*\))?$
 available_for_sale_securities?           ^Available-for-sale securities(\([a-z]\))?( \(.*\))?$
 held_to_maturity_securities?             ^Held-to-maturity securities(,? \(?net of allowance for credit losses.*)?$
-investment_securities                    ^Investment securities, net of allowance for credit losses$ || ^Investment securities(\([a-z]\))?( \(.*\))?$
+investment_securities                    ^Investment securities, net of allowance for credit losses$ || ^Investment securities(\([a-z]\))?( \(.*\))?$ || ^Securities( \(.*\))?$
 loans                                    ^Loans(\([a-z]\))?( \(.*\))?$
 allowance_for_loan_losses                ^Allowance for loan losses$
 loans_net                                ^Loans, net of allowance for loan losses$
 accrued_interest_and_accounts_receivable ^Accrued interest and accounts receivable$
 premises_and_equipment                   ^Premises and equipment$
-goodwill_msrs_and_other_intangibles      ^Goodwill, MSRs and other intangible assets$
+goodwill_msrs_and_other_intangibles      ^Goodwill, MSRs and other intangible assets$ || ^Goodwill$ + ^Mortgage servicing rights$ + ^Other intangible assets$
 other_assets                             ^Other assets(\([a-z]\))?( \(.*\))?$
 total_assets                             ^Total assets(\([a-z]\))?$
 deposits                                 ^Deposits(\([a-z]\))?( \(.*\))?$
 federal_funds_purchased_and_repurchase_agreements  ^Federal funds purchased and securities loaned or sold under repurchase agreements(\([a-z]\))?( \(.*\))?$
-short_term_borrowings                    ^Short-term borrowings(\([a-z]\))?( \(.*\))?$
+short_term_borrowings                    ^Short-term borrowings(\([a-z]\))?( \(.*\))?$ || ^Commercial paper( \(.*\))?$ + ^Other borrowed funds( \(.*\))?$
 trading_liabilities                      ^Trading liabilities$
 accounts_payable_and_other_liabilities   ^Accounts payable and other liabilities(\([a-z]\))?( \(.*\))?$
-beneficial_interests_issued_by_consolidated_vies  ^Beneficial interests issued by consolidated VIEs(\([a-z]\))?( \(.*\))?$
+beneficial_interests_issued_by_consolidated_vies  ^Beneficial interests issued by consolidated (VIEs|variable interest entities)(\([a-z]\))?( \(.*\))?$
 long_term_debt                           ^Long-term debt(\([a-z]\))?( \(.*\))?$
 total_liabilities                        ^Total liabilities(\([a-z]\))?$
 preferred_stock                          ^Preferred stock(\([a-z]\))?( \(.*\))?$
 common_stock                             ^Common stock(\([a-z]\))?( \(.*\))?$
 additional_paid_in_capital               ^Additional paid-in capital$
 retained_earnings                        ^Retained earnings$
-accumulated_other_comprehensive_income   ^Accumulated other comprehensive (income|loss|losses|income/\(loss\)|income/loss)$
-shares_held_in_rsu_trust?                ^Shares held in restricted stock units.*$
+accumulated_other_comprehensive_income   ^Accumulated other comprehensive (income|loss|losses|income/\(loss\)|income/loss|\(loss\))$
+shares_held_in_rsu_trust?                ^Shares held in (restricted stock units|RSU Trust).*$
 treasury_stock                           ^Treasury stock, at cost(\([a-z]\))?( \(.*\))?$
 total_stockholders_equity                ^Total stockholders' equity$
 total_liabilities_and_stockholders_equity  ^Total liabilities and stockholders' equity$
