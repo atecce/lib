@@ -4,12 +4,12 @@ struct  IncomeStatement
 fn      income_statements
 period  p
 flow    quarter
-from    ^Investment banking$
+from    ^(Revenues )?Investment banking$
 to      ^Diluted$
 has     ^Market making$
 scale   auto
 
-investment_banking                ^Investment banking$
+investment_banking                ^(Revenues )?Investment banking$
 investment_management             ^Investment management$
 commissions_and_fees              ^Commissions and fees$
 market_making                     ^Market making$
