@@ -53,6 +53,18 @@ pub fn store_period(name: &str) -> Option<Period> {
     })
 }
 
+/// `items` (a store's) with `filed` (a company's statements compiled into
+/// the library: companies::<ticker>::filed_reported) first: where both
+/// have an item for a period and date, the filed one, the store's
+/// dropped; the store's others (cover pages' shares, items the statements
+/// don't name, other years) kept.
+pub fn with_filed(items: Vec<Reported>, filed: Vec<Reported>) -> Vec<Reported> {
+    use std::collections::HashSet;
+    let key = |it: &Reported| (it.item, it.p, it.date, it.currency);
+    let covered: HashSet<_> = filed.iter().map(key).collect();
+    items.into_iter().filter(|it| !covered.contains(&key(it))).chain(filed).collect()
+}
+
 /// One value per item, period, date and currency: the latest report of it
 /// (the latest filing; ties to the higher accession), as the API serves.
 pub fn latest(items: Vec<Reported>) -> Vec<Reported> {
@@ -132,6 +144,23 @@ pub fn market(ticker: Ticker, issuer: Issuer, prices: &[crate::store::Price], it
 mod tests {
     use super::*;
     use chrono::NaiveDate;
+
+    /// The filed item replaces the store's for its period and date; the
+    /// store's others stay.
+    #[test]
+    fn filed_items_come_first() {
+        let it = |item, day, val| Reported {
+            ticker: Ticker::new("TSLA"), date: NaiveDate::from_ymd_opt(2025, 12, day).unwrap(), p: Period::PointInTime,
+            item, currency: Currency::USD, val, filing: None, derived: false,
+        };
+        let stored = vec![it(Item::CashAndCashEquivalents, 31, 1.0), it(Item::CashAndCashEquivalents, 30, 2.0), it(Item::Inventories, 31, 3.0)];
+        let merged = with_filed(stored, vec![it(Item::CashAndCashEquivalents, 31, 9.0)]);
+        let vals: Vec<f64> = merged.iter().map(|r| r.val).collect();
+        assert_eq!(vals, [2.0, 3.0, 9.0]);
+        // The companies' statements compiled in.
+        let tsla = crate::companies::tsla::filed_reported();
+        assert!(tsla.iter().any(|r| r.item == Item::CashAndCashEquivalents) && !crate::companies::aapl::filed_reported().is_empty());
+    }
 
     fn report(item: &str, period: &str, end: (i32, u32, u32), value: f64, filed: (i32, u32, u32), accession: &str) -> Report {
         Report {

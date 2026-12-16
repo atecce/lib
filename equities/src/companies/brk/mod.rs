@@ -12,6 +12,8 @@
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1067983)];
+/// It invests its insurers' float and its own capital in whole companies and stocks.
+pub const BUSINESS: crate::company::Business = crate::company::Business::AssetManager;
 
 /// A cover page's count of a class, in Class B shares, the ones the
 /// listing (BRK-B) trades: each Class A converts into 1,500 Class B, so the
@@ -22,6 +24,22 @@ pub fn cover_shares_per(member: &str) -> f64 {
 }
 
 use chrono::NaiveDate;
+
+/// Every 10-Q's and 10-K's statements as filed (perl/literals.pl and this
+/// module's income_statement.spec, assets.spec, liabilities.spec,
+/// cash_flow_statement.spec).
+pub mod filed;
+/// Its statements as filed, composed into its segments, and checked;
+/// its assets and float by kind.
+pub mod statements;
+pub use statements::{AssetsAsFiled, CashFlowsAsFiled, IncomeStatementAsFiled, LiabilitiesAsFiled};
+/// Its holdings and its businesses' earnings, typed (holdings.rs).
+pub mod holdings;
+pub use holdings::{Basis, EarningsByBusiness, EquitySecurities, LargestHoldings};
+/// Generated: equity_securities_at_*.spec and earnings_by_business.spec.
+pub mod filed_holdings;
+/// Generated: its largest holdings, by perl/concentrations.pl.
+pub mod filed_concentrations;
 
 use crate::Ticker;
 use crate::Period;
@@ -166,6 +184,8 @@ pub struct InsuranceAndOtherBalanceSheet {
     pub payable_for_purchase_of_treasury_bills: f64,
     pub aircraft_repurchase_liabilities_and_unearned_lease_revenues: f64,
     pub notes_payable_and_other_borrowings: f64,
+    /// Derivative contract liabilities (its equity index puts, to 2021).
+    pub derivative_contract_liabilities: f64,
 }
 
 impl InsuranceAndOtherBalanceSheet {
@@ -196,6 +216,7 @@ impl InsuranceAndOtherBalanceSheet {
             + self.payable_for_purchase_of_treasury_bills
             + self.aircraft_repurchase_liabilities_and_unearned_lease_revenues
             + self.notes_payable_and_other_borrowings
+            + self.derivative_contract_liabilities
     }
     /// Insurance float, in Buffett's sense: what policyholders' money the
     /// insurers hold, less the deferred charges on retroactive reinsurance.
@@ -256,6 +277,9 @@ pub struct BalanceSheet {
     pub retained_earnings: f64,
     pub treasury_stock_at_cost: f64,
     pub noncontrolling_interests: f64,
+    /// Redeemable noncontrolling interests (Pilot's, 2023): neither
+    /// liabilities nor equity.
+    pub redeemable_noncontrolling_interests: f64,
 }
 
 impl Statement for BalanceSheet {
@@ -301,7 +325,7 @@ impl BalanceSheet {
     }
     /// Assets less liabilities less equity: zero when every line was read right.
     pub fn imbalance(&self) -> f64 {
-        self.total_assets() - self.total_liabilities() - self.total_shareholders_equity()
+        self.total_assets() - self.total_liabilities() - self.redeemable_noncontrolling_interests - self.total_shareholders_equity()
     }
 }
 
@@ -384,6 +408,9 @@ pub struct IncomeStatement {
     pub equity_method_earnings: f64,
     pub income_tax_expense: f64,
     pub earnings_attributable_to_noncontrolling_interests: f64,
+    /// Goodwill and intangible asset impairments (2020's, Precision
+    /// Castparts').
+    pub goodwill_and_intangible_impairments: f64,
 }
 
 impl Statement for IncomeStatement {
@@ -397,7 +424,8 @@ impl Statement for IncomeStatement {
 
 impl IS for IncomeStatement {
     fn income_before_income_tax(&self) -> f64 {
-        self.total_revenues() + self.investment_gains - self.total_costs_and_expenses() + self.equity_method_earnings
+        self.total_revenues() + self.investment_gains - self.total_costs_and_expenses() - self.goodwill_and_intangible_impairments
+            + self.equity_method_earnings
     }
     /// Net earnings, noncontrolling interests included (the statement's
     /// "Net earnings" line).
@@ -443,6 +471,8 @@ pub struct CashFlowStatement {
     pub change_in_other_assets: f64,
     pub change_in_other_liabilities: f64,
     pub change_in_income_taxes: f64,
+    /// Changes in inventories, where filed apart (2022-25).
+    pub change_in_inventories: f64,
 
     pub purchases_of_equity_securities: f64,
     pub sales_of_equity_securities: f64,
@@ -452,6 +482,9 @@ pub struct CashFlowStatement {
     pub acquisitions_of_businesses_net_of_cash_acquired: f64,
     pub purchases_of_property_plant_and_equipment_and_equipment_held_for_lease: f64,
     pub other_investing: f64,
+    /// Loans and finance receivables bought and collected (to 2022).
+    pub purchases_of_loans_and_finance_receivables: f64,
+    pub collections_of_loans_and_finance_receivables: f64,
 
     pub insurance_and_other_proceeds_from_borrowings: f64,
     pub insurance_and_other_repayments_of_borrowings: f64,
@@ -488,6 +521,7 @@ impl CFS for CashFlowStatement {
             + self.change_in_other_assets
             + self.change_in_other_liabilities
             + self.change_in_income_taxes
+            + self.change_in_inventories
     }
     fn net_cash_from_investing_activities(&self) -> f64 {
         self.purchases_of_equity_securities
@@ -497,6 +531,8 @@ impl CFS for CashFlowStatement {
             + self.redemptions_and_maturities_of_treasury_bills_and_fixed_maturity_securities
             + self.acquisitions_of_businesses_net_of_cash_acquired
             + self.purchases_of_property_plant_and_equipment_and_equipment_held_for_lease
+            + self.purchases_of_loans_and_finance_receivables
+            + self.collections_of_loans_and_finance_receivables
             + self.other_investing
     }
     fn net_cash_from_financing_activities(&self) -> f64 {
@@ -582,6 +618,7 @@ pub const BALANCE_SHEET_2025: BalanceSheet = BalanceSheet {
         payable_for_purchase_of_treasury_bills: 167.0 * M,
         aircraft_repurchase_liabilities_and_unearned_lease_revenues: 10_686.0 * M,
         notes_payable_and_other_borrowings: 45_763.0 * M,
+        derivative_contract_liabilities: 0.0,
     },
     railroad_utilities_and_energy: RailroadUtilitiesAndEnergyBalanceSheet {
         cash_and_cash_equivalents: 4_158.0 * M,
@@ -601,6 +638,7 @@ pub const BALANCE_SHEET_2025: BalanceSheet = BalanceSheet {
     retained_earnings: 763_186.0 * M,
     treasury_stock_at_cost: -78_939.0 * M,
     noncontrolling_interests: 2_284.0 * M,
+    redeemable_noncontrolling_interests: 0.0,
 };
 
 /// The year 2025, from the 10-K.
@@ -633,6 +671,7 @@ pub const INCOME_STATEMENT_2025: IncomeStatement = IncomeStatement {
     equity_method_earnings: -9_590.0 * M,
     income_tax_expense: 15_199.0 * M,
     earnings_attributable_to_noncontrolling_interests: 292.0 * M,
+    goodwill_and_intangible_impairments: 0.0,
 };
 
 /// The year 2025, from the 10-K.
@@ -652,6 +691,7 @@ pub const CASH_FLOW_STATEMENT_2025: CashFlowStatement = CashFlowStatement {
     change_in_other_assets: -861.0 * M,
     change_in_other_liabilities: 429.0 * M,
     change_in_income_taxes: 1_000.0 * M,
+    change_in_inventories: 0.0,
     purchases_of_equity_securities: -16_923.0 * M,
     sales_of_equity_securities: 30_686.0 * M,
     purchases_of_treasury_bills_and_fixed_maturity_securities: -586_129.0 * M,
@@ -660,6 +700,8 @@ pub const CASH_FLOW_STATEMENT_2025: CashFlowStatement = CashFlowStatement {
     acquisitions_of_businesses_net_of_cash_acquired: -1_074.0 * M,
     purchases_of_property_plant_and_equipment_and_equipment_held_for_lease: -20_927.0 * M,
     other_investing: 1_157.0 * M,
+    purchases_of_loans_and_finance_receivables: 0.0,
+    collections_of_loans_and_finance_receivables: 0.0,
     insurance_and_other_proceeds_from_borrowings: 3_071.0 * M,
     insurance_and_other_repayments_of_borrowings: -3_050.0 * M,
     railroad_utilities_and_energy_proceeds_from_borrowings: 6_101.0 * M,

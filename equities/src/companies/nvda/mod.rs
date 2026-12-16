@@ -10,12 +10,81 @@ use crate::CashFlowStatement as CFS;
 
 use chrono::NaiveDate;
 
+/// Every 10-Q's and 10-K's statements as filed, synthesized from the
+/// filings' text (perl/literals.pl and this module's specs).
+pub mod filed;
+
+/// Each filing's inventories by stage (inventories.spec).
+pub mod inventories;
+/// Each filing's product warranty roll-forward (warranty.spec).
+pub mod warranty;
+
+/// Property, plant and equipment by category (property.rs), each filing's
+/// as filed (filed_property.rs, from property.spec).
+pub mod property;
+pub mod filed_property;
+/// Each filing's stock-based compensation by function (stock_compensation.spec).
+pub mod stock_compensation;
+
+/// Each filing's dividends per share, as filed (dividends.spec and, from
+/// 2019, dividends_in_label.spec).
+pub mod dividends;
+
+/// Its own notes' tables, typed: accrued and other current liabilities,
+/// other long-term liabilities and other income by kind.
+pub mod disclosures;
+pub use disclosures::{AccruedAndOtherCurrentLiabilities, OtherIncome, OtherLongTermLiabilities};
+
+/// Revenue by market platform, by region and by segment, each filing's,
+/// typed (crate::breakdown::Breakdown).
+pub mod breakdowns;
+pub use breakdowns::{RevenueByMarketPlatform, RevenueByRegion, RevenueBySegment};
+
+/// Each filing's breakdowns as filed, synthesized from the filings' text
+/// (perl/literals.pl and this module's breakdown specs).
+pub mod filed_breakdowns;
+
+/// Its revenue each quarter by market platform, by region and by segment
+/// (breakdowns.rs), as charts name them ("revenue:product=Data Center",
+/// "revenue:geography=Taiwan"): the library's own, for any device.
+pub fn breakdowns() -> Vec<(String, Vec<(NaiveDate, f64)>)> {
+    breakdowns::breakdowns()
+}
+
+/// Every filed statement's items (filed.rs: each 10-Q's and 10-K's, as
+/// filed), oldest first: the company's figures from the library itself,
+/// which a device reads before any store or network
+/// (crate::local::with_filed).
+pub fn filed_reported() -> Vec<crate::item::Reported> {
+    filed::balance_sheets().iter().flat_map(|s| s.reported())
+        .chain(filed::income_statements().iter().flat_map(|s| s.reported()))
+        .chain(filed::cash_flow_statements().iter().flat_map(|s| s.reported()))
+        .collect()
+}
+
+/// The stock's splits: the day each took effect and its ratio (public
+/// record; the closes' adjustment for them is undone by these).
+pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2000, 6, 27).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2001, 9, 17).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2006, 4, 7).unwrap(), 2.0), (NaiveDate::from_ymd_opt(2007, 9, 11).unwrap(), 1.5), (NaiveDate::from_ymd_opt(2021, 7, 20).unwrap(), 4.0), (NaiveDate::from_ymd_opt(2024, 6, 10).unwrap(), 10.0)];
+
+/// The stock's daily closes as traded, oldest first (days since 1970):
+/// the compiled closes (crate::prices) with their adjustment for splits and
+/// dividends (the filed, by their estimated ex-dividend days) undone.
+/// Empty where the binary has no closes.
+pub fn actual_closes() -> Vec<(i32, f64)> {
+    let closes = crate::prices::closes("NVDA");
+    let Some(&(last, _)) = closes.last() else { return Vec::new() };
+    let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(&crate::disclosures::dividends_per_share(&[dividends::dividends_per_share(), dividends::dividends_per_share_in_label()])), crate::prices::date(last));
+    crate::prices::actual(closes, SPLITS, &crate::prices::ex_dividends(&quarterly, SPLITS))
+}
+
 use crate::Annual;
 use crate::annual as year;
 
 /// Who this company is with each regulator it files with (company.rs
 /// dispatches its own elements, names and corrections by these).
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1045810)];
+/// It designs and sells chips and the systems built of them.
+pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
 pub struct BalanceSheet {
     pub date: NaiveDate,
@@ -27,19 +96,43 @@ pub struct BalanceSheet {
     pub prepaid_expenses_and_other_current_assets: f64,
 
     pub property_and_equipment_net: f64,
-    pub operating_lease_assets: f64,
+    pub operating_lease_assets: Option<f64>,
     pub goodwill: f64,
-    pub intangible_assets_net: f64,
-    pub deferred_income_tax_assets: f64,
+    pub intangible_assets_net: Option<f64>,
+    pub deferred_income_tax_assets: Option<f64>,
     pub other_assets: f64,
 
     pub accounts_payable: f64,
     pub accrued_and_other_current_liabilities: f64,
-    pub short_term_debt: f64,
+    pub short_term_debt: Option<f64>,
 
-    pub long_term_debt: f64,
-    pub long_term_operating_lease_liabilities: f64,
-    pub other_long_term_liabilities: f64,
+    pub long_term_debt: Option<f64>,
+    pub long_term_operating_lease_liabilities: Option<f64>,
+    pub other_long_term_liabilities: Option<f64>,
+
+    // Lines a filing shows apart, or doesn't have (None): the marketable
+    // equity securities and the non-marketable ones NVIDIA's balance sheet
+    // shows on lines of their own from fiscal 2026.
+    pub marketable_equity_securities: Option<f64>,
+    pub non_marketable_securities: Option<f64>,
+    /// Capital lease obligations due after a year (fiscal 2009-2016: its
+    /// Santa Clara buildings; us-gaap's CapitalLeaseObligationsNoncurrent).
+    pub capital_lease_obligations_long_term: Option<f64>,
+    /// The convertible notes' conversion obligation, between liabilities
+    /// and equity (fiscal 2016-2019: temporary equity, us-gaap's
+    /// TemporaryEquityCarryingAmountAttributableToParent).
+    pub convertible_debt_conversion_obligation: Option<f64>,
+
+    /// Total shareholders' equity, as filed: with the liabilities, what
+    /// the assets come to (a test).
+    pub shareholders_equity: f64,
+}
+
+impl BalanceSheet {
+    /// The sheet's other side: liabilities and shareholders' equity.
+    pub fn total_liabilities_and_equity(&self) -> f64 {
+        BS::total_liabilities(self) + self.convertible_debt_conversion_obligation.unwrap_or(0.0) + self.shareholders_equity
+    }
 }
 
 impl Statement for BalanceSheet {
@@ -55,17 +148,19 @@ impl BS for BalanceSheet {
     fn total_assets(&self) -> f64 {
         self.total_current_assets()
             + self.property_and_equipment_net
-            + self.operating_lease_assets
+            + self.operating_lease_assets.unwrap_or(0.0)
             + self.goodwill
-            + self.intangible_assets_net
-            + self.deferred_income_tax_assets
+            + self.intangible_assets_net.unwrap_or(0.0)
+            + self.deferred_income_tax_assets.unwrap_or(0.0)
+            + self.non_marketable_securities.unwrap_or(0.0)
             + self.other_assets
     }
     fn total_liabilities(&self) -> f64 {
         self.total_current_liabilities()
-            + self.long_term_debt
-            + self.long_term_operating_lease_liabilities
-            + self.other_long_term_liabilities
+            + self.long_term_debt.unwrap_or(0.0)
+            + self.long_term_operating_lease_liabilities.unwrap_or(0.0)
+            + self.other_long_term_liabilities.unwrap_or(0.0)
+            + self.capital_lease_obligations_long_term.unwrap_or(0.0)
     }
 }
 
@@ -73,6 +168,7 @@ impl CBS for BalanceSheet {
     fn total_current_assets(&self) -> f64 {
         self.cash_and_cash_equivalents
             + self.marketable_securities
+            + self.marketable_equity_securities.unwrap_or(0.0)
             + self.accounts_receivable_net
             + self.inventories
             + self.prepaid_expenses_and_other_current_assets
@@ -80,7 +176,7 @@ impl CBS for BalanceSheet {
     fn total_current_liabilities(&self) -> f64 {
         self.accounts_payable
             + self.accrued_and_other_current_liabilities
-            + self.short_term_debt
+            + self.short_term_debt.unwrap_or(0.0)
     }
 }
 
@@ -95,11 +191,25 @@ pub struct IncomeStatement {
     pub research_and_development: f64,
     pub sales_general_and_administrative: f64,
 
-    pub interest_income: f64,
-    pub interest_expense: f64,
+    pub interest_income: Option<f64>,
+    pub interest_expense: Option<f64>,
     pub other_income_net: f64,
 
-    pub income_tax_expense: f64,
+    pub income_tax_expense: Option<f64>,
+
+    /// An operating expense of one quarter's (None where a filing has no
+    /// such line): the Arm acquisition's termination cost, in fiscal 2023.
+    pub acquisition_termination_cost: Option<f64>,
+    /// The other one-off operating lines a filing has, added: restructuring,
+    /// goodwill's amortization (to fiscal 2004), acquisition charges,
+    /// settlements, in-process R&D, a stock option exchange.
+    pub other_operating_charges: Option<f64>,
+    /// The cumulative effect of a change in accounting principle, net of
+    /// tax (fiscal 2007), after income tax.
+    pub cumulative_effect_of_accounting_change: Option<f64>,
+    /// A non-operating charge on a line of its own: the convertible
+    /// debentures' redemption expense (fiscal 2004).
+    pub other_non_operating_charges: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -116,7 +226,7 @@ impl IS for IncomeStatement {
         self.operating_income() + self.total_other_income_net()
     }
     fn net_income(&self) -> f64 {
-        self.income_before_income_tax() - self.income_tax_expense
+        self.income_before_income_tax() - self.income_tax_expense.unwrap_or(0.0) + self.cumulative_effect_of_accounting_change.unwrap_or(0.0)
     }
 }
 
@@ -132,13 +242,14 @@ impl MIS for IncomeStatement {
         self.revenue - self.cost_of_revenue
     }
     fn total_operating_expenses(&self) -> f64 {
-        self.research_and_development + self.sales_general_and_administrative
+        self.research_and_development + self.sales_general_and_administrative + self.acquisition_termination_cost.unwrap_or(0.0)
+            + self.other_operating_charges.unwrap_or(0.0)
     }
 }
 
 impl IncomeStatement {
     pub fn total_other_income_net(&self) -> f64 {
-        self.interest_income + self.interest_expense + self.other_income_net
+        self.interest_income.unwrap_or(0.0) + self.interest_expense.unwrap_or(0.0) + self.other_income_net + self.other_non_operating_charges.unwrap_or(0.0)
     }
 }
 
@@ -151,35 +262,76 @@ pub struct CashFlowStatement {
 
     pub stock_based_compensation_expense: f64,
     pub depreciation_and_amoritization: f64,
-    pub deferred_income_taxes: f64,
-    pub gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net: f64,
-    pub other: f64,
+    pub deferred_income_taxes: Option<f64>,
+    pub gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net: Option<f64>,
+    pub other: Option<f64>,
 
     pub accounts_receivable: f64,
     pub inventories: f64,
     pub prepaid_expenses_and_other_assets:f64,
     pub accounts_payable: f64,
     pub accrued_and_other_current_liabilities: f64,
-    pub other_long_term_liabilities: f64,
+    pub other_long_term_liabilities: Option<f64>,
 
     pub proceeds_from_maturities_of_marketable_securities: f64,
-    pub proceeds_from_sales_of_marketable_securities: f64,
-    pub proceeds_from_sales_of_non_marketable_equity_securities: f64,
+    pub proceeds_from_sales_of_marketable_securities: Option<f64>,
+    pub proceeds_from_sales_of_non_marketable_equity_securities: Option<f64>,
     pub purchases_of_marketable_securities: f64,
     pub purchases_related_to_property_and_equipment_and_intangible_assets: f64,
-    pub purchases_of_non_marketable_equity_securities: f64,
-    pub acquisitions_net_of_cash_acquired: f64,
+    pub purchases_of_non_marketable_equity_securities: Option<f64>,
+    pub acquisitions_net_of_cash_acquired: Option<f64>,
 
     pub proceeds_related_to_employee_stock_plans: f64,
-    pub payments_related_to_repurchases_of_common_stock: f64,
-    pub payments_related_to_employee_stock_plan_taxes: f64,
-    pub dividends_paid: f64,
-    pub principal_payments_on_property_and_equipment_and_intangible_assets: f64,
-    pub repayment_of_debt: f64,
+    pub payments_related_to_repurchases_of_common_stock: Option<f64>,
+    pub payments_related_to_employee_stock_plan_taxes: Option<f64>,
+    pub dividends_paid: Option<f64>,
+    pub principal_payments_on_property_and_equipment_and_intangible_assets: Option<f64>,
+    pub repayment_of_debt: Option<f64>,
 
     pub cash_and_cash_equivalents_at_beginning_of_period: f64,
 
-    pub cash_paid_for_income_taxes_net: f64,
+    pub cash_paid_for_income_taxes_net: Option<f64>,
+    /// Cash at the period's end as the statement prints it.
+    pub filed_cash_end_of_period: f64,
+
+    // Lines of some years only, each in its section (None in the others).
+    // Operating: a year's lesser non-cash lines (bad debts, in-process
+    // R&D, debt discounts' amortization, gains and losses on disposals
+    // and investments, impairments, restructuring, the Arm acquisition's
+    // termination cost...); the tax benefits of stock compensation
+    // (2002-2016).
+    pub other_non_cash_items: Option<f64>,
+    pub tax_benefits_from_stock_based_compensation: Option<f64>,
+    // Investing: restricted cash deposited and released (2002); long-lived
+    // assets and investments sold (2014-2018); payments under a patent
+    // licensing arrangement (2008-2011); the headquarters' development
+    // costs the banks reimbursed (2016).
+    pub changes_in_restricted_cash: Option<f64>,
+    pub proceeds_from_sales_of_long_lived_assets_and_investments: Option<f64>,
+    pub payments_under_patent_licensing_arrangement: Option<f64>,
+    pub reimbursement_of_headquarters_building_costs: Option<f64>,
+    // Financing: debt issued and its costs; stock options bought back
+    // (2009); warrants sold (2014); common stock sold (2002); lease
+    // financings (2002-2003); stock compensation's excess tax benefits
+    // (2006-2013).
+    pub proceeds_from_issuance_of_debt: Option<f64>,
+    pub payments_for_debt_issuance_costs: Option<f64>,
+    pub payments_related_to_stock_option_purchase: Option<f64>,
+    pub proceeds_from_sale_of_common_stock_warrants: Option<f64>,
+    pub proceeds_from_sale_of_common_stock: Option<f64>,
+    pub lease_financing: Option<f64>,
+    pub excess_tax_benefits_from_stock_based_compensation: Option<f64>,
+    // And financing's own "Other" line, the second "Other" in a statement
+    // (the first is operating's); convertible note hedges bought (2014).
+    pub other_financing: Option<f64>,
+    /// Investing's own "Other" line, where all three sections have one.
+    pub other_investing: Option<f64>,
+    pub purchases_of_convertible_note_hedges: Option<f64>,
+}
+
+/// The sum of a statement's lines of some years only.
+fn some(lines: &[Option<f64>]) -> f64 {
+    lines.iter().map(|v| v.unwrap_or(0.0)).sum()
 }
 
 impl Statement for CashFlowStatement {
@@ -196,33 +348,52 @@ impl CashFlowStatement {
         self.net_income
             + self.stock_based_compensation_expense
             + self.depreciation_and_amoritization
-            + self.deferred_income_taxes
-            + self.gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net
-            + self.other
+            + self.deferred_income_taxes.unwrap_or(0.0)
+            + self.gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net.unwrap_or(0.0)
+            + self.other.unwrap_or(0.0)
 
             + self.accounts_receivable
             + self.inventories
             + self.prepaid_expenses_and_other_assets
             + self.accounts_payable
             + self.accrued_and_other_current_liabilities
-            + self.other_long_term_liabilities
+            + self.other_long_term_liabilities.unwrap_or(0.0)
+            + some(&[self.other_non_cash_items, self.tax_benefits_from_stock_based_compensation])
     }
     fn net_cash_used_in_investing_activities(&self) -> f64 {
         self.proceeds_from_maturities_of_marketable_securities
-            + self.proceeds_from_sales_of_marketable_securities
-            + self.proceeds_from_sales_of_non_marketable_equity_securities
+            + self.proceeds_from_sales_of_marketable_securities.unwrap_or(0.0)
+            + self.proceeds_from_sales_of_non_marketable_equity_securities.unwrap_or(0.0)
             + self.purchases_of_marketable_securities
             + self.purchases_related_to_property_and_equipment_and_intangible_assets
-            + self.purchases_of_non_marketable_equity_securities
-            + self.acquisitions_net_of_cash_acquired
+            + self.purchases_of_non_marketable_equity_securities.unwrap_or(0.0)
+            + self.acquisitions_net_of_cash_acquired.unwrap_or(0.0)
+            + some(&[
+                self.changes_in_restricted_cash,
+                self.proceeds_from_sales_of_long_lived_assets_and_investments,
+                self.payments_under_patent_licensing_arrangement,
+                self.reimbursement_of_headquarters_building_costs,
+                self.other_investing,
+            ])
     }
     fn net_cash_used_in_financing_activities(&self) -> f64 {
         self.proceeds_related_to_employee_stock_plans
-            + self.payments_related_to_repurchases_of_common_stock
-            + self.payments_related_to_employee_stock_plan_taxes
-            + self.dividends_paid
-            + self.principal_payments_on_property_and_equipment_and_intangible_assets
-            + self.repayment_of_debt
+            + self.payments_related_to_repurchases_of_common_stock.unwrap_or(0.0)
+            + self.payments_related_to_employee_stock_plan_taxes.unwrap_or(0.0)
+            + self.dividends_paid.unwrap_or(0.0)
+            + self.principal_payments_on_property_and_equipment_and_intangible_assets.unwrap_or(0.0)
+            + self.repayment_of_debt.unwrap_or(0.0)
+            + some(&[
+                self.proceeds_from_issuance_of_debt,
+                self.payments_for_debt_issuance_costs,
+                self.payments_related_to_stock_option_purchase,
+                self.proceeds_from_sale_of_common_stock_warrants,
+                self.proceeds_from_sale_of_common_stock,
+                self.lease_financing,
+                self.excess_tax_benefits_from_stock_based_compensation,
+                self.other_financing,
+                self.purchases_of_convertible_note_hedges,
+            ])
     }
     fn change_in_cash_and_cash_equivalents(&self) -> f64 {
         self.net_cash_provided_by_operating_activities()
@@ -230,9 +401,11 @@ impl CashFlowStatement {
             + self.net_cash_used_in_financing_activities()
     }
 
-//    fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64 {
-//        self.change_in_cash_and_cash_equivalents() + self.cash_and_cash_equivalents_at_beginning_of_period
-//    }
+    /// Cash at the period's end, as the statement's lines add to it: its
+    /// filed_cash_end_of_period (a test).
+    pub fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64 {
+        self.change_in_cash_and_cash_equivalents() + self.cash_and_cash_equivalents_at_beginning_of_period
+    }
 }
 
 impl_reported! {
@@ -241,31 +414,31 @@ impl_reported! {
         NetIncome => field net_income,
         StockBasedCompensationExpense => field stock_based_compensation_expense,
         DepreciationAndAmoritization => field depreciation_and_amoritization,
-        DeferredIncomeTaxes => field deferred_income_taxes,
-        GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet => field gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net,
-        Other => field other,
+        DeferredIncomeTaxes => option deferred_income_taxes,
+        GainsOnNonMarketableEquitySecuritiesAndPubliclyHeldSecuritiesNet => option gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net,
+        Other => option other,
         AccountsReceivable => field accounts_receivable,
         ChangeInInventories => field inventories,
         PrepaidExpensesAndOtherAssets => field prepaid_expenses_and_other_assets,
         ChangeInAccountsPayable => field accounts_payable,
         ChangeInAccruedAndOtherCurrentLiabilities => field accrued_and_other_current_liabilities,
-        ChangeInOtherLongTermLiabilities => field other_long_term_liabilities,
+        ChangeInOtherLongTermLiabilities => option other_long_term_liabilities,
         NetCashProvidedByOperatingActivities => method net_cash_provided_by_operating_activities,
         ProceedsFromMaturitiesOfMarketableSecurities => field proceeds_from_maturities_of_marketable_securities,
-        ProceedsFromSalesOfMarketableSecurities => field proceeds_from_sales_of_marketable_securities,
-        ProceedsFromSalesOfNonMarketableEquitySecurities => field proceeds_from_sales_of_non_marketable_equity_securities,
+        ProceedsFromSalesOfMarketableSecurities => option proceeds_from_sales_of_marketable_securities,
+        ProceedsFromSalesOfNonMarketableEquitySecurities => option proceeds_from_sales_of_non_marketable_equity_securities,
         PurchasesOfMarketableSecurities => field purchases_of_marketable_securities,
         PurchasesRelatedToPropertyAndEquipmentAndIntangibleAssets => field purchases_related_to_property_and_equipment_and_intangible_assets,
-        PurchasesOfNonMarketableEquitySecurities => field purchases_of_non_marketable_equity_securities,
-        AcquisitionsNetOfCashAcquired => field acquisitions_net_of_cash_acquired,
+        PurchasesOfNonMarketableEquitySecurities => option purchases_of_non_marketable_equity_securities,
+        AcquisitionsNetOfCashAcquired => option acquisitions_net_of_cash_acquired,
         NetCashUsedInInvestingActivities => method net_cash_used_in_investing_activities,
         NetCashUsedInFinancingActivities => method net_cash_used_in_financing_activities,
         ProceedsRelatedToEmployeeStockPlans =>  field proceeds_related_to_employee_stock_plans,
-        PaymentsRelatedToRepurchasesOfCommonStock => field payments_related_to_repurchases_of_common_stock,
-        PaymentsRelatedToEmployeeStockPlanTaxes => field payments_related_to_employee_stock_plan_taxes,
-        DividendsPaid => field dividends_paid,
-        PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets => field principal_payments_on_property_and_equipment_and_intangible_assets,
-        RepaymentOfDebt => field repayment_of_debt,
+        PaymentsRelatedToRepurchasesOfCommonStock => option payments_related_to_repurchases_of_common_stock,
+        PaymentsRelatedToEmployeeStockPlanTaxes => option payments_related_to_employee_stock_plan_taxes,
+        DividendsPaid => option dividends_paid,
+        PrincipalPaymentsOnPropertyAndEquipmentAndIntangibleAssets => option principal_payments_on_property_and_equipment_and_intangible_assets,
+        RepaymentOfDebt => option repayment_of_debt,
         ChangeInCashAndCashEquivalents => method change_in_cash_and_cash_equivalents,
     ]
 }
@@ -275,24 +448,25 @@ impl_reported! {
     [
         CashAndCashEquivalents => field cash_and_cash_equivalents,
         MarketableSecurities => field marketable_securities,
+        EquitySecuritiesFvNi => option marketable_equity_securities,
         AccountsReceivableNet => field accounts_receivable_net,
         Inventories => field inventories,
         PrepaidExpensesAndOtherCurrentAssets => field prepaid_expenses_and_other_current_assets,
         TotalCurrentAssets => method total_current_assets,
         PropertyAndEquipmentNet => field property_and_equipment_net,
-        OperatingLeaseAssets => field operating_lease_assets,
+        OperatingLeaseAssets => option operating_lease_assets,
         Goodwill => field goodwill,
-        IntangibleAssetsNet => field intangible_assets_net,
-        DeferredIncomeTaxAssets => field deferred_income_tax_assets,
+        IntangibleAssetsNet => option intangible_assets_net,
+        DeferredIncomeTaxAssets => option deferred_income_tax_assets,
         OtherAssets => field other_assets,
         TotalAssets => method total_assets,
         AccountsPayable => field accounts_payable,
         AccruedAndOtherCurrentLiabilities => field accrued_and_other_current_liabilities,
-        ShortTermDebt => field short_term_debt,
+        ShortTermDebt => option short_term_debt,
         TotalCurrentLiabilities => method total_current_liabilities,
-        LongTermDebt => field long_term_debt,
-        LongTermOperatingLeaseLiabilities => field long_term_operating_lease_liabilities,
-        OtherLongTermLiabilities => field other_long_term_liabilities,
+        LongTermDebt => option long_term_debt,
+        LongTermOperatingLeaseLiabilities => option long_term_operating_lease_liabilities,
+        OtherLongTermLiabilities => option other_long_term_liabilities,
         TotalLiabilities => method total_liabilities,
     ]
 }
@@ -307,12 +481,12 @@ impl_reported! {
         SalesGeneralAndAdministrative => field sales_general_and_administrative,
         TotalOperatingExpenses => method total_operating_expenses,
         OperatingIncome => method operating_income,
-        InterestIncome => field interest_income,
-        InterestExpense => field interest_expense,
+        InterestIncome => option interest_income,
+        InterestExpense => option interest_expense,
         OtherIncomeNet => field other_income_net,
         TotalOtherIncomeNet => method total_other_income_net,
         IncomeBeforeIncomeTax => method income_before_income_tax,
-        IncomeTaxExpense => field income_tax_expense,
+        IncomeTaxExpense => option income_tax_expense,
         NetIncome => method net_income,
     ]
 }
@@ -405,6 +579,61 @@ mod before_xbrl_tests {
         }
         for y in &BEFORE_XBRL {
             assert!(y.net_income.abs() < y.equity, "{}", y.year_end);
+        }
+    }
+}
+
+#[cfg(test)]
+mod filed_tests {
+    use super::*;
+
+    /// Where a filing's income statement and cash flows cover one period (a
+    /// 10-K's year, a first quarter's three months), the income statement's
+    /// net income is the cash flows' first line.
+    #[test]
+    fn each_filings_statements_agree() {
+        use crate::IncomeStatement as _;
+        let (incomes, flows) = (filed::income_statements(), filed::cash_flow_statements());
+        let mut compared = 0;
+        for i in incomes {
+            // The cash flows of the same filing: its date.
+            let Some(c) = flows.iter().find(|c| c.date == i.date) else { continue };
+            if i.p != c.p { continue }
+            assert!((i.net_income() - c.net_income).abs() < 1.0, "{}: income statement {} against cash flows {}", i.date, i.net_income(), c.net_income);
+            compared += 1;
+        }
+        assert!(compared >= 10, "{compared} compared");
+    }
+}
+
+#[cfg(test)]
+mod balance_tests {
+    /// Each balance sheet balances: its assets, as its fields add to them,
+    /// are its liabilities, as theirs do, and its shareholders' equity.
+    #[test]
+    fn each_balance_sheet_balances() {
+        use crate::BalanceSheet as _;
+        let sheets = super::filed::balance_sheets();
+        assert!(sheets.len() >= 100, "{}", sheets.len());
+        for s in sheets {
+            let gap = s.total_assets() - s.total_liabilities_and_equity();
+            assert!(gap.abs() <= 1.5e6, "{}: assets less liabilities and equity {gap}", s.date);
+        }
+    }
+}
+
+#[cfg(test)]
+mod cash_flow_tests {
+    /// Each cash flow statement, 2002 on, adds up: its lines, from the
+    /// period's opening cash, come to the cash it prints at the period's
+    /// end. A line a wording left unread, or read twice, breaks it.
+    #[test]
+    fn each_cash_flow_statement_adds_up() {
+        let flows = super::filed::cash_flow_statements();
+        assert!(flows.len() >= 100, "{}", flows.len());
+        for c in flows {
+            let gap = c.cash_and_cash_equivalents_at_end_of_period() - c.filed_cash_end_of_period;
+            assert!(gap.abs() <= 1.5e6, "{} {:?}: the lines' end less the filed {gap}", c.date, c.p);
         }
     }
 }

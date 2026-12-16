@@ -93,6 +93,10 @@ pub fn long_term(acquired: NaiveDate, closed: NaiveDate) -> bool {
 /// Quantities this close are the same (fractional shares, float sums).
 const EPSILON: f64 = 1e-9;
 
+/// What a fractional position can leave behind when it's sold: a position
+/// holding no more than this is flat.
+const DUST: f64 = 0.01;
+
 /// The lots and gains of `trades`, each account and security apart, in date
 /// order (a day's purchases before its sales, so a lot bought and sold the
 /// same day is matched).
@@ -103,12 +107,16 @@ pub fn book(trades: &[Trade]) -> Book {
     let mut positions: BTreeMap<(String, String), VecDeque<Lot>> = BTreeMap::new();
     let mut book = Book::default();
     // Positions ever held long: a sale beyond their lots is a gap in the
-    // record, not a short sale.
+    // record (shares that came in unrecorded), not a short sale; unless
+    // the position has been flat (no more than dust: fractional remnants)
+    // for over a month, when a sale opens a short.
     let mut held_long: std::collections::BTreeSet<(String, String)> = Default::default();
+    let mut flat_since: BTreeMap<(String, String), NaiveDate> = BTreeMap::new();
     for t in sorted {
         let at = (t.account.clone(), t.security.clone());
         let lots = positions.entry(at.clone()).or_default();
-        let long_before = held_long.contains(&at);
+        let flat_a_while = flat_since.get(&at).is_some_and(|d| (t.date - *d).num_days() > 30);
+        let long_before = held_long.contains(&at) && !flat_a_while;
         match t.event {
             Event::Split { ratio } => for l in lots.iter_mut() { l.quantity *= ratio },
             Event::Buy { quantity, cost } => close_or_open(lots, t, quantity, cost, long_before, &mut book),
@@ -123,7 +131,12 @@ pub fn book(trades: &[Trade]) -> Book {
                 }
             }
         }
-        if lots.iter().any(|l| l.quantity > 0.0) { held_long.insert(at); }
+        if lots.iter().any(|l| l.quantity > 0.0) { held_long.insert(at.clone()); }
+        if lots.iter().map(|l| l.quantity).sum::<f64>().abs() <= DUST {
+            flat_since.entry(at).or_insert(t.date);
+        } else {
+            flat_since.remove(&at);
+        }
     }
     book.open = positions.into_values().flatten().filter(|l| l.quantity.abs() > EPSILON).collect();
     book
@@ -250,16 +263,21 @@ pub struct Wash {
     pub disallowed: f64,
     /// The shares replaced.
     pub quantity: f64,
-    /// The replacing purchase: its account and day.
+    /// The replacing purchase: its account and day, and what it bought (the
+    /// security sold, or a call on it).
     pub by_account: String,
     pub bought: NaiveDate,
+    pub by_security: String,
 }
 
 /// The wash sales among `realized` losses: each loss's shares matched,
-/// earliest purchase first, with purchases in `trades` of the same security
-/// within 30 days of the sale (not the lot sold itself, bought on its own
-/// day), each purchase replacing shares once. Simplified from the rule
-/// (no substantially identical securities, no options on the stock).
+/// earliest purchase first, with purchases in `trades` within 30 days of
+/// the sale (not the lot sold itself, bought on its own day) of the same
+/// security or, for a stock, of a call on it (an option to acquire it,
+/// §1091(a); its quantity the shares it covers, as the brokers record
+/// it), each purchase replacing shares once. Simplified from the rule: no
+/// other substantially identical securities, and an option sold at a loss
+/// is washed only by the same contract.
 pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
     let mut buys: Vec<(&Trade, f64)> = trades.iter().filter_map(|t| match t.event {
         Event::Buy { quantity, .. } => Some((t, quantity)),
@@ -273,7 +291,9 @@ pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
         let mut left = r.quantity;
         for (t, remaining) in buys.iter_mut() {
             if left <= EPSILON { break }
-            if t.security != r.security || *remaining <= EPSILON { continue }
+            let replaces = t.security == r.security
+                || (occ(&r.security).is_none() && occ(&t.security).is_some_and(|(root, _, call, _)| call && root == r.security));
+            if !replaces || *remaining <= EPSILON { continue }
             let days = (t.date - r.closed).num_days();
             if !(-30..=30).contains(&days) { continue }
             // The lot sold isn't its own replacement.
@@ -282,7 +302,8 @@ pub fn wash_sales(realized: &[Realized], trades: &[Trade]) -> Vec<Wash> {
             *remaining -= n;
             left -= n;
             washes.push(Wash { account: r.account.clone(), security: r.security.clone(), sold: r.closed, acquired: r.acquired,
-                disallowed: -r.gain() * n / r.quantity, quantity: n, by_account: t.account.clone(), bought: t.date });
+                disallowed: -r.gain() * n / r.quantity, quantity: n, by_account: t.account.clone(), bought: t.date,
+                by_security: t.security.clone() });
         }
     }
     washes
@@ -338,10 +359,26 @@ mod wash_tests {
 pub struct Deferred {
     /// Claimed, by the year the replacement was sold without a wash.
     pub claimed: BTreeMap<i32, f64>,
+    /// The same claims one by one: the lot whose sale (or expiry, or
+    /// disappearance from the records) claimed each, and on what day.
+    pub claims: Vec<Claim>,
     /// Lost to purchases in an IRA.
     pub lost: f64,
     /// Still in the basis of shares held: claimable when they're sold.
     pub held: Vec<Held>,
+}
+
+/// A deferred loss claimed: on the day `on`, with the lot of `security`
+/// bought on `acquired` in `account`; `long_term` as that lot's sale was
+/// (None where no sale is on record: an expiry, or shares gone).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Claim {
+    pub account: String,
+    pub security: String,
+    pub acquired: NaiveDate,
+    pub on: NaiveDate,
+    pub amount: f64,
+    pub long_term: Option<bool>,
 }
 
 /// A deferred loss riding in a lot still held.
@@ -380,7 +417,7 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
         if is_ira(&w.by_account) {
             out.lost += amount;
         } else {
-            *attached.entry((w.by_account.clone(), w.security.clone(), w.bought)).or_default() += amount;
+            *attached.entry((w.by_account.clone(), w.by_security.clone(), w.bought)).or_default() += amount;
         }
     };
     // The sales in the order they happened; a sale's own washes attach
@@ -418,16 +455,29 @@ pub fn follow(washes: &[Wash], realized: &[Realized], trades: &[Trade], is_ira: 
         let claimed = released * (1.0 - replaced);
         if claimed > EPSILON {
             *out.claimed.entry(r.closed.year()).or_default() += claimed;
+            out.claims.push(Claim { account: r.account.clone(), security: r.security.clone(), acquired: r.acquired, on: r.closed,
+                                    amount: claimed, long_term: Some(r.long_term) });
         }
     }
+    // The records' last day: an option that expired before it isn't held,
+    // whether or not its expiry was recorded.
+    let as_of = trades.iter().map(|t| t.date).max();
     for ((account, security, acquired), loss) in attached {
         let left = shares.get(&(account.clone(), security.clone(), acquired)).copied().unwrap_or(0.0);
-        if loss > 0.005 && left > EPSILON {
+        let expired = occ(&security).and_then(|(_, expires, _, _)| as_of.filter(|d| expires < *d).map(|_| expires));
+        if let Some(expires) = expired {
+            // Expired: the loss riding in it is claimed in the year it expired.
+            if loss > EPSILON {
+                *out.claimed.entry(expires.year()).or_default() += loss;
+                out.claims.push(Claim { account, security, acquired, on: expires, amount: loss, long_term: None });
+            }
+        } else if loss > 0.005 && left > EPSILON {
             out.held.push(Held { account, security, acquired, shares: left, loss });
         } else if loss > EPSILON {
             // Its shares are gone without a sale on record (transferred,
             // or sold beyond the lots): claimed, as far as these records go.
             *out.claimed.entry(acquired.year()).or_default() += loss;
+            out.claims.push(Claim { account, security, acquired, on: acquired, amount: loss, long_term: None });
         }
     }
     out
@@ -481,7 +531,7 @@ mod follow_tests {
 
 /// A brokerage's transaction as the store keeps it (portfolio_transaction:
 /// Plaid's and Robinhood's reports): the trades are read from these.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
 pub struct Row {
     pub account: String,
     /// By ticker: the brokers give one holding several ids over time.
@@ -521,7 +571,7 @@ pub fn trades(rows: &[Row]) -> (Vec<Trade>, Vec<Trade>) {
 }
 
 /// What to watch about one security today, for wash sales.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
 pub struct Watch {
     pub security: String,
     /// Sold at a loss in the last 30 days: buying it in any account before
@@ -592,5 +642,378 @@ mod watch_tests {
         // Bought Dec 2 (which washed a tenth of it): no loss sale until Jan 2.
         assert_eq!(x.no_loss_sale_until, Some(day(2027, 1, 2)));
         assert!((x.washed_this_year - 40.0).abs() < 1e-9 && (x.deferred - 40.0).abs() < 1e-9);
+    }
+}
+
+/// The whole chain from the brokerages' rows to what to watch on `today`:
+/// the lots, their washes, where the washed losses went (an IRA's
+/// purchases lose them), and each security's watch. What the server's
+/// Holdings and the phone (from the rows mirrored in iCloud) both show.
+#[uniffi::export]
+pub fn wash_watch(today: NaiveDate, rows: Vec<Row>) -> Vec<Watch> {
+    let iras: std::collections::BTreeSet<&str> = rows.iter().filter(|r| r.ira).map(|r| r.account.as_str()).collect();
+    let (taxable, everywhere) = trades(&rows);
+    let book = book(&taxable);
+    let washes = wash_sales(&book.realized, &everywhere);
+    let deferred = follow(&washes, &book.realized, &everywhere, |a| iras.contains(a));
+    watch(today, &book.realized, &everywhere, &washes, &deferred)
+}
+
+#[cfg(test)]
+mod wash_watch_tests {
+    use super::*;
+
+    fn row(account: &str, ira: bool, date: NaiveDate, ty: &str, quantity: f64, amount: f64) -> Row {
+        Row { account: account.into(), security: "NVDA".into(), kind: "equity".into(), date, ty: ty.into(), quantity, amount, ira }
+    }
+
+    #[test]
+    fn a_loss_sale_then_a_purchase_in_the_ira() {
+        let d = |m, day| NaiveDate::from_ymd_opt(2026, m, day).unwrap();
+        // Bought at 200, sold at 150: a $50 loss; bought again in the IRA
+        // ten days later: washed, and lost for good.
+        let rows = vec![
+            row("taxable", false, d(1, 5), "buy", 1.0, 200.0),
+            row("taxable", false, d(11, 2), "sell", -1.0, -150.0),
+            row("Roth IRA", true, d(11, 12), "buy", 1.0, 160.0),
+        ];
+        let w = wash_watch(d(11, 20), rows);
+        assert_eq!(w.len(), 1);
+        let nvda = &w[0];
+        assert_eq!(nvda.recent_loss, 50.0);
+        assert_eq!(nvda.no_buy_until, Some(d(12, 3)));
+        assert_eq!(nvda.no_loss_sale_until, Some(d(12, 13)));
+        assert_eq!(nvda.bought_in, vec!["Roth IRA".to_string()]);
+        assert_eq!(nvda.washed_this_year, 50.0);
+        // Lost in the IRA, so none rides in shares still held.
+        assert_eq!(nvda.deferred, 0.0);
+    }
+}
+
+/// A lot still held, as a device shows it under its company.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct HeldLot {
+    pub account: String,
+    pub acquired: NaiveDate,
+    /// Negative: short.
+    pub quantity: f64,
+    pub cost: f64,
+    /// The first day a sale is long-term.
+    pub long_term_from: NaiveDate,
+    /// At `price`, where one was given.
+    pub gain: Option<f64>,
+}
+
+/// One security as the owner holds it on `today`: the taxable accounts'
+/// open lots, oldest first, and what they'd realize at `price`, short- and
+/// long-term; the shares in IRAs (not taxed); the gains realized this year;
+/// and its wash-sale watch, if it has one.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Position {
+    pub security: String,
+    pub shares: f64,
+    pub cost: f64,
+    pub lots: Vec<HeldLot>,
+    pub unrealized_short: f64,
+    pub unrealized_long: f64,
+    pub ira_shares: f64,
+    pub realized_short_this_year: f64,
+    pub realized_long_this_year: f64,
+    pub watch: Option<Watch>,
+    /// The records don't cover some of its trades (shares transferred in,
+    /// a sale beyond the lots): the broker's basis is the one to trust.
+    pub incomplete: bool,
+    /// Its options' open lots (contracts on it, by their OCC symbols),
+    /// soonest to expire first; their gains realized this year; and the
+    /// washed losses riding in them.
+    pub options: Vec<OptionLot>,
+    pub options_realized_this_year: f64,
+    pub options_deferred: f64,
+}
+
+/// An open option lot on a stock.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct OptionLot {
+    /// "ABC261218C00050000"
+    pub contract: String,
+    pub call: bool,
+    pub strike: f64,
+    pub expires: NaiveDate,
+    pub account: String,
+    pub acquired: NaiveDate,
+    /// Contracts; negative: written.
+    pub quantity: f64,
+    pub cost: f64,
+}
+
+/// An OCC option symbol's parts: the underlying, the expiry, call or put,
+/// the strike ("ABC261218C00050000" → ABC, 2026-12-18, call, 50).
+pub fn occ(symbol: &str) -> Option<(String, NaiveDate, bool, f64)> {
+    let n = symbol.len();
+    if n < 16 || !symbol.is_ascii() { return None }
+    let (root, rest) = symbol.split_at(n - 15);
+    let (date, rest) = rest.split_at(6);
+    let (kind, strike) = rest.split_at(1);
+    if root.is_empty() || !root.chars().all(|c| c.is_ascii_uppercase() || c == '.') { return None }
+    let expires = NaiveDate::parse_from_str(date, "%y%m%d").ok()?;
+    let call = match kind { "C" => true, "P" => false, _ => return None };
+    let strike = strike.parse::<u64>().ok()? as f64 / 1000.0;
+    Some((root.to_string(), expires, call, strike))
+}
+
+/// `security`'s position from the brokerages' rows (see `Position`); an
+/// empty one when the owner has never traded it.
+#[uniffi::export]
+pub fn position(today: NaiveDate, rows: Vec<Row>, security: String, price: Option<f64>) -> Position {
+    let iras: std::collections::BTreeSet<&str> = rows.iter().filter(|r| r.ira).map(|r| r.account.as_str()).collect();
+    let (taxable, everywhere) = trades(&rows);
+    let b = book(&taxable);
+    let mut p = Position { security: security.clone(), ..Default::default() };
+    for l in b.open.iter().filter(|l| l.security == security && l.quantity.abs() > EPSILON) {
+        let long_term_from = l.acquired.checked_add_months(Months::new(12)).map(|d| d + chrono::Days::new(1)).unwrap_or(l.acquired);
+        let gain = price.map(|x| l.quantity * x - l.cost);
+        if let Some(g) = gain {
+            if long_term(l.acquired, today) { p.unrealized_long += g } else { p.unrealized_short += g }
+        }
+        p.shares += l.quantity;
+        p.cost += l.cost;
+        p.lots.push(HeldLot { account: l.account.clone(), acquired: l.acquired, quantity: l.quantity, cost: l.cost, long_term_from, gain });
+    }
+    p.lots.sort_by_key(|l| l.acquired);
+    for r in b.realized.iter().filter(|r| r.security == security && r.closed.year() == today.year()) {
+        if r.long_term { p.realized_long_this_year += r.gain() } else { p.realized_short_this_year += r.gain() }
+    }
+    p.incomplete = b.unmatched.iter().any(|u| u.security == security);
+    let ira_trades: Vec<Trade> = everywhere.iter().filter(|t| iras.contains(t.account.as_str()) && t.security == security).cloned().collect();
+    p.ira_shares = book(&ira_trades).open.iter().map(|l| l.quantity).sum();
+    let washes = wash_sales(&b.realized, &everywhere);
+    let deferred = follow(&washes, &b.realized, &everywhere, |a| iras.contains(a));
+    p.watch = watch(today, &b.realized, &everywhere, &washes, &deferred).into_iter().find(|w| w.security == security);
+    let on_it = |s: &str| occ(s).is_some_and(|(root, ..)| root == security);
+    for l in b.open.iter().filter(|l| on_it(&l.security) && l.quantity.abs() > EPSILON) {
+        let Some((_, expires, call, strike)) = occ(&l.security) else { continue };
+        p.options.push(OptionLot { contract: l.security.clone(), call, strike, expires, account: l.account.clone(),
+                                   acquired: l.acquired, quantity: l.quantity, cost: l.cost });
+    }
+    p.options.sort_by(|a, b| (a.expires, &a.contract).cmp(&(b.expires, &b.contract)));
+    p.options_realized_this_year = b.realized.iter().filter(|r| on_it(&r.security) && r.closed.year() == today.year()).map(|r| r.gain()).sum();
+    p.options_deferred = deferred.held.iter().filter(|h| on_it(&h.security)).map(|h| h.loss).sum();
+    p
+}
+
+#[cfg(test)]
+mod position_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    fn row(account: &str, ira: bool, security: &str, date: NaiveDate, ty: &str, quantity: f64, amount: f64) -> Row {
+        Row { account: account.into(), security: security.into(), kind: "equity".into(), date, ty: ty.into(), quantity, amount, ira }
+    }
+
+    #[test]
+    fn lots_split_short_and_long_at_the_price() {
+        let rows = vec![
+            row("taxable", false, "X", day(2025, 3, 3), "buy", 10.0, 1000.0),
+            row("taxable", false, "X", day(2026, 6, 1), "buy", 5.0, 750.0),
+            row("taxable", false, "X", day(2026, 9, 1), "sell", -4.0, -480.0),
+            row("ira", true, "X", day(2026, 2, 2), "buy", 3.0, 300.0),
+            row("taxable", false, "Y", day(2026, 1, 5), "buy", 1.0, 10.0),
+        ];
+        let p = position(day(2026, 12, 7), rows, "X".into(), Some(120.0));
+        // First in, first out: the sale took 4 of the 2025 lot (cost 400, long-term, +80).
+        assert!((p.realized_long_this_year - 80.0).abs() < 1e-9 && p.realized_short_this_year == 0.0);
+        assert_eq!(p.lots.len(), 2);
+        assert!((p.shares - 11.0).abs() < 1e-9 && (p.cost - 1350.0).abs() < 1e-9);
+        // 6 left from 2025, long-term: 720 − 600; 5 from June, short-term: 600 − 750.
+        assert!((p.unrealized_long - 120.0).abs() < 1e-9);
+        assert!((p.unrealized_short + 150.0).abs() < 1e-9);
+        assert_eq!(p.lots[1].long_term_from, day(2027, 6, 2));
+        assert!((p.ira_shares - 3.0).abs() < 1e-9);
+        assert!(!p.incomplete);
+        // Bought Jun 1 and Feb 2: no recent purchase, no watch.
+        assert!(p.watch.is_none());
+    }
+
+    #[test]
+    fn its_options_by_their_symbols() {
+        assert_eq!(occ("ABC261218C00050000"), Some(("ABC".into(), day(2026, 12, 18), true, 50.0)));
+        assert_eq!(occ("XY270115P00012500"), Some(("XY".into(), day(2027, 1, 15), false, 12.5)));
+        assert_eq!(occ("TSLA"), None);
+        let opt = |date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: "X260618C00100000".into(),
+            kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![
+            row("taxable", false, "X", day(2026, 1, 5), "buy", 1.0, 100.0),
+            opt(day(2026, 2, 2), "buy", 2.0, 500.0),
+            opt(day(2026, 3, 2), "sell", -1.0, -400.0),
+        ];
+        let p = position(day(2026, 12, 7), rows, "X".into(), None);
+        assert_eq!(p.options.len(), 1);
+        assert!(p.options[0].call && p.options[0].strike == 100.0 && (p.options[0].quantity - 1.0).abs() < 1e-9);
+        // One of two contracts, cost 250, sold for 400.
+        assert!((p.options_realized_this_year - 150.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_call_bought_washes_a_loss_on_its_stock() {
+        let opt = |security: &str, date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: security.into(),
+            kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![
+            row("taxable", false, "X", day(2026, 1, 5), "buy", 100.0, 10_000.0),
+            row("taxable", false, "X", day(2026, 3, 2), "sell", -100.0, -8_000.0),
+            // A call on 100 shares ten days later: the 2,000 loss is washed into it.
+            opt("X260918C00090000", day(2026, 3, 12), "buy", 100.0, 500.0),
+            // A put isn't an option to acquire: it washes nothing.
+            opt("X260918P00070000", day(2026, 3, 13), "buy", 100.0, 300.0),
+        ];
+        let (taxable, everywhere) = trades(&rows);
+        let b = book(&taxable);
+        let w = wash_sales(&b.realized, &everywhere);
+        assert_eq!(w.len(), 1);
+        assert_eq!(w[0].by_security, "X260918C00090000");
+        assert!((w[0].disallowed - 2_000.0).abs() < 1e-9);
+        let p = position(day(2026, 4, 1), rows, "X".into(), None);
+        assert!((p.options_deferred - 2_000.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_loss_in_a_call_past_its_expiry_is_claimed_then() {
+        let opt = |date, ty: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: "X260618C00090000".into(),
+            kind: "derivative".into(), date, ty: ty.into(), quantity: q, amount, ira: false };
+        let rows = vec![
+            row("taxable", false, "X", day(2026, 1, 5), "buy", 100.0, 10_000.0),
+            row("taxable", false, "X", day(2026, 3, 2), "sell", -100.0, -8_000.0),
+            opt(day(2026, 3, 12), "buy", 100.0, 500.0),
+            // Its expiry in June never recorded; the records run to December.
+            row("taxable", false, "Y", day(2026, 12, 1), "buy", 1.0, 10.0),
+        ];
+        let (taxable, everywhere) = trades(&rows);
+        let b = book(&taxable);
+        let w = wash_sales(&b.realized, &everywhere);
+        let d = follow(&w, &b.realized, &everywhere, |_| false);
+        assert!(d.held.is_empty());
+        assert!((d.claimed[&2026] - 2_000.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_security_never_traded_is_empty() {
+        let p = position(day(2026, 12, 7), vec![], "X".into(), Some(1.0));
+        assert!(p.lots.is_empty() && p.shares == 0.0 && p.watch.is_none());
+    }
+}
+
+/// A cash dividend's security and amount from the brokerage's description,
+/// where its record names no security: "Cash dividend of $12.50 from BOND -
+/// DIVIDEND" → (BOND, 12.5); paid on a short, "Cash dividend of $-2.00
+/// from BOND" → (BOND, -2.0): received positive, paid negative.
+pub fn dividend_of(description: &str) -> Option<(String, f64)> {
+    static RE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(
+        r"(?i)dividend of \$(-?[\d,]+(?:\.\d+)?) from ([A-Z][A-Z0-9.\-]*)"
+    ).unwrap());
+    let c = RE.captures(description)?;
+    Some((c[2].to_string(), c[1].replace(',', "").parse().ok()?))
+}
+
+/// One account's holding of a security: its open lots' shares (negative:
+/// short) and cost, when the oldest was opened, and the distributions it
+/// received on the security (negative: paid, as a short pays them).
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct AccountHolding {
+    pub account: String,
+    pub ira: bool,
+    pub shares: f64,
+    pub cost: f64,
+    pub opened: Option<NaiveDate>,
+    pub distributions: f64,
+}
+
+/// `security` in each account that has traded it, the IRAs' too (rows of
+/// type "dividend" carry the distributions: received positive, paid
+/// negative), for a position held on both sides: long in one account,
+/// short in another.
+#[uniffi::export]
+pub fn holdings(rows: Vec<Row>, security: String) -> Vec<AccountHolding> {
+    let (_, everywhere) = trades(&rows);
+    let mine: Vec<Trade> = everywhere.into_iter().filter(|t| t.security == security).collect();
+    let b = book(&mine);
+    let mut by: BTreeMap<String, AccountHolding> = BTreeMap::new();
+    for r in rows.iter().filter(|r| r.security == security) {
+        by.entry(r.account.clone()).or_insert_with(|| AccountHolding {
+            account: r.account.clone(), ira: r.ira, shares: 0.0, cost: 0.0, opened: None, distributions: 0.0 });
+        if r.ty == "dividend" { by.get_mut(&r.account).unwrap().distributions += r.amount }
+    }
+    for l in &b.open {
+        let Some(h) = by.get_mut(&l.account) else { continue };
+        h.shares += l.quantity;
+        h.cost += l.cost;
+        h.opened = Some(h.opened.map_or(l.acquired, |o| o.min(l.acquired)));
+    }
+    by.into_values().collect()
+}
+
+#[cfg(test)]
+mod holdings_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    #[test]
+    fn a_dividend_named_in_its_description() {
+        assert_eq!(dividend_of("Cash dividend of $12.50 from BOND - DIVIDEND"), Some(("BOND".into(), 12.5)));
+        assert_eq!(dividend_of("Cash dividend of $-2.00 from BOND - DIVIDEND"), Some(("BOND".into(), -2.0)));
+        assert_eq!(dividend_of("Interest payment"), None);
+    }
+
+    #[test]
+    fn long_in_one_account_short_in_another() {
+        let row = |account: &str, ira: bool, date, ty: &str, q: f64, amount: f64| Row { account: account.into(), security: "Z".into(),
+            kind: "etf".into(), date, ty: ty.into(), quantity: q, amount, ira };
+        let rows = vec![
+            row("ira", true, day(2020, 1, 10), "buy", 5.0, 400.0),
+            row("taxable", false, day(2021, 6, 1), "sell", -2.0, -150.0),
+            row("ira", true, day(2021, 7, 1), "dividend", 0.0, 10.0),
+            row("taxable", false, day(2021, 7, 1), "dividend", 0.0, -4.0),
+        ];
+        let h = holdings(rows, "Z".into());
+        let ira = h.iter().find(|x| x.account == "ira").unwrap();
+        let taxable = h.iter().find(|x| x.account == "taxable").unwrap();
+        assert!((ira.shares - 5.0).abs() < 1e-9 && (ira.cost - 400.0).abs() < 1e-9 && ira.ira);
+        assert!((ira.distributions - 10.0).abs() < 1e-9);
+        // The short: 2 shares, opened for 150 received.
+        assert!((taxable.shares + 2.0).abs() < 1e-9 && (taxable.cost + 150.0).abs() < 1e-9);
+        assert!((taxable.distributions + 4.0).abs() < 1e-9);
+        assert_eq!(taxable.opened, Some(day(2021, 6, 1)));
+    }
+}
+
+#[cfg(test)]
+mod short_after_flat_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+    fn t(date: NaiveDate, event: Event) -> Trade { Trade { account: "a".into(), security: "Z".into(), date, event } }
+
+    #[test]
+    fn a_sale_after_months_flat_opens_a_short() {
+        let b = book(&[
+            t(day(2020, 1, 2), Event::Buy { quantity: 1.6, cost: 160.0 }),
+            // Sold all but a fractional remnant.
+            t(day(2020, 3, 2), Event::Sell { quantity: 1.597, proceeds: 150.0 }),
+            // A year later, a sale of one: a short, not a gap in the record.
+            t(day(2021, 3, 2), Event::Sell { quantity: 1.0, proceeds: 60.0 }),
+        ]);
+        let open: f64 = b.open.iter().map(|l| l.quantity).sum();
+        assert!((open + 0.997).abs() < 1e-6, "{open}");
+        assert!(b.unmatched.is_empty());
+    }
+
+    #[test]
+    fn a_sale_beyond_a_held_position_is_a_gap() {
+        let b = book(&[
+            t(day(2020, 1, 2), Event::Buy { quantity: 10.0, cost: 1000.0 }),
+            t(day(2020, 1, 20), Event::Sell { quantity: 12.0, proceeds: 1300.0 }),
+        ]);
+        assert!(b.open.is_empty());
+        assert_eq!(b.unmatched.len(), 1);
     }
 }

@@ -15,30 +15,40 @@ macro_rules! count_items {
 macro_rules! impl_reported {
     ($name:ident, [ $($variant:ident => $kind:ident $source:ident),* $(,)? ]) => {
         impl $name {
-            pub fn reported(&self) -> [$crate::item::Reported; $crate::count_items!($($variant)*)] {
-                [
-                    $(
-                        $crate::item::Reported {
+            /// Each item it reports: a field's or method's value, an
+            /// Option's where the filing has the line.
+            pub fn reported(&self) -> Vec<$crate::item::Reported> {
+                let mut out = Vec::new();
+                $(
+                    if let Some(val) = impl_reported!(@val self, $kind $source) {
+                        out.push($crate::item::Reported {
                             ticker: $crate::Statement::ticker(self),
                             date: self.date,
                             p: $crate::Statement::period(self),
                             item: $crate::item::Item::$variant,
                             currency: $crate::Currency::USD,
-                            val: impl_reported!(@val self, $kind $source),
+                            val,
                             filing: None,
                             derived: false,
-                        },
-                    )*
-                ]
+                        });
+                    }
+                )*
+                out
             }
         }
     };
 
-    (@val $self:ident, field $source:ident) => { $self.$source };
-    (@val $self:ident, method $source:ident) => { $self.$source() };
+    (@val $self:ident, field $source:ident) => { Some($self.$source) };
+    (@val $self:ident, method $source:ident) => { Some($self.$source()) };
+    (@val $self:ident, option $source:ident) => { $self.$source };
+    (@val $self:ident, optional $source:ident) => { $self.$source() };
 }
 
 pub mod companies;
+pub mod breakdown;
+pub mod banking;
+pub mod disclosures;
+pub mod attention;
 pub mod captive;
 pub mod capital_gains;
 pub mod characteristics;
@@ -46,12 +56,23 @@ pub mod company;
 pub mod issuer;
 pub use issuer::Issuer;
 pub mod statements;
+pub mod prices;
 pub mod reports;
 pub mod returns;
 pub mod measures;
+pub mod metrics;
 pub mod names;
 pub mod item;
+pub mod ixbrl;
+pub mod events;
+pub mod html;
 pub mod keybase;
+pub mod labor;
+pub mod law;
+pub mod learn;
+pub mod learning;
+pub mod leases;
+pub mod ledger;
 pub mod valuation;
 pub mod models;
 pub mod listing;
@@ -59,6 +80,8 @@ pub mod local;
 pub mod lots;
 pub mod lru;
 pub mod schema;
+pub mod rent;
+pub mod schedule;
 pub mod store;
 pub mod tax;
 pub mod sources;

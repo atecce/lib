@@ -9,6 +9,7 @@ pub mod edinet;
 pub mod french;
 pub mod mops;
 pub mod sp500;
+pub mod stooq;
 pub mod fred;
 pub mod tiingo;
 

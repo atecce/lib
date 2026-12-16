@@ -1,0 +1,65 @@
+#!/usr/bin/perl
+# regenerate.pl [TICKER...]: every company's generated literals, from its
+# specs and its cached filings (EDGAR_CACHE, by default ~/optimates's), as
+# each was first generated: which specs into which file, from which day.
+# Each file's warnings (a filing a spec didn't read) beside it, in
+# $TMPDIR/regenerate-<ticker>-<file>.txt. Run from anywhere; prints what
+# changed.
+use strict;
+use warnings;
+use FindBin;
+
+my $cache = $ENV{EDGAR_CACHE} // "$ENV{HOME}/optimates/data/edgar/cache";
+my $companies = "$FindBin::Bin/../src/companies";
+my $tmp = $ENV{TMPDIR} // '/tmp';
+
+# ticker => [CIK, [file, since or '', specs...]...]
+my %generated = (
+    tsla => [1318605, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement)],
+                      ['filed_breakdowns.rs', '', qw(revenues_by_source revenues_by_region segment_results)],
+                      ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)],
+                      ['filed_property.rs', '', qw(property)],
+                      ['filed_vehicles.rs', '', qw(production deliveries production.letter deliveries.letter)],
+                      ['filed_vehicles_in_prose.rs', '', '!vehicles_in_prose.pl']],
+    nvda => [1045810, ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement accrued_liabilities other_long_term_liabilities deferred_revenue other_income notes)],
+                      ['filed_breakdowns.rs', '', qw(revenue_by_market_platform revenue_by_region revenue_by_segment)],
+                      ['dividends.rs', '2012', qw(dividends dividends_in_label)],
+                      ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)],
+                      ['filed_property.rs', '', qw(property)]],
+    aapl => [320193,  ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement)],
+                      ['dividends.rs', '2012', qw(dividends)], ['warranty.rs', '', qw(warranty)], ['filed_property.rs', '', qw(property)],
+                      ['filed_breakdowns.rs', '2009', qw(net_sales_by_category net_sales_by_segment segment_results segment_results_columns)]],
+    gs   => [886982,  ['filed.rs', '2002-06-01', qw(balance_sheet income_statement cash_flow_statement)]],
+    jpm  => [19617,   ['filed.rs', '2016-01-01', qw(income_statement balance_sheet cash_flow_statement)]],
+    brk  => [1067983, ['filed.rs', '2018-12-31', qw(income_statement assets liabilities cash_flow_statement)],
+                      ['filed_holdings.rs', '', qw(equity_securities_at_fair_value equity_securities_at_cost earnings_by_business)],
+                      ['filed_concentrations.rs', '', '!concentrations.pl']],
+);
+# A file whose spec is "!SCRIPT" is that script's (in this directory), from
+# the company's cache directory, rather than literals.pl's.
+
+my @tickers = @ARGV ? @ARGV : sort keys %generated;
+for my $ticker (@tickers) {
+    my $g = $generated{$ticker} or die "no generated files for $ticker\n";
+    my ($cik, @files) = @$g;
+    for my $f (@files) {
+        my ($file, $since, @specs) = @$f;
+        my @args = $specs[0] =~ /^!(.+)$/ ? ("$FindBin::Bin/$1", "$cache/$cik")
+                 : ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
+                    map { "$companies/$ticker/$_.spec" } @specs);
+        my $path = "$companies/$ticker/$file";
+        my $warnings = "$tmp/regenerate-$ticker-$file.txt";
+        open my $out, '-|', join(' ', map { quotemeta } @args) . " 2>" . quotemeta($warnings) or die "literals.pl: $!\n";
+        my $text = do { local $/; <$out> };
+        close $out or die "$ticker $file: literals.pl failed (see $warnings)\n";
+        open my $old, '<', $path or die "$path: $!\n";
+        my $was = do { local $/; <$old> };
+        close $old;
+        if ($text eq $was) { print "$ticker/$file: as it was\n"; next }
+        open my $new, '>', $path or die "$path: $!\n";
+        print $new $text;
+        close $new;
+        my ($before, $after) = (scalar(() = $was =~ /\n/g), scalar(() = $text =~ /\n/g));
+        print "$ticker/$file: rewritten ($before lines, now $after)\n";
+    }
+}
