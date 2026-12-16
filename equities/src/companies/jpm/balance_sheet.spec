@@ -18,7 +18,7 @@ cash_and_due_from_banks                  ^Cash and due from banks$
 deposits_with_banks                      ^Deposits with banks$
 federal_funds_sold_and_resale_agreements ^Federal funds sold and securities purchased under resale agreements(\([a-z]\))?( \(.*\))?$
 securities_borrowed                      ^Securities borrowed(\([a-z]\))?( \(.*\))?$
-trading_assets                           ^Trading assets(\([a-z]\))?( \(.*\))?$
+trading_assets                           ^Trading assets(\([a-z]\))?( \(.*\))?$ || ^Debt and equity instruments.*$@1/2 + ^Derivative receivables$
 available_for_sale_securities?           ^Available-for-sale securities(\([a-z]\))?( \(.*\))?$
 held_to_maturity_securities?             ^Held-to-maturity securities(,? \(?net of allowance for credit losses.*)?$
 investment_securities                    ^Investment securities, net of allowance for credit losses$ || ^Investment securities(\([a-z]\))?( \(.*\))?$ || ^Securities( \(.*\))?$
@@ -33,7 +33,7 @@ total_assets                             ^Total assets(\([a-z]\))?$
 deposits                                 ^Deposits(\([a-z]\))?( \(.*\))?$
 federal_funds_purchased_and_repurchase_agreements  ^Federal funds purchased and securities loaned or sold under repurchase agreements(\([a-z]\))?( \(.*\))?$
 short_term_borrowings                    ^Short-term borrowings(\([a-z]\))?( \(.*\))?$ || ^Commercial paper( \(.*\))?$ + ^Other borrowed funds( \(.*\))?$
-trading_liabilities                      ^Trading liabilities$
+trading_liabilities                      ^Trading liabilities$ || ^Debt and equity instruments.*$@2/2 + ^Derivative payables$
 accounts_payable_and_other_liabilities   ^Accounts payable and other liabilities(\([a-z]\))?( \(.*\))?$
 beneficial_interests_issued_by_consolidated_vies  ^Beneficial interests issued by consolidated (VIEs|variable interest entities)(\([a-z]\))?( \(.*\))?$
 long_term_debt                           ^Long-term debt(\([a-z]\))?( \(.*\))?$
