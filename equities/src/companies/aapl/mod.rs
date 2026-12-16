@@ -46,6 +46,7 @@ pub mod filed_property;
 pub fn filed_reported() -> Vec<crate::item::Reported> {
     filed::balance_sheets().iter().flat_map(|s| s.reported())
         .chain(filed::income_statements().iter().flat_map(|s| s.reported()))
+        .chain(filed::cash_flow_statements().iter().flat_map(|s| s.reported()))
         .collect()
 }
 
