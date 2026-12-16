@@ -6,7 +6,8 @@
 # statement), and unread otherwise. The unread are grouped by family: their
 # first three labels, footnote marks, dates and figures out, lowercased.
 #
-# Prints the counts ("filings N, tables N, read N, unread N in F families"),
+# Prints the counts ("filings N, tables N, read N, layout N, unread N in F
+# families"),
 # then a line a family, the most filings first: "FILINGS<TAB>FIRST LAST
 # <TAB>LABELS"; the families in a single filing only with --all. What's
 # left to type, and in what order.
@@ -49,7 +50,10 @@ for my $json (glob("$dir/submissions.json"), glob("$dir/CIK*-submissions-*.json"
 }
 
 my $figure = Patterns::pattern('figure');
-# A table's family: its first three labels of rows with a figure.
+# A table's family: its first three meaningful labels of rows with a
+# figure. Not meaningful: a bare total (a figure printed without a label),
+# dashes, a unit caption ("(dollars in millions)"), a 10-K's item index
+# ("item 1a": its figures are page numbers). A table with none is layout.
 sub family {
     my @labels;
     for my $r (@_) {
@@ -58,6 +62,7 @@ sub family {
         $l =~ s/\b(january|february|march|april|may|june|july|august|september|october|november|december)\b[\s\d,]*//g;
         $l =~ s/\$?[\d,.]+%?//g; $l =~ s/\s+/ /g; $l =~ s/^ | $//g;
         next unless length $l;
+        next if $l =~ /^(total|(?:-|\xE2\x80\x94|\xE2\x80\x93| )+|\(.*\)|item( \w+)?|part \w+)$/;
         push @labels, $l;
         last if @labels == 3;
     }
@@ -72,7 +77,7 @@ sub matches {
     return 1;
 }
 
-my ($tables, $read, %families) = (0, 0);
+my ($tables, $read, $layout, %families) = (0, 0, 0);
 for my $day (sort keys %by_day) {
     for my $table (split /\n\n/, `"$FindBin::Bin/tables.pl" "$by_day{$day}"`) {
         my @rows = map { [split /\t/] } split /\n/, $table;
@@ -84,14 +89,14 @@ for my $day (sort keys %by_day) {
         $tables++;
         if (grep { matches($_, \@rows) } @read) { $read++; next }
         my $f = family(@rows);
-        next unless length $f;
+        unless (length $f) { $layout++; next }
         my $e = $families{$f} //= { filings => {}, first => $day, last => $day };
         $e->{filings}{$day} = 1;
         $e->{last} = $day;
     }
 }
 my $unread = 0; $unread += keys %{$_->{filings}} for values %families;
-printf "filings %d, tables %d, read %d, unread %d in %d families\n", scalar(keys %by_day), $tables, $read, $unread, scalar(keys %families);
+printf "filings %d, tables %d, read %d, layout %d, unread %d in %d families\n", scalar(keys %by_day), $tables, $read, $layout, $unread, scalar(keys %families);
 for my $f (sort { keys %{$families{$b}{filings}} <=> keys %{$families{$a}{filings}} || $a cmp $b } keys %families) {
     my $e = $families{$f};
     my $n = keys %{$e->{filings}};
