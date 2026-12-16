@@ -409,3 +409,21 @@ crate::impl_reported! {
         StockholdersEquity => field total_stockholders_equity,
     ]
 }
+
+impl crate::Statement for CashFlowStatement {
+    fn ticker(&self) -> crate::Ticker { crate::Ticker::new("JPM") }
+    fn period(&self) -> Period { self.p }
+}
+
+crate::impl_reported! {
+    CashFlowStatement,
+    [
+        DepreciationAndAmoritization => field depreciation_and_amortization,
+        NetCashProvidedByOperatingActivities => field net_cash_from_operating_activities,
+        NetCashUsedInInvestingActivities => field net_cash_from_investing_activities,
+        PaymentsRelatedToRepurchasesOfCommonStock => field treasury_stock_repurchased,
+        DividendsPaid => field dividends_paid,
+        NetCashUsedInFinancingActivities => field net_cash_from_financing_activities,
+        ChangeInCashAndCashEquivalents => field net_change_in_cash,
+    ]
+}
