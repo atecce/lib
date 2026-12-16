@@ -30,7 +30,7 @@ my %generated = (
                       ['dividends.rs', '2012', qw(dividends)], ['warranty.rs', '', qw(warranty)], ['filed_property.rs', '', qw(property)],
                       ['filed_breakdowns.rs', '2009', qw(net_sales_by_category net_sales_by_segment segment_results segment_results_columns)]],
     gs   => [886982,  ['filed.rs', '2002-06-01', qw(balance_sheet income_statement cash_flow_statement)]],
-    jpm  => [19617,   ['filed.rs', '2018-12-31', qw(income_statement balance_sheet cash_flow_statement)]],
+    jpm  => [19617,   ['filed.rs', '2018-01-01', qw(income_statement balance_sheet cash_flow_statement)]],
     brk  => [1067983, ['filed.rs', '2018-12-31', qw(income_statement assets liabilities cash_flow_statement)],
                       ['filed_holdings.rs', '', qw(equity_securities_at_fair_value equity_securities_at_cost earnings_by_business)],
                       ['filed_concentrations.rs', '', '!concentrations.pl']],
