@@ -28,8 +28,11 @@ selling_general_and_administrative       SalesGeneralAndAdministrative || ^Selli
 other_income_expense_net                 ^Interest and other income( \(expense\))?, net$ || TotalOtherIncomeNet || ^Other income and expense$
 provision_for_income_taxes               IncomeTaxExpense || ^Provision (\(benefit\) )?for (\(benefit from\) )?income taxes$
 restructuring_costs?                     ^Restructuring costs$
-gains_on_non_current_investments?        ^Gains( \(losses\))? on non-current investments, net$
-purchased_in_process_research_and_development?  ^Purchased in-process research and development$
+gains_on_non_current_investments?        ^Gains?( \(losses\))? on (sales of )?non-current investments(, net)?$
+# Net income as printed: what gives an accounting change's effect its sign
+# (fiscal 2003's loss is printed "2").
+filed_net_income?                        ^Net (income|loss|income \(loss\))$
+purchased_in_process_research_and_development?  ^(Purchased )?[Ii]n-process research and development$
 executive_bonus?                         ^Executive bonus$
 unrealized_loss_on_convertible_securities?  ^Un?r?ealized loss on convertible securities$
-cumulative_effect_of_accounting_change?  ^Cumulative effect of accounting change\b.*$
+cumulative_effect_of_accounting_change?  ^Cumulative effects? of accounting changes?\b.*$

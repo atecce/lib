@@ -213,6 +213,10 @@ pub struct IncomeStatement {
     /// of taxes (SFAS 133's).
     pub unrealized_loss_on_convertible_securities: Option<f64>,
     pub cumulative_effect_of_accounting_change: Option<f64>,
+    /// Net income as printed, where read: the cumulative effect's sign is
+    /// the printed net income's difference from the income before it (the
+    /// effect's own figure is printed unsigned in fiscal 2003).
+    pub filed_net_income: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -230,7 +234,12 @@ impl IS for IncomeStatement {
             + self.unrealized_loss_on_convertible_securities.unwrap_or(0.0)
     }
     fn net_income(&self) -> f64 {
-        self.income_before_income_tax() - self.provision_for_income_taxes + self.cumulative_effect_of_accounting_change.unwrap_or(0.0)
+        let before = self.income_before_income_tax() - self.provision_for_income_taxes;
+        match (self.cumulative_effect_of_accounting_change, self.filed_net_income) {
+            // The effect, signed as net income is less the income before it.
+            (Some(effect), Some(filed)) => before + effect.abs() * (filed - before).signum(),
+            (effect, _) => before + effect.unwrap_or(0.0),
+        }
     }
 }
 
@@ -367,6 +376,7 @@ pub const Q2_2026_INCOME_STATEMENT: IncomeStatement = IncomeStatement {
     executive_bonus: None,
     unrealized_loss_on_convertible_securities: None,
     cumulative_effect_of_accounting_change: None,
+    filed_net_income: None,
 };
 
 #[cfg(test)]
@@ -455,6 +465,7 @@ pub struct CashFlowStatement {
     pub cumulative_effect_of_accounting_change: Option<f64>,
     pub non_cash_restructuring: Option<f64>,
     pub gains_on_investments: Option<f64>,
+    pub gains_on_non_current_investments: Option<f64>,
     pub purchased_in_process_research_and_development: Option<f64>,
     pub unrealized_loss_on_convertible_securities: Option<f64>,
     pub gain_on_sale_of_powerschool: Option<f64>,
@@ -517,7 +528,7 @@ impl Statement for CashFlowStatement {
 impl CashFlowStatement {
     /// The operating section's lines added up (against the total filed).
     pub fn operating_lines(&self) -> f64 {
-        let first_years = [self.cumulative_effect_of_accounting_change, self.non_cash_restructuring, self.gains_on_investments,
+        let first_years = [self.cumulative_effect_of_accounting_change, self.non_cash_restructuring, self.gains_on_investments, self.gains_on_non_current_investments,
             self.purchased_in_process_research_and_development, self.unrealized_loss_on_convertible_securities,
             self.gain_on_sale_of_powerschool, self.gain_on_forward_purchase_agreement, self.tax_benefit_from_stock_options];
         self.net_income + self.depreciation_and_amortization + self.share_based_compensation_expense.unwrap_or(0.0)
