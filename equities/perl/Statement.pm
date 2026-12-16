@@ -14,6 +14,8 @@ package Statement;
 #     has     ^Cost of revenue$               a row the statement must have (a
 #                                             table of selected data can run
 #                                             from its first row to its last too)
+#     noheader \bQuarter\b                    a table with a row above its first
+#                                             that matches isn't it
 #     period  p                               a flow's period field, if any
 #     const   ticker: Ticker::new("NVDA")     a field every literal has, as written
 #     end     first                           the first row "to" matches ends it
@@ -62,6 +64,7 @@ sub spec {
         if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
+        if ($key eq 'noheader') { push @{$set{noheader}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
         # rows it adds ("+").
         # "!negative" after the rows: an expense the struct keeps negative,
@@ -114,6 +117,15 @@ sub rows {
         # A table of percentages of revenue (its first row 100.0, as many a
         # management's discussion has) isn't the statement.
         @statement = () if @statement && ($statement[0][1] // '') =~ /^100(\.0+)?%?$/;
+        # "noheader REGEX": a table with a row above its first that matches
+        # isn't it (Apple's fiscal 2006 10-K prints its quarters, and its
+        # restatement's adjustments, as statements of operations before
+        # the year's).
+        if (@statement && $spec->{noheader}) {
+            my @header;
+            for my $r (@rows) { last if $r->[0] =~ /$spec->{from}/; push @header, join("\t", @$r) }
+            for my $no (@{$spec->{noheader}}) { @statement = () if grep { /$no/ } @header }
+        }
         # A table that hasn't each row the spec says the statement has isn't it.
         for my $has (@{$spec->{has} // []}) {
             @statement = () unless grep { $_->[0] =~ /$has/ } @statement;
