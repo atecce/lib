@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- glued.pl, socket activated: launchd owns the Unix domain socket and
+     starts glued.pl on its first connection, the listening socket as its
+     standard input (inetd's "wait" mode); glued.pl exits when idle and
+     launchd starts it again on the next connection. HOME and PERLDIR are
+     filled in by glue-install.sh. -->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>pub.atec.glue</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/perl</string>
+        <string>PERLDIR/glued.pl</string>
+        <string>--launchd</string>
+    </array>
+    <key>Sockets</key>
+    <dict>
+        <key>Listeners</key>
+        <dict>
+            <key>SockPathName</key>
+            <string>HOME/.cache/glue/glue.sock</string>
+            <!-- 0600: its owner's alone. -->
+            <key>SockPathMode</key>
+            <integer>384</integer>
+        </dict>
+    </dict>
+    <key>inetdCompatibility</key>
+    <dict>
+        <key>Wait</key>
+        <true/>
+    </dict>
+    <key>StandardErrorPath</key>
+    <string>HOME/Library/Logs/glue.log</string>
+</dict>
+</plist>
