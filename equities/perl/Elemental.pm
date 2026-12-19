@@ -1,0 +1,201 @@
+package Elemental;
+# A statement read by its XBRL elements rather than its wordings: a
+# filing's report page (FilingSummary.xml's R page) as rows of element,
+# label and figures, its columns' periods and its scale. The general
+# reader for filings since XBRL (2009 on): a field per element, named by
+# the item of lib's it is (Items.pm's tags) or else by the element; no
+# regex of a company's own. elemental.pl writes a company's typed
+# statements from it.
+use strict;
+use warnings;
+use Elements;
+use Items;
+
+my %month = (Jan => 1, Feb => 2, Mar => 3, Apr => 4, May => 5, Jun => 6, Jul => 7, Aug => 8, Sep => 9, Oct => 10, Nov => 11, Dec => 12);
+
+sub text {
+    my ($s) = @_;
+    $s =~ s/<[^>]+>//g;
+    $s =~ s/&#160;|&nbsp;/ /g; $s =~ s/&amp;/&/g; $s =~ s/&#8217;|&rsquo;/'/g;
+    $s =~ s/\s+/ /g; $s =~ s/^\s+|\s+$//g;
+    return $s;
+}
+
+# A figure as printed ("$ 1,234", "(56)", "—") as a number, or undef.
+sub figure {
+    my ($s) = @_;
+    $s = text($s);
+    $s =~ s/[\$\s]//g;
+    return undef if $s eq '' || $s =~ /^[-—–]+$/;
+    my $negative = $s =~ s/^\((.*)\)$/$1/;
+    $s =~ s/,//g;
+    return undef unless $s =~ /^-?\d+(\.\d+)?$/;
+    return $negative ? -$s : $s + 0;
+}
+
+# A page: { scale => dollars per unit printed, columns => [[months or 0, "YYYY-MM-DD"]...],
+#           rows => [[element, label, [figure...]]...] }.
+sub page {
+    my ($file) = @_;
+    open my $f, '<', $file or die "$file: $!\n";
+    my $html = do { local $/; <$f> };
+    close $f;
+    my ($title) = $html =~ m{<th class="tl"[^>]*>(.*?)</th>}s;
+    $title = text($title // '');
+    my $scale = $title =~ /\$ in Millions/i ? 1e6 : $title =~ /\$ in Thousands/i ? 1e3 : $title =~ /\$ in Billions/i ? 1e9 : 1;
+    # The groups ("3 Months Ended", colspan 2) and the dates under them.
+    my (@groups, @dates);
+    while ($html =~ m{<th class="th"(?: colspan="(\d+)")?[^>]*>(.*?)</th>}gs) {
+        my ($span, $t) = ($1 // 1, text($2));
+        if ($t =~ /^(\d+) Months Ended$/) { push @groups, ($1) x $span; next }
+        if ($t =~ /^([A-Z][a-z]{2})\.? (\d{1,2}), (\d{4})$/) { push @dates, sprintf("%04d-%02d-%02d", $3, $month{$1}, $2) }
+    }
+    my @columns = map { [$groups[$_] // 0, $dates[$_]] } 0 .. $#dates;
+    my @rows;
+    # Rows "ro" and "re", totals "rou" and "reu" (underlined), and the like.
+    for my $tr ($html =~ m{<tr class="r[a-z]*"[^>]*>(.*?)</tr>}gs) {
+        my ($prefix, $name, $label) = $tr =~ m{<td class="pl[^"]*"[^>]*>\s*<a\b[^>]*defref_([A-Za-z0-9-]+)_([A-Za-z0-9]+)'[^>]*>(.*?)</a>}s or next;
+        next if $name =~ /Abstract$/;
+        my @cells = $tr =~ m{<td class="(?:nump|num|text)[^"]*"[^>]*>(.*?)</td>}gs;
+        push @rows, [$prefix eq 'us-gaap' ? $name : "$prefix:$name", text($label), [map { figure($_) } @cells]];
+    }
+    return { scale => $scale, columns => \@columns, rows => \@rows };
+}
+
+# "SellingAndMarketingExpense" as "selling_and_marketing_expense".
+sub snake {
+    my ($s) = @_;
+    $s =~ s/^[a-z-]+://;
+    $s =~ s/([a-z0-9])([A-Z])/$1_$2/g;
+    $s =~ s/([A-Z]+)([A-Z][a-z])/$1_$2/g;
+    return lc $s;
+}
+
+# A row's field: its item's name, else its element's; [field, item or undef].
+sub field {
+    my ($element) = @_;
+    my $item = Elements::item_of($element);
+    return [snake($item // $element), $item];
+}
+
+# Per share figures and share counts aren't dollars: left to the items'
+# own sources (the cover, the notes).
+sub dollars { $_[0] !~ /PerShare|SharesOutstanding|ShareOutstanding|NumberOfShares/ }
+
+# The 10-Qs and 10-Ks in a company's cache whose report matches $want, by
+# period end (on or after $since): [{form, page, day}...], oldest first.
+sub filings {
+    my ($dir, $want, $since) = @_;
+    require JSON::PP;
+    require ReportLabels;
+    my %by_day;
+    for my $json (glob("$dir/submissions.json"), glob("$dir/CIK*-submissions-*.json")) {
+        open my $h, '<', $json or next;
+        my $j = eval { JSON::PP::decode_json(do { local $/; <$h> }) } or next;
+        my $r = $j->{filings}{recent} // $j;
+        for my $i (0 .. $#{$r->{form} // []}) {
+            my $form = $r->{form}[$i];
+            next unless $form eq '10-K' || $form eq '10-Q';
+            (my $acc = $r->{accessionNumber}[$i]) =~ s/-//g;
+            my $day = $r->{reportDate}[$i] or next;
+            next if $day lt ($since // '');
+            my $page = ReportLabels::report("$dir/$acc", $want) or next;
+            $by_day{$day} //= { form => $form, page => $page, day => $day };
+        }
+    }
+    return map { $by_day{$_} } sort keys %by_day;
+}
+
+# One statement over a company's filings, by element: { statements =>
+# [{date, months, values}...], fields => [...] in the latest filing's
+# order, optional => {field => 1}, item_of => {field => item}, warnings }.
+# FLOW: "quarter" (a 10-Q's three months, a 10-K's twelve), "ytd" (the
+# year to date: of the columns ending on the latest day, the longest) or
+# "pit" (the first column: a balance sheet's).
+sub statement {
+    my ($dir, $want, $since, $flow) = @_;
+    my (@statements, @order, %seen_field, %item_of, @warnings);
+    for my $f (filings($dir, $want, $since)) {
+        my $p = page($f->{page});
+        my @cols = @{$p->{columns}};
+        my $c = 0;
+        if ($flow eq 'ytd') {
+            my ($latest) = sort { $b cmp $a } map { $_->[1] // '' } @cols;
+            ($c) = sort { $cols[$b][0] <=> $cols[$a][0] || $a <=> $b } grep { ($cols[$_][1] // '') eq $latest } 0 .. $#cols;
+            $c //= 0;
+        } elsif ($flow eq 'quarter') {
+            my $months = $f->{form} eq '10-K' ? 12 : 3;
+            ($c) = grep { $cols[$_][0] == $months } 0 .. $#cols;
+            defined $c or do { push @warnings, "$f->{day} $f->{form}: no $months months column"; next };
+        }
+        my $col = $cols[$c] or do { push @warnings, "$f->{day}: no columns"; next };
+        my $months = $flow eq 'pit' ? 0 : $col->[0] || ($f->{form} eq '10-K' ? 12 : 3);
+        my (%values, %count);
+        for my $row (@{$p->{rows}}) {
+            my ($element, $label, $figures) = @$row;
+            next unless dollars($element);
+            my ($name, $item) = @{field($element)};
+            # A second line of an element: a member's, or a balance's other
+            # end (the cash at the period's start and end), by its wording.
+            $name .= '_' . snake(join '', map { ucfirst lc } split /\W+/, $label) if $count{$name}++;
+            my $v = $figures->[$c];
+            next unless defined $v;
+            $values{$name} = $v * $p->{scale};
+            $item_of{$name} = $item if $item && $count{$name} == 1;
+            push @order, $name unless $seen_field{$name}++;
+        }
+        push @statements, { date => $col->[1] // $f->{day}, months => $months, values => \%values };
+    }
+    my %rank;
+    my @latest = @statements ? grep { exists $statements[-1]{values}{$_} } @order : ();
+    @rank{@latest} = 0 .. $#latest;
+    my @fields = sort { ($rank{$a} // 1e6) <=> ($rank{$b} // 1e6) } @order;
+    my %optional = map { my $f = $_; ($f => (grep { !exists $_->{values}{$f} } @statements) ? 1 : 0) } @fields;
+    return { statements => \@statements, fields => \@fields, optional => \%optional, item_of => \%item_of, warnings => \@warnings };
+}
+
+my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'TwelveMonths');
+
+sub rust_number {
+    my ($v) = @_;
+    my $s = sprintf '%.0f', abs $v;
+    1 while $s =~ s/^(\d+)(\d{3})/$1_$2/;
+    return ($v < 0 ? '-' : '') . "$s.0";
+}
+
+# A statement's struct and its impl_reported! (the fields that are items), as Rust.
+sub rust_struct {
+    my ($s, $struct, $flow) = @_;
+    my $out = "#[derive(Clone, Copy, Debug, PartialEq)]\npub struct $struct {\n    pub date: NaiveDate,\n";
+    $out .= "    pub p: Period,\n" unless $flow eq 'pit';
+    $out .= "    pub $_: " . ($s->{optional}{$_} ? 'Option<f64>' : 'f64') . ",\n" for @{$s->{fields}};
+    $out .= "}\n\ncrate::impl_reported! {\n    $struct,\n    [\n";
+    my %used;
+    for my $f (grep { $s->{item_of}{$_} } @{$s->{fields}}) {
+        next if $used{$s->{item_of}{$f}}++;
+        $out .= sprintf "        %s => %s %s,\n", $s->{item_of}{$f}, ($s->{optional}{$f} ? 'option' : 'field'), $f;
+    }
+    return $out . "    ]\n}\n";
+}
+
+# A statement's literals, oldest first, as filed.rs's function.
+sub rust_literals {
+    my ($s, $struct, $fn, $flow) = @_;
+    my $out = "/// Each filing's $struct, oldest first, by element (perl/elemental.pl).\n"
+            . "pub fn $fn() -> &'static [$struct] {\n    static ALL: &[$struct] = &[\n";
+    for my $st (@{$s->{statements}}) {
+        my ($y, $m, $d) = split /-/, $st->{date};
+        $out .= sprintf "        %s {\n            date: chrono::NaiveDate::from_ymd_opt(%d, %d, %d).unwrap(),\n", $struct, $y, $m, $d;
+        $out .= sprintf "            p: crate::Period::%s,\n", $period{$st->{months}} unless $flow eq 'pit';
+        for my $f (@{$s->{fields}}) {
+            my $v = $st->{values}{$f};
+            my $lit = defined $v ? rust_number($v) : 'None';
+            $lit = "Some($lit)" if $s->{optional}{$f} && defined $v;
+            $out .= "            $f: $lit,\n";
+        }
+        $out .= "        },\n";
+    }
+    return $out . "    ];\n    ALL\n}\n";
+}
+
+1;
