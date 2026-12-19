@@ -20,6 +20,12 @@
 #   match LABEL              every declared pattern that matches a label
 #                            (Registry.pm): "source<TAB>name<TAB>regex"
 #   patterns                 how many patterns each source declares
+#   report ACCESSION REGEX   the path of a filing's report whose short name
+#                            matches (FilingSummary.xml; never a
+#                            Parenthetical one), or an error
+#   forms DIR REGEX SPEC     for each of a spec's fields, lib's items whose
+#                            pattern matches every label it reads in the
+#                            filings (Forms.pm): "field<TAB>labels<TAB>items"
 #   labels DIR REGEX         one statement's line labels over a company's
 #                            filings (ReportLabels.pm): "filings<TAB>N",
 #                            then "count<TAB>first<TAB>last<TAB>label"
@@ -42,6 +48,7 @@ use Statement;
 use Tables;
 use Registry;
 use ReportLabels;
+use Forms;
 
 # The companies' specs, beside this directory.
 my $companies = "$FindBin::Bin/../src/companies";
@@ -124,6 +131,17 @@ my %ops = (
         my %n;
         $n{$_->{source}}++ for Registry::all($companies);
         return map { "$_\t$n{$_}" } sort keys %n;
+    },
+    report => sub {
+        my ($acc, $want) = @_;
+        die "report ACCESSION REGEX\n" unless defined $want;
+        return (ReportLabels::report($acc, $want) // die "no such report in $acc\n");
+    },
+    forms => sub {
+        my ($dir, $want, $spec) = @_;
+        die "forms DIR REGEX SPEC\n" unless defined $spec;
+        my ($filings, @rows) = Forms::forms($dir, $want, $spec);
+        return ("filings\t$filings", map { join "\t", $_->[0], scalar(@{$_->[1]}), join(' ', @{$_->[2]}) || '-' } @rows);
     },
     labels => sub {
         my ($dir, $want) = @_;
