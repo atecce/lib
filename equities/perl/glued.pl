@@ -23,6 +23,10 @@
 #   report ACCESSION REGEX   the path of a filing's report whose short name
 #                            matches (FilingSummary.xml; never a
 #                            Parenthetical one), or an error
+#   elements DIR REGEX       one statement's lines by XBRL element over a
+#                            company's filings (Elements.pm): "element<TAB>
+#                            count<TAB>first<TAB>last<TAB>item<TAB>labels",
+#                            the labels "wording (n); ..."
 #   forms DIR REGEX SPEC     for each of a spec's fields, lib's items whose
 #                            pattern matches every label it reads in the
 #                            filings (Forms.pm): "field<TAB>labels<TAB>items"
@@ -49,6 +53,7 @@ use Tables;
 use Registry;
 use ReportLabels;
 use Forms;
+use Elements;
 
 # The companies' specs, beside this directory.
 my $companies = "$FindBin::Bin/../src/companies";
@@ -136,6 +141,15 @@ my %ops = (
         my ($acc, $want) = @_;
         die "report ACCESSION REGEX\n" unless defined $want;
         return (ReportLabels::report($acc, $want) // die "no such report in $acc\n");
+    },
+    elements => sub {
+        my ($dir, $want) = @_;
+        die "elements DIR REGEX\n" unless defined $want;
+        my ($filings, @rows) = Elements::elements($dir, $want);
+        return ("filings\t$filings", map {
+            my $l = $_->[5];
+            join "\t", @$_[0 .. 3], $_->[4] || '-', join('; ', map { "$_ ($l->{$_})" } sort { $l->{$b} <=> $l->{$a} } keys %$l);
+        } @rows);
     },
     forms => sub {
         my ($dir, $want, $spec) = @_;
