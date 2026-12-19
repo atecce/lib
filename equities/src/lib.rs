@@ -77,6 +77,7 @@ pub mod valuation;
 pub mod models;
 pub mod listing;
 pub mod local;
+pub mod holdings;
 pub mod lots;
 pub mod lru;
 pub mod schema;
