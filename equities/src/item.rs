@@ -505,6 +505,12 @@ pub fn perl_module() -> String {
             out.push_str(&format!("    {:?} => q{{{label}}},\n", item));
         }
     }
+    out.push_str(");\n\n# The item each XBRL tag is (a us-gaap element by its bare name: \"OperatingIncomeLoss\";\n# another taxonomy's with its prefix), as the items' tags say.\nour %ITEM_OF_TAG = (\n");
+    for item in Item::ALL {
+        for tag in item.tags() {
+            out.push_str(&format!("    q{{{tag}}} => q{{{:?}}},\n", item));
+        }
+    }
     out.push_str(");\n\n# The label regex of the item NAME, or undef.\nsub label { $LABEL{$_[0]} }\n\n1;\n");
     out
 }
