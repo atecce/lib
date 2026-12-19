@@ -20,6 +20,9 @@
 #   match LABEL              every declared pattern that matches a label
 #                            (Registry.pm): "source<TAB>name<TAB>regex"
 #   patterns                 how many patterns each source declares
+#   labels DIR REGEX         one statement's line labels over a company's
+#                            filings (ReportLabels.pm): "filings<TAB>N",
+#                            then "count<TAB>first<TAB>last<TAB>label"
 #   candidates               spec patterns written alike in two or more
 #                            companies' specs: "regex<TAB>names"
 #   stats                    the filings parsed, cache hits and misses
@@ -38,6 +41,7 @@ use File::Path qw(make_path);
 use Statement;
 use Tables;
 use Registry;
+use ReportLabels;
 
 # The companies' specs, beside this directory.
 my $companies = "$FindBin::Bin/../src/companies";
@@ -120,6 +124,12 @@ my %ops = (
         my %n;
         $n{$_->{source}}++ for Registry::all($companies);
         return map { "$_\t$n{$_}" } sort keys %n;
+    },
+    labels => sub {
+        my ($dir, $want) = @_;
+        die "labels DIR REGEX\n" unless defined $want;
+        my ($filings, @rows) = ReportLabels::labels($dir, $want);
+        return ("filings\t$filings", map { join "\t", @$_ } @rows);
     },
     stats => sub {
         ("filings\t" . Tables::files(), "hits\t$Tables::hits", "misses\t$Tables::misses", "specs\t" . scalar(keys %specs));
