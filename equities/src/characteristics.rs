@@ -25,6 +25,36 @@ pub struct Characteristics {
     pub investment: Option<f64>,
 }
 
+/// One of the characteristics, by name: what a sort is on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Characteristic {
+    Size,
+    BookToMarket,
+    Profitability,
+    Investment,
+}
+
+impl Characteristic {
+    /// Whether its factor is long the low end: investment's (CMA,
+    /// conservative minus aggressive); the others are long the high end
+    /// (HML, RMW), but size, whose SMB is long the small.
+    pub fn low_minus_high(self) -> bool {
+        matches!(self, Characteristic::Investment | Characteristic::Size)
+    }
+}
+
+impl Characteristics {
+    /// The one named, where it has it.
+    pub fn get(&self, c: Characteristic) -> Option<f64> {
+        match c {
+            Characteristic::Size => self.size,
+            Characteristic::BookToMarket => self.book_to_market,
+            Characteristic::Profitability => self.profitability,
+            Characteristic::Investment => self.investment,
+        }
+    }
+}
+
 /// The latest period of `item` in `period` ("pit", "12m") reported in a
 /// filing made by `date`, as first reported: (period end, value).
 pub fn known_at(reports: &[Report], item: &str, period: &str, date: NaiveDate) -> Option<(NaiveDate, f64)> {
