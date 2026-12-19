@@ -101,12 +101,20 @@ pub struct Held {
 
 /// Every account's positions measured: against `baseline` and `market`,
 /// total return levels by day (adjusted closes), oldest first; `splits` by
-/// ticker (day, new shares per old), which Plaid doesn't give. The accounts
-/// largest first, each one's positions by size.
+/// ticker (day, new shares per old), which Plaid doesn't give, with those
+/// recorded as transactions (type "split", its quantity the ratio: the
+/// brokerage's own reports). The accounts largest first, each one's
+/// positions by size.
 pub fn positions(accounts: &[Account], securities: &[Security], holdings: &[Holding], transactions: &[Transaction],
                  splits: &HashMap<String, Vec<(NaiveDate, f64)>>, baseline_index: &[(NaiveDate, f64)],
                  market_index: &[(NaiveDate, f64)]) -> Vec<Held> {
     let security: HashMap<&str, &Security> = securities.iter().map(|s| (s.id.as_str(), s)).collect();
+    let mut splits = splits.clone();
+    for t in transactions.iter().filter(|t| t.ty == "split" && t.quantity.is_some_and(|q| q > 0.0)) {
+        let Some(ticker) = t.security_id.as_deref().and_then(|i| security.get(i)).and_then(|s| s.ticker.clone()) else { continue };
+        let these = splits.entry(ticker).or_default();
+        if !these.iter().any(|(d, _)| *d == t.date) { these.push((t.date, t.quantity.unwrap())) }
+    }
     let mut newest_first: Vec<&Transaction> = transactions.iter().collect();
     newest_first.sort_by(|a, b| b.date.cmp(&a.date).then(a.id.cmp(&b.id)));
     type Key = (String, String);
@@ -124,7 +132,7 @@ pub fn positions(accounts: &[Account], securities: &[Security], holdings: &[Hold
                 sales.entry(key).or_default().push((-q, -a.unwrap_or(0.0)));
             } else if t.name.starts_with("buy ") && q > 0.0 && a.is_some_and(|a| a > 0.0) {
                 let ticker = security.get(sid.as_str()).and_then(|s| s.ticker.as_deref()).unwrap_or("");
-                let factor = splits.get(ticker).map(|s| split_factor(t.date, s)).unwrap_or(1.0);
+                let factor = splits.get(ticker).map(|s| split_factor(t.date, s.as_slice())).unwrap_or(1.0);
                 buys.entry(key).or_default().push((t.date, q * factor, a.unwrap()));
             }
         } else if t.ty == "cash" && t.subtype == "dividend" {
@@ -318,7 +326,9 @@ mod tests {
             t("3", Some("xyz"), d(2026, 7, 1), "sell", "sell short", -1.0, -50.0, "sell_short 1 XYZ"),
             t("4", None, d(2026, 8, 1), "cash", "dividend", 0.0, -1.5, "Cash dividend of $0.75 from ABC - DIVIDEND"),
         ];
-        let splits = HashMap::from([("ABC".to_string(), vec![(d(2026, 3, 2), 2.0)])]);
+        // The split as the brokerage recorded it, a transaction.
+        let transactions = [&transactions[..], &[t("5", Some("abc"), d(2026, 3, 2), "split", "split", 2.0, 0.0, "split ABC")]].concat();
+        let splits = HashMap::new();
         let index = [(d(2026, 1, 2), 100.0), (d(2026, 6, 1), 102.0), (d(2026, 11, 25), 103.02)];
         let market = [(d(2026, 1, 2), 100.0), (d(2026, 11, 25), 110.0)];
         let held = positions(&[account], &securities, &holdings, &transactions, &splits, &index, &market);
