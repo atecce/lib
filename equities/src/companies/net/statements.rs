@@ -1,8 +1,9 @@
 //! Cloudflare's statements as it presents them (filed.rs), each line as
 //! filed, in dollars, from 2020, read by element: each field the item of
-//! lib's its element is, or else the element itself; Options where some
-//! filing lacks the line. Generated (perl/elemental.pl --struct), with
-//! the Statement impls by hand.
+//! lib's its element is, or else the element itself (a member's line the
+//! element's and the member's); Options where some filing lacks the line.
+//! Generated (perl/elemental.pl --struct), with the Statement impls by
+//! hand.
 
 use chrono::NaiveDate;
 
@@ -80,17 +81,16 @@ pub struct BalanceSheet {
     pub accumulated_other_comprehensive_income_loss_net_of_tax: f64,
     pub stockholders_equity: f64,
     pub liabilities_and_stockholders_equity: f64,
-    pub common_stock_value: f64,
+    pub common_stock_value_common_class_a: f64,
+    pub common_stock_value_common_class_b: f64,
     pub convertible_debt_noncurrent: Option<f64>,
     pub restricted_cash_current: Option<f64>,
     pub employee_related_liabilities_current: Option<f64>,
-    pub common_stock_value_common_stock_value_issued: Option<f64>,
     pub convertible_debt_current: Option<f64>,
     pub deferred_compensation_share_based_arrangements_liability_current: Option<f64>,
     pub build_to_suit_lease_liability: Option<f64>,
-    pub common_stock_shares_authorized: Option<f64>,
-    pub common_stock_value_common_stock: Option<f64>,
-    pub common_stock_shares_authorized_common_stock_shares_authorized_in_shares: Option<f64>,
+    pub common_stock_shares_authorized_common_class_a: Option<f64>,
+    pub common_stock_shares_authorized_common_class_b: Option<f64>,
     pub temporary_equity_carrying_amount_attributable_to_parent: Option<f64>,
 }
 
@@ -162,9 +162,9 @@ pub struct CashFlowStatement {
     pub right_of_use_asset_obtained_in_exchange_for_operating_lease_liability: f64,
     pub proceeds_from_convertible_debt: Option<f64>,
     pub payments_of_debt_issuance_costs: Option<f64>,
-    pub payments_related_to_tax_withholding_for_share_based_compensation: Option<f64>,
     pub stock_issued1: Option<f64>,
     pub operating_lease_cost_noncash: Option<f64>,
+    pub payments_related_to_tax_withholding_for_share_based_compensation: Option<f64>,
     pub other_operating_activities_cash_flow_statement: Option<f64>,
     pub payment_of_indemnity_holdback: Option<f64>,
     pub payments_for_repurchases_and_conversions_of_convertible_notes: Option<f64>,
@@ -193,12 +193,15 @@ pub struct CashFlowStatement {
     pub amortization_of_financing_costs_and_discounts: Option<f64>,
     pub payments_for_derivative_instrument_financing_activities: Option<f64>,
     pub proceeds_from_stock_plans: Option<f64>,
-    pub payments_related_to_tax_withholding_for_share_based_compensation_payment_of_tax_withholding_obligation: Option<f64>,
+    pub payments_related_to_tax_withholding_for_share_based_compensation_restricted_stock_units_rsu: Option<f64>,
+    pub payments_related_to_tax_withholding_for_share_based_compensation_employee_stock: Option<f64>,
     pub proceeds_from_issuance_initial_public_offering: Option<f64>,
     pub business_combination_indemnity_holdback_consideration: Option<f64>,
     pub deferred_income_taxes_and_tax_credits: Option<f64>,
     pub proceeds_from_issuance_of_redeemable_convertible_preferred_stock: Option<f64>,
     pub repayments_of_secured_debt: Option<f64>,
+    pub payments_related_to_tax_withholding_for_share_based_compensation_restricted_stock: Option<f64>,
+    pub payments_related_to_tax_withholding_for_share_based_compensation_common_stock: Option<f64>,
     pub gains_losses_on_extinguishment_of_debt: Option<f64>,
     pub payment_of_accreted_interest_on_convertible_senior_notes: Option<f64>,
     pub repayments_of_convertible_debt: Option<f64>,
