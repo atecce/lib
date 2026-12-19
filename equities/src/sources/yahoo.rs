@@ -20,9 +20,15 @@ pub fn symbol(ticker: &str) -> String {
 }
 
 /// A listing's daily bars over `range` ("5d", "1y", "max"), its splits and
-/// dividends with them.
+/// dividends with them. The whole history ("max") is asked for by dates,
+/// from 1970 to an end past any day: Yahoo answers range=max with monthly
+/// bars, whatever the interval asked.
 pub fn chart_url(ticker: &str, range: &str) -> String {
-    format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?range={}&interval=1d&events=div%2Csplits", symbol(ticker), range)
+    let span = match range {
+        "max" => "period1=0&period2=9999999999".to_string(),
+        r => format!("range={}", r),
+    };
+    format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?{}&interval=1d&events=div%2Csplits", symbol(ticker), span)
 }
 
 /// A listing's latest quote, as the chart's meta gives it.
@@ -204,5 +210,7 @@ mod tests {
         assert_eq!(read_prices("ZZZZ", body).unwrap_err(), "Yahoo: No data found, symbol may be delisted for ZZZZ");
         assert_eq!(symbol("brk.b"), "BRK-B");
         assert!(chart_url("BRK.B", "5d").contains("/BRK-B?range=5d"));
+        // The whole history by dates: range=max would be monthly.
+        assert!(chart_url("ABC", "max").contains("?period1=0&period2=9999999999&interval=1d"));
     }
 }
