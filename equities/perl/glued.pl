@@ -17,6 +17,11 @@
 #                            figure...", then "scale<TAB>N"
 #   lines SPEC PATH          each row of that statement and the fields whose
 #                            terms match its label, or UNREAD (lines.pl's)
+#   match LABEL              every declared pattern that matches a label
+#                            (Registry.pm): "source<TAB>name<TAB>regex"
+#   patterns                 how many patterns each source declares
+#   candidates               spec patterns written alike in two or more
+#                            companies' specs: "regex<TAB>names"
 #   stats                    the filings parsed, cache hits and misses
 #   quit                     the process exits
 #
@@ -31,6 +36,10 @@ use Socket qw(SOCK_STREAM);
 use File::Path qw(make_path);
 use Statement;
 use Tables;
+use Registry;
+
+# The companies' specs, beside this directory.
+my $companies = "$FindBin::Bin/../src/companies";
 
 my $socket = shift // default_socket();
 sub default_socket {
@@ -84,6 +93,19 @@ my %ops = (
             } @{$s->{fields}};
             join "\t", $label, $_->[1] // '', @fields ? join(', ', @fields) : 'UNREAD';
         } @$rows;
+    },
+    match => sub {
+        my ($label) = @_;
+        die "match LABEL\n" unless defined $label;
+        return map { join "\t", $_->{source}, $_->{name}, $_->{regex} } Registry::matching($label, Registry::all($companies));
+    },
+    candidates => sub {
+        return map { join "\t", $_->[0], join(' ', @{$_->[1]}) } Registry::candidates(Registry::all($companies));
+    },
+    patterns => sub {
+        my %n;
+        $n{$_->{source}}++ for Registry::all($companies);
+        return map { "$_\t$n{$_}" } sort keys %n;
     },
     stats => sub {
         ("filings\t" . Tables::files(), "hits\t$Tables::hits", "misses\t$Tables::misses", "specs\t" . scalar(keys %specs));
