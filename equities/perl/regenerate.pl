@@ -39,6 +39,10 @@ my %generated = (
                        'statements? of operations|IncomeStatement|income_statements|quarter',
                        'balance sheets?|BalanceSheet|balance_sheets|pit',
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd']],
+    okta => [1660134, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd']],
 );
 # A file whose spec is "!SCRIPT" is that script's (in this directory), from
 # the company's cache directory, rather than literals.pl's; elemental.pl's
