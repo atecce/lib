@@ -34,9 +34,15 @@ my %generated = (
     brk  => [1067983, ['filed.rs', '2018-12-31', qw(income_statement assets liabilities cash_flow_statement)],
                       ['filed_holdings.rs', '', qw(equity_securities_at_fair_value equity_securities_at_cost earnings_by_business)],
                       ['filed_concentrations.rs', '', '!concentrations.pl']],
+    # Read by element (elemental.pl): no specs, only which reports.
+    net  => [1477333, ['filed.rs', '2020-01-01', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd']],
 );
 # A file whose spec is "!SCRIPT" is that script's (in this directory), from
-# the company's cache directory, rather than literals.pl's.
+# the company's cache directory, rather than literals.pl's; elemental.pl's
+# with the day it starts from and its statements.
 
 my @tickers = @ARGV ? @ARGV : sort keys %generated;
 for my $ticker (@tickers) {
@@ -44,7 +50,8 @@ for my $ticker (@tickers) {
     my ($cik, @files) = @$g;
     for my $f (@files) {
         my ($file, $since, @specs) = @$f;
-        my @args = $specs[0] =~ /^!(.+)$/ ? ("$FindBin::Bin/$1", "$cache/$cik")
+        my @args = $specs[0] eq '!elemental.pl' ? ("$FindBin::Bin/elemental.pl", ($since ? ('--since', $since) : ()), "$cache/$cik", @specs[1 .. $#specs])
+                 : $specs[0] =~ /^!(.+)$/ ? ("$FindBin::Bin/$1", "$cache/$cik")
                  : ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
                     map { "$companies/$ticker/$_.spec" } @specs);
         my $path = "$companies/$ticker/$file";
