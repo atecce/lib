@@ -9,6 +9,25 @@ use strict;
 use warnings;
 
 # text(HTML): the tables, as above.
+# A file's tables as text, parsed once per process: memoized by path, and
+# parsed again only if the file's size or modification time changed. What
+# Statement.pm and coverage.pl read (forking tables.pl reparsed a filing for
+# every spec that read it), and what glued.pl keeps across its callers.
+my %parsed;
+our ($hits, $misses) = (0, 0);
+sub file {
+    my ($path) = @_;
+    my @st = stat $path or die "$path: $!\n";
+    my $key = "$st[7]:$st[9]";
+    if (my $p = $parsed{$path}) { if ($p->[0] eq $key) { $hits++; return $p->[1] } }
+    $misses++;
+    open my $h, '<', $path or die "$path: $!\n";
+    my $html = do { local $/; <$h> };
+    $parsed{$path} = [$key, text($html)];
+    return $parsed{$path}[1];
+}
+sub files { scalar keys %parsed }
+
 sub text {
     my ($html) = @_;
     my $out = '';

@@ -18,6 +18,7 @@ use lib $FindBin::Bin;
 use JSON::PP;
 use Statement;
 use Patterns;
+use Tables;
 
 my ($since, $all) = ('', 0);
 while (@ARGV && $ARGV[0] =~ /^--/) {
@@ -83,7 +84,7 @@ sub matches {
 
 my ($tables, $read, $layout, %families) = (0, 0, 0);
 for my $day (sort keys %by_day) {
-    for my $table (split /\n\n/, `"$FindBin::Bin/tables.pl" "$by_day{$day}"`) {
+    for my $table (split /\n\n/, Tables::file($by_day{$day})) {
         my @rows = map { [split /\t/] } split /\n/, $table;
         $_->[0] //= '' for @rows;
         for my $r (@rows) { unshift @$r, 'Total' if $r->[0] =~ $figure }
