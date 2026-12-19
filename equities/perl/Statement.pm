@@ -49,6 +49,7 @@ use FindBin;
 use lib $FindBin::Bin;
 use Patterns;
 use Items;
+use Tables;
 
 sub spec {
     my $path = shift;
@@ -96,7 +97,7 @@ sub item_term {
 sub rows {
     my ($spec, $file) = @_;
     my @statement;
-    for my $table (split /\n\n/, `"$FindBin::Bin/tables.pl" "$file"`) {
+    for my $table (split /\n\n/, Tables::file($file)) {
         my @rows = map { [split /\t/] } split /\n/, $table;
         # A total printed without a label (Berkshire's before 2021: a bare
         # "788,482  707,794") is labeled "Total".
