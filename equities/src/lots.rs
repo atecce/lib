@@ -1017,3 +1017,185 @@ mod short_after_flat_tests {
         assert_eq!(b.unmatched.len(), 1);
     }
 }
+
+/// Which lots a sale closes: the oldest first (a broker's default), or
+/// the costliest first (the least gain, the most loss: lots picked
+/// specifically, as a broker lets one name them).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LotOrder {
+    FirstIn,
+    HighestCost,
+}
+
+/// A lot a prospective sale would close, wholly or in part.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct SoldLot {
+    pub acquired: NaiveDate,
+    pub quantity: f64,
+    pub cost: f64,
+    pub proceeds: f64,
+    pub long_term: bool,
+}
+
+/// A prospective sale, worked out: the lots it closes and their gains,
+/// what of a loss the last 30 days' purchases would wash (in any account,
+/// an IRA's too), and the year's capital gains netted with and without it
+/// (Schedule D: capital_gains::net, without carryovers, which the records
+/// don't hold). For deciding, not filing: the 1099-B is the record.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Sale {
+    pub security: String,
+    pub account: String,
+    /// The shares sold: those asked, or the account's all if it holds fewer.
+    pub quantity: f64,
+    pub proceeds: f64,
+    pub lots: Vec<SoldLot>,
+    /// Gains (negative: losses) by character, before any wash.
+    pub short_term: f64,
+    pub long_term: f64,
+    /// The loss the last 30 days' purchases would wash (disallowed now,
+    /// carried into the shares that washed it), and where they were bought.
+    pub washed: f64,
+    pub washed_by: Vec<String>,
+    /// At a loss: buying it in any account before this day washes it too.
+    pub no_buy_until: Option<NaiveDate>,
+    /// The year's realized gains in the taxable accounts so far, every
+    /// security's, by character.
+    pub year_short_term: f64,
+    pub year_long_term: f64,
+    /// Netted (the $3,000 deduction's limit), without the sale and with it.
+    pub before: Netting,
+    pub after: Netting,
+}
+
+/// A year's gains netted (capital_gains::Netted), as a device shows them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Netting {
+    pub short_term_taxed: f64,
+    pub long_term_taxed: f64,
+    /// A net loss's deduction from ordinary income, and what's carried on.
+    pub deduction: f64,
+    pub carried: f64,
+}
+
+fn netting(short_term: f64, long_term: f64) -> Netting {
+    let n = crate::capital_gains::net(crate::capital_gains::Year { short_term, long_term, short_carryover: 0.0, long_carryover: 0.0, limit: 3000.0 });
+    Netting { short_term_taxed: n.short_term_taxed, long_term_taxed: n.long_term_taxed, deduction: n.deduction,
+              carried: n.short_carryover + n.long_carryover }
+}
+
+/// Selling `quantity` of `security` in `account` on `today` at `price`,
+/// its lots taken in `order`: see `Sale`.
+#[uniffi::export]
+pub fn sale(today: NaiveDate, rows: Vec<Row>, security: String, account: String, quantity: f64, price: f64, order: LotOrder) -> Sale {
+    let (taxable, everywhere) = trades(&rows);
+    let b = book(&taxable);
+    let mut lots: Vec<&Lot> = b.open.iter().filter(|l| l.security == security && l.account == account && l.quantity > EPSILON).collect();
+    match order {
+        LotOrder::FirstIn => lots.sort_by_key(|l| l.acquired),
+        LotOrder::HighestCost => lots.sort_by(|a, b| (b.cost / b.quantity).total_cmp(&(a.cost / a.quantity)).then(a.acquired.cmp(&b.acquired))),
+    }
+    let mut s = Sale { security: security.clone(), account: account.clone(), ..Default::default() };
+    let mut left = quantity.max(0.0);
+    for l in lots {
+        if left <= EPSILON { break }
+        let take = l.quantity.min(left);
+        let cost = l.cost * take / l.quantity;
+        let lot = SoldLot { acquired: l.acquired, quantity: take, cost, proceeds: take * price, long_term: long_term(l.acquired, today) };
+        if lot.long_term { s.long_term += lot.proceeds - cost } else { s.short_term += lot.proceeds - cost }
+        s.quantity += take;
+        s.proceeds += lot.proceeds;
+        s.lots.push(lot);
+        left -= take;
+    }
+    // A loss is washed by shares bought in the 30 days before (any account)
+    // that the sale itself doesn't close: the losing lots, one share of
+    // loss for each such share, in the order they're sold.
+    let recent = |d: NaiveDate| (0..=30).contains(&(today - d).num_days());
+    let bought: f64 = everywhere.iter().filter(|t| t.security == security && recent(t.date))
+        .filter_map(|t| match t.event { Event::Buy { quantity, .. } => Some(quantity), _ => None }).sum();
+    let closed_recent: f64 = s.lots.iter().filter(|l| recent(l.acquired)).map(|l| l.quantity).sum();
+    let mut replacement = (bought - closed_recent).max(0.0);
+    let (mut washed_short, mut washed_long) = (0.0, 0.0);
+    for l in s.lots.iter().filter(|l| l.proceeds < l.cost) {
+        if replacement <= EPSILON { break }
+        let take = l.quantity.min(replacement);
+        let loss = (l.cost - l.proceeds) * take / l.quantity;
+        if l.long_term { washed_long += loss } else { washed_short += loss }
+        replacement -= take;
+    }
+    s.washed = washed_short + washed_long;
+    if s.washed > EPSILON {
+        for t in everywhere.iter().filter(|t| t.security == security && recent(t.date) && matches!(t.event, Event::Buy { .. })) {
+            if !s.washed_by.contains(&t.account) { s.washed_by.push(t.account.clone()) }
+        }
+    }
+    // A lot sold at a loss, even in a sale that gains: a purchase within
+    // 30 days after washes that lot's loss.
+    if s.lots.iter().any(|l| l.proceeds < l.cost) { s.no_buy_until = Some(today + chrono::Days::new(31)) }
+    for r in b.realized.iter().filter(|r| r.closed.year() == today.year()) {
+        if r.long_term { s.year_long_term += r.gain() } else { s.year_short_term += r.gain() }
+    }
+    s.before = netting(s.year_short_term, s.year_long_term);
+    // A washed loss isn't the year's: it rides in the shares that washed it.
+    s.after = netting(s.year_short_term + s.short_term + washed_short, s.year_long_term + s.long_term + washed_long);
+    s
+}
+
+#[cfg(test)]
+mod sale_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    fn row(account: &str, ira: bool, security: &str, date: NaiveDate, ty: &str, quantity: f64, amount: f64) -> Row {
+        Row { account: account.into(), security: security.into(), kind: "equity".into(), date, ty: ty.into(), quantity, amount, ira }
+    }
+
+    /// Invented: 10 X bought in March 2025 at 100, 5 in June 2026 at 150;
+    /// a long-term gain of 200 realized on Y this year.
+    fn rows() -> Vec<Row> {
+        vec![
+            row("taxable", false, "X", day(2025, 3, 3), "buy", 10.0, 1000.0),
+            row("taxable", false, "X", day(2026, 6, 1), "buy", 5.0, 750.0),
+            row("taxable", false, "Y", day(2025, 1, 2), "buy", 1.0, 100.0),
+            row("taxable", false, "Y", day(2026, 2, 2), "sell", -1.0, -300.0),
+        ]
+    }
+
+    #[test]
+    fn oldest_first_or_costliest_first() {
+        let today = day(2026, 12, 7);
+        // At 120, 6 shares: oldest first, from March 2025: long-term +120.
+        let s = sale(today, rows(), "X".into(), "taxable".into(), 6.0, 120.0, LotOrder::FirstIn);
+        assert_eq!((s.quantity, s.lots.len()), (6.0, 1));
+        assert_eq!(s.no_buy_until, None, "every lot sold at a gain");
+        assert!((s.long_term - 120.0).abs() < 1e-9 && s.short_term == 0.0 && s.washed == 0.0);
+        assert!((s.year_long_term - 200.0).abs() < 1e-9);
+        assert!((s.after.long_term_taxed - 320.0).abs() < 1e-9);
+        // Costliest first: June's 5 at 150 (short-term −150), then 1 from
+        // March (long-term +20); the year nets to 70 long-term.
+        let s = sale(today, rows(), "X".into(), "taxable".into(), 6.0, 120.0, LotOrder::HighestCost);
+        assert_eq!(s.lots[0].acquired, day(2026, 6, 1));
+        assert!((s.short_term + 150.0).abs() < 1e-9 && (s.long_term - 20.0).abs() < 1e-9);
+        assert!((s.after.long_term_taxed - 70.0).abs() < 1e-9 && s.after.short_term_taxed == 0.0);
+        assert_eq!(s.no_buy_until, Some(day(2027, 1, 7)), "June's lot is sold at a loss");
+        // More than held: the account's all.
+        assert_eq!(sale(today, rows(), "X".into(), "taxable".into(), 99.0, 120.0, LotOrder::FirstIn).quantity, 15.0);
+    }
+
+    #[test]
+    fn a_loss_washed_by_a_recent_purchase_in_the_ira() {
+        let mut rows = rows();
+        rows.push(row("ira", true, "X", day(2026, 11, 20), "buy", 2.0, 160.0));
+        // At 80, June's 5 (short-term −350): the IRA's 2 shares bought in the
+        // last 30 days wash 2 of them, 140; the rest, 210, is the year's.
+        let s = sale(day(2026, 12, 7), rows, "X".into(), "taxable".into(), 5.0, 80.0, LotOrder::HighestCost);
+        assert!((s.short_term + 350.0).abs() < 1e-9);
+        assert!((s.washed - 140.0).abs() < 1e-9);
+        assert_eq!(s.washed_by, ["ira"]);
+        assert_eq!(s.no_buy_until, Some(day(2027, 1, 7)));
+        // The year: 200 long-term less 210 short-term: a 10 loss deducted.
+        assert!((s.after.deduction - 10.0).abs() < 1e-9 && s.after.long_term_taxed == 0.0);
+    }
+}
