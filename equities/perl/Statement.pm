@@ -62,7 +62,7 @@ sub spec {
         # (Apple's "iPhone®") is in its regex.
         s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
-        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form)$/) { $set{$key} = $rest; next }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form|carry)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         if ($key eq 'noheader') { push @{$set{noheader}}, $rest; next }
@@ -97,6 +97,9 @@ sub item_term {
 sub rows {
     my ($spec, $file) = @_;
     my @statement;
+    # A statement begun in one table and not ended there (a page break
+    # between its parts) goes on in the next: its rows so far, carried.
+    my @carried;
     for my $table (split /\n\n/, Tables::file($file)) {
         my @rows = map { [split /\t/] } split /\n/, $table;
         # A total printed without a label (Berkshire's before 2021: a bare
@@ -104,7 +107,8 @@ sub rows {
         for my $r (@rows) {
             unshift @$r, 'Total' if ($r->[0] // '') =~ Patterns::pattern('figure');
         }
-        my ($in, @run) = (0);
+        my ($in, @run) = (@carried ? 1 : 0, @carried);
+        @carried = ();
         for my $r (@rows) {
             $in ||= $r->[0] =~ /$spec->{from}/;
             next unless $in;
@@ -115,6 +119,11 @@ sub rows {
             # total, in one).
             last if @statement && ($spec->{end} // '') eq 'first';
         }
+        # "carry": begun and not ended, carried into the next table (a page
+        # break between a statement's parts: Cloudflare's 2021 10-K's cash
+        # flows). Only where a spec says: a summary table begun like a
+        # statement would otherwise run on into the next.
+        @carried = @run if $spec->{carry} && !@statement && @run > 10;
         # A table of percentages of revenue (its first row 100.0, as many a
         # management's discussion has) isn't the statement.
         @statement = () if @statement && ($statement[0][1] // '') =~ /^100(\.0+)?%?$/;
