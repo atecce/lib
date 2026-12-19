@@ -53,11 +53,20 @@ sub page {
     my @columns = map { [$groups[$_] // 0, $dates[$_]] } 0 .. $#dates;
     my @rows;
     # Rows "ro" and "re", totals "rou" and "reu" (underlined), and the like.
-    for my $tr ($html =~ m{<tr class="r[a-z]*"[^>]*>(.*?)</tr>}gs) {
+    # A header row ("rh") naming an axis's member ("ProductOrServiceAxis=
+    # us-gaap_SubscriptionAndCirculationMember"): the rows under it, to the
+    # next, are that member's; before any, the whole's.
+    my $member;
+    while ($html =~ m{<tr class="(r[a-z]*)"[^>]*>(.*?)</tr>}gs) {
+        my ($class, $tr) = ($1, $2);
+        if ($class eq 'rh') {
+            ($member) = $tr =~ m{defref_[A-Za-z0-9_-]+Axis=[A-Za-z0-9-]+_([A-Za-z0-9]+?)(?:Member)?'};
+            next;
+        }
         my ($prefix, $name, $label) = $tr =~ m{<td class="pl[^"]*"[^>]*>\s*<a\b[^>]*defref_([A-Za-z0-9-]+)_([A-Za-z0-9]+)'[^>]*>(.*?)</a>}s or next;
         next if $name =~ /Abstract$/;
         my @cells = $tr =~ m{<td class="(?:nump|num|text)[^"]*"[^>]*>(.*?)</td>}gs;
-        push @rows, [$prefix eq 'us-gaap' ? $name : "$prefix:$name", text($label), [map { figure($_) } @cells]];
+        push @rows, [$prefix eq 'us-gaap' ? $name : "$prefix:$name", text($label), [map { figure($_) } @cells], $member];
     }
     return { scale => $scale, columns => \@columns, rows => \@rows };
 }
@@ -132,16 +141,20 @@ sub statement {
         my $months = $flow eq 'pit' ? 0 : $col->[0] || ($f->{form} eq '10-K' ? 12 : 3);
         my (%values, %count);
         for my $row (@{$p->{rows}}) {
-            my ($element, $label, $figures) = @$row;
+            my ($element, $label, $figures, $member) = @$row;
             next unless dollars($element);
             my ($name, $item) = @{field($element)};
-            # A second line of an element: a member's, or a balance's other
-            # end (the cash at the period's start and end), by its wording.
-            $name .= '_' . snake(join '', map { ucfirst lc } split /\W+/, $label) if $count{$name}++;
+            # A member's line: the element's name and the member's; the
+            # item is the whole's, not a member's.
+            if (defined $member) { $name .= '_' . snake($member); $item = undef }
+            # Another line of the same (a balance's other end: the cash at
+            # the period's start, then its end), by its wording.
+            my $first = !$count{$name}++;
+            $name .= '_' . snake(join '', map { ucfirst lc } split /\W+/, $label) unless $first;
             my $v = $figures->[$c];
             next unless defined $v;
             $values{$name} = $v * $p->{scale};
-            $item_of{$name} = $item if $item && $count{$name} == 1;
+            $item_of{$name} = $item if $item && $first;
             push @order, $name unless $seen_field{$name}++;
         }
         push @statements, { date => $col->[1] // $f->{day}, months => $months, values => \%values };
