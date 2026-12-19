@@ -12,6 +12,7 @@ pub mod sp500;
 pub mod stooq;
 pub mod fred;
 pub mod tiingo;
+pub mod yahoo;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
