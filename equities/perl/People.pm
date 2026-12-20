@@ -66,7 +66,7 @@ sub person_name {
 
 # Whether a reporting owner is a company or a fund, not a person (NVIDIA
 # Corp as a 10% owner): left to the companies (daemons of their own, later).
-sub entity { $_[0] =~ /\b(corp|corporation|inc|llc|l\.?p|ltd|limited|trust|fund|partners|holdings|capital|management|group|plc)\.?$/i }
+sub entity { $_[0] =~ /\b(corp|corporation|inc|llc|l\.?p|ltd|limited|trust|fund|partners|holdings|capital|management|group|plc|aggregator)\.?$/i || $_[0] =~ /\(/ }
 
 # A role as its title says it, so a role's holders line up: "Chief
 # Executive Officer", "President and CEO" as "CEO".
