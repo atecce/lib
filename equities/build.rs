@@ -1,10 +1,11 @@
 // Daily closes compiled into the binary (crate::prices), from a directory
 // of CSV files ("YYYY-MM-DD,close" a line, one file a ticker: TSLA.csv),
 // named by EQUITIES_PRICES. Unset or empty, or a clean clone without the
-// directory: no closes, and the crate builds the same. The closes are a
-// source's (Stooq's), so they're compiled only into binaries built where
-// the store is, never into a published one (release-library.sh sets
-// EQUITIES_PRICES empty).
+// directory: no closes, and the crate builds the same. The closes are
+// sources' (Stooq's, Yahoo's), the owner's to use and not to redistribute:
+// never in this repository, compiled only into the owner's builds and the
+// apps' library, released privately (atecce/optimates, a private
+// repository, from December 2026).
 use std::fmt::Write as _;
 use std::path::Path;
 
