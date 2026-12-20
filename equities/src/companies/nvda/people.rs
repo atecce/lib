@@ -250,7 +250,7 @@ pub static P1199039: Person = Person {
 
 pub static P1197649: Person = Person {
     cik: 1197649,
-    names: &["Jen Hsun Huang"],
+    names: &["黃仁勳", "Huáng Rénxūn", "Jensen Huang", "Jen Hsun Huang"],
     roles: &[
         Role { title: "CEO", from: chrono::NaiveDate::from_ymd_opt(2020, 12, 9).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 9, 16).unwrap(), predecessor: None },
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2020, 12, 9).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 9, 16).unwrap(), predecessor: None },
