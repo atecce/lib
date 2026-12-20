@@ -82,6 +82,8 @@ pub mod holdings;
 pub mod mentions;
 /// A company's people, modeled on daemon::Daemon: a genealogy across time.
 pub mod person;
+/// A basket of long and short positions measured: Σ, w, wᵀΣw, wᵀβ.
+pub mod basket;
 pub mod lots;
 pub mod lru;
 pub mod schema;
