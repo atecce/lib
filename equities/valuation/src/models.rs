@@ -1,9 +1,11 @@
 //! The models of MODELS.md's table: baselines, multiples, Ohlson's present
 //! value, and regressions fitted to prices.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
-use crate::{median, Company, Fitted, Model};
+use serde::{Deserialize, Serialize};
+
+use crate::{median, Company, Model};
 
 /// Every model, in the order a menu lists them.
 pub fn all() -> Vec<Box<dyn Model>> {
@@ -21,12 +23,48 @@ pub fn all() -> Vec<Box<dyn Model>> {
     ]
 }
 
-/// A fitted model that is a closure over what it learned.
-struct Closure<F: Fn(&Company) -> Option<f64>>(F);
+/// A model fitted at a date, as data: what it learned from the companies it
+/// was fitted on, and enough to value any other. Serializable, so the batch
+/// job can publish the day's fit and an app value a company it keeps with
+/// it (equities' local store), the same way the server does.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "model", rename_all = "snake_case")]
+pub enum Fitted {
+    /// Book value.
+    Book,
+    /// Book value at the market's median price-to-book.
+    MarketMultiple { price_to_book: Option<f64> },
+    /// The industry's median multiple (price-to-earnings with `earnings`,
+    /// else price-to-book), for industries with three companies or more.
+    IndustryMultiple { earnings: bool, medians: BTreeMap<String, f64> },
+    /// Ohlson's, from the company's own cost of equity and persistence.
+    Ohlson,
+    /// A Fitted2005 regression: an intercept for each of `industries`
+    /// (the rest share the last), then the fundamentals' coefficients.
+    Regression { rnd: bool, earnings: Earnings, industries: Vec<String>, beta: Option<Vec<f64>> },
+}
 
-impl<F: Fn(&Company) -> Option<f64>> Fitted for Closure<F> {
-    fn value(&self, c: &Company) -> Option<f64> {
-        (self.0)(c)
+impl Fitted {
+    /// The company's market value by this model, or None where the model
+    /// can't value it (no earnings for a price-to-earnings, no peers).
+    pub fn value(&self, c: &Company) -> Option<f64> {
+        match self {
+            Fitted::Book => Some(c.book),
+            Fitted::MarketMultiple { price_to_book } => Some(c.book * (*price_to_book)?),
+            Fitted::IndustryMultiple { earnings, medians } => {
+                let m = medians.get(&c.industry)?;
+                if *earnings { c.earnings.filter(|e| *e > 0.0).map(|e| e * m) } else { Some(c.book * m) }
+            }
+            Fitted::Ohlson => {
+                let pb = ohlson_price_to_book(c.roe?, c.cost_of_equity?, c.persistence?)?;
+                Some(c.book * pb)
+            }
+            Fitted::Regression { rnd, earnings, industries, beta } => {
+                let beta = beta.as_ref()?;
+                let row = regression_row(industries, *rnd, *earnings, c)?;
+                Some(row.iter().zip(beta).map(|(a, b)| a * b).sum::<f64>().exp())
+            }
+        }
     }
 }
 
@@ -37,8 +75,8 @@ pub struct Book;
 impl Model for Book {
     fn name(&self) -> &'static str { "book" }
     fn description(&self) -> &'static str { "Book value (price-to-book of 1)" }
-    fn fit(&self, _: &[&Company]) -> Box<dyn Fitted> {
-        Box::new(Closure(|c: &Company| Some(c.book)))
+    fn fit(&self, _: &[&Company]) -> Fitted {
+        Fitted::Book
     }
 }
 
@@ -48,9 +86,8 @@ pub struct MarketMultiple;
 impl Model for MarketMultiple {
     fn name(&self) -> &'static str { "market_pb" }
     fn description(&self) -> &'static str { "Book value at the market's median price-to-book" }
-    fn fit(&self, train: &[&Company]) -> Box<dyn Fitted> {
-        let m = median(train.iter().map(|c| c.price_to_book()).collect());
-        Box::new(Closure(move |c: &Company| Some(c.book * m?)))
+    fn fit(&self, train: &[&Company]) -> Fitted {
+        Fitted::MarketMultiple { price_to_book: median(train.iter().map(|c| c.price_to_book()).collect()) }
     }
 }
 
@@ -66,7 +103,7 @@ impl Model for IndustryMultiple {
     fn description(&self) -> &'static str {
         if self.earnings { "Earnings at the industry's median price-to-earnings" } else { "Book value at the industry's median price-to-book" }
     }
-    fn fit(&self, train: &[&Company]) -> Box<dyn Fitted> {
+    fn fit(&self, train: &[&Company]) -> Fitted {
         let earnings = self.earnings;
         let mut by: HashMap<String, Vec<f64>> = HashMap::new();
         for c in train {
@@ -77,14 +114,11 @@ impl Model for IndustryMultiple {
             };
             by.entry(c.industry.clone()).or_default().push(multiple);
         }
-        let medians: HashMap<String, f64> = by.into_iter()
+        let medians = by.into_iter()
             .filter(|(_, v)| v.len() >= 3)
             .filter_map(|(k, v)| Some((k, median(v)?)))
             .collect();
-        Box::new(Closure(move |c: &Company| {
-            let m = medians.get(&c.industry)?;
-            if earnings { c.earnings.filter(|e| *e > 0.0).map(|e| e * m) } else { Some(c.book * m) }
-        }))
+        Fitted::IndustryMultiple { earnings, medians }
     }
 }
 
@@ -102,11 +136,8 @@ pub fn ohlson_price_to_book(roe: f64, r: f64, omega: f64) -> Option<f64> {
 impl Model for Ohlson {
     fn name(&self) -> &'static str { "ohlson" }
     fn description(&self) -> &'static str { "Ohlson (residual income, estimated r and ω)" }
-    fn fit(&self, _: &[&Company]) -> Box<dyn Fitted> {
-        Box::new(Closure(|c: &Company| {
-            let pb = ohlson_price_to_book(c.roe?, c.cost_of_equity?, c.persistence?)?;
-            Some(c.book * pb)
-        }))
+    fn fit(&self, _: &[&Company]) -> Fitted {
+        Fitted::Ohlson
     }
 }
 
@@ -123,7 +154,8 @@ pub struct Fitted2005 {
 }
 
 /// The earnings a fitted model uses.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Earnings {
     /// Net income over the last four quarters.
     Latest,
@@ -136,35 +168,43 @@ pub enum Earnings {
     Both,
 }
 
-impl Fitted2005 {
-    /// The fundamentals' columns for a company, after the industry ones;
-    /// None without book value or earnings.
-    fn features(&self, c: &Company) -> Option<Vec<f64>> {
-        let e = match self.earnings {
-            Earnings::Latest => c.earnings,
-            Earnings::ThreeYears => c.earnings_3y,
-            Earnings::CashFlow => c.operating_cash_flow,
-            Earnings::Both => c.earnings,
-        }.filter(|e| *e != 0.0)?;
-        if c.book <= 0.0 {
-            return None;
-        }
-        let loss = if e < 0.0 { 1.0 } else { 0.0 };
-        let log_e = e.abs().ln();
-        let mut f = vec![c.book.ln(), log_e, loss, loss * log_e,
-                         c.leverage.unwrap_or(0.0), if c.leverage.is_none() { 1.0 } else { 0.0 }];
-        if self.earnings == Earnings::Both {
-            // Positive cash flow's log, or zero with an indicator.
-            let cfo = c.operating_cash_flow.filter(|x| *x > 0.0);
-            f.push(cfo.map(f64::ln).unwrap_or(0.0));
-            f.push(if cfo.is_none() { 1.0 } else { 0.0 });
-        }
-        if self.rnd {
-            f.push(c.rnd_to_book.map(|r| r.max(0.0).ln_1p()).unwrap_or(0.0));
-            f.push(if c.rnd_to_book.is_none() { 1.0 } else { 0.0 });
-        }
-        Some(f)
+/// A company's row in a Fitted2005 regression: a one in its industry's
+/// column among `industries` (or the last, shared by the rest), then its
+/// fundamentals. None without book value or earnings.
+fn regression_row(industries: &[String], rnd: bool, earnings: Earnings, c: &Company) -> Option<Vec<f64>> {
+    let mut r = vec![0.0; industries.len() + 1];
+    r[industries.iter().position(|i| *i == c.industry).unwrap_or(industries.len())] = 1.0;
+    r.extend(features(rnd, earnings, c)?);
+    Some(r)
+}
+
+/// The fundamentals' columns for a company, after the industry ones; None
+/// without book value or earnings.
+fn features(rnd: bool, earnings: Earnings, c: &Company) -> Option<Vec<f64>> {
+    let e = match earnings {
+        Earnings::Latest => c.earnings,
+        Earnings::ThreeYears => c.earnings_3y,
+        Earnings::CashFlow => c.operating_cash_flow,
+        Earnings::Both => c.earnings,
+    }.filter(|e| *e != 0.0)?;
+    if c.book <= 0.0 {
+        return None;
     }
+    let loss = if e < 0.0 { 1.0 } else { 0.0 };
+    let log_e = e.abs().ln();
+    let mut f = vec![c.book.ln(), log_e, loss, loss * log_e,
+                     c.leverage.unwrap_or(0.0), if c.leverage.is_none() { 1.0 } else { 0.0 }];
+    if earnings == Earnings::Both {
+        // Positive cash flow's log, or zero with an indicator.
+        let cfo = c.operating_cash_flow.filter(|x| *x > 0.0);
+        f.push(cfo.map(f64::ln).unwrap_or(0.0));
+        f.push(if cfo.is_none() { 1.0 } else { 0.0 });
+    }
+    if rnd {
+        f.push(c.rnd_to_book.map(|r| r.max(0.0).ln_1p()).unwrap_or(0.0));
+        f.push(if c.rnd_to_book.is_none() { 1.0 } else { 0.0 });
+    }
+    Some(f)
 }
 
 impl Model for Fitted2005 {
@@ -186,7 +226,7 @@ impl Model for Fitted2005 {
             (false, Earnings::Latest) => "Fitted to prices (book, earnings, leverage, industry)",
         }
     }
-    fn fit(&self, train: &[&Company]) -> Box<dyn Fitted> {
+    fn fit(&self, train: &[&Company]) -> Fitted {
         // An intercept for each industry with three or more companies; the
         // rest share one.
         let mut counts: HashMap<&str, usize> = HashMap::new();
@@ -195,30 +235,16 @@ impl Model for Fitted2005 {
         }
         let mut industries: Vec<String> = counts.into_iter().filter(|(_, n)| *n >= 3).map(|(k, _)| k.to_string()).collect();
         industries.sort();
-        let index: HashMap<String, usize> = industries.iter().enumerate().map(|(i, k)| (k.clone(), i)).collect();
         let groups = industries.len() + 1;
-        let row = |c: &Company| -> Option<Vec<f64>> {
-            let mut r = vec![0.0; groups];
-            r[*index.get(&c.industry).unwrap_or(&industries.len())] = 1.0;
-            r.extend(self.features(c)?);
-            Some(r)
-        };
         let (mut x, mut y) = (Vec::new(), Vec::new());
         for c in train {
-            if let Some(r) = row(c) {
+            if let Some(r) = regression_row(&industries, self.rnd, self.earnings, c) {
                 x.push(r);
                 y.push(c.market_value.ln());
             }
         }
         let beta = if x.len() > groups + 8 { stats::regression::least_squares(&x, &y, 1e-6).map(|f| f.coefficients) } else { None };
-        let me = Fitted2005 { rnd: self.rnd, earnings: self.earnings };
-        Box::new(Closure(move |c: &Company| {
-            let beta = beta.as_ref()?;
-            let mut r = vec![0.0; groups];
-            r[*index.get(&c.industry).unwrap_or(&industries.len())] = 1.0;
-            r.extend(me.features(c)?);
-            Some(r.iter().zip(beta).map(|(a, b)| a * b).sum::<f64>().exp())
-        }))
+        Fitted::Regression { rnd: self.rnd, earnings: self.earnings, industries, beta }
     }
 }
 
@@ -262,5 +288,9 @@ mod tests {
         let fitted = Fitted2005 { rnd: false, earnings: Earnings::Latest }.fit(&refs);
         let v = fitted.value(&company("X", "36", 250.0, 4.0, 0.0)).unwrap();
         assert!((v / (2.0 * 250f64.sqrt() * 2.0) - 1.0).abs() < 1e-3, "{}", v);
+        // Published and read back, it values the same.
+        let read: Fitted = serde_json::from_str(&serde_json::to_string(&fitted).unwrap()).unwrap();
+        assert_eq!(read, fitted);
+        assert_eq!(read.value(&company("X", "36", 250.0, 4.0, 0.0)), Some(v));
     }
 }

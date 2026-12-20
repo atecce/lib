@@ -61,15 +61,9 @@ pub trait Model: Sync {
     fn name(&self) -> &'static str;
     /// What it is, in a line, for a menu.
     fn description(&self) -> &'static str;
-    /// Fitted on `train` (market values known), ready to value others.
-    fn fit(&self, train: &[&Company]) -> Box<dyn Fitted>;
-}
-
-/// A model fitted at a date.
-pub trait Fitted {
-    /// The company's market value by this model, or None where the model
-    /// can't value it (no earnings for a price-to-earnings, no peers).
-    fn value(&self, company: &Company) -> Option<f64>;
+    /// Fitted on `train` (market values known), ready to value others: as
+    /// data (models::Fitted), so it can be published and read elsewhere.
+    fn fit(&self, train: &[&Company]) -> models::Fitted;
 }
 
 /// The folds the companies are split into for [`cross_validate`]: the server
@@ -105,6 +99,36 @@ pub fn fold(ticker: &str, folds: usize) -> usize {
         h = h.wrapping_mul(0x100000001b3);
     }
     (h % folds as u64) as usize
+}
+
+/// Every model fitted on a date's whole cross-section, as the batch job
+/// publishes it (load-valuation) for the apps to value the companies they
+/// keep with, out of sample (no company they value need have been in it).
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Published {
+    /// The date fitted, "2026-11-27".
+    pub date: String,
+    pub models: Vec<PublishedModel>,
+}
+
+/// One model as published: its name and description, as the menus show
+/// them, and its fit.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct PublishedModel {
+    pub name: String,
+    pub description: String,
+    pub fitted: models::Fitted,
+}
+
+/// Each of `models` fitted on all of `companies`, at `date`.
+pub fn publish(models: &[Box<dyn Model>], companies: &[Company], date: &str) -> Published {
+    let train: Vec<&Company> = companies.iter().collect();
+    Published {
+        date: date.to_string(),
+        models: models.iter().map(|m| PublishedModel {
+            name: m.name().to_string(), description: m.description().to_string(), fitted: m.fit(&train),
+        }).collect(),
+    }
 }
 
 /// The median of `v`, None when empty.
