@@ -71,6 +71,44 @@ pub fn mentions(text: String) -> Vec<String> {
 /// Where a ticker first appears in the text (bytes), for the order.
 fn i_pos(text: &str, t: &str) -> usize { text.find(t).unwrap_or(text.len()) }
 
+/// A company named alongside another, and how often.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct Related {
+    pub ticker: String,
+    pub name: String,
+    /// The headlines naming both.
+    pub count: u32,
+}
+
+/// Banks and brokers, whose names in a headline about an analyst's call
+/// ("Wells Fargo tips", "Citi raises its target") are the analyst's, not a
+/// related company's.
+const ANALYSTS: [&str; 16] = ["BAC", "BCS", "C", "DB", "EVR", "GS", "HSBC", "JEF", "JPM", "MS", "MUFG", "NMR", "PIPR", "RJF", "UBS", "WFC"];
+
+fn analysts_call(title: &str) -> bool {
+    let t = title.to_lowercase();
+    ["raises", "lifts", "cuts", "lowers", "upgrade", "downgrade", "tips", "initiates", "reiterates", "target", "rating",
+     "overweight", "underweight", "outperform", "neutral", "price objective"].iter().any(|w| t.contains(w))
+}
+
+/// The companies the headlines in `of`'s feed name besides it, most often
+/// first (then by ticker): the press's sense of its peers, partners and
+/// rivals. A bank named in an analyst's call isn't counted.
+pub fn related(titles: &[String], of: &str) -> Vec<Related> {
+    let mut count: std::collections::BTreeMap<String, u32> = Default::default();
+    for title in titles {
+        let call = analysts_call(title);
+        for t in mentions(title.clone()) {
+            if t == of || (call && ANALYSTS.contains(&t.as_str())) { continue }
+            *count.entry(t).or_default() += 1;
+        }
+    }
+    let mut out: Vec<Related> = count.into_iter()
+        .map(|(ticker, count)| Related { name: name_of(&ticker).unwrap_or("").to_string(), ticker, count }).collect();
+    out.sort_by(|a, b| b.count.cmp(&a.count).then(a.ticker.cmp(&b.ticker)));
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -83,5 +121,18 @@ mod tests {
         assert!(m("Citi Raises Its Cloudflare Target to $450").iter().all(|t| t != "TGT"), "a price target isn't Target");
         assert!(m("AI Spending to Accelerate").is_empty(), "AI is a word, not a ticker");
         assert_eq!(name_of("NET"), Some("Cloudflare, Inc."));
+    }
+
+    #[test]
+    fn related_by_the_headlines() {
+        let titles = [
+            "Palo Alto Soars 5%, Zscaler Up 7% as Wells Fargo Tips Cybersecurity",
+            "DDoS Protection Market: Akamai, Cloudflare, NetScout",
+            "Cloudflare and Zscaler lead security software",
+        ].map(String::from);
+        let r = related(&titles, "NET");
+        assert_eq!(r.iter().map(|x| (x.ticker.as_str(), x.count)).collect::<Vec<_>>(),
+                   [("ZS", 2), ("AKAM", 1), ("NTCT", 1), ("PANW", 1)], "Wells Fargo's call isn't a relation; Cloudflare isn't its own");
+        assert_eq!(r[0].name, "Zscaler, Inc.");
     }
 }
