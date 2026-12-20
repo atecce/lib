@@ -127,9 +127,118 @@ pub fn edgar_news(cik: u64, submissions: &[u8], since: i64) -> Result<Vec<News>,
     Ok(out)
 }
 
+/// Whether a headline is about the company: its title names it (its
+/// name's first word, "Cloudflare" of "Cloudflare, Inc.", any case) or
+/// its ticker (as a word, in capitals). Yahoo's feed for a ticker carries
+/// its peers' news that only mention it inside.
+pub fn about(title: &str, ticker: &str, company: &str) -> bool {
+    let name: String = company.split(|c: char| !c.is_alphanumeric()).find(|w| w.len() > 1).unwrap_or("").to_lowercase();
+    let lower = title.to_lowercase();
+    let names = !name.is_empty() && lower.split(|c: char| !c.is_alphanumeric()).any(|w| w == name);
+    let ticker = super::yahoo::symbol(ticker);
+    names || title.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-')).any(|w| w == ticker)
+}
+
+/// A Form 4's own XML, from its filing list's primary document (the
+/// rendered page, "xslF345X05/form4.xml", is the XML styled).
+pub fn form4_xml_url(news_url: &str) -> String {
+    match news_url.rsplit_once('/') {
+        Some((dir, file)) => {
+            let dir = dir.rsplit_once('/').filter(|(_, last)| last.starts_with("xsl")).map(|(d, _)| d).unwrap_or(dir);
+            format!("{dir}/{file}")
+        }
+        None => news_url.to_string(),
+    }
+}
+
+/// "SEIFERT THOMAS J" as "Thomas J Seifert": EDGAR writes the last name first.
+fn person(name: &str) -> String {
+    let words: Vec<String> = name.split_whitespace().map(|w| {
+        let mut c = w.chars();
+        c.next().map(|f| f.to_uppercase().collect::<String>() + &c.as_str().to_lowercase()).unwrap_or_default()
+    }).collect();
+    match words.split_first() {
+        Some((last, rest)) if !rest.is_empty() && name == name.to_uppercase() => format!("{} {}", rest.join(" "), last),
+        _ => words.join(" "),
+    }
+}
+
+/// A Form 4's trades as a line: who (and their role), then each kind of
+/// trade in common stock, the open market's first ("sold 10,000 shares at
+/// $343.54"), awards, exercises and shares withheld for taxes after; None
+/// if it reads no owner.
+pub fn read_form4(xml: &str) -> Option<String> {
+    let value = |s: &str, tag: &str| between(s, &format!("<{tag}>"), &format!("</{tag}>")).map(|v| unescape(between(v, "<value>", "</value>").unwrap_or(v)));
+    let owner = person(&value(xml, "rptOwnerName")?);
+    let role = if value(xml, "isOfficer").as_deref() == Some("1") {
+        value(xml, "officerTitle").unwrap_or_else(|| "officer".into())
+    } else if value(xml, "isDirector").as_deref() == Some("1") {
+        "director".into()
+    } else if value(xml, "isTenPercentOwner").as_deref() == Some("1") {
+        "10% owner".into()
+    } else { String::new() };
+    // By code: (shares, dollars).
+    let mut by: Vec<(String, f64, f64)> = Vec::new();
+    for t in xml.split("<nonDerivativeTransaction>").skip(1) {
+        let t = t.split("</nonDerivativeTransaction>").next().unwrap_or("");
+        let Some(code) = value(t, "transactionCode") else { continue };
+        let shares: f64 = value(t, "transactionShares").and_then(|v| v.parse().ok()).unwrap_or(0.0);
+        let price: f64 = value(t, "transactionPricePerShare").and_then(|v| v.parse().ok()).unwrap_or(0.0);
+        match by.iter_mut().find(|(c, ..)| *c == code) {
+            Some(e) => { e.1 += shares; e.2 += shares * price }
+            None => by.push((code, shares, shares * price)),
+        }
+    }
+    let n = |v: f64| { let s = format!("{:.0}", v); let mut out = String::new(); for (i, ch) in s.chars().enumerate() { if i > 0 && (s.len() - i) % 3 == 0 { out.push(',') } out.push(ch) } out };
+    let order = ["P", "S", "A", "M", "F", "G"];
+    by.sort_by_key(|(c, ..)| order.iter().position(|o| o == c).unwrap_or(order.len()));
+    let parts: Vec<String> = by.iter().filter(|(_, s, _)| *s > 0.0).map(|(code, shares, dollars)| {
+        let at = if *dollars > 0.0 { format!(" at ${:.2}", dollars / shares) } else { String::new() };
+        match code.as_str() {
+            "P" => format!("bought {} shares{at}", n(*shares)),
+            "S" => format!("sold {} shares{at}", n(*shares)),
+            "A" => format!("awarded {} shares", n(*shares)),
+            "M" => format!("exercised options for {} shares", n(*shares)),
+            "F" => format!("{} shares withheld for taxes", n(*shares)),
+            "G" => format!("gave {} shares", n(*shares)),
+            other => format!("{} shares (code {other})", n(*shares)),
+        }
+    }).collect();
+    let who = if role.is_empty() { owner } else { format!("{owner}, {role}") };
+    Some(if parts.is_empty() { format!("Form 4: {who}") } else { format!("Form 4: {who}: {}", parts.join("; ")) })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn headlines_about_the_company() {
+        assert!(about("What Did Cloudflare Tell You Before Its Stock Ran?", "NET", "Cloudflare, Inc."));
+        assert!(about("NET jumps after earnings", "NET", "Cloudflare, Inc."));
+        assert!(!about("Palo Alto Soars 5%, Zscaler Up 7%", "NET", "Cloudflare, Inc."));
+        assert!(!about("Net income rises at peers", "NET", "Cloudflare, Inc."), "the word in lower case isn't the ticker");
+        assert!(about("NVIDIA's next chip", "NVDA", "NVIDIA CORP"));
+    }
+
+    /// An invented Form 4: an officer's open-market sale in two lots and
+    /// shares withheld for taxes, the sale first.
+    #[test]
+    fn reads_a_form_4() {
+        let xml = r#"<ownershipDocument><reportingOwner><reportingOwnerId><rptOwnerName>DOE JANE Q</rptOwnerName></reportingOwnerId>
+            <reportingOwnerRelationship><isDirector>0</isDirector><isOfficer>1</isOfficer><officerTitle>Chief Financial Officer</officerTitle></reportingOwnerRelationship></reportingOwner>
+            <nonDerivativeTable>
+            <nonDerivativeTransaction><transactionCoding><transactionCode>F</transactionCode></transactionCoding>
+              <transactionAmounts><transactionShares><value>2943</value></transactionShares><transactionPricePerShare><value>343.54</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>
+            <nonDerivativeTransaction><transactionCoding><transactionCode>S</transactionCode></transactionCoding>
+              <transactionAmounts><transactionShares><value>6000</value></transactionShares><transactionPricePerShare><value>340</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>
+            <nonDerivativeTransaction><transactionCoding><transactionCode>S</transactionCode></transactionCoding>
+              <transactionAmounts><transactionShares><value>4000</value></transactionShares><transactionPricePerShare><value>345</value></transactionPricePerShare></transactionAmounts></nonDerivativeTransaction>
+            </nonDerivativeTable></ownershipDocument>"#;
+        assert_eq!(read_form4(xml).unwrap(), "Form 4: Jane Q Doe, Chief Financial Officer: sold 10,000 shares at $342.00; 2,943 shares withheld for taxes");
+        assert_eq!(form4_xml_url("https://www.sec.gov/Archives/edgar/data/1/0001/xslF345X05/form4.xml"), "https://www.sec.gov/Archives/edgar/data/1/0001/form4.xml");
+        assert_eq!(form4_xml_url("https://www.sec.gov/Archives/edgar/data/1/0001/wk-form4.xml"), "https://www.sec.gov/Archives/edgar/data/1/0001/wk-form4.xml");
+    }
 
     #[test]
     fn reads_yahoos_headlines() {
