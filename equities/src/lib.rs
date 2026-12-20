@@ -47,6 +47,7 @@ pub use issuer::Issuer;
 pub mod statements;
 pub mod returns;
 pub mod measures;
+pub mod names;
 pub mod item;
 pub mod keybase;
 pub mod valuation;
