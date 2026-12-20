@@ -95,4 +95,26 @@ sub mentions {
 
 sub name_of { $ticker_name{$_[0]} }
 
+# The registry as Rust (equities::mentions's table): the aliases and the
+# tickers with their names, each sorted for a binary search, and the
+# words no ticker is read as. Built here, where the system's word list
+# is; the phone has none.
+sub rust {
+    my ($path) = @_;
+    load($path);
+    my $q = sub { my $s = shift; $s =~ s/\\/\\\\/g; $s =~ s/"/\\"/g; "\"$s\"" };
+    my $out = "//! The SEC's listed companies as the news names them (perl/Mentions.pm,\n"
+            . "//! from company_tickers.json): generated, regenerate rather than edit:\n"
+            . "//!     perl/mentions_rs.pl company_tickers.json > equities/src/mentions_table.rs\n\n"
+            . "/// Each alias (lower case) and the ticker it names, sorted by alias.\n"
+            . "pub static ALIASES: &[(&str, &str)] = &[\n";
+    $out .= "    (" . $q->($_) . ", " . $q->($alias{$_}) . "),\n" for sort keys %alias;
+    $out .= "];\n\n/// Each ticker and its company's name as the SEC writes it, sorted by ticker.\n"
+          . "pub static TICKERS: &[(&str, &str)] = &[\n";
+    $out .= "    (" . $q->($_) . ", " . $q->($ticker_name{$_}) . "),\n" for sort keys %ticker_name;
+    $out .= "];\n\n/// Words in capitals that are words, not tickers (lower case, sorted).\n"
+          . "pub static WORDS: &[&str] = &[" . join(', ', map { $q->($_) } sort keys %WORD) . "];\n";
+    return $out;
+}
+
 1;
