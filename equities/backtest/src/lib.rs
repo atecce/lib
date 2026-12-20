@@ -13,6 +13,7 @@
 use chrono::NaiveDate;
 
 pub mod factors;
+pub mod portfolio;
 pub mod filter;
 pub mod random_walk;
 
