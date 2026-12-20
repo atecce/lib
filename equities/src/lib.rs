@@ -78,6 +78,8 @@ pub mod models;
 pub mod listing;
 pub mod local;
 pub mod holdings;
+/// The companies a text names, by the SEC's list (the news's registry).
+pub mod mentions;
 pub mod lots;
 pub mod lru;
 pub mod schema;
