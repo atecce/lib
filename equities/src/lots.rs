@@ -1199,3 +1199,134 @@ mod sale_tests {
         assert!((s.after.deduction - 10.0).abs() < 1e-9 && s.after.long_term_taxed == 0.0);
     }
 }
+
+/// A lot a rebalance would sell.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct PlannedLot {
+    pub account: String,
+    pub security: String,
+    pub acquired: NaiveDate,
+    pub quantity: f64,
+    pub cost: f64,
+    pub proceeds: f64,
+    pub long_term: bool,
+    /// A loss the last 30 days' purchases (any account) would wash: sold
+    /// for its cash, not for its loss.
+    pub washed: bool,
+}
+
+/// A rebalance worked out: the lots sold to raise the cash asked for, the
+/// cheapest in tax first, and what the year's gains and tax come to. A
+/// calculation for the owner's decision, not advice; the 1099-B is the
+/// record.
+#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
+pub struct Rebalance {
+    pub lots: Vec<PlannedLot>,
+    pub proceeds: f64,
+    /// Gains (negative: losses) by character, washed losses left out.
+    pub short_term: f64,
+    pub long_term: f64,
+    /// Losses washed, and so carried into the shares that washed them.
+    pub washed: f64,
+    /// The cash asked for and not found (every lot sold short of it).
+    pub shortfall: f64,
+    pub before: Netting,
+    pub after: Netting,
+    /// The tax the plan adds (negative: saves) at the rates given.
+    pub tax: f64,
+}
+
+/// Raising `cash` from the taxable accounts on `today` at `prices`
+/// (security, price), the securities in `keep` untouched: every open lot
+/// ranked by the tax each dollar it raises costs at `ordinary_rate`
+/// (short-term) and `long_term_rate` (losses first: they save it; a washed
+/// loss costs nothing and saves nothing), sold in that order, the last in
+/// part, until the cash is raised.
+#[uniffi::export]
+pub fn rebalance(today: NaiveDate, rows: Vec<Row>, prices: Vec<LotPrice>, cash: f64, keep: Vec<String>,
+                 ordinary_rate: f64, long_term_rate: f64) -> Rebalance {
+    let price: std::collections::HashMap<&str, f64> = prices.iter().map(|p| (p.security.as_str(), p.price)).collect();
+    let (taxable, everywhere) = trades(&rows);
+    let b = book(&taxable);
+    let recent = |d: NaiveDate| (0..=30).contains(&(today - d).num_days());
+    let bought_recently: std::collections::HashSet<&str> = everywhere.iter()
+        .filter(|t| matches!(t.event, Event::Buy { .. }) && recent(t.date)).map(|t| t.security.as_str()).collect();
+    // Each candidate: (tax per dollar, lot).
+    let mut candidates: Vec<(f64, PlannedLot)> = b.open.iter()
+        .filter(|l| l.quantity > EPSILON && occ(&l.security).is_none() && !keep.iter().any(|k| k.eq_ignore_ascii_case(&l.security)))
+        .filter_map(|l| {
+            let p = *price.get(l.security.as_str())?;
+            let proceeds = l.quantity * p;
+            if proceeds <= 0.0 { return None }
+            let lt = long_term(l.acquired, today);
+            let gain = proceeds - l.cost;
+            let washed = gain < 0.0 && bought_recently.contains(l.security.as_str());
+            let rate = if lt { long_term_rate } else { ordinary_rate };
+            let per_dollar = if washed { 0.0 } else { gain * rate / proceeds };
+            Some((per_dollar, PlannedLot { account: l.account.clone(), security: l.security.clone(), acquired: l.acquired,
+                                           quantity: l.quantity, cost: l.cost, proceeds, long_term: lt, washed }))
+        }).collect();
+    candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.acquired.cmp(&b.1.acquired)));
+    let mut r = Rebalance::default();
+    for (_, mut lot) in candidates {
+        if r.proceeds >= cash - EPSILON { break }
+        let need = cash - r.proceeds;
+        if lot.proceeds > need {
+            let f = need / lot.proceeds;
+            lot.quantity *= f; lot.cost *= f; lot.proceeds = need;
+        }
+        let gain = lot.proceeds - lot.cost;
+        if lot.washed { r.washed -= gain } else if lot.long_term { r.long_term += gain } else { r.short_term += gain }
+        r.proceeds += lot.proceeds;
+        r.lots.push(lot);
+    }
+    r.shortfall = (cash - r.proceeds).max(0.0);
+    let (mut st, mut lt) = (0.0, 0.0);
+    for x in b.realized.iter().filter(|x| x.closed.year() == today.year()) {
+        if x.long_term { lt += x.gain() } else { st += x.gain() }
+    }
+    r.before = netting(st, lt);
+    r.after = netting(st + r.short_term, lt + r.long_term);
+    r.tax = (r.after.short_term_taxed - r.before.short_term_taxed) * ordinary_rate
+        + (r.after.long_term_taxed - r.before.long_term_taxed) * long_term_rate
+        - (r.after.deduction - r.before.deduction) * ordinary_rate;
+    r
+}
+
+/// A security's price, as a rebalance values its lots.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct LotPrice {
+    pub security: String,
+    pub price: f64,
+}
+
+#[cfg(test)]
+mod rebalance_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    fn row(security: &str, date: NaiveDate, q: f64, amount: f64) -> Row {
+        Row { account: "taxable".into(), security: security.into(), kind: "equity".into(), date, ty: "buy".into(), quantity: q, amount, ira: false }
+    }
+
+    /// Invented lots: a loss (A, long held), a long-term gain (B), a
+    /// short-term gain (C), and D kept. $1,000 raised: the loss first, then
+    /// the long-term gain; the short-term gain untouched.
+    #[test]
+    fn losses_then_the_cheapest_gains() {
+        let today = day(2026, 12, 7);
+        let rows = vec![row("A", day(2024, 1, 2), 10.0, 1000.0), row("B", day(2024, 1, 2), 10.0, 200.0),
+                        row("C", day(2026, 9, 1), 10.0, 200.0), row("D", day(2024, 1, 2), 10.0, 100.0)];
+        let prices = ["A", "B", "C", "D"].iter().map(|s| LotPrice { security: s.to_string(), price: 50.0 }).collect();
+        let r = rebalance(today, rows, prices, 1000.0, vec!["D".into()], 0.37, 0.20);
+        assert_eq!(r.lots.iter().map(|l| l.security.as_str()).collect::<Vec<_>>(), ["A", "B"]);
+        assert!((r.proceeds - 1000.0).abs() < 1e-9 && r.shortfall == 0.0);
+        // A: 500 for 1,000 (−500 long-term); B: 500 for 200 (+300 long-term): −200, deducted.
+        assert!((r.long_term + 200.0).abs() < 1e-9);
+        assert!((r.after.deduction - 200.0).abs() < 1e-9 && r.tax < 0.0, "a saving: {}", r.tax);
+        // More than every lot: what's short said.
+        let all = rebalance(today, vec![row("A", day(2024, 1, 2), 1.0, 10.0)], vec![LotPrice { security: "A".into(), price: 5.0 }], 100.0, vec![], 0.37, 0.2);
+        assert!((all.shortfall - 95.0).abs() < 1e-9);
+    }
+}
