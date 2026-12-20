@@ -96,18 +96,21 @@ pub fn ticker(sec_code: &str) -> String {
     format!("{}.T", code)
 }
 
-/// A document's CSV files, each (name, bytes), from the zip the API serves
-/// (`document_csv_url`): what `report::EdinetReport` reads.
-pub fn csv_files(zip: &[u8]) -> Result<Vec<(String, Vec<u8>)>, Box<dyn std::error::Error>> {
+/// A document's CSV files, each (name, a reader of it), from the zip the
+/// API serves (`document_csv_url`): what `report::EdinetReport` reads. The
+/// zip came whole off the network (`HttpReply`), and an entry's reader
+/// borrows the archive, so each CSV is decompressed into memory here; the
+/// server's, from its cache, stream from disk.
+pub fn csv_files(zip: &[u8]) -> Result<Vec<(String, Box<dyn Read>)>, Box<dyn std::error::Error>> {
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip))?;
-    let mut files = Vec::new();
+    let mut files: Vec<(String, Box<dyn Read>)> = Vec::new();
     for i in 0..archive.len() {
         let mut f = archive.by_index(i)?;
         if !f.name().ends_with(".csv") { continue }
         let name = f.name().rsplit('/').next().unwrap_or("").to_string();
         let mut bytes = Vec::new();
         f.read_to_end(&mut bytes)?;
-        files.push((name, bytes));
+        files.push((name, Box::new(std::io::Cursor::new(bytes))));
     }
     Ok(files)
 }

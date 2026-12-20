@@ -39,13 +39,45 @@ struct Fact {
     value: String,
 }
 
-/// The facts in an EDINET CSV file's bytes (UTF-16 little-endian,
-/// tab-separated, every field quoted).
-fn read_facts(bytes: &[u8]) -> Result<Vec<Fact>, Box<dyn Error>> {
-    let units: Vec<u16> = bytes.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]])).collect();
-    let text = String::from_utf16_lossy(&units);
+/// The lines of UTF-16 little-endian text, decoded as they're read: two
+/// bytes at a time through a buffer, a line at a time out, so a file is
+/// never whole in memory. A trailing odd byte is dropped.
+struct Utf16Lines<R> {
+    reader: std::io::BufReader<R>,
+    done: bool,
+}
+
+impl<R: std::io::Read> Iterator for Utf16Lines<R> {
+    type Item = std::io::Result<String>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.done { return None }
+        let (mut units, mut pair) = (Vec::new(), [0u8; 2]);
+        loop {
+            match std::io::Read::read_exact(&mut self.reader, &mut pair) {
+                Ok(()) => match u16::from_le_bytes(pair) {
+                    0x000A => break,
+                    u => units.push(u),
+                },
+                Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => {
+                    self.done = true;
+                    if units.is_empty() { return None }
+                    break;
+                }
+                Err(e) => return Some(Err(e)),
+            }
+        }
+        Some(Ok(String::from_utf16_lossy(&units).trim_end_matches('\r').to_string()))
+    }
+}
+
+/// The facts in an EDINET CSV file (UTF-16 little-endian, tab-separated,
+/// every field quoted, a header line first), read as a stream.
+fn read_facts(file: impl std::io::Read) -> Result<Vec<Fact>, Box<dyn Error>> {
+    let lines = Utf16Lines { reader: std::io::BufReader::new(file), done: false };
     let mut facts = Vec::new();
-    for line in text.trim_start_matches('\u{feff}').lines().skip(1) {
+    for line in lines.skip(1) {
+        let line = line?;
         let f: Vec<&str> = line.split('\t').map(|c| c.trim().trim_matches('"')).collect();
         if f.len() < 9 { continue; }
         facts.push(Fact {
@@ -160,17 +192,17 @@ fn number(s: &str) -> Option<f64> {
 /// each (file name, bytes) as the caller read them: no files. `filed` is
 /// the report (its period end, the day it was submitted), `kind` what
 /// report it is.
-pub fn read_csv(filed: &Filed, kind: Kind, ticker: Ticker, issuer: Issuer, files: &[(String, Vec<u8>)]) -> Result<Vec<Reported>, Box<dyn Error>> {
+pub fn read_csv(filed: &Filed, kind: Kind, ticker: Ticker, issuer: Issuer, files: Vec<(String, Box<dyn std::io::Read>)>) -> Result<Vec<Reported>, Box<dyn Error>> {
     let end = filed.period_end.ok_or("report without a period")?;
 
     // Several elements can report one item (an IFRS and a summary element):
     // the lowest ranked wins, as on EDGAR.
     let mut best: HashMap<(Item, NaiveDate, Period, Currency), (usize, f64)> = HashMap::new();
-    for (name, bytes) in files {
+    for (name, file) in files {
         // The report proper ("jpcrp…-asr-…", "-q2r-"…); auditors' reports
         // ("jpaud-…") state nothing we read.
         if !name.starts_with("jpcrp") { continue; }
-        for fact in read_facts(bytes)? {
+        for fact in read_facts(file)? {
             if fact.context.contains('_') { continue; }
             let tag = element_tag(&fact.element);
             // The company's own elements first, and first in rank (Toyota's
@@ -204,10 +236,10 @@ pub fn read_csv(filed: &Filed, kind: Kind, ticker: Ticker, issuer: Issuer, files
     Ok(items)
 }
 
-/// Supplies a report's CSV files, each (name, bytes), when it's read: the
-/// server's from its cache, an app's from the zip fetched through `Http`
-/// (`super::csv_files`).
-pub type Files = Box<dyn Fn() -> Result<Vec<(String, Vec<u8>)>, Box<dyn Error>>>;
+/// Supplies a report's CSV files when it's read, each (name, a reader of
+/// it): the server's opened from its cache, an app's from the zip fetched
+/// through `Http` (`super::csv_files`). Each is read as a stream, in turn.
+pub type Files = Box<dyn Fn() -> Result<Vec<(String, Box<dyn std::io::Read>)>, Box<dyn Error>>>;
 
 /// An EDINET report, read as `Statements` (equities' interface for every
 /// source's filings): its CSV files come from `files` when it's read.
@@ -229,7 +261,7 @@ impl crate::statements::Statements for EdinetReport {
     fn filed(&self) -> &Filed { &self.filed }
 
     fn read(&mut self) -> crate::statements::Read {
-        match (self.files)().and_then(|files| read_csv(&self.filed, self.kind, self.ticker, self.issuer, &files)) {
+        match (self.files)().and_then(|files| read_csv(&self.filed, self.kind, self.ticker, self.issuer, files)) {
             Ok(items) => crate::statements::Read { items, notes: Vec::new() },
             Err(e) => crate::statements::Read { items: Vec::new(), notes: vec![format!("{}: {}", self.filed.accession, e)] },
         }
@@ -241,6 +273,18 @@ mod tests {
     use super::*;
 
     fn date(s: &str) -> NaiveDate { s.parse().unwrap() }
+
+    #[test]
+    fn facts_stream_from_utf16() {
+        // A byte-order mark, a header, two facts with Windows line ends, no
+        // final newline.
+        let text = "\u{feff}\"要素ID\"\t\"項目名\"\r\n\"jppfs_cor:NetSales\"\t\"売上高\"\t\"CurrentYearDuration\"\t\"0\"\t\"連結\"\t\"期間\"\t\"JPY\"\t\"円\"\t\"100\"\r\n\"jppfs_cor:Assets\"\t\"資産合計\"\t\"CurrentYearInstant\"\t\"0\"\t\"連結\"\t\"時点\"\t\"JPY\"\t\"円\"\t\"200\"";
+        let bytes: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let facts = read_facts(std::io::Cursor::new(bytes)).unwrap();
+        assert_eq!(facts.len(), 2);
+        assert_eq!((facts[0].element.as_str(), facts[0].label.as_str(), facts[0].value.as_str()), ("jppfs_cor:NetSales", "売上高", "100"));
+        assert_eq!((facts[1].context.as_str(), facts[1].unit.as_str(), facts[1].value.as_str()), ("CurrentYearInstant", "JPY", "200"));
+    }
 
     #[test]
     fn contexts() {
