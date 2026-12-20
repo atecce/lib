@@ -1330,3 +1330,113 @@ mod rebalance_tests {
         assert!((all.shortfall - 95.0).abs() < 1e-9);
     }
 }
+
+/// Raising cash without raising the year's federal tax: what the owner's
+/// low income leaves free (the standard deduction's unused part for
+/// short-term gains, the 0% bracket for long-term ones, the carryovers
+/// from earlier years) filled with the lots that raise the most cash per
+/// dollar of gain (losses first: they widen it), each kept only while the
+/// tax stays within `tax_budget` of what it would be without them
+/// (tax::federal recomputed, the year's realized gains in), the last in
+/// part; to `cash` (0: as much as fits). A budget matters with a
+/// carryover: past what the carryover absorbs, a gain costs the year's
+/// $3,000 deduction from ordinary income before it reaches the 0% bracket
+/// (a few hundred dollars of tax that free the whole bracket). A
+/// calculation for the owner's decision, not advice.
+#[uniffi::export]
+pub fn rebalance_tax_free(today: NaiveDate, rows: Vec<Row>, prices: Vec<LotPrice>, cash: f64, keep: Vec<String>,
+                          married: bool, other_income: f64, short_carryover: f64, long_carryover: f64, tax_budget: f64) -> Rebalance {
+    use crate::tax::{federal, Income, Status};
+    let price: std::collections::HashMap<&str, f64> = prices.iter().map(|p| (p.security.as_str(), p.price)).collect();
+    let (taxable, everywhere) = trades(&rows);
+    let b = book(&taxable);
+    let recent = |d: NaiveDate| (0..=30).contains(&(today - d).num_days());
+    let bought_recently: std::collections::HashSet<&str> = everywhere.iter()
+        .filter(|t| matches!(t.event, Event::Buy { .. }) && recent(t.date)).map(|t| t.security.as_str()).collect();
+    let (mut st0, mut lt0) = (0.0, 0.0);
+    for x in b.realized.iter().filter(|x| x.closed.year() == today.year()) {
+        if x.long_term { lt0 += x.gain() } else { st0 += x.gain() }
+    }
+    let status = if married { Status::MarriedJointly } else { Status::Single };
+    let tax = |st: f64, lt: f64| federal(today.year(), status, Income {
+        wages: other_income, short_term: st, long_term: lt, short_carryover, long_carryover, ..Default::default()
+    }).map(|r| r.total_tax).unwrap_or(f64::INFINITY);
+    let base = tax(st0, lt0);
+    let mut candidates: Vec<(f64, PlannedLot)> = b.open.iter()
+        .filter(|l| l.quantity > EPSILON && occ(&l.security).is_none() && !keep.iter().any(|k| k.eq_ignore_ascii_case(&l.security)))
+        .filter_map(|l| {
+            let p = *price.get(l.security.as_str())?;
+            let proceeds = l.quantity * p;
+            if proceeds <= 0.0 { return None }
+            let gain = proceeds - l.cost;
+            let washed = gain < 0.0 && bought_recently.contains(l.security.as_str());
+            Some((if washed { 0.0 } else { gain / proceeds },
+                  PlannedLot { account: l.account.clone(), security: l.security.clone(), acquired: l.acquired, quantity: l.quantity,
+                               cost: l.cost, proceeds, long_term: long_term(l.acquired, today), washed }))
+        }).collect();
+    candidates.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.acquired.cmp(&b.1.acquired)));
+    let mut r = Rebalance::default();
+    let (mut st, mut lt) = (st0, lt0);
+    let with = |st: f64, lt: f64, lot: &PlannedLot, f: f64| {
+        let g = if lot.washed { 0.0 } else { (lot.proceeds - lot.cost) * f };
+        if lot.long_term { (st, lt + g) } else { (st + g, lt) }
+    };
+    for (_, lot) in candidates {
+        if cash > 0.0 && r.proceeds >= cash - EPSILON { break }
+        // As much of it as the target and the tax allow.
+        let cap = if cash > 0.0 { ((cash - r.proceeds) / lot.proceeds).min(1.0) } else { 1.0 };
+        let fits = |f: f64| { let (s, l) = with(st, lt, &lot, f); tax(s, l) <= base + tax_budget.max(0.0) + 1e-6 };
+        let f = if fits(cap) { cap } else {
+            let (mut lo, mut hi) = (0.0, cap);
+            for _ in 0..40 { let mid = (lo + hi) / 2.0; if fits(mid) { lo = mid } else { hi = mid } }
+            lo
+        };
+        if f * lot.proceeds < 1.0 { continue }
+        let mut part = lot.clone();
+        part.quantity *= f; part.cost *= f; part.proceeds *= f;
+        (st, lt) = with(st, lt, &lot, f);
+        let gain = part.proceeds - part.cost;
+        if part.washed { r.washed -= gain } else if part.long_term { r.long_term += gain } else { r.short_term += gain }
+        r.proceeds += part.proceeds;
+        r.lots.push(part);
+    }
+    r.shortfall = if cash > 0.0 { (cash - r.proceeds).max(0.0) } else { 0.0 };
+    r.before = netting(st0, lt0);
+    r.after = netting(st, lt);
+    r.tax = tax(st, lt) - base;
+    r
+}
+
+#[cfg(test)]
+mod tax_free_tests {
+    use super::*;
+
+    fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
+
+    /// Invented: a single filer with $20,000 of wages in 2026 (taxable
+    /// $3,900 after the $16,100 standard deduction), long-term lots with
+    /// gains: the 0% bracket (to $49,450 taxable) leaves $45,550 of
+    /// long-term gain free; the plan fills it and stops, its tax unchanged.
+    #[test]
+    fn fills_the_zero_bracket_and_stops() {
+        let row = |s: &str, q: f64, amount: f64| Row { account: "taxable".into(), security: s.into(), kind: "equity".into(),
+            date: day(2020, 1, 2), ty: "buy".into(), quantity: q, amount, ira: false };
+        let rows = vec![row("A", 1000.0, 10_000.0), row("B", 1000.0, 10_000.0), row("C", 1000.0, 10_000.0)];
+        let prices = ["A", "B", "C"].iter().map(|s| LotPrice { security: s.to_string(), price: 40.0 }).collect();
+        let r = rebalance_tax_free(day(2026, 12, 7), rows, prices, 0.0, vec![], false, 20_000.0, 0.0, 0.0, 0.0);
+        // Each lot: $40,000 for $10,000, a $30,000 gain; $45,550 of gain is free.
+        assert!((r.long_term - 45_550.0).abs() < 1.0, "{}", r.long_term);
+        assert!(r.tax.abs() < 1.0, "{}", r.tax);
+        assert!((r.proceeds - 45_550.0 / 0.75).abs() < 2.0, "{}", r.proceeds);
+        // A $10,000 carryover: $3,000 of it already offsets wages; gains
+        // take the other $7,000 at no tax, then each costs the deduction
+        // (10%), so a strict plan stops at $7,000; $300 of tax frees the
+        // carryover and the whole 0% bracket: $55,550.
+        let lots = || vec![row("A", 1000.0, 10_000.0), row("B", 1000.0, 10_000.0), row("C", 1000.0, 10_000.0)];
+        let prices = || ["A", "B", "C"].iter().map(|s| LotPrice { security: s.to_string(), price: 40.0 }).collect::<Vec<_>>();
+        let strict = rebalance_tax_free(day(2026, 12, 7), lots(), prices(), 0.0, vec![], false, 20_000.0, 0.0, 10_000.0, 0.0);
+        assert!((strict.long_term - 7_000.0).abs() < 1.0, "{}", strict.long_term);
+        let budget = rebalance_tax_free(day(2026, 12, 7), lots(), prices(), 0.0, vec![], false, 20_000.0, 0.0, 10_000.0, 300.0);
+        assert!((budget.long_term - 55_550.0).abs() < 1.0 && (budget.tax - 300.0).abs() < 1.0, "{} {}", budget.long_term, budget.tax);
+    }
+}
