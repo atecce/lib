@@ -15,4 +15,4 @@ my ($dir) = @ARGV;
 die "usage: people_rs.pl [--fetch CONTACT] CACHE/CIK\n" unless defined $dir && -d $dir;
 my ($cik) = $dir =~ m{(\d+)/?$} or die "$dir: no CIK at its end\n";
 warn "fetched ", People::fetch($dir, $cik, $contact), " Form 4s\n" if defined $contact;
-print People::rust($dir, $cik);
+print People::rust($dir, $cik, $contact);

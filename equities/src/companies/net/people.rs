@@ -1,7 +1,7 @@
 //! The company's people from its insiders' Form 4s (perl/People.pm):
 //! generated, regenerate rather than edit (perl/people_rs.pl).
 
-use crate::person::{Deed, Person, Role};
+use crate::person::{Deed, Person, Post, Role};
 
 /// Its people, those in office most recently first.
 pub static PEOPLE: &[&Person] = &[&P1786926, &P1473289, &P1786951, &P1366574, &P1430437, &P1786925, &P1979391, &P2128025, &P2062725, &P1237289, &P2062728, &P2062767, &P1787168, &P1336630, &P1417100, &P1598312, &P1283102];
@@ -33,6 +33,9 @@ pub static P1786926: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 8).unwrap(), desc: "sold 293 shares at $252.92 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178692626000002/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 16).unwrap(), desc: "sold 800 shares at $299.97 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178692626000006/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(), desc: "sold 800 shares at $357.01 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178692626000008/" },
+    ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(), relationship: "director" },
     ],
 };
 
@@ -165,6 +168,12 @@ pub static P1473289: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), desc: "sold 12,500 shares at $0.94; exercised options for 12,500 shares; 2,944 shares withheld for taxes (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000147328926000033/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "sold 12,500 shares; exercised options for 12,500 shares; 2,943 shares withheld for taxes (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000147328926000035/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "officer: Chief Financial Officer" },
+        Post { issuer: "IPG PHOTONICS CORP", issuer_cik: 1111928, ticker: Some("IPGP"), last: chrono::NaiveDate::from_ymd_opt(2022, 5, 24).unwrap(), relationship: "director" },
+        Post { issuer: "Gen Digital Inc.", issuer_cik: 849399, ticker: Some("GEN"), last: chrono::NaiveDate::from_ymd_opt(2016, 6, 10).unwrap(), relationship: "officer: EVP & Chief Financial Officer" },
+        Post { issuer: "ADVANCED MICRO DEVICES INC", issuer_cik: 2488, ticker: Some("AMD"), last: chrono::NaiveDate::from_ymd_opt(2012, 6, 15).unwrap(), relationship: "officer: SVP, CFO" },
+    ],
 };
 
 pub static P1786951: Person = Person {
@@ -265,6 +274,10 @@ pub static P1786951: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), desc: "sold 115,720 shares; 66,006 shares (code C) (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000110465926136348/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), desc: "sold 16,292 shares at $9.02 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000110465926136349/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), relationship: "director, officer: President and Board Co-Chair" },
+        Post { issuer: "Atlassian Corp", issuer_cik: 1650372, ticker: Some("TEAM"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 1).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1366574: Person = Person {
@@ -361,6 +374,10 @@ pub static P1366574: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 24).unwrap(), desc: "sold 5,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000136657426000028/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(), desc: "sold 5,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000136657426000030/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap(), relationship: "director" },
+        Post { issuer: "Riverbed Technology, Inc.", issuer_cik: 1357326, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2006, 9, 26).unwrap(), relationship: "10 percent owner" },
+    ],
 };
 
 pub static P1430437: Person = Person {
@@ -383,6 +400,16 @@ pub static P1430437: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(), desc: "sold 133 shares at $249.00 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000143043726000016/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 3).unwrap(), desc: "sold 133 shares at $277.74 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000143043726000018/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 18).unwrap(), desc: "sold 600 shares at $291.09 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000143043726000020/" },
+    ],
+    career: &[
+        Post { issuer: "Toast, Inc.", issuer_cik: 1650164, ticker: Some("TOST"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(), relationship: "director" },
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 18).unwrap(), relationship: "director" },
+        Post { issuer: "Workday, Inc.", issuer_cik: 1327811, ticker: Some("WDAY"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 16).unwrap(), relationship: "director" },
+        Post { issuer: "SecureWorks Corp", issuer_cik: 1468666, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2025, 2, 3).unwrap(), relationship: "director" },
+        Post { issuer: "Fidelity National Information Services, Inc.", issuer_cik: 1136893, ticker: Some("FIS"), last: chrono::NaiveDate::from_ymd_opt(2021, 6, 9).unwrap(), relationship: "director" },
+        Post { issuer: "Autodesk, Inc.", issuer_cik: 769397, ticker: Some("ADSK"), last: chrono::NaiveDate::from_ymd_opt(2014, 7, 31).unwrap(), relationship: "officer: Exec. VP and CFO" },
+        Post { issuer: "BMC SOFTWARE INC", issuer_cik: 835729, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 9, 10).unwrap(), relationship: "director" },
+        Post { issuer: "LOGITECH INTERNATIONAL S.A.", issuer_cik: 1032975, ticker: Some("LOGI"), last: chrono::NaiveDate::from_ymd_opt(2008, 10, 1).unwrap(), relationship: "officer: Sr. VP, Finance & IT, & CFO" },
     ],
 };
 
@@ -489,6 +516,9 @@ pub static P1786925: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 15).unwrap(), desc: "19,937 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178692526000041/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), desc: "21,537 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178692526000043/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), relationship: "director, 10 percent owner, officer: CEO & Board Co-Chair" },
+    ],
 };
 
 pub static P1979391: Person = Person {
@@ -515,6 +545,9 @@ pub static P1979391: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 17).unwrap(), desc: "sold 5,148 shares; exercised options for 1,667 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000197939126000015/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), desc: "sold 5,147 shares at $296.99; exercised options for 1,667 shares; 3,607 shares withheld for taxes (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000197939126000017/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), relationship: "officer: Chief Accounting Officer" },
+    ],
 };
 
 pub static P2128025: Person = Person {
@@ -530,6 +563,9 @@ pub static P2128025: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 15).unwrap(), desc: "3,775 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1477333/000212802526000011/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 17).unwrap(), desc: "sold 5,871 shares at $153.08; exercised options for 3,333 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000212802526000013/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), desc: "sold 5,873 shares at $127.78; exercised options for 3,334 shares; 3,775 shares withheld for taxes (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000212802526000015/" },
+    ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 15).unwrap(), relationship: "officer: Chief Legal Officer" },
     ],
 };
 
@@ -553,6 +589,9 @@ pub static P2062725: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 7, 6).unwrap(), desc: "sold 2,520 shares at $1.19; exercised options for 2,520 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000206272526000016/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 10).unwrap(), desc: "sold 2,520 shares at $3.09; exercised options for 2,520 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000206272526000018/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 8, 10).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1237289: Person = Person {
@@ -571,6 +610,99 @@ pub static P1237289: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 11, 14).unwrap(), desc: "gave 10,283 shares", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919123055602/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 11, 20).unwrap(), desc: "sold 211,534 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919123056491/" },
     ],
+    career: &[
+        Post { issuer: "SpyGlass Pharma, Inc.", issuer_cik: 1778922, ticker: Some("SGP"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(), relationship: "director" },
+        Post { issuer: "Coursera, Inc.", issuer_cik: 1651562, ticker: Some("COUR"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 11).unwrap(), relationship: "director" },
+        Post { issuer: "Trevi Therapeutics, Inc.", issuer_cik: 1563880, ticker: Some("TRVI"), last: chrono::NaiveDate::from_ymd_opt(2025, 12, 31).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "BuzzFeed, Inc.", issuer_cik: 1828972, ticker: Some("BZFD"), last: chrono::NaiveDate::from_ymd_opt(2025, 3, 12).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "MBX Biosciences, Inc.", issuer_cik: 1776111, ticker: Some("MBX"), last: chrono::NaiveDate::from_ymd_opt(2024, 9, 16).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Sagimet Biosciences Inc.", issuer_cik: 1400118, ticker: Some("SGMT"), last: chrono::NaiveDate::from_ymd_opt(2024, 1, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Berkshire Grey, Inc.", issuer_cik: 1824734, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 7, 20).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Savara Inc", issuer_cik: 1160308, ticker: Some("SVRA"), last: chrono::NaiveDate::from_ymd_opt(2023, 7, 17).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Mirum Pharmaceuticals, Inc.", issuer_cik: 1759425, ticker: Some("MIRM"), last: chrono::NaiveDate::from_ymd_opt(2023, 6, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "MINERVA SURGICAL INC", issuer_cik: 1452965, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 2, 9).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Oyster Point Pharma, Inc.", issuer_cik: 1720725, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 1, 3).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Arcellx, Inc.", issuer_cik: 1786205, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 12, 23).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Akouos, Inc.", issuer_cik: 1722271, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 11, 30).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "PhaseBio Pharmaceuticals Inc", issuer_cik: 1169245, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 10, 25).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "GENOCEA BIOSCIENCES, INC.", issuer_cik: 1457612, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 5, 24).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Robinhood Markets, Inc.", issuer_cik: 1783879, ticker: Some("HOOD"), last: chrono::NaiveDate::from_ymd_opt(2022, 5, 12).unwrap(), relationship: "director" },
+        Post { issuer: "Bloom Energy Corp", issuer_cik: 1664703, ticker: Some("BE"), last: chrono::NaiveDate::from_ymd_opt(2022, 3, 31).unwrap(), relationship: "director" },
+        Post { issuer: "Casper Sleep Inc.", issuer_cik: 1598674, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 1, 25).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Metacrine, Inc.", issuer_cik: 1634379, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 12, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "ARDELYX, INC.", issuer_cik: 1437402, ticker: Some("ARDX"), last: chrono::NaiveDate::from_ymd_opt(2021, 12, 9).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "CVRx, Inc.", issuer_cik: 1235912, ticker: Some("CVRX"), last: chrono::NaiveDate::from_ymd_opt(2021, 7, 2).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Monte Rosa Therapeutics, Inc.", issuer_cik: 1826457, ticker: Some("GLUE"), last: chrono::NaiveDate::from_ymd_opt(2021, 6, 28).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Desktop Metal, Inc.", issuer_cik: 1754820, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 6, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Eargo, Inc.", issuer_cik: 1719395, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 5, 24).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Regulus Therapeutics Inc.", issuer_cik: 1505512, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 3, 9).unwrap(), relationship: "other: Former 10% Owner" },
+        Post { issuer: "Verona Pharma plc", issuer_cik: 1657312, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 1, 1).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Sprout Social, Inc.", issuer_cik: 1517375, ticker: Some("SPT"), last: chrono::NaiveDate::from_ymd_opt(2020, 11, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Mersana Therapeutics, Inc.", issuer_cik: 1442836, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 9, 14).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Inozyme Pharma, Inc.", issuer_cik: 1693011, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 7, 28).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Annexon, Inc.", issuer_cik: 1528115, ticker: Some("ANNX"), last: chrono::NaiveDate::from_ymd_opt(2020, 7, 23).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Nkarta, Inc.", issuer_cik: 1787400, ticker: Some("NKTX"), last: chrono::NaiveDate::from_ymd_opt(2020, 7, 14).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Surface Oncology, Inc.", issuer_cik: 1718108, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 5, 20).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Senseonics Holdings, Inc.", issuer_cik: 1616543, ticker: Some("SENS"), last: chrono::NaiveDate::from_ymd_opt(2020, 4, 27).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Ra Pharmaceuticals, Inc.", issuer_cik: 1481512, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 4, 2).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Black Diamond Therapeutics, Inc.", issuer_cik: 1701541, ticker: Some("BDTX"), last: chrono::NaiveDate::from_ymd_opt(2020, 1, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Adaptimmune Therapeutics PLC", issuer_cik: 1621227, ticker: Some("ADAPY"), last: chrono::NaiveDate::from_ymd_opt(2020, 1, 24).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Galera Therapeutics, Inc.", issuer_cik: 1563577, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2019, 11, 12).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Nightstar Therapeutics plc", issuer_cik: 1711675, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2019, 6, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Tempest Therapeutics, Inc.", issuer_cik: 1544227, ticker: Some("TPST"), last: chrono::NaiveDate::from_ymd_opt(2018, 12, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Elastic N.V.", issuer_cik: 1707753, ticker: Some("ESTC"), last: chrono::NaiveDate::from_ymd_opt(2018, 10, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Liquidia Technologies Inc", issuer_cik: 1330436, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 7, 30).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "MULESOFT, INC", issuer_cik: 1374684, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 5, 1).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Tracon Pharmaceuticals, Inc.", issuer_cik: 1394319, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 3, 27).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Cascadian Therapeutics, Inc.", issuer_cik: 1412067, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 3, 9).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Tintri, Inc.", issuer_cik: 1554875, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 2, 26).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "APPIAN CORP", issuer_cik: 1441683, ticker: Some("APPN"), last: chrono::NaiveDate::from_ymd_opt(2018, 2, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Strongbridge Biopharma plc", issuer_cik: 1634432, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 1, 1).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Care.com Inc", issuer_cik: 1412270, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2017, 11, 6).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "RHYTHM PHARMACEUTICALS, INC.", issuer_cik: 1649904, ticker: Some("RYTM"), last: chrono::NaiveDate::from_ymd_opt(2017, 10, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Zosano Pharma Corp", issuer_cik: 1587221, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2017, 2, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "INTERLEUKIN GENETICS INC", issuer_cik: 1037649, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 7, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "OPOWER, INC.", issuer_cik: 1412043, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 6, 14).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "TriVascular Technologies, Inc.", issuer_cik: 1432732, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 2, 3).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Epizyme, Inc.", issuer_cik: 1571498, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 1, 12).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Vitae Pharmaceuticals, Inc", issuer_cik: 1157602, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2015, 7, 1).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "HYPERION THERAPEUTICS INC", issuer_cik: 1386858, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2015, 5, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "BOX INC", issuer_cik: 1372612, ticker: Some("BOX"), last: chrono::NaiveDate::from_ymd_opt(2015, 1, 28).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "TREVENA INC", issuer_cik: 1429560, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 12, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Tableau Software Inc", issuer_cik: 1303652, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 12, 5).unwrap(), relationship: "director" },
+        Post { issuer: "CVENT INC", issuer_cik: 1122897, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 11, 25).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Dermira, Inc.", issuer_cik: 1557883, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 10, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Loxo Oncology, Inc.", issuer_cik: 1581720, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 8, 6).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "FUSION-IO, INC.", issuer_cik: 1383729, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 7, 23).unwrap(), relationship: "director" },
+        Post { issuer: "AEROHIVE NETWORKS, INC", issuer_cik: 1372414, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 4, 2).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Workday, Inc.", issuer_cik: 1327811, ticker: Some("WDAY"), last: chrono::NaiveDate::from_ymd_opt(2014, 2, 28).unwrap(), relationship: "director" },
+        Post { issuer: "CHANNELADVISOR CORP", issuer_cik: 1169652, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 1, 27).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "AUDIENCE INC", issuer_cik: 1201663, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 11, 4).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "XOOM Corp", issuer_cik: 1315657, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 10, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Groupon, Inc.", issuer_cik: 1490281, ticker: Some("GRPN"), last: chrono::NaiveDate::from_ymd_opt(2013, 9, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Omthera Pharmaceuticals, Inc.", issuer_cik: 1477598, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 7, 18).unwrap(), relationship: "director, 10 percent owner, other: Director by Deputization" },
+        Post { issuer: "Clovis Oncology, Inc.", issuer_cik: 1466301, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 6, 3).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Millennial Media Inc.", issuer_cik: 1372375, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2012, 10, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "INNERWORKINGS INC", issuer_cik: 1350381, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2012, 3, 28).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Echo Global Logistics, Inc.", issuer_cik: 1426945, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2012, 2, 28).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "INHIBITEX, INC.", issuer_cik: 1274913, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2012, 2, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "GLU MOBILE INC", issuer_cik: 1366246, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2011, 8, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "VONAGE HOLDINGS CORP", issuer_cik: 1272830, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2011, 3, 11).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "ARYx Therapeutics, Inc.", issuer_cik: 1410064, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2011, 3, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "MOTRICITY INC", issuer_cik: 1336691, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2010, 6, 23).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "PEPLIN INC", issuer_cik: 1408808, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 11, 11).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Data Domain, Inc.", issuer_cik: 1391984, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 7, 23).unwrap(), relationship: "director" },
+        Post { issuer: "PHARMOS CORP", issuer_cik: 713275, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 5, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "SOURCEFIRE INC", issuer_cik: 1168195, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 5, 6).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Inteliquent, Inc.", issuer_cik: 1292653, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 2, 20).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Paratek Pharmaceuticals, Inc.", issuer_cik: 1178711, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 1, 30).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "HEMOSENSE INC", issuer_cik: 1127393, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2006, 12, 12).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "INTARCIA THERAPEUTICS, INC", issuer_cik: 1086688, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 9, 20).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "MYOGEN INC", issuer_cik: 1101052, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 8, 31).unwrap(), relationship: "other: Former 10% Owner" },
+        Post { issuer: "PHARMION CORP", issuer_cik: 1203866, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2004, 9, 28).unwrap(), relationship: "other: Former 10% Owner" },
+        Post { issuer: "ARADIGM CORP", issuer_cik: 1013238, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2003, 12, 31).unwrap(), relationship: "10 percent owner" },
+    ],
 };
 
 pub static P2062728: Person = Person {
@@ -581,6 +713,9 @@ pub static P2062728: Person = Person {
     ],
     deeds: &[
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P2062767: Person = Person {
@@ -590,6 +725,9 @@ pub static P2062767: Person = Person {
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2025, 3, 27).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(), predecessor: None },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(), relationship: "director" },
     ],
 };
 
@@ -680,6 +818,9 @@ pub static P1787168: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 2, 2).unwrap(), desc: "sold 3,000 shares at $176.19", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178716826000004/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 2, 15).unwrap(), desc: "12,452 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1477333/000178716826000006/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2026, 2, 15).unwrap(), relationship: "officer: Chief Legal Officer" },
+    ],
 };
 
 pub static P1336630: Person = Person {
@@ -695,6 +836,10 @@ pub static P1336630: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 8, 1).unwrap(), desc: "sold 6,875 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000141588924020607/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 11, 1).unwrap(), desc: "sold 6,875 shares at $22.14 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000141588924026057/" },
     ],
+    career: &[
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2024, 11, 1).unwrap(), relationship: "director" },
+        Post { issuer: "SAFECO CORP", issuer_cik: 86104, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 5, 2).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1417100: Person = Person {
@@ -704,6 +849,11 @@ pub static P1417100: Person = Person {
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 3).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2023, 8, 15).unwrap(), predecessor: None },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "Alteryx, Inc.", issuer_cik: 1689923, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 12, 1).unwrap(), relationship: "director, officer: Chief Executive Officer" },
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2023, 8, 15).unwrap(), relationship: "director" },
+        Post { issuer: "Palo Alto Networks Inc", issuer_cik: 1327567, ticker: Some("PANW"), last: chrono::NaiveDate::from_ymd_opt(2018, 10, 20).unwrap(), relationship: "officer: President" },
     ],
 };
 
@@ -727,6 +877,11 @@ pub static P1598312: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 2, 15).unwrap(), desc: "2,258 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919123010272/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 5, 15).unwrap(), desc: "272 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919123030280/" },
     ],
+    career: &[
+        Post { issuer: "PagerDuty, Inc.", issuer_cik: 1568100, ticker: Some("PD"), last: chrono::NaiveDate::from_ymd_opt(2026, 10, 2).unwrap(), relationship: "other: Chief Accounting Officer" },
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2023, 5, 15).unwrap(), relationship: "officer: Chief Accounting Officer" },
+        Post { issuer: "Autodesk, Inc.", issuer_cik: 769397, ticker: Some("ADSK"), last: chrono::NaiveDate::from_ymd_opt(2018, 4, 2).unwrap(), relationship: "officer: VP, PAO & Corporate Controller" },
+    ],
 };
 
 pub static P1283102: Person = Person {
@@ -740,5 +895,18 @@ pub static P1283102: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2021, 11, 15).unwrap(), desc: "sold 24,000 shares; 24,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919121065207/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 2, 14).unwrap(), desc: "sold 18,622 shares; 12,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919122009982/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 5, 11).unwrap(), desc: "sold 11,000 shares; 11,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1477333/000120919122028553/" },
+    ],
+    career: &[
+        Post { issuer: "DoorDash Inc", issuer_cik: 1792789, ticker: Some("DASH"), last: chrono::NaiveDate::from_ymd_opt(2023, 5, 24).unwrap(), relationship: "director" },
+        Post { issuer: "Snap Inc", issuer_cik: 1564408, ticker: Some("SNAP"), last: chrono::NaiveDate::from_ymd_opt(2022, 7, 20).unwrap(), relationship: "director" },
+        Post { issuer: "Guardant Health, Inc.", issuer_cik: 1576280, ticker: Some("GH"), last: chrono::NaiveDate::from_ymd_opt(2022, 6, 15).unwrap(), relationship: "director" },
+        Post { issuer: "Cloudflare, Inc.", issuer_cik: 1477333, ticker: Some("NET"), last: chrono::NaiveDate::from_ymd_opt(2022, 5, 11).unwrap(), relationship: "director" },
+        Post { issuer: "Medallia, Inc.", issuer_cik: 1540184, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 10, 29).unwrap(), relationship: "director" },
+        Post { issuer: "Palo Alto Networks Inc", issuer_cik: 1327567, ticker: Some("PANW"), last: chrono::NaiveDate::from_ymd_opt(2018, 12, 4).unwrap(), relationship: "director" },
+        Post { issuer: "LINKEDIN CORP", issuer_cik: 1271024, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 12, 8).unwrap(), relationship: "director" },
+        Post { issuer: "ZYNGA INC", issuer_cik: 1439404, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2015, 6, 10).unwrap(), relationship: "director" },
+        Post { issuer: "MERU NETWORKS INC", issuer_cik: 1167294, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 3, 4).unwrap(), relationship: "director" },
+        Post { issuer: "Riverbed Technology, Inc.", issuer_cik: 1357326, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2011, 6, 1).unwrap(), relationship: "director" },
+        Post { issuer: "POLYCOM INC", issuer_cik: 1010552, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 6, 1).unwrap(), relationship: "director" },
     ],
 };

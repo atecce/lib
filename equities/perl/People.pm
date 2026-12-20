@@ -172,11 +172,52 @@ sub people {
     return (\%p, \%pred);
 }
 
+# A person's career across companies: the SEC's ownership page for their
+# CIK (own-disp?action=getowner), each company they've filed as an
+# insider of, its CIK, the latest day of a report and the relationship;
+# cached under CACHE/owners/CIK.html (fetched when missing, with the
+# SEC's contact header and its pace). [[name, cik, last day, relationship]...]
+sub career {
+    my ($root, $who, $contact) = @_;
+    my $path = "$root/owners/$who.html";
+    if (!-s $path && defined $contact) {
+        require HTTP::Tiny;
+        mkdir "$root/owners";
+        sleep 0.15;
+        my $r = HTTP::Tiny->new(agent => $contact, timeout => 30)
+            ->get(sprintf "https://www.sec.gov/cgi-bin/own-disp?action=getowner&CIK=%010d", $who);
+        if ($r->{success}) { open my $o, '>', $path or die "$path: $!\n"; print $o $r->{content}; close $o }
+    }
+    open my $f, '<', $path or return ();
+    my $html = do { local $/; <$f> };
+    close $f;
+    my ($table) = $html =~ m{Ownership Reports for Issuers:(.*?)</table>}s or return ();
+    my @out;
+    while ($table =~ m{<tr><td valign='top'><a[^>]*>([^<]*)</a></td>\s*<td><a[^>]*>(\d+)</a></td>\s*<td>([\d-]+)</td>\s*<td>([^<]*)</td>}gs) {
+        my ($name, $cik, $day, $rel) = ($1, $2 + 0, $3, $4);
+        $name =~ s/&amp;/&/g;
+        $rel =~ s/\s+/ /g; $rel =~ s/^\s+|\s+$//g;
+        push @out, [$name, $cik, $day, $rel];
+    }
+    return @out;
+}
+
+# Each company's ticker by its CIK, from the SEC's list (company_tickers.json).
+sub tickers_by_cik {
+    my ($root) = @_;
+    open my $f, '<', "$root/company_tickers.json" or return {};
+    my $j = decode_json(do { local $/; <$f> });
+    close $f;
+    my %t;
+    for my $k (sort { $a <=> $b } keys %$j) { $t{$j->{$k}{cik_str} + 0} //= $j->{$k}{ticker} }
+    return \%t;
+}
+
 # The company's people as Rust (companies/<ticker>/people.rs): a static
 # Person per CIK, a role's predecessor a reference to another's, and
 # PEOPLE, those in office most recently first.
 sub rust {
-    my ($dir, $cik) = @_;
+    my ($dir, $cik, $contact) = @_;
     my ($p, $pred) = people($dir, $cik);
     my $q = sub { my $s = shift; $s =~ s/\\/\\\\/g; $s =~ s/"/\\"/g; "\"$s\"" };
     my $date = sub { my ($y, $m, $d) = split /-/, shift; sprintf 'chrono::NaiveDate::from_ymd_opt(%d, %d, %d).unwrap()', $y, $m, $d };
@@ -195,9 +236,11 @@ sub rust {
     }
     my $out = "//! The company's people from its insiders' Form 4s (perl/People.pm):\n"
             . "//! generated, regenerate rather than edit (perl/people_rs.pl).\n\n"
-            . "use crate::person::{Deed, Person, Role};\n\n"
+            . "use crate::person::{Deed, Person, Post, Role};\n\n"
             . "/// Its people, those in office most recently first.\n"
             . "pub static PEOPLE: &[&Person] = &[" . join(', ', map { "&P$_" } @order) . "];\n";
+    (my $root = $dir) =~ s{/[^/]+/?$}{};
+    my $tickers = tickers_by_cik($root);
     for my $who (@order) {
         my $x = $p->{$who};
         my @names = sort { $x->{names}{$b} <=> $x->{names}{$a} || $a cmp $b } keys %{$x->{names}};
@@ -216,6 +259,15 @@ sub rust {
         $out .= "    ],\n    deeds: &[\n";
         for my $d (sort { $a->[0] cmp $b->[0] || $a->[2] cmp $b->[2] } @{$x->{deeds}}) {
             $out .= "        Deed { date: " . $date->($d->[0]) . ", desc: " . $q->($d->[1]) . ", source: " . $q->($d->[2]) . " },\n";
+        }
+        # Their career: every company they've filed as an insider of, the
+        # latest first.
+        $out .= "    ],\n    career: &[\n";
+        for my $c (sort { $b->[2] cmp $a->[2] || $a->[0] cmp $b->[0] } career($root, $who, $contact)) {
+            my ($name, $ic, $day, $rel) = @$c;
+            my $t = $tickers->{$ic};
+            $out .= "        Post { issuer: " . $q->($name) . ", issuer_cik: $ic, ticker: " . (defined $t ? "Some(" . $q->($t) . ")" : 'None')
+                  . ", last: " . $date->($day) . ", relationship: " . $q->($rel) . " },\n";
         }
         $out .= "    ],\n};\n";
     }

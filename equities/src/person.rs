@@ -20,6 +20,24 @@ pub struct Person {
     pub names: &'static [&'static str],
     pub roles: &'static [Role],
     pub deeds: &'static [Deed],
+    /// Their career across companies: every one they've filed as an
+    /// insider of (the SEC's ownership page for their CIK), the latest
+    /// first, this one too.
+    pub career: &'static [Post],
+}
+
+/// A company a person has been an insider of.
+#[derive(Debug)]
+pub struct Post {
+    pub issuer: &'static str,
+    pub issuer_cik: u64,
+    /// Its ticker, where the SEC's list of listed companies has it (a
+    /// company since delisted or acquired has none).
+    pub ticker: Option<&'static str>,
+    /// The latest day of their reports as its insider.
+    pub last: NaiveDate,
+    /// "director", "officer: President and CEO", "10 percent owner".
+    pub relationship: &'static str,
 }
 
 /// A role at the company, from the first Form 4 showing it to the last.
@@ -47,17 +65,20 @@ impl Person {
     pub fn name(&self) -> &'static str { self.names.first().copied().unwrap_or("") }
 }
 
-/// A person as a device shows them (Person's references flattened).
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+/// A person as a device shows them (Person's references flattened), and
+/// as iCloud's public database keeps them (JSON).
+#[derive(Clone, Debug, PartialEq, uniffi::Record, serde::Serialize, serde::Deserialize)]
 pub struct PersonView {
     pub cik: u64,
     pub name: String,
     pub other_names: Vec<String>,
     pub roles: Vec<RoleView>,
     pub deeds: Vec<DeedView>,
+    #[serde(default)]
+    pub career: Vec<PostView>,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record, serde::Serialize, serde::Deserialize)]
 pub struct RoleView {
     pub title: String,
     pub from: NaiveDate,
@@ -65,11 +86,20 @@ pub struct RoleView {
     pub predecessor: Option<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, uniffi::Record, serde::Serialize, serde::Deserialize)]
 pub struct DeedView {
     pub date: NaiveDate,
     pub desc: String,
     pub source: String,
+}
+
+#[derive(Clone, Debug, PartialEq, uniffi::Record, serde::Serialize, serde::Deserialize)]
+pub struct PostView {
+    pub issuer: String,
+    pub issuer_cik: u64,
+    pub ticker: Option<String>,
+    pub last: NaiveDate,
+    pub relationship: String,
 }
 
 impl From<&Person> for PersonView {
@@ -80,8 +110,23 @@ impl From<&Person> for PersonView {
             other_names: p.names.iter().skip(1).map(|n| n.to_string()).collect(),
             roles: p.roles.iter().map(|r| RoleView { title: r.title.into(), from: r.from, to: r.to, predecessor: r.predecessor.map(|q| q.name().to_string()) }).collect(),
             deeds: p.deeds.iter().rev().map(|d| DeedView { date: d.date, desc: d.desc.into(), source: d.source.into() }).collect(),
+            career: p.career.iter().map(|c| PostView { issuer: c.issuer.into(), issuer_cik: c.issuer_cik, ticker: c.ticker.map(String::from),
+                                                         last: c.last, relationship: c.relationship.into() }).collect(),
         }
     }
+}
+
+/// A company's people as JSON: iCloud's public database's copy (open data,
+/// from its filings), the record every device reads.
+#[uniffi::export]
+pub fn people_json(ticker: String) -> String {
+    serde_json::to_string(&people(ticker)).unwrap_or_else(|_| "[]".into())
+}
+
+/// People from iCloud's copy (people_json's); none if it doesn't read.
+#[uniffi::export]
+pub fn people_from_json(json: String) -> Vec<PersonView> {
+    serde_json::from_str(&json).unwrap_or_default()
 }
 
 /// A company's people, those in office most recently first (by the last
@@ -128,5 +173,12 @@ mod tests {
         let huang = people("NVDA".into()).into_iter().find(|p| p.cik == 1197649).unwrap();
         assert_eq!((huang.name.as_str(), huang.other_names[0].as_str()), ("黃仁勳", "Huáng Rénxūn"));
         assert!(huang.other_names.iter().any(|n| n == "Jen Hsun Huang"), "the filings' name kept");
+        // A career across companies: Cloudflare's CFO, at Symantec (Gen
+        // Digital now) before.
+        let seifert = people("NET".into()).into_iter().find(|p| p.name == "Thomas J Seifert").unwrap();
+        assert!(seifert.career.iter().any(|c| c.ticker.as_deref() == Some("GEN")), "{:?}", seifert.career);
+        assert!(seifert.career.iter().any(|c| c.ticker.as_deref() == Some("NET")));
+        // iCloud's copy reads back the same.
+        assert_eq!(people_from_json(people_json("NET".into())), people("NET".into()));
     }
 }

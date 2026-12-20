@@ -1,7 +1,7 @@
 //! The company's people from its insiders' Form 4s (perl/People.pm):
 //! generated, regenerate rather than edit (perl/people_rs.pl).
 
-use crate::person::{Deed, Person, Role};
+use crate::person::{Deed, Person, Post, Role};
 
 /// Its people, those in office most recently first.
 pub static PEOPLE: &[&Person] = &[&P1696841, &P1243821, &P1283854, &P1588670, &P2152188, &P1818224, &P1197647, &P1199039, &P1197649, &P1347842, &P1310264, &P1197650, &P1197652, &P1219888, &P1284116, &P1725292, &P1768670, &P1526111, &P1636665, &P1198782, &P1641111, &P1190270, &P1256735];
@@ -28,6 +28,9 @@ pub static P1696841: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(), desc: "sold 30,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000016/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(), desc: "sold 30,463 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000022/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(), relationship: "officer: EVP, General Counsel and Sec" },
+    ],
 };
 
 pub static P1243821: Person = Person {
@@ -37,6 +40,11 @@ pub static P1243821: Person = Person {
         Role { title: "Chief Accounting Officer", from: chrono::NaiveDate::from_ymd_opt(2026, 6, 8).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), predecessor: Some(&P1526111) },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), relationship: "officer: Principal Accounting Officer" },
+        Post { issuer: "INTEL CORP", issuer_cik: 50863, ticker: Some("INTC"), last: chrono::NaiveDate::from_ymd_opt(2026, 2, 28).unwrap(), relationship: "officer: CVP, Chief Accounting Officer" },
+        Post { issuer: "VIRAGE INC", issuer_cik: 1101147, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2003, 9, 2).unwrap(), relationship: "officer: VP, Finance; Acting CFO" },
     ],
 };
 
@@ -67,6 +75,9 @@ pub static P1283854: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 8, 29).unwrap(), desc: "gave 55,172 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000128385425000004/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 12, 9).unwrap(), desc: "sold 80,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000128385425000009/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 12, 10).unwrap(), desc: "sold 229,840 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000128385425000011/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), relationship: "officer: EVP, Operations" },
     ],
 };
 
@@ -104,6 +115,9 @@ pub static P1588670: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 16).unwrap(), desc: "sold 34,918 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000158867026000014/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), desc: "sold 7,451 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000158867026000018/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), relationship: "officer: EVP & Chief Financial Officer" },
+    ],
 };
 
 pub static P2152188: Person = Person {
@@ -114,6 +128,9 @@ pub static P2152188: Person = Person {
         Role { title: "Chief Commercial Officer", from: chrono::NaiveDate::from_ymd_opt(2026, 12, 8).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), predecessor: None },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), relationship: "officer: Chief Commercial Officer" },
     ],
 };
 
@@ -151,6 +168,9 @@ pub static P1818224: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000181822426000006/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 7).unwrap(), desc: "sold 439 shares at $129.72 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000181822426000008/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 7).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1197647: Person = Person {
@@ -185,6 +205,17 @@ pub static P1197647: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 10, 7).unwrap(), desc: "gave 500,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119764726000011/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 11, 4).unwrap(), desc: "gave 500,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119764726000013/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 2).unwrap(), desc: "gave 500,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119764726000015/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 2).unwrap(), relationship: "director" },
+        Post { issuer: "Artisan Partners Asset Management Inc.", issuer_cik: 1517302, ticker: Some("APAM"), last: chrono::NaiveDate::from_ymd_opt(2025, 1, 29).unwrap(), relationship: "director" },
+        Post { issuer: "Snowflake Inc.", issuer_cik: 1640147, ticker: Some("SNOW"), last: chrono::NaiveDate::from_ymd_opt(2020, 9, 18).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Forty Seven, Inc.", issuer_cik: 1667633, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 7, 2).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Yext, Inc.", issuer_cik: 1614178, ticker: Some("YEXT"), last: chrono::NaiveDate::from_ymd_opt(2017, 12, 1).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "CORCEPT THERAPEUTICS INC", issuer_cik: 1088856, ticker: Some("CORT"), last: chrono::NaiveDate::from_ymd_opt(2012, 12, 31).unwrap(), relationship: "other: Former 10% Owner" },
+        Post { issuer: "QUINSTREET, INC", issuer_cik: 1117297, ticker: Some("QNST"), last: chrono::NaiveDate::from_ymd_opt(2010, 2, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Data Domain, Inc.", issuer_cik: 1391984, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2008, 1, 4).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "COPPER MOUNTAIN NETWORKS INC", issuer_cik: 1031951, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2004, 5, 13).unwrap(), relationship: "director" },
     ],
 };
 
@@ -245,6 +276,16 @@ pub static P1199039: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 31).unwrap(), desc: "sold 1,848,501 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000012/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 3).unwrap(), desc: "sold 1,022,239 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000014/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), desc: "sold 1,366,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119903926000016/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), relationship: "director" },
+        Post { issuer: "ALPHA & OMEGA SEMICONDUCTOR Ltd", issuer_cik: 1387467, ticker: Some("AOSL"), last: chrono::NaiveDate::from_ymd_opt(2012, 9, 14).unwrap(), relationship: "director, 10 percent owner" },
+        Post { issuer: "GREEN DOT CORP", issuer_cik: 1386278, ticker: Some("GDOT"), last: chrono::NaiveDate::from_ymd_opt(2010, 7, 27).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "RACKSPACE HOSTING, INC.", issuer_cik: 1107694, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2008, 8, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "NETEZZA CORP", issuer_cik: 1132484, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 7, 24).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "ARUBA NETWORKS, INC.", issuer_cik: 1173752, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 3, 30).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "REDENVELOPE INC", issuer_cik: 1236038, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 4, 11).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "PIXELWORKS, INC", issuer_cik: 1040161, ticker: Some("PXLW"), last: chrono::NaiveDate::from_ymd_opt(2004, 4, 27).unwrap(), relationship: "director" },
     ],
 };
 
@@ -342,6 +383,9 @@ pub static P1197649: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 10, 29).unwrap(), desc: "sold 25,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119764925000056/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 12, 17).unwrap(), desc: "gave 141,488 shares; 59,128,702 shares (code J)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119764925000061/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 22).unwrap(), relationship: "director, officer: President and CEO" },
+    ],
 };
 
 pub static P1347842: Person = Person {
@@ -363,6 +407,9 @@ pub static P1347842: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 3, 9).unwrap(), desc: "sold 300,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000134784226000009/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 3, 18).unwrap(), desc: "sold 300,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000134784226000011/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 8, 24).unwrap(), relationship: "officer: EVP, Worldwide Field Ops" },
+    ],
 };
 
 pub static P1310264: Person = Person {
@@ -373,6 +420,11 @@ pub static P1310264: Person = Person {
     ],
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 10).unwrap(), desc: "awarded 2,410 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000131026426000008/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 8, 10).unwrap(), relationship: "director" },
+        Post { issuer: "PFIZER INC", issuer_cik: 78003, ticker: Some("PFE"), last: chrono::NaiveDate::from_ymd_opt(2026, 4, 23).unwrap(), relationship: "director" },
+        Post { issuer: "VISA INC.", issuer_cik: 1403161, ticker: Some("V"), last: chrono::NaiveDate::from_ymd_opt(2022, 1, 25).unwrap(), relationship: "director" },
     ],
 };
 
@@ -395,6 +447,11 @@ pub static P1197650: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 9, 18).unwrap(), desc: "sold 250,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119765025000007/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 12, 15).unwrap(), desc: "sold 250,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119765025000009/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119765026000002/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "Tintri, Inc.", issuer_cik: 1554875, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2017, 7, 6).unwrap(), relationship: "director" },
+        Post { issuer: "WIND RIVER SYSTEMS INC", issuer_cik: 833829, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 7, 16).unwrap(), relationship: "director" },
     ],
 };
 
@@ -427,6 +484,13 @@ pub static P1197652: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 3, 17).unwrap(), desc: "gave 530 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119765226000003/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000119765226000007/" },
     ],
+    career: &[
+        Post { issuer: "Tenable Holdings, Inc.", issuer_cik: 1660280, ticker: Some("TENB"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 2).unwrap(), relationship: "director" },
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "Eargo, Inc.", issuer_cik: 1719395, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 10, 12).unwrap(), relationship: "director" },
+        Post { issuer: "Tableau Software Inc", issuer_cik: 1303652, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2019, 8, 1).unwrap(), relationship: "director" },
+        Post { issuer: "GLU MOBILE INC", issuer_cik: 1366246, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 6, 6).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1219888: Person = Person {
@@ -452,6 +516,14 @@ pub static P1219888: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 9, 2).unwrap(), desc: "sold 90,000 shares at $34.40", source: "https://www.sec.gov/Archives/edgar/data/1045810/000121988825000005/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000121988826000002/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "Amplify Snack Brands, INC", issuer_cik: 1640313, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 1, 31).unwrap(), relationship: "director" },
+        Post { issuer: "LOWES COMPANIES INC", issuer_cik: 60667, ticker: Some("LOW"), last: chrono::NaiveDate::from_ymd_opt(2014, 5, 30).unwrap(), relationship: "director" },
+        Post { issuer: "ALLERGAN INC", issuer_cik: 850693, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 2, 19).unwrap(), relationship: "director" },
+        Post { issuer: "P F CHANGS CHINA BISTRO INC", issuer_cik: 1039889, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2012, 7, 2).unwrap(), relationship: "director" },
+        Post { issuer: "PEPSICO INC", issuer_cik: 77476, ticker: Some("PEP"), last: chrono::NaiveDate::from_ymd_opt(2007, 2, 12).unwrap(), relationship: "officer: Pres & CEO, PCNA" },
+    ],
 };
 
 pub static P1284116: Person = Person {
@@ -465,6 +537,11 @@ pub static P1284116: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 6, 27).unwrap(), desc: "awarded 2,088 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000196/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), desc: "awarded 1,799 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000172/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000128411626000004/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "KB HOME", issuer_cik: 795266, ticker: Some("KBH"), last: chrono::NaiveDate::from_ymd_opt(2023, 8, 16).unwrap(), relationship: "director" },
+        Post { issuer: "MGIC INVESTMENT CORP", issuer_cik: 876437, ticker: Some("MTG"), last: chrono::NaiveDate::from_ymd_opt(2022, 3, 2).unwrap(), relationship: "director" },
     ],
 };
 
@@ -483,6 +560,10 @@ pub static P1725292: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), desc: "awarded 1,799 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000174/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 3, 19).unwrap(), desc: "sold 19,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000172529226000002/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000172529226000004/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "Elanco Animal Health Inc", issuer_cik: 1739104, ticker: Some("ELAN"), last: chrono::NaiveDate::from_ymd_opt(2018, 9, 19).unwrap(), relationship: "director" },
     ],
 };
 
@@ -503,6 +584,10 @@ pub static P1768670: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 9, 12).unwrap(), desc: "sold 28,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000176867025000008/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 3).unwrap(), desc: "sold 15,500 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000176867026000002/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), desc: "awarded 1,211 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000176867026000004/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "LEVI STRAUSS & CO", issuer_cik: 94845, ticker: Some("LEVI"), last: chrono::NaiveDate::from_ymd_opt(2021, 2, 26).unwrap(), relationship: "director" },
     ],
 };
 
@@ -527,6 +612,11 @@ pub static P1526111: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 12, 19).unwrap(), desc: "sold 24,590 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000152611125000011/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 1, 2).unwrap(), desc: "sold 80,000 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000152611126000002/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 3, 18).unwrap(), desc: "sold 5,396 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1045810/000152611126000005/" },
+    ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 3, 18).unwrap(), relationship: "officer: Principal Accounting Officer" },
+        Post { issuer: "WESTERN DIGITAL CORP", issuer_cik: 106040, ticker: Some("WDC"), last: chrono::NaiveDate::from_ymd_opt(2019, 4, 15).unwrap(), relationship: "officer: VP, Finance & CAO" },
+        Post { issuer: "SANDISK CORP", issuer_cik: 1000180, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 5, 12).unwrap(), relationship: "officer: VP & Chief Accounting Officer" },
     ],
 };
 
@@ -553,6 +643,9 @@ pub static P1636665: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), desc: "awarded 1,799 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000171/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 9, 19).unwrap(), desc: "sold 40,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000163666525000006/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2026, 1, 20).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1198782: Person = Person {
@@ -576,6 +669,10 @@ pub static P1198782: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 5, 30).unwrap(), desc: "sold 50,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000124/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), desc: "awarded 1,799 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000169/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), relationship: "director" },
+        Post { issuer: "MACROMEDIA INC", issuer_cik: 913949, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 12, 3).unwrap(), relationship: "director, officer: Chairman" },
+    ],
 };
 
 pub static P1641111: Person = Person {
@@ -587,6 +684,10 @@ pub static P1641111: Person = Person {
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 12, 9).unwrap(), desc: "awarded 3,169 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000320/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), desc: "awarded 1,799 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000176/" },
+    ],
+    career: &[
+        Post { issuer: "SERVICE CORP INTERNATIONAL", issuer_cik: 89089, ticker: Some("SCI"), last: chrono::NaiveDate::from_ymd_opt(2026, 5, 11).unwrap(), relationship: "director" },
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), relationship: "director" },
     ],
 };
 
@@ -607,6 +708,12 @@ pub static P1190270: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 2, 23).unwrap(), desc: "sold 15,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000040/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 4, 2).unwrap(), desc: "sold 7,000 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000090/" },
     ],
+    career: &[
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2024, 6, 26).unwrap(), relationship: "director" },
+        Post { issuer: "Global Blood Therapeutics, Inc.", issuer_cik: 1629137, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 10, 5).unwrap(), relationship: "director" },
+        Post { issuer: "Ardea Biosciences, Inc./DE", issuer_cik: 1103390, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 1, 3).unwrap(), relationship: "director" },
+        Post { issuer: "GILEAD SCIENCES, INC.", issuer_cik: 882095, ticker: Some("GILD"), last: chrono::NaiveDate::from_ymd_opt(2004, 2, 3).unwrap(), relationship: "officer: EVP Operations" },
+    ],
 };
 
 pub static P1256735: Person = Person {
@@ -623,5 +730,13 @@ pub static P1256735: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 12, 13).unwrap(), desc: "sold 8,250 shares at $636.18; gave 20,264 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000038/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 5, 28).unwrap(), desc: "sold 3,879 shares at $47.53", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000129/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 5, 28).unwrap(), desc: "sold 57 shares", source: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000130/" },
+    ],
+    career: &[
+        Post { issuer: "C3.ai, Inc.", issuer_cik: 1577526, ticker: Some("AI"), last: chrono::NaiveDate::from_ymd_opt(2026, 10, 26).unwrap(), relationship: "director" },
+        Post { issuer: "NVIDIA CORP", issuer_cik: 1045810, ticker: Some("NVDA"), last: chrono::NaiveDate::from_ymd_opt(2024, 6, 26).unwrap(), relationship: "director" },
+        Post { issuer: "KB HOME", issuer_cik: 795266, ticker: Some("KBH"), last: chrono::NaiveDate::from_ymd_opt(2014, 4, 3).unwrap(), relationship: "director" },
+        Post { issuer: "Thomas Weisel Partners Group, Inc.", issuer_cik: 1340354, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2008, 5, 19).unwrap(), relationship: "director" },
+        Post { issuer: "Venture Lending & Leasing V, Inc.", issuer_cik: 1376067, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 2, 21).unwrap(), relationship: "director" },
+        Post { issuer: "VENTURE LENDING & LEASING IV INC", issuer_cik: 1271808, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2004, 5, 5).unwrap(), relationship: "director, 10 percent owner" },
     ],
 };

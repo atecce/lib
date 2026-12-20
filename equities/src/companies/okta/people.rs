@@ -1,7 +1,7 @@
 //! The company's people from its insiders' Form 4s (perl/People.pm):
 //! generated, regenerate rather than edit (perl/people_rs.pl).
 
-use crate::person::{Deed, Person, Role};
+use crate::person::{Deed, Person, Post, Role};
 
 /// Its people, those in office most recently first.
 pub static PEOPLE: &[&Person] = &[&P1865084, &P1700626, &P1753413, &P1940985, &P2010033, &P2053652, &P1751194, &P1700842, &P1294735, &P1968125, &P1035440, &P1436655, &P1191713, &P1228718, &P1524849, &P1580378, &P1851658, &P1180610, &P1166586, &P1311379, &P1557713, &P1700423, &P1700628, &P1673606, &P1184757, &P1788037, &P1079576, &P1306938, &P1615160, &P1160077, &P1466219, &P1474746, &P1474747, &P1603419];
@@ -47,6 +47,9 @@ pub static P1865084: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 15).unwrap(), desc: "exercised options for 12,012 shares; 4,729 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000186508426000009/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "exercised options for 12,012 shares; 4,729 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000186508426000010/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(), desc: "sold 57,000 shares; 27,795 shares (code C) (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000186508426000011/" },
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(), relationship: "officer: Chief Financial Officer" },
     ],
 };
 
@@ -124,6 +127,9 @@ pub static P1700626: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 22).unwrap(), desc: "sold 48,822 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000170062626000008/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "exercised options for 21,048 shares; 10,710 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000170062626000009/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "director, officer: Chief Executive Officer" },
+    ],
 };
 
 pub static P1753413: Person = Person {
@@ -134,6 +140,10 @@ pub static P1753413: Person = Person {
     ],
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "exercised options for 1,702 shares; 615 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000175341326000010/" },
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "officer: Chief Legal Officer" },
+        Post { issuer: "SPLUNK INC", issuer_cik: 1353283, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2024, 3, 15).unwrap(), relationship: "officer: SVP, CLO, GLOBAL AFFAIRS & SEC" },
     ],
 };
 
@@ -165,6 +175,9 @@ pub static P1940985: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 10, 7).unwrap(), desc: "sold 14,677 shares at $30.01 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000194098526000007/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "exercised options for 2,449 shares; 1,248 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000194098526000008/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "officer: Chief Accounting Officer" },
+    ],
 };
 
 pub static P2010033: Person = Person {
@@ -194,6 +207,9 @@ pub static P2010033: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 10).unwrap(), desc: "sold 16,624 shares at $2.54 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000201003326000007/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "exercised options for 12,742 shares; 6,596 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000201003326000009/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "officer: Chief Revenue Officer" },
+    ],
 };
 
 pub static P2053652: Person = Person {
@@ -222,6 +238,9 @@ pub static P2053652: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), desc: "sold 6,395 shares at $2.95 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000205365226000010/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), desc: "exercised options for 16,280 shares; 8,284 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000205365226000011/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "officer: See Remarks" },
+    ],
 };
 
 pub static P1751194: Person = Person {
@@ -231,6 +250,11 @@ pub static P1751194: Person = Person {
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), predecessor: None },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), relationship: "director" },
+        Post { issuer: "Eventbrite, Inc.", issuer_cik: 1475115, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2026, 3, 10).unwrap(), relationship: "director" },
+        Post { issuer: "Marqeta, Inc.", issuer_cik: 1522540, ticker: Some("MQ"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 12).unwrap(), relationship: "director" },
     ],
 };
 
@@ -323,6 +347,9 @@ pub static P1700842: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 18).unwrap(), desc: "gave 6,800 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000170084226000003/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 9, 4).unwrap(), desc: "gave 6,000 shares; 6,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000170084226000005/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 9, 4).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1294735: Person = Person {
@@ -334,6 +361,11 @@ pub static P1294735: Person = Person {
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 4, 16).unwrap(), desc: "bought 3,712 shares (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000129473526000001/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 8, 13).unwrap(), desc: "exercised options for 1,942 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000129473526000004/" },
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 8, 13).unwrap(), relationship: "director" },
+        Post { issuer: "Slack Technologies, Inc.", issuer_cik: 1764925, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 7, 21).unwrap(), relationship: "officer: General Counsel and Secretary" },
+        Post { issuer: "Groupon, Inc.", issuer_cik: 1490281, ticker: Some("GRPN"), last: chrono::NaiveDate::from_ymd_opt(2014, 7, 1).unwrap(), relationship: "officer: General Counsel" },
     ],
 };
 
@@ -385,6 +417,9 @@ pub static P1968125: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 15).unwrap(), desc: "exercised options for 8,609 shares; 4,382 shares withheld for taxes", source: "https://www.sec.gov/Archives/edgar/data/1660134/000196812526000010/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 22).unwrap(), desc: "sold 2,463 shares at $120.00 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000196812526000011/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 22).unwrap(), relationship: "officer: See Remarks" },
+    ],
 };
 
 pub static P1035440: Person = Person {
@@ -395,6 +430,17 @@ pub static P1035440: Person = Person {
     ],
     deeds: &[
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 18).unwrap(), relationship: "director" },
+        Post { issuer: "Moderna, Inc.", issuer_cik: 1682852, ticker: Some("MRNA"), last: chrono::NaiveDate::from_ymd_opt(2025, 4, 30).unwrap(), relationship: "director" },
+        Post { issuer: "Catalyst Partners Acquisition Corp.", issuer_cik: 1848410, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 2, 7).unwrap(), relationship: "director, officer: President" },
+        Post { issuer: "AKAMAI TECHNOLOGIES INC", issuer_cik: 1086222, ticker: Some("AKAM"), last: chrono::NaiveDate::from_ymd_opt(2019, 5, 15).unwrap(), relationship: "director" },
+        Post { issuer: "EMC CORP", issuer_cik: 790070, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2016, 9, 6).unwrap(), relationship: "director" },
+        Post { issuer: "IROBOT CORP", issuer_cik: 1159167, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2015, 6, 5).unwrap(), relationship: "director" },
+        Post { issuer: "DOW JONES & CO INC", issuer_cik: 29924, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 12, 13).unwrap(), relationship: "director" },
+        Post { issuer: "DIGITAS INC", issuer_cik: 1100885, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 1, 25).unwrap(), relationship: "director" },
+        Post { issuer: "MEDIALINK WORLDWIDE INC", issuer_cik: 812890, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 1, 14).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1436655: Person = Person {
@@ -404,6 +450,12 @@ pub static P1436655: Person = Person {
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2025, 12, 19).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 18).unwrap(), predecessor: None },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 18).unwrap(), relationship: "director" },
+        Post { issuer: "Coupa Software Inc", issuer_cik: 1385867, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 2, 28).unwrap(), relationship: "director, officer: Chief Executive Officer" },
+        Post { issuer: "Medallia, Inc.", issuer_cik: 1540184, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 10, 29).unwrap(), relationship: "director" },
+        Post { issuer: "SuccessFactors, Inc.", issuer_cik: 1402305, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 2, 20).unwrap(), relationship: "officer: VP, Global Product Mktg & Mgmt" },
     ],
 };
 
@@ -427,6 +479,14 @@ pub static P1191713: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 5, 18).unwrap(), desc: "sold 2,500 shares at $85.00 (under a 10b5-1 plan)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000119171326000004/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), desc: "awarded 2,487 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000119171326000006/" },
     ],
+    career: &[
+        Post { issuer: "ROPER TECHNOLOGIES INC", issuer_cik: 882835, ticker: Some("ROP"), last: chrono::NaiveDate::from_ymd_opt(2026, 9, 15).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "Lineage, Inc.", issuer_cik: 1868159, ticker: Some("LINE"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 9).unwrap(), relationship: "director" },
+        Post { issuer: "VERIZON COMMUNICATIONS INC", issuer_cik: 732712, ticker: Some("VZ"), last: chrono::NaiveDate::from_ymd_opt(2026, 4, 1).unwrap(), relationship: "director" },
+        Post { issuer: "NORDSTROM INC", issuer_cik: 72333, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 4, 13).unwrap(), relationship: "director" },
+        Post { issuer: "ARBITRON INC", issuer_cik: 109758, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2013, 9, 30).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1228718: Person = Person {
@@ -444,6 +504,17 @@ pub static P1228718: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 6, 19).unwrap(), desc: "exercised options for 2,818 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013424000101/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), desc: "exercised options for 2,832 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000113/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), desc: "exercised options for 2,487 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000122871826000005/" },
+    ],
+    career: &[
+        Post { issuer: "TWILIO INC", issuer_cik: 1447669, ticker: Some("TWLO"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "director" },
+        Post { issuer: "Autodesk, Inc.", issuer_cik: 769397, ticker: Some("ADSK"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "Couchbase, Inc.", issuer_cik: 1845022, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2025, 9, 24).unwrap(), relationship: "director" },
+        Post { issuer: "Poshmark, Inc.", issuer_cik: 1825480, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 1, 5).unwrap(), relationship: "director" },
+        Post { issuer: "Shutterstock, Inc.", issuer_cik: 1549346, ticker: Some("SSTK"), last: chrono::NaiveDate::from_ymd_opt(2020, 6, 4).unwrap(), relationship: "director" },
+        Post { issuer: "Booking Holdings Inc.", issuer_cik: 1075531, ticker: Some("BKNG"), last: chrono::NaiveDate::from_ymd_opt(2019, 6, 5).unwrap(), relationship: "director" },
+        Post { issuer: "Global Eagle Entertainment Inc.", issuer_cik: 1512077, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2017, 12, 21).unwrap(), relationship: "director" },
+        Post { issuer: "ORACLE CORP", issuer_cik: 1341439, ticker: Some("ORCL"), last: chrono::NaiveDate::from_ymd_opt(2010, 9, 30).unwrap(), relationship: "officer: CFO and Executive VP-Ops" },
     ],
 };
 
@@ -465,6 +536,10 @@ pub static P1524849: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), desc: "exercised options for 2,832 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000112/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), desc: "exercised options for 2,487 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000152484926000005/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "Elevance Health, Inc.", issuer_cik: 1156039, ticker: Some("ELV"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 11).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1580378: Person = Person {
@@ -476,6 +551,14 @@ pub static P1580378: Person = Person {
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 21).unwrap(), desc: "exercised options for 2,033 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000110/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), desc: "exercised options for 4,520 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000158037826000001/" },
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "EBAY INC", issuer_cik: 1065088, ticker: Some("EBAY"), last: chrono::NaiveDate::from_ymd_opt(2021, 8, 25).unwrap(), relationship: "director" },
+        Post { issuer: "GoPro, Inc.", issuer_cik: 1500435, ticker: Some("GPRO"), last: chrono::NaiveDate::from_ymd_opt(2017, 12, 6).unwrap(), relationship: "director" },
+        Post { issuer: "Virgin Galactic Holdings, Inc", issuer_cik: 1706946, ticker: Some("SPCE"), last: chrono::NaiveDate::from_ymd_opt(2017, 9, 13).unwrap(), relationship: "director" },
+        Post { issuer: "SIRIUS SATELLITE RADIO INC", issuer_cik: 908937, ticker: Some("SIRI"), last: chrono::NaiveDate::from_ymd_opt(2015, 5, 20).unwrap(), relationship: "director" },
+        Post { issuer: "MICROSOFT CORP", issuer_cik: 789019, ticker: Some("MSFT"), last: chrono::NaiveDate::from_ymd_opt(2014, 2, 18).unwrap(), relationship: "officer: EVP, Bus Dev/Evangelism" },
     ],
 };
 
@@ -493,6 +576,11 @@ pub static P1851658: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 8, 19).unwrap(), desc: "exercised options for 1,213 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000185165825000006/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), desc: "exercised options for 2,487 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000185165826000004/" },
     ],
+    career: &[
+        Post { issuer: "Coinbase Global, Inc.", issuer_cik: 1679788, ticker: Some("COIN"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 20).unwrap(), relationship: "officer: PRESIDENT & COO" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "ZIPRECRUITER, INC.", issuer_cik: 1617553, ticker: Some("ZIP"), last: chrono::NaiveDate::from_ymd_opt(2022, 7, 29).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1180610: Person = Person {
@@ -502,6 +590,23 @@ pub static P1180610: Person = Person {
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2025, 8, 13).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2025, 8, 13).unwrap(), predecessor: None },
     ],
     deeds: &[
+    ],
+    career: &[
+        Post { issuer: "COSTCO WHOLESALE CORP /NEW", issuer_cik: 909832, ticker: Some("COST"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 4).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2025, 8, 13).unwrap(), relationship: "director" },
+        Post { issuer: "Sana Biotechnology, Inc.", issuer_cik: 1770121, ticker: Some("SANA"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 5).unwrap(), relationship: "director" },
+        Post { issuer: "Lyft, Inc.", issuer_cik: 1759509, ticker: Some("LYFT"), last: chrono::NaiveDate::from_ymd_opt(2023, 8, 28).unwrap(), relationship: "director" },
+        Post { issuer: "Hewlett Packard Enterprise Co", issuer_cik: 1645590, ticker: Some("HPE"), last: chrono::NaiveDate::from_ymd_opt(2022, 4, 5).unwrap(), relationship: "director" },
+        Post { issuer: "CADENCE DESIGN SYSTEMS INC", issuer_cik: 813672, ticker: Some("CDNS"), last: chrono::NaiveDate::from_ymd_opt(2020, 2, 14).unwrap(), relationship: "director" },
+        Post { issuer: "Juno Therapeutics, Inc.", issuer_cik: 1594864, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2018, 3, 5).unwrap(), relationship: "director" },
+        Post { issuer: "DXC Technology Co", issuer_cik: 1688568, ticker: Some("DXC"), last: chrono::NaiveDate::from_ymd_opt(2017, 3, 15).unwrap(), relationship: "director" },
+        Post { issuer: "XEROX CORP", issuer_cik: 108772, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2015, 7, 15).unwrap(), relationship: "director" },
+        Post { issuer: "ALTABA INC.", issuer_cik: 1011006, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2009, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "MCCLATCHY CO", issuer_cik: 1056087, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 5, 16).unwrap(), relationship: "director" },
+        Post { issuer: "QUANTUM CORP /DE/", issuer_cik: 709283, ticker: Some("QMCO"), last: chrono::NaiveDate::from_ymd_opt(2005, 9, 27).unwrap(), relationship: "director" },
+        Post { issuer: "ANIXTER INTERNATIONAL INC", issuer_cik: 52795, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2004, 7, 1).unwrap(), relationship: "director" },
+        Post { issuer: "AMERICAN TOWER CORP /MA/", issuer_cik: 1053507, ticker: Some("AMT"), last: chrono::NaiveDate::from_ymd_opt(2004, 3, 4).unwrap(), relationship: "director" },
+        Post { issuer: "AIRBORNE INC /DE/", issuer_cik: 3000, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2003, 8, 15).unwrap(), relationship: "director" },
     ],
 };
 
@@ -549,6 +654,25 @@ pub static P1166586: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 6, 19).unwrap(), desc: "exercised options for 2,818 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013424000102/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), desc: "exercised options for 2,832 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000114/" },
     ],
+    career: &[
+        Post { issuer: "Navan, Inc.", issuer_cik: 1639723, ticker: Some("NAVN"), last: chrono::NaiveDate::from_ymd_opt(2026, 11, 20).unwrap(), relationship: "director, 10 percent owner" },
+        Post { issuer: "Braveheart Bio, Inc.", issuer_cik: 2131524, ticker: Some("BRVE"), last: chrono::NaiveDate::from_ymd_opt(2026, 8, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Scribe Therapeutics, Inc.", issuer_cik: 1853921, ticker: Some("SCTX"), last: chrono::NaiveDate::from_ymd_opt(2026, 7, 27).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Nautilus Biotechnology, Inc.", issuer_cik: 1808805, ticker: Some("NAUT"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 2).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Samsara Inc.", issuer_cik: 1642896, ticker: Some("IOT"), last: chrono::NaiveDate::from_ymd_opt(2025, 9, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), relationship: "director" },
+        Post { issuer: "Camp4 Therapeutics Corp", issuer_cik: 1736730, ticker: Some("CAMP"), last: chrono::NaiveDate::from_ymd_opt(2024, 10, 15).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "EQRx, Inc.", issuer_cik: 1843762, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 11, 9).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "DigitalOcean Holdings, Inc.", issuer_cik: 1582961, ticker: Some("DOCN"), last: chrono::NaiveDate::from_ymd_opt(2021, 11, 19).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Shapeways Holdings, Inc.", issuer_cik: 1784851, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 9, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Coinbase Global, Inc.", issuer_cik: 1679788, ticker: Some("COIN"), last: chrono::NaiveDate::from_ymd_opt(2021, 5, 21).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Accolade, Inc.", issuer_cik: 1481646, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 7, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Slack Technologies, Inc.", issuer_cik: 1764925, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 3, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Lyft, Inc.", issuer_cik: 1759509, ticker: Some("LYFT"), last: chrono::NaiveDate::from_ymd_opt(2020, 2, 14).unwrap(), relationship: "director" },
+        Post { issuer: "PagerDuty, Inc.", issuer_cik: 1568100, ticker: Some("PD"), last: chrono::NaiveDate::from_ymd_opt(2019, 12, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "OPSWARE INC", issuer_cik: 1100813, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 9, 21).unwrap(), relationship: "director, officer: President and CEO" },
+        Post { issuer: "MIPS TECHNOLOGIES INC", issuer_cik: 1059786, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 11, 17).unwrap(), relationship: "director" },
+    ],
 };
 
 pub static P1311379: Person = Person {
@@ -568,6 +692,10 @@ pub static P1311379: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 6, 19).unwrap(), desc: "exercised options for 2,818 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013424000104/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), desc: "exercised options for 2,832 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000115/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), relationship: "director" },
+        Post { issuer: "SCHWAB CHARLES CORP", issuer_cik: 316709, ticker: Some("SCHW"), last: chrono::NaiveDate::from_ymd_opt(2010, 12, 31).unwrap(), relationship: "officer: EVP & Chief Marketing Officer" },
+    ],
 };
 
 pub static P1557713: Person = Person {
@@ -585,6 +713,11 @@ pub static P1557713: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 6, 21).unwrap(), desc: "exercised options for 2,378 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919123039544/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2024, 6, 19).unwrap(), desc: "exercised options for 2,818 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013424000103/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), desc: "exercised options for 2,832 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000166013425000116/" },
+    ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), relationship: "director" },
+        Post { issuer: "Cloudera, Inc.", issuer_cik: 1535379, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 10, 8).unwrap(), relationship: "director" },
+        Post { issuer: "Workday, Inc.", issuer_cik: 1327811, ticker: Some("WDAY"), last: chrono::NaiveDate::from_ymd_opt(2020, 4, 15).unwrap(), relationship: "director" },
     ],
 };
 
@@ -609,6 +742,11 @@ pub static P1700423: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2021, 6, 16).unwrap(), desc: "exercised options for 1,064 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919121042122/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 6, 17).unwrap(), desc: "exercised options for 862 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122038508/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 6, 21).unwrap(), desc: "exercised options for 2,378 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919123039536/" },
+    ],
+    career: &[
+        Post { issuer: "Amplitude, Inc.", issuer_cik: 1866692, ticker: Some("AMPL"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 9).unwrap(), relationship: "director, 10 percent owner" },
+        Post { issuer: "Embark Technology, Inc.", issuer_cik: 1827980, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 8, 2).unwrap(), relationship: "director, 10 percent owner" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2023, 6, 21).unwrap(), relationship: "director" },
     ],
 };
 
@@ -666,6 +804,9 @@ pub static P1700628: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 12, 15).unwrap(), desc: "sold 3,022 shares; exercised options for 6,014 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122061990/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2023, 1, 17).unwrap(), desc: "sold 10 shares at $69.77", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919123004067/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2023, 1, 17).unwrap(), relationship: "officer: General Counsel and Secretary" },
+    ],
 };
 
 pub static P1673606: Person = Person {
@@ -680,6 +821,12 @@ pub static P1673606: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 6, 15).unwrap(), desc: "sold 2,660 shares; exercised options for 4,985 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122037976/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 9, 15).unwrap(), desc: "sold 30,760 shares; exercised options for 58,899 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122050555/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 12, 15).unwrap(), desc: "sold 2,504 shares; exercised options for 4,985 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122062016/" },
+    ],
+    career: &[
+        Post { issuer: "Klaviyo, Inc.", issuer_cik: 1835830, ticker: Some("KVYO"), last: chrono::NaiveDate::from_ymd_opt(2026, 9, 11).unwrap(), relationship: "director" },
+        Post { issuer: "HashiCorp, Inc.", issuer_cik: 1720671, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2025, 2, 27).unwrap(), relationship: "director, officer: President, Worldwide Field Ops" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2022, 12, 15).unwrap(), relationship: "officer: See Remarks" },
+        Post { issuer: "SPLUNK INC", issuer_cik: 1353283, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 12, 22).unwrap(), relationship: "officer: President, WW Field Operations" },
     ],
 };
 
@@ -700,6 +847,12 @@ pub static P1184757: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2020, 12, 10).unwrap(), desc: "sold 30,000 shares at $249.00; 30,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919120063268/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2021, 6, 16).unwrap(), desc: "exercised options for 1,064 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919121042138/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 6, 17).unwrap(), desc: "exercised options for 862 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122038501/" },
+    ],
+    career: &[
+        Post { issuer: "WEALTHFRONT CORP", issuer_cik: 1524566, ticker: Some("WLTH"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2022, 6, 17).unwrap(), relationship: "director" },
+        Post { issuer: "Zendesk, Inc.", issuer_cik: 1463172, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2022, 5, 18).unwrap(), relationship: "director" },
+        Post { issuer: "AMAZON COM INC", issuer_cik: 1018724, ticker: Some("AMZN"), last: chrono::NaiveDate::from_ymd_opt(2012, 9, 13).unwrap(), relationship: "officer: Senior Vice President" },
     ],
 };
 
@@ -730,6 +883,9 @@ pub static P1788037: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 3, 15).unwrap(), desc: "sold 1,035 shares; exercised options for 2,859 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122019670/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2022, 6, 15).unwrap(), desc: "sold 831 shares; exercised options for 2,222 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919122037959/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2022, 6, 15).unwrap(), relationship: "officer: Chief Accounting Officer" },
+    ],
 };
 
 pub static P1079576: Person = Person {
@@ -757,6 +913,14 @@ pub static P1079576: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2020, 9, 15).unwrap(), desc: "sold 20,000 shares at $0.03; 20,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919120050992/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2020, 12, 15).unwrap(), desc: "sold 20,000 shares; gave 425 shares; 20,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919120064165/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2021, 3, 22).unwrap(), desc: "sold 20,000 shares at $1.12; 20,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919121022863/" },
+    ],
+    career: &[
+        Post { issuer: "Navan, Inc.", issuer_cik: 1639723, ticker: Some("NAVN"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2021, 4, 15).unwrap(), relationship: "officer: Chief Financial Officer" },
+        Post { issuer: "ARUBA NETWORKS, INC.", issuer_cik: 1173752, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 12, 11).unwrap(), relationship: "director" },
+        Post { issuer: "Riverbed Technology, Inc.", issuer_cik: 1357326, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2014, 5, 1).unwrap(), relationship: "director" },
+        Post { issuer: "POLYCOM INC", issuer_cik: 1010552, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2012, 2, 20).unwrap(), relationship: "officer: Former EVP, Fin & Admin. & CFO" },
+        Post { issuer: "WATCHGUARD TECHNOLOGIES INC", issuer_cik: 1062019, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2006, 10, 4).unwrap(), relationship: "director" },
     ],
 };
 
@@ -799,6 +963,10 @@ pub static P1306938: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2020, 10, 12).unwrap(), desc: "sold 30,000 shares at $1.60; exercised options for 15,000 shares; 15,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919120054793/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2020, 12, 14).unwrap(), desc: "sold 32,202 shares; exercised options for 24,383 shares; gave 49,000 shares; 59,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919120063892/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2021, 1, 11).unwrap(), desc: "sold 25,000 shares; exercised options for 17,000 shares; 8,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919121003438/" },
+    ],
+    career: &[
+        Post { issuer: "PagerDuty, Inc.", issuer_cik: 1568100, ticker: Some("PD"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 18).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2021, 1, 11).unwrap(), relationship: "officer: Chief Financial Officer" },
     ],
 };
 
@@ -843,6 +1011,9 @@ pub static P1615160: Person = Person {
         Deed { date: chrono::NaiveDate::from_ymd_opt(2020, 12, 15).unwrap(), desc: "sold 1,789 shares; exercised options for 3,562 shares", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919120064151/" },
         Deed { date: chrono::NaiveDate::from_ymd_opt(2021, 1, 8).unwrap(), desc: "sold 50,000 shares at $5.60; 50,000 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000120919121003259/" },
     ],
+    career: &[
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2021, 1, 8).unwrap(), relationship: "officer: See Remarks" },
+    ],
 };
 
 pub static P1160077: Person = Person {
@@ -853,6 +1024,27 @@ pub static P1160077: Person = Person {
     ],
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), desc: "6,390,662 shares (code J); 3,998,321 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000089924318007133/" },
+    ],
+    career: &[
+        Post { issuer: "Samsara Inc.", issuer_cik: 1642896, ticker: Some("IOT"), last: chrono::NaiveDate::from_ymd_opt(2026, 12, 16).unwrap(), relationship: "director" },
+        Post { issuer: "Coinbase Global, Inc.", issuer_cik: 1679788, ticker: Some("COIN"), last: chrono::NaiveDate::from_ymd_opt(2026, 10, 1).unwrap(), relationship: "director" },
+        Post { issuer: "Braveheart Bio, Inc.", issuer_cik: 2131524, ticker: Some("BRVE"), last: chrono::NaiveDate::from_ymd_opt(2026, 8, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Scribe Therapeutics, Inc.", issuer_cik: 1853921, ticker: Some("SCTX"), last: chrono::NaiveDate::from_ymd_opt(2026, 7, 27).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Nautilus Biotechnology, Inc.", issuer_cik: 1808805, ticker: Some("NAUT"), last: chrono::NaiveDate::from_ymd_opt(2026, 6, 2).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Navan, Inc.", issuer_cik: 1639723, ticker: Some("NAVN"), last: chrono::NaiveDate::from_ymd_opt(2026, 1, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Camp4 Therapeutics Corp", issuer_cik: 1736730, ticker: Some("CAMP"), last: chrono::NaiveDate::from_ymd_opt(2024, 10, 15).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "EQRx, Inc.", issuer_cik: 1843762, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2023, 11, 9).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "DigitalOcean Holdings, Inc.", issuer_cik: 1582961, ticker: Some("DOCN"), last: chrono::NaiveDate::from_ymd_opt(2021, 11, 19).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Shapeways Holdings, Inc.", issuer_cik: 1784851, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 9, 29).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Accolade, Inc.", issuer_cik: 1481646, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 7, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Slack Technologies, Inc.", issuer_cik: 1764925, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 3, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "PagerDuty, Inc.", issuer_cik: 1568100, ticker: Some("PD"), last: chrono::NaiveDate::from_ymd_opt(2019, 12, 10).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Hewlett Packard Enterprise Co", issuer_cik: 1645590, ticker: Some("HPE"), last: chrono::NaiveDate::from_ymd_opt(2018, 4, 4).unwrap(), relationship: "director" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "EBAY INC", issuer_cik: 1065088, ticker: Some("EBAY"), last: chrono::NaiveDate::from_ymd_opt(2014, 8, 1).unwrap(), relationship: "director" },
+        Post { issuer: "OPSWARE INC", issuer_cik: 1100813, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2007, 9, 21).unwrap(), relationship: "director" },
+        Post { issuer: "BLUE COAT SYSTEMS INC", issuer_cik: 1095600, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2005, 8, 26).unwrap(), relationship: "director" },
+        Post { issuer: "ORBITZ INC", issuer_cik: 1173495, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2004, 11, 12).unwrap(), relationship: "director" },
     ],
 };
 
@@ -865,6 +1057,10 @@ pub static P1466219: Person = Person {
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), desc: "6,390,662 shares (code J); 3,998,321 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000089924318007133/" },
     ],
+    career: &[
+        Post { issuer: "Slack Technologies, Inc.", issuer_cik: 1764925, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 3, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
+    ],
 };
 
 pub static P1474746: Person = Person {
@@ -875,6 +1071,11 @@ pub static P1474746: Person = Person {
     ],
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), desc: "3,400,250 shares (code J)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000089924318007138/" },
+    ],
+    career: &[
+        Post { issuer: "Sumo Logic, Inc.", issuer_cik: 1643269, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 9, 14).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Airbnb, Inc.", issuer_cik: 1559720, ticker: Some("ABNB"), last: chrono::NaiveDate::from_ymd_opt(2021, 5, 17).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
     ],
 };
 
@@ -887,6 +1088,11 @@ pub static P1474747: Person = Person {
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), desc: "3,400,250 shares (code J)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000089924318007138/" },
     ],
+    career: &[
+        Post { issuer: "Sumo Logic, Inc.", issuer_cik: 1643269, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 9, 14).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Airbnb, Inc.", issuer_cik: 1559720, ticker: Some("ABNB"), last: chrono::NaiveDate::from_ymd_opt(2021, 5, 17).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
+    ],
 };
 
 pub static P1603419: Person = Person {
@@ -897,5 +1103,11 @@ pub static P1603419: Person = Person {
     ],
     deeds: &[
         Deed { date: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), desc: "6,390,662 shares (code J); 3,998,321 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000089924318007133/" },
+    ],
+    career: &[
+        Post { issuer: "Samsara Inc.", issuer_cik: 1642896, ticker: Some("IOT"), last: chrono::NaiveDate::from_ymd_opt(2025, 9, 8).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Accolade, Inc.", issuer_cik: 1481646, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 7, 7).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Slack Technologies, Inc.", issuer_cik: 1764925, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 3, 13).unwrap(), relationship: "10 percent owner" },
+        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
     ],
 };
