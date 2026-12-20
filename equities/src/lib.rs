@@ -80,6 +80,8 @@ pub mod local;
 pub mod holdings;
 /// The companies a text names, by the SEC's list (the news's registry).
 pub mod mentions;
+/// A company's people, modeled on daemon::Daemon: a genealogy across time.
+pub mod person;
 pub mod lots;
 pub mod lru;
 pub mod schema;
