@@ -56,7 +56,7 @@ impl Sec {
             *last = Some(Instant::now());
         }
         let headers = vec![Header { name: "User-Agent".into(), value: self.contact.clone() }];
-        let reply = self.http.get(url.to_string(), headers).map_err(|e| format!("{}: {}", url, e))?;
+        let reply = crate::sources::get_blocking(&*self.http, url.to_string(), headers).map_err(|e| format!("{}: {}", url, e))?;
         match reply.status {
             200 => String::from_utf8(reply.body).map(Some).map_err(|e| format!("{}: {}", url, e)),
             404 => Ok(None),
