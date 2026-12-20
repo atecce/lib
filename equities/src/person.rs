@@ -123,5 +123,10 @@ mod tests {
         let starzak = people("NET".into()).into_iter().find(|p| p.name.starts_with("Alissa")).unwrap();
         assert_eq!(starzak.roles[0].predecessor.as_deref(), Some("Douglas James Kramer"));
         assert!(people("MSFT".into()).is_empty());
+        // A name in its own script is the standard, its romanizations after
+        // (perl/people_names.txt): NVIDIA's chief executive.
+        let huang = people("NVDA".into()).into_iter().find(|p| p.cik == 1197649).unwrap();
+        assert_eq!((huang.name.as_str(), huang.other_names[0].as_str()), ("黃仁勳", "Huáng Rénxūn"));
+        assert!(huang.other_names.iter().any(|n| n == "Jen Hsun Huang"), "the filings' name kept");
     }
 }

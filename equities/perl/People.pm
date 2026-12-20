@@ -182,6 +182,17 @@ sub rust {
     my $date = sub { my ($y, $m, $d) = split /-/, shift; sprintf 'chrono::NaiveDate::from_ymd_opt(%d, %d, %d).unwrap()', $y, $m, $d };
     my $last = sub { my $x = $p->{$_[0]}; (sort { $b cmp $a } map { $_->[1] } values %{$x->{roles}})[0] // '' };
     my @order = sort { $last->($b) cmp $last->($a) || $a <=> $b } grep { %{$p->{$_}{roles}} } keys %$p;
+    # Names in their own script, the standard, before the filings' (people_names.txt).
+    my %standard;
+    (my $table = __FILE__) =~ s{[^/]+$}{people_names.txt};
+    if (open my $t, '<', $table) {
+        while (<$t>) {
+            next if /^#/ || !/\S/;
+            chomp;
+            my ($c, $native, $romanized) = split /\t/;
+            $standard{$c + 0} = [$native, split /;\s*/, $romanized // ''];
+        }
+    }
     my $out = "//! The company's people from its insiders' Form 4s (perl/People.pm):\n"
             . "//! generated, regenerate rather than edit (perl/people_rs.pl).\n\n"
             . "use crate::person::{Deed, Person, Role};\n\n"
@@ -190,6 +201,10 @@ sub rust {
     for my $who (@order) {
         my $x = $p->{$who};
         my @names = sort { $x->{names}{$b} <=> $x->{names}{$a} || $a cmp $b } keys %{$x->{names}};
+        if (my $s = $standard{$who}) {
+            my %given = map { $_ => 1 } @$s;
+            @names = (@$s, grep { !$given{$_} } @names);
+        }
         $out .= "\npub static P$who: Person = Person {\n    cik: $who,\n"
               . "    names: &[" . join(', ', map { $q->($_) } @names) . "],\n    roles: &[\n";
         for my $r (sort { $x->{roles}{$a}[0] cmp $x->{roles}{$b}[0] || $a cmp $b } keys %{$x->{roles}}) {
