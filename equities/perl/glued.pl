@@ -30,6 +30,8 @@
 #   forms DIR REGEX SPEC     for each of a spec's fields, lib's items whose
 #                            pattern matches every label it reads in the
 #                            filings (Forms.pm): "field<TAB>labels<TAB>items"
+#   mentions LIST TEXT       the companies a text names, by the SEC's list
+#                            (company_tickers.json, Mentions.pm): "ticker<TAB>name"
 #   labels DIR REGEX         one statement's line labels over a company's
 #                            filings (ReportLabels.pm): "filings<TAB>N",
 #                            then "count<TAB>first<TAB>last<TAB>label"
@@ -54,6 +56,7 @@ use Registry;
 use ReportLabels;
 use Forms;
 use Elements;
+use Mentions;
 
 # The companies' specs, beside this directory.
 my $companies = "$FindBin::Bin/../src/companies";
@@ -156,6 +159,11 @@ my %ops = (
         die "forms DIR REGEX SPEC\n" unless defined $spec;
         my ($filings, @rows) = Forms::forms($dir, $want, $spec);
         return ("filings\t$filings", map { join "\t", $_->[0], scalar(@{$_->[1]}), join(' ', @{$_->[2]}) || '-' } @rows);
+    },
+    mentions => sub {
+        my ($list, $text) = @_;
+        die "mentions LIST TEXT\n" unless defined $text;
+        return map { join "\t", $_, Mentions::name_of($_) // '' } Mentions::mentions($text, $list);
     },
     labels => sub {
         my ($dir, $want) = @_;
