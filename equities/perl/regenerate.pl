@@ -46,7 +46,10 @@ my %generated = (
     hood => [1783879, ['filed.rs', '', '!elemental.pl',
                        'statements? of operations|IncomeStatement|income_statements|quarter',
                        'balance sheets?|BalanceSheet|balance_sheets|pit',
-                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd']],
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       # Its revenue by source (options, crypto, equities, interest),
+                       # a page fetch_reports.pl brings into the cache.
+                       'disaggregated by revenue source|RevenueBySource|revenue_by_source|quarter']],
 );
 # A file whose spec is "!SCRIPT" is that script's (in this directory), from
 # the company's cache directory, rather than literals.pl's; elemental.pl's
