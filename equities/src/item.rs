@@ -27,7 +27,7 @@ macro_rules! items {
 
         impl $item {
             /// Every item.
-            pub const ALL: [$item; 105] = [
+            pub const ALL: [$item; 109] = [
                 $($item::$variant,)*
             ];
 
@@ -211,7 +211,7 @@ items! {
         ResearchAndDevelopment => [r"^Research and development.*$", r"^Research and development$", r"^Research and development\b.*$", r"^研究發展費用(合計)?$" /* yánjiū fāzhǎn fèiyòng (héjì) */] @ ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost", "ifrs-full_ResearchAndDevelopmentExpense"],
         // 販売費及び一般管理費 (hanbaihi oyobi ippan kanrihi): selling, general and administrative expenses
         SalesGeneralAndAdministrative => [r"^Selling, general,? and administrative.*$", r"^Sales, general and administrative$", r"^Selling, general and administrative$", r"^販売費及び一般管理費$" /* hanbaihi oyobi ippan kanrihi */] @ ["SellingGeneralAndAdministrativeExpense", "jpigp_cor:SellingGeneralAndAdministrativeExpensesIFRS", "jppfs_cor:SellingGeneralAndAdministrativeExpenses"],
-        RestructuringAndOther => [r"^Restructuring and other$"],
+        RestructuringAndOther => [r"^Restructuring and other( charges)?$"] @ ["RestructuringCharges", "RestructuringSettlementAndImpairmentProvisions"],
         TotalOperatingExpenses => [r"^Total operating expenses$"] @ ["OperatingExpenses", "ifrs-full_OperatingExpenseExcludingCostOfSales"],
         // 営業利益 (eigyō rieki): operating income
         OperatingIncome => [r"^(Operating income|Income( \(loss\))? from operations)$", r"^営業利益$" /* eigyō rieki */, r"^營業利益（損失）$" /* yíngyè lìyì (sǔnshī) */] @ ["OperatingIncomeLoss", "ifrs-full_ProfitLossFromOperatingActivities", "jpigp_cor:OperatingProfitLossIFRS", "jppfs_cor:OperatingIncome"],
@@ -320,6 +320,17 @@ items! {
         // (Tesla's convertible notes, 2013-2019; its convertible preferred
         // before its IPO).
         TemporaryEquityCarryingAmountAttributableToParent @ ["TemporaryEquityCarryingAmountAttributableToParent"],
+        // Operating expenses as software companies split them, selling
+        // apart from administration (Cloudflare's, Okta's: their elements,
+        // read by perl/elemental.pl), not one SG&A line.
+        SellingAndMarketingExpense => [r"^Sales and marketing$", r"^Selling and marketing$"] @ ["SellingAndMarketingExpense"],
+        GeneralAndAdministrativeExpense => [r"^General and administrative$"] @ ["GeneralAndAdministrativeExpense"],
+        // Income from investments outside operations: what Cloudflare
+        // prints as "Interest income" (its element is this one).
+        InvestmentIncomeNonoperating @ ["InvestmentIncomeNonoperating"],
+        // A gain (positive) or loss (negative) on paying debt off early or
+        // exchanging it (convertible notes repurchased).
+        GainsLossesOnExtinguishmentOfDebt => [r"^(Loss|Gain|Gain \(loss\)) on (early )?extinguishment of debt$"] @ ["GainsLossesOnExtinguishmentOfDebt"],
     }
 }
 

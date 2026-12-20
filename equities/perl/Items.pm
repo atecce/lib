@@ -52,7 +52,7 @@ our %LABEL = (
     GrossProfit => q{(?:^(Total )?[Gg]ross profit$)|(?:^売上総利益$)|(?:^營業毛利（毛損）淨額$)|(?:^營業毛利（毛損）$)},
     ResearchAndDevelopment => q{(?:^Research and development.*$)|(?:^Research and development$)|(?:^Research and development\b.*$)|(?:^研究發展費用(合計)?$)},
     SalesGeneralAndAdministrative => q{(?:^Selling, general,? and administrative.*$)|(?:^Sales, general and administrative$)|(?:^Selling, general and administrative$)|(?:^販売費及び一般管理費$)},
-    RestructuringAndOther => q{^Restructuring and other$},
+    RestructuringAndOther => q{^Restructuring and other( charges)?$},
     TotalOperatingExpenses => q{^Total operating expenses$},
     OperatingIncome => q{(?:^(Operating income|Income( \(loss\))? from operations)$)|(?:^営業利益$)|(?:^營業利益（損失）$)},
     OrdinaryIncome => q{(?:^Ordinary income$)|(?:^経常利益$)},
@@ -97,6 +97,9 @@ our %LABEL = (
     EquitySecuritiesFvNi => q{^Marketable equity securities$},
     MinorityInterest => q{^Noncontrolling interests in subsidiaries$},
     RedeemableNoncontrollingInterestEquityCarryingAmount => q{^Redeemable noncontrolling interests in subsidiaries$},
+    SellingAndMarketingExpense => q{(?:^Sales and marketing$)|(?:^Selling and marketing$)},
+    GeneralAndAdministrativeExpense => q{^General and administrative$},
+    GainsLossesOnExtinguishmentOfDebt => q{^(Loss|Gain|Gain \(loss\)) on (early )?extinguishment of debt$},
 );
 
 # The item each XBRL tag is (a us-gaap element by its bare name: "OperatingIncomeLoss";
@@ -237,6 +240,8 @@ our %ITEM_OF_TAG = (
     q{SellingGeneralAndAdministrativeExpense} => q{SalesGeneralAndAdministrative},
     q{jpigp_cor:SellingGeneralAndAdministrativeExpensesIFRS} => q{SalesGeneralAndAdministrative},
     q{jppfs_cor:SellingGeneralAndAdministrativeExpenses} => q{SalesGeneralAndAdministrative},
+    q{RestructuringCharges} => q{RestructuringAndOther},
+    q{RestructuringSettlementAndImpairmentProvisions} => q{RestructuringAndOther},
     q{OperatingExpenses} => q{TotalOperatingExpenses},
     q{ifrs-full_OperatingExpenseExcludingCostOfSales} => q{TotalOperatingExpenses},
     q{OperatingIncomeLoss} => q{OperatingIncome},
@@ -344,6 +349,10 @@ our %ITEM_OF_TAG = (
     q{MinorityInterest} => q{MinorityInterest},
     q{RedeemableNoncontrollingInterestEquityCarryingAmount} => q{RedeemableNoncontrollingInterestEquityCarryingAmount},
     q{TemporaryEquityCarryingAmountAttributableToParent} => q{TemporaryEquityCarryingAmountAttributableToParent},
+    q{SellingAndMarketingExpense} => q{SellingAndMarketingExpense},
+    q{GeneralAndAdministrativeExpense} => q{GeneralAndAdministrativeExpense},
+    q{InvestmentIncomeNonoperating} => q{InvestmentIncomeNonoperating},
+    q{GainsLossesOnExtinguishmentOfDebt} => q{GainsLossesOnExtinguishmentOfDebt},
 );
 
 # The label regex of the item NAME, or undef.
