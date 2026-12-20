@@ -101,23 +101,6 @@ pub fn series(items: &[Reported], wanted: &[String], periods: &[String]) -> Vec<
     }).collect()
 }
 
-/// A day's market values, as the API's Dashboard serves them (its market
-/// fields): at seconds since 1970 (UTC midnight), in a currency.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
-pub struct LocalMarket {
-    pub time: f64,
-    pub currency: String,
-    pub close: f64,
-    pub market_cap: f64,
-    pub price_to_book: Option<f64>,
-    pub return_on_equity: Option<f64>,
-    pub earnings_yield: Option<f64>,
-    pub cost_of_equity: Option<f64>,
-    pub persistence: Option<f64>,
-    pub fair_price_to_book: Option<f64>,
-    pub model_premium: Option<f64>,
-}
-
 /// The FRED series a company's market values need: the 10-year Treasury
 /// yield (DGS10, for the cost of equity) and any of its own (an exchange
 /// rate, for one reporting in another currency).
@@ -130,9 +113,10 @@ pub fn market_series_ids(issuer: Issuer) -> Vec<&'static str> {
 /// prices as stored, its reports read (`reported`, every report, not just
 /// the latest: the valuation reads them in filing order), and the FRED
 /// series of `market_series_ids` that came (`fred`, by id; those missing
-/// are done without: no cost of equity without DGS10).
-pub fn market(ticker: Ticker, issuer: Issuer, prices: &[crate::store::PriceRow], items: &[Reported],
-              fred: &[(String, stats::Series)]) -> Vec<LocalMarket> {
+/// are done without: no cost of equity without DGS10). The same records
+/// the server stores (valuation::Market), their ratios computed from them.
+pub fn market(ticker: Ticker, issuer: Issuer, prices: &[crate::store::Price], items: &[Reported],
+              fred: &[(String, stats::Series)]) -> Vec<crate::valuation::Market> {
     let closes = stats::Series::new(prices.iter().map(|p| (p.date, p.close)));
     let splits = stats::Series::new(prices.iter().filter(|p| p.split_factor > 0.0 && p.split_factor != 1.0).map(|p| (p.date, p.split_factor)));
     let mut series = crate::company::SeriesById::new();
@@ -141,14 +125,7 @@ pub fn market(ticker: Ticker, issuer: Issuer, prices: &[crate::store::PriceRow],
     }
     let ten_year = series.get("DGS10").cloned().unwrap_or_default();
     let valued: Vec<Reported> = crate::company::valuation_items(issuer, items, &series).into_iter().chain(items.iter().cloned()).collect();
-    let epoch = chrono::NaiveDate::from_ymd_opt(1970, 1, 1).unwrap();
-    crate::valuation::market(ticker, &closes, &splits, &valued, &ten_year).into_iter().map(|m| LocalMarket {
-        time: (m.date - epoch).num_days() as f64 * 86_400.0,
-        currency: m.currency.to_string(),
-        close: m.close, market_cap: m.market_cap, price_to_book: m.price_to_book,
-        return_on_equity: m.return_on_equity, earnings_yield: m.earnings_yield, cost_of_equity: m.cost_of_equity,
-        persistence: m.persistence, fair_price_to_book: m.fair_price_to_book, model_premium: m.model_premium,
-    }).collect()
+    crate::valuation::market(ticker, &closes, &splits, &valued, &ten_year)
 }
 
 #[cfg(test)]

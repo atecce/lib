@@ -20,8 +20,12 @@ use crate::item::{Item, Reported};
 use stats::Series;
 use crate::{Currency, Period, Ticker};
 
-/// One trading day's values.
-#[derive(Debug, Clone)]
+/// One trading day of a listing: what was known that day, as the server
+/// stores it and the apps keep it (one record for both, across the FFI).
+/// The ratios are computed from these, never stored: `price_to_book`,
+/// `return_on_equity`, `earnings_yield`, `fair_price_to_book`,
+/// `model_premium`.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct Market {
     pub ticker: Ticker,
     pub date: NaiveDate,
@@ -29,22 +33,51 @@ pub struct Market {
     /// As traded that day.
     pub close: f64,
     pub market_cap: f64,
-    /// Market cap over stockholders' equity, when both are in one currency.
-    pub price_to_book: Option<f64>,
-    /// Net income over the last four quarters, over average stockholders'
-    /// equity (now and a year before; or now, without that).
-    pub return_on_equity: Option<f64>,
-    /// The same net income over market cap: the inverse of the P/E ratio.
-    pub earnings_yield: Option<f64>,
-    /// The model (VALUATION.md 2): the cost of equity that day (the 10-year
-    /// Treasury yield plus EQUITY_PREMIUM), the persistence of the company's
-    /// excess return as estimated from its annual reports filed by then
-    /// (`persistence`), the price-to-book Ohlson's model gives them
-    /// (`ohlson_price_to_book`), and the market's over it, less 1.
+    /// Stockholders' equity, the latest known that day, in `currency`.
+    pub book: Option<f64>,
+    /// Net income over the last four quarters known that day.
+    pub income: Option<f64>,
+    /// Stockholders' equity averaged over those four quarters (at their end
+    /// and a year before; or at their end alone, without the year before).
+    pub average_book: Option<f64>,
+    /// The model's inputs (VALUATION.md 2): the cost of equity that day
+    /// (the 10-year Treasury yield plus EQUITY_PREMIUM), and the persistence
+    /// of the company's excess return as estimated from its annual reports
+    /// filed by then.
     pub cost_of_equity: Option<f64>,
     pub persistence: Option<f64>,
-    pub fair_price_to_book: Option<f64>,
-    pub model_premium: Option<f64>,
+}
+
+#[uniffi::export]
+impl Market {
+    /// Market cap over book value, where book value is positive.
+    pub fn price_to_book(&self) -> Option<f64> {
+        self.book.filter(|b| *b > 0.0).map(|b| self.market_cap / b)
+    }
+
+    /// The four quarters' net income over average equity, where that's
+    /// positive.
+    pub fn return_on_equity(&self) -> Option<f64> {
+        let (income, average) = (self.income?, self.average_book?);
+        (average > 0.0).then(|| income / average)
+    }
+
+    /// The four quarters' net income over market cap: the inverse of the
+    /// price-to-earnings ratio.
+    pub fn earnings_yield(&self) -> Option<f64> {
+        self.income.map(|i| i / self.market_cap)
+    }
+
+    /// The price-to-book Ohlson's model gives from the return on equity,
+    /// the cost of equity and the persistence, where it's positive.
+    pub fn fair_price_to_book(&self) -> Option<f64> {
+        ohlson_price_to_book(self.return_on_equity()?, self.cost_of_equity?, self.persistence?).filter(|f| *f > 0.0)
+    }
+
+    /// The market's price-to-book over the model's, less 1.
+    pub fn model_premium(&self) -> Option<f64> {
+        Some(self.price_to_book()? / self.fair_price_to_book()? - 1.0)
+    }
 }
 
 /// How many of the company's shares one traded share represents, for US
@@ -166,35 +199,25 @@ pub fn market(ticker: Ticker, closes: &Series, splits: &Series, items: &[Reporte
             .find(|e| e.currency == Currency::USD && e.date <= s.date && (s.date - e.date).num_days() <= 400);
         // The last four quarters reported by this cover's filing.
         let ttm = income.iter().rev().find(|(end, _)| *end <= s.date && (s.date - *end).num_days() <= 400);
-        let return_on_equity = ttm.and_then(|(end, ni)| {
+        let average_book = ttm.and_then(|(end, _)| {
             let now = usd_equity(*end)?;
             let year_before = equity.iter()
                 .find(|e| e.currency == Currency::USD && (*end - e.date).num_days().abs_diff(365) <= 10)
                 .map(|e| e.val);
-            let avg = year_before.map(|b| (now + b) / 2.0).unwrap_or(now);
-            (avg > 0.0).then(|| ni / avg)
+            Some(year_before.map(|b| (now + b) / 2.0).unwrap_or(now))
         });
-        let price_to_book = book.filter(|b| b.val > 0.0).map(|b| market_cap / b.val);
-        let cost_of_equity = cost(day);
         let known_years: Vec<(NaiveDate, f64)> = years.iter().filter(|y| y.1 <= day).map(|y| (y.0, y.2)).collect();
-        let omega = persistence(&known_years);
-        let fair_price_to_book = match (return_on_equity, cost_of_equity, omega) {
-            (Some(roe), Some(r), Some(w)) => ohlson_price_to_book(roe, r, w).filter(|f| *f > 0.0),
-            _ => None,
-        };
         out.push(Market {
             ticker,
             date: day,
             currency: Currency::USD,
             close,
             market_cap,
-            price_to_book,
-            return_on_equity,
-            earnings_yield: ttm.map(|(_, ni)| ni / market_cap),
-            cost_of_equity,
-            persistence: omega,
-            fair_price_to_book,
-            model_premium: price_to_book.zip(fair_price_to_book).map(|(m, f)| m / f - 1.0),
+            book: book.map(|b| b.val),
+            income: ttm.map(|(_, ni)| *ni),
+            average_book,
+            cost_of_equity: cost(day),
+            persistence: persistence(&known_years),
         });
     }
     out
@@ -321,7 +344,7 @@ mod tests {
         let m = { let (closes, splits) = prices(&rows); market(Ticker::new("TSLA"), &closes, &splits, &items, &Series::default()) };
         let caps: Vec<f64> = m.iter().map(|m| m.market_cap).collect();
         assert_eq!(caps, [900_000.0, 900_000.0, 990_000.0]);
-        assert_eq!(m[0].price_to_book, Some(30.0));
+        assert_eq!(m[0].price_to_book(), Some(30.0));
     }
 
     /// A cover dated December 31 but filed in April (a 20-F's) counts
@@ -341,7 +364,7 @@ mod tests {
         ];
         let rows = [("2025-02-03", 1_000.0, 1.0), ("2025-04-17", 1_000.0, 1.0)];
         let m = { let (closes, splits) = prices(&rows); market(Ticker::new("TSLA"), &closes, &splits, &items, &Series::default()) };
-        let pb: Vec<Option<f64>> = m.iter().map(|m| m.price_to_book).collect();
+        let pb: Vec<Option<f64>> = m.iter().map(|m| m.price_to_book()).collect();
         // February: 2023's book; from the filing day, 2024's.
         assert_eq!(pb, [Some(10.0), Some(5.0)]);
     }

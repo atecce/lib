@@ -56,15 +56,35 @@ pub struct FactRow {
     pub accession: String,
 }
 
-/// A day's price of a listing, as traded.
-#[derive(Clone, Debug, PartialEq)]
-pub struct PriceRow {
+/// A day's price of a listing, as traded: one record for the source (read
+/// straight from Tiingo's reply, whose names the serde attributes carry),
+/// the stores (pg, sqlite) and the apps (uniffi). Adjusted series, splits
+/// and returns are computed from these.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize, uniffi::Record)]
+pub struct Price {
+    /// Not in Tiingo's reply (it's per listing): set by whoever read it.
+    #[serde(default)]
     pub ticker: String,
+    /// Tiingo writes "2021-10-01T00:00:00.000Z".
+    #[serde(deserialize_with = "day_of_timestamp")]
     pub date: NaiveDate,
     pub close: f64,
+    #[serde(rename = "adjClose")]
     pub adj_close: Option<f64>,
+    /// Above 1 on the day a split takes effect: 3.0 for Tesla's 3-for-1.
+    #[serde(rename = "splitFactor", default = "one")]
     pub split_factor: f64,
+    #[serde(rename = "divCash", default)]
     pub dividend: f64,
+}
+
+fn one() -> f64 { 1.0 }
+
+/// The day of a timestamp written "2021-10-01T00:00:00.000Z" (or a bare day).
+fn day_of_timestamp<'de, D: serde::Deserializer<'de>>(d: D) -> Result<NaiveDate, D::Error> {
+    let s = <String as serde::Deserialize>::deserialize(d)?;
+    s.get(..10).and_then(|day| NaiveDate::parse_from_str(day, "%Y-%m-%d").ok())
+        .ok_or_else(|| serde::de::Error::custom(format!("not a day: {}", s)))
 }
 
 /// The store. Writes are idempotent: what is already there is kept (a
@@ -88,9 +108,9 @@ pub trait Store {
     /// Every report of an issuer's values from `source`, sorted by value
     /// (item, period, period end, currency) for listing::choose_sorted.
     fn reports(&mut self, issuer_id: i32, source: &str) -> Result<Vec<Report>, Self::Error>;
-    fn put_prices(&mut self, prices: &[PriceRow]) -> Result<usize, Self::Error>;
+    fn put_prices(&mut self, prices: &[Price]) -> Result<usize, Self::Error>;
     /// A listing's prices, oldest first.
-    fn prices(&mut self, ticker: &str) -> Result<Vec<PriceRow>, Self::Error>;
+    fn prices(&mut self, ticker: &str) -> Result<Vec<Price>, Self::Error>;
 }
 
 /// The SQL each method runs, the same text for both databases.

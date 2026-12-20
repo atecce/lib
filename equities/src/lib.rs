@@ -69,7 +69,7 @@ use chrono::NaiveDate;
 /// The currency a value is reported in. Filers outside the US report in their
 /// own currency (TSMC in New Taiwan dollars), sometimes with a US dollar
 /// convenience translation of the latest year alongside.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, uniffi::Enum)]
 pub enum Currency {
     USD,
     TWD,
@@ -150,6 +150,25 @@ impl Ticker {
     }
 
 }
+
+// Across the FFI (uniffi), so the records the apps and the server share
+// can hold them as they are: a ticker as its symbol, a date as days since
+// 1970-01-01 (as the protos count days).
+uniffi::custom_type!(Ticker, String, {
+    lower: |t| t.as_str().to_string(),
+    try_lift: |s| Ticker::parse(&s).ok_or_else(|| uniffi::deps::anyhow::anyhow!("not a ticker: {}", s)),
+});
+
+fn epoch() -> NaiveDate {
+    NaiveDate::from_ymd_opt(1970, 1, 1).unwrap()
+}
+
+uniffi::custom_type!(NaiveDate, i32, {
+    remote,
+    lower: |d| (d - epoch()).num_days() as i32,
+    try_lift: |n| epoch().checked_add_signed(chrono::Duration::days(n as i64))
+        .ok_or_else(|| uniffi::deps::anyhow::anyhow!("not a day: {}", n)),
+});
 
 impl FromStr for Ticker {
     type Err = TickerError;

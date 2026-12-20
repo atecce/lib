@@ -118,9 +118,39 @@ pub fn rates(positions: &[Held], today: i32) -> Rates {
     Rates { own: solve(&own), baseline: solve(&base), market: solve(&market), r10: solve(&r10) }
 }
 
+/// What dollars bought on each lot's day (`lots`: day, dollars) would be
+/// worth on `today` compounding at the 10-year yield of that day (`yields`:
+/// day, percent; FRED's DGS10), each lot ℓ on day d at y percent being
+/// ℓ (1 + y/100)^((today − d)/365): r10, the rate a ten-year note bought
+/// then and held to maturity would have paid, with no price risk
+/// (CAPITAL.md, "The premium on r"). None without a yield within ten days
+/// before a lot. `yields` oldest first. Exported to the apps: computed
+/// where it's shown, not sent.
+#[uniffi::export]
+pub fn r10_value(lots: &[Flow], yields: &[Flow], today: i32) -> Option<f64> {
+    lots.iter().map(|lot| {
+        let i = yields.partition_point(|y| y.epoch_day <= lot.epoch_day);
+        let y = yields.get(i.checked_sub(1)?)?;
+        (lot.epoch_day - y.epoch_day <= 10)
+            .then(|| lot.amount * (1.0 + y.amount / 100.0).powf((today - lot.epoch_day) as f64 / 365.0))
+    }).sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn r10_compounds_each_lot_at_its_days_yield() {
+        let day = epoch;
+        let ten = [Flow { epoch_day: day(2024, 1, 2), amount: 4.0 }, Flow { epoch_day: day(2025, 1, 2), amount: 5.0 }];
+        let lot = |d: i32| Flow { epoch_day: d, amount: 100.0 };
+        // $100 at 4% for a year (365 days), $100 at 5% for minus a day.
+        let v = r10_value(&[lot(day(2024, 1, 2)), lot(day(2025, 1, 2))], &ten, day(2025, 1, 1)).unwrap();
+        assert!((v - (104.0 + 100.0 * 1.05f64.powf(-1.0 / 365.0))).abs() < 1e-9);
+        // No yield near the day: none.
+        assert_eq!(r10_value(&[lot(day(2023, 1, 2))], &ten, day(2025, 1, 1)), None);
+    }
 
     fn epoch(y: i32, m: u32, d: u32) -> i32 {
         (NaiveDate::from_ymd_opt(y, m, d).unwrap() - NaiveDate::from_ymd_opt(1970, 1, 1).unwrap()).num_days() as i32
