@@ -11,6 +11,7 @@ use chrono::NaiveDate;
 use serde::Deserialize;
 
 pub mod elements;
+pub mod labels;
 pub mod report;
 pub mod sync;
 
