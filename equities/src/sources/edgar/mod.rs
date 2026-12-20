@@ -227,6 +227,15 @@ pub struct FilingColumns {
     pub filing_date: Vec<String>,
     #[serde(rename = "primaryDocument", default)]
     pub primary_document: Vec<String>,
+    /// When EDGAR accepted it ("2026-12-18T16:05:12.000Z"): a filing's
+    /// moment, for the news (sources::news).
+    #[serde(rename = "acceptanceDateTime", default)]
+    pub acceptance_date_time: Vec<String>,
+    /// An 8-K's items ("2.02,9.01").
+    #[serde(default)]
+    pub items: Vec<String>,
+    #[serde(rename = "primaryDocDescription", default)]
+    pub primary_doc_description: Vec<String>,
 }
 
 /// The given forms among a company's filings, oldest first: EDGAR lists
