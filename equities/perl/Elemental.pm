@@ -140,10 +140,20 @@ sub statement {
         my $col = $cols[$c] or do { push @warnings, "$f->{day}: no columns"; next };
         my $months = $flow eq 'pit' ? 0 : $col->[0] || ($f->{form} eq '10-K' ? 12 : 3);
         my (%values, %count);
+        # Two elements of one item on a page (Robinhood's "Transaction-based
+        # revenues" and "Total net revenues", both revenue): a statement
+        # prints the parts before their total, so the last of them is the
+        # item's, the others their elements'.
+        my %item_element;
+        for my $row (grep { !defined $_->[3] } @{$p->{rows}}) {
+            my $item = Elements::item_of($row->[0]) or next;
+            $item_element{$item} = $row->[0];
+        }
         for my $row (@{$p->{rows}}) {
             my ($element, $label, $figures, $member) = @$row;
             next unless dollars($element);
             my ($name, $item) = @{field($element)};
+            if ($item && !defined $member && $item_element{$item} ne $element) { ($name, $item) = (snake($element), undef) }
             # A member's line: the element's name and the member's; the
             # item is the whole's, not a member's.
             if (defined $member) { $name .= '_' . snake($member); $item = undef }
@@ -153,6 +163,9 @@ sub statement {
             $name .= '_' . snake(join '', map { ucfirst lc } split /\W+/, $label) unless $first;
             my $v = $figures->[$c];
             next unless defined $v;
+            # As printed: a page shows a figure as the filer presents it (a
+            # "negated label" flips it), which the page itself doesn't mark;
+            # the XBRL instance's facts carry the element's own sign.
             $values{$name} = $v * $p->{scale};
             $item_of{$name} = $item if $item && $first;
             push @order, $name unless $seen_field{$name}++;

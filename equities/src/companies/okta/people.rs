@@ -4,7 +4,7 @@
 use crate::person::{Deed, Person, Post, Role};
 
 /// Its people, those in office most recently first.
-pub static PEOPLE: &[&Person] = &[&P1865084, &P1700626, &P1753413, &P1940985, &P2010033, &P2053652, &P1751194, &P1700842, &P1294735, &P1968125, &P1035440, &P1436655, &P1191713, &P1228718, &P1524849, &P1580378, &P1851658, &P1180610, &P1166586, &P1311379, &P1557713, &P1700423, &P1700628, &P1673606, &P1184757, &P1788037, &P1079576, &P1306938, &P1615160, &P1160077, &P1466219, &P1474746, &P1474747, &P1603419];
+pub static PEOPLE: &[&Person] = &[&P1865084, &P1700626, &P1753413, &P1940985, &P2010033, &P2053652, &P1751194, &P1700842, &P1294735, &P1968125, &P1035440, &P1436655, &P1191713, &P1228718, &P1524849, &P1580378, &P1851658, &P1180610, &P1166586, &P1311379, &P1557713, &P1700423, &P1700628, &P1673606, &P1184757, &P1788037, &P1079576, &P1306938, &P1615160, &P1160077, &P1466219, &P1474746, &P1474747];
 
 pub static P1865084: Person = Person {
     cik: 1865084,
@@ -1091,23 +1091,6 @@ pub static P1474747: Person = Person {
     career: &[
         Post { issuer: "Sumo Logic, Inc.", issuer_cik: 1643269, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2021, 9, 14).unwrap(), relationship: "10 percent owner" },
         Post { issuer: "Airbnb, Inc.", issuer_cik: 1559720, ticker: Some("ABNB"), last: chrono::NaiveDate::from_ymd_opt(2021, 5, 17).unwrap(), relationship: "10 percent owner" },
-        Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
-    ],
-};
-
-pub static P1603419: Person = Person {
-    cik: 1603419,
-    names: &["Equity Partners Iv (parallel), L.l.c. Ah"],
-    roles: &[
-        Role { title: "10% owner", from: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), predecessor: None },
-    ],
-    deeds: &[
-        Deed { date: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), desc: "6,390,662 shares (code J); 3,998,321 shares (code C)", source: "https://www.sec.gov/Archives/edgar/data/1660134/000089924318007133/" },
-    ],
-    career: &[
-        Post { issuer: "Samsara Inc.", issuer_cik: 1642896, ticker: Some("IOT"), last: chrono::NaiveDate::from_ymd_opt(2025, 9, 8).unwrap(), relationship: "10 percent owner" },
-        Post { issuer: "Accolade, Inc.", issuer_cik: 1481646, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 7, 7).unwrap(), relationship: "10 percent owner" },
-        Post { issuer: "Slack Technologies, Inc.", issuer_cik: 1764925, ticker: None, last: chrono::NaiveDate::from_ymd_opt(2020, 3, 13).unwrap(), relationship: "10 percent owner" },
         Post { issuer: "Okta, Inc.", issuer_cik: 1660134, ticker: Some("OKTA"), last: chrono::NaiveDate::from_ymd_opt(2018, 3, 8).unwrap(), relationship: "10 percent owner" },
     ],
 };
