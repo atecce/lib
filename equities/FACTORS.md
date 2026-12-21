@@ -295,3 +295,27 @@ The rest are rates (banks against utilities), energy, and commodities.
 Caveats: survivors dominate the universe, the name rule for funds is
 crude, and a year's spread is noisy. (A first run over the whole window,
 ETFs in, found the same two directions, smaller and noisier.)
+
+## 11. The singular part of the chipmakers
+
+`examples/singular.rs` (§9's method) on NVIDIA, Micron, AMD and Broadcom,
+eras chosen by their stories, not found by the data:
+
+| Company | Era | Singular, a year | t |
+|---|---|---|---|
+| NVIDIA (alpha +3.17% a month, t 4.0) | 2006–2015, CUDA's first decade | −0.1% | 0.6 |
+| | 2016–2022, deep learning and the data center | +48% | 3.1 |
+| | 2023–2026, generative AI | +52% | 2.8 |
+| Micron | 1995–2015 | +3% | 1.5 |
+| | 2016–2022 | +11% | 1.2 |
+| | 2023–2026, high-bandwidth memory | +100% | 2.7 |
+| AMD | 1995–2014 | −13% | 0.3 |
+| | 2014–2022, from Lisa Su's appointment | +20% | 1.7 |
+| | 2023–2026 | +37% | 1.6 |
+| Broadcom | 2016–2022 | +15% | 1.9 |
+| | 2023–2026 | +40% | 2.0 |
+
+NVIDIA's platform earned nothing singular for its first decade: the art was
+invisible from outside until demand found it. Micron's is the commodity's:
+ordinary for twenty years, then, its capacity scarce against AI's demand, a
+rent (in Ricardo's sense) for as long as the scarcity lasts.
