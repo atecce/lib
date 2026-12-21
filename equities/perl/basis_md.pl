@@ -47,6 +47,22 @@ while ($out =~ /^component (\d+) \(([\d.]+)% of residual variance\)\n  high: (.*
     $comp{$1} = { share => $2, high => $3, low => $4, groups => $5, years => $6 };
 }
 
+# --json: instead, basis.json for the apps (compiled into the library as
+# the breakpoints are): each component's title, ends and share; each
+# company's name, coordinates, and singular alpha where measured; the focus
+# companies marked.
+if (($ENV{BASIS_JSON} // '') ne '') {
+    my %focus = map { $_ => 1 } @focus;
+    my @components = map { my ($t, $p, $m) = @{ $reading{$_} // ["Component $_", '', ''] };
+                           { title => $t, plus => $p, minus => $m, share => 0 + ($share[$_ - 1] // 0) } } 1 .. @cols;
+    my @companies = map { my $t = $_;
+        { ticker => $t, name => $name{$t} // $t, coordinates => [map { 0 + $_ } @{ $coord{$t} }],
+          focus => $focus{$t} ? JSON::PP::true : JSON::PP::false,
+          (exists $alpha{$t} && $alpha{$t}[1] ne '-' ? (alpha => 0 + $alpha{$t}[1], t => 0 + $alpha{$t}[2]) : ()) } } sort keys %coord;
+    print JSON::PP->new->canonical->encode({ window => $header, components => \@components, companies => \@companies });
+    exit;
+}
+
 my $fmt = sub { my $v = shift; defined $v ? sprintf('%+.2f', $v) : '' };
 print <<"EOF";
 # The basis
