@@ -30,32 +30,33 @@ sub entities {
 # A table row that has a figure: "6,268", "(1,234)", "$ 12.5", "98 %".
 sub figure { $_[0] =~ /^\(?\$?\s*-?[\d,]*\.?\d+\s*\)?\s*(%|x)?$/ }
 
-# The section's HTML: from the best mention of the heading to the next
-# part of the discussion (or 60,000 characters on).
+# The sections' HTML: from each mention of the heading to the next part of
+# the discussion (or 60,000 characters on), overlaps merged. Every mention,
+# not one: a company may give its metrics under "Non-GAAP Financial
+# Measures and Key Business Metrics" and again under "Key Business
+# Metrics" (Cloudflare, 2025, its large customers only in the first).
 sub section {
     my ($html) = @_;
-    my ($best, $rows) = (undef, 0);
+    my @spans;
     while ($html =~ /$HEADING/g) {
         my $at = $-[0];
         my $rest = substr($html, $at, 60_000);
         # The next part begins after the section's own opening lines.
-        if ($rest =~ /$NEXT/g) { my $end = $-[0]; $rest = substr($rest, 0, $end) if $end > 2_000 }
-        my $n = 0;
-        for my $row (split /\n/, Tables::text($rest)) {
-            my (undef, @cells) = split /\t/, $row;
-            $n++ if grep { figure(s/^\s+|\s+$//gr) } @cells;
-        }
-        ($best, $rows) = ($rest, $n) if $n > $rows || (!defined $best && $rest =~ /\d/);
+        my $len = length $rest;
+        if ($rest =~ /$NEXT/g) { my $end = $-[0]; $len = $end if $end > 2_000 }
+        if (@spans && $at <= $spans[-1][1]) { $spans[-1][1] = $at + $len if $at + $len > $spans[-1][1] }
+        else { push @spans, [$at, $at + $len] }
     }
-    return $best;
+    return undef unless @spans;
+    return join "\n", map { substr($html, $_->[0], $_->[1] - $_->[0]) } @spans;
 }
 
-# The section's rows with figures, as [label, figures...], and its
-# sentences with a figure (its visible text, tags out).
+# The sections' rows with figures, as [label, figures...] (a label's first
+# row kept), and their sentences with a figure (visible text, tags out).
 sub read {
     my ($html) = @_;
     my $s = section($html) // return ([], []);
-    my @rows;
+    my (@rows, %seen);
     for my $row (split /\n/, Tables::text($s)) {
         my ($label, @cells) = split /\t/, $row;
         next unless defined $label && $label =~ /[A-Za-z]/;
@@ -64,7 +65,7 @@ sub read {
         next if $label =~ /^\(?\s*(?:in|dollars in|amounts in)\s+(?:millions|billions|thousands)/i;
         my @figures = grep { figure($_) } map { s/^\s+|\s+$//gr } @cells;
         next if @figures && !grep { !/^(?:19|20)\d\d$/ } @figures;
-        push @rows, [$label, @figures] if @figures;
+        push @rows, [$label, @figures] if @figures && !$seen{lc $label}++;
     }
     (my $text = $s) =~ s/<table\b.*?<\/table>/ /gsi;
     $text =~ s/<[^>]+>/ /g;
