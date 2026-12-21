@@ -41,7 +41,7 @@ pub static P1786926: Person = Person {
 
 pub static P1473289: Person = Person {
     cik: 1473289,
-    names: &["Thomas J Seifert"],
+    names: &["Thomas Seifert", "Thomas J Seifert"],
     roles: &[
         Role { title: "CFO", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 8).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), predecessor: None },
     ],
@@ -382,7 +382,7 @@ pub static P1366574: Person = Person {
 
 pub static P1430437: Person = Person {
     cik: 1430437,
-    names: &["Mark J Hawkins"],
+    names: &["Mark Hawkins", "Mark J Hawkins"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2022, 6, 2).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 11, 18).unwrap(), predecessor: None },
     ],
@@ -596,7 +596,7 @@ pub static P2062725: Person = Person {
 
 pub static P1237289: Person = Person {
     cik: 1237289,
-    names: &["Scott D Sandell"],
+    names: &["Scott Sandell", "Scott D Sandell"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 3).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(), predecessor: None },
     ],
@@ -825,7 +825,7 @@ pub static P1787168: Person = Person {
 
 pub static P1336630: Person = Person {
     cik: 1336630,
-    names: &["Maria S Eitel"],
+    names: &["Maria Eitel", "Maria S Eitel"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 3).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2024, 11, 1).unwrap(), predecessor: None },
     ],

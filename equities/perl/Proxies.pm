@@ -117,6 +117,45 @@ sub text {
     return KeyMetrics::entities($html) =~ s/[\s\x{a0}]+/ /gr;
 }
 
+# The company's latest cached proxy's visible text, or undef.
+sub latest_text {
+    my ($dir) = @_;
+    for my $p (reverse proxies($dir)) {
+        (my $acc = $p->[1]) =~ s/-//g;
+        open my $f, '<', "$dir/$acc/$p->[2]" or next;
+        return text(do { local $/; <$f> });
+    }
+    return undef;
+}
+
+# A name as a proxy writes it, in reading order: the first run of
+# capitalized words in `text` that are the name's words in any order (an
+# initial may be left out): "NORA JOHNSON SUZANNE M", filed surname first
+# with a surname of two words no rule can tell, is "Suzanne Nora Johnson".
+# Undef when the proxy doesn't name them so.
+sub reading_order {
+    my ($text, $name) = @_;
+    my $key = sub { join ' ', sort map { lc s/\.$//r } grep { length s/\.$//r > 1 } @_ };
+    my @w = split ' ', $name;
+    my $want = $key->(@w);
+    my $full = grep { length s/\.$//r > 1 } @w;
+    return undef if $full < 2;
+    our %words;
+    my $words = $words{$text} //= [split /[^A-Za-z.'\-]+/, $text];
+    for my $i (0 .. $#$words) {
+        # Runs of the name's length, an initial between allowed.
+        for my $n ($full, $full + 1) {
+            my @run = @$words[$i .. ($i + $n - 1 > $#$words ? $#$words : $i + $n - 1)];
+            # Capitalized, and written as a name, not a heading in capitals.
+            next unless @run == $n && !grep { !/^[A-Z]/ } @run;
+            next if grep { length s/\.$//r > 1 && !/[a-z]/ } @run;
+            next unless $key->(@run) eq $want && length($run[0] =~ s/\.$//r) > 1;
+            return join ' ', @run;
+        }
+    }
+    return undef;
+}
+
 # The people (`names`: CIK => [names as filed, "First M Last"]) in the
 # order the proxy first names them: [cik, name as found, offset]. A name
 # is found as "First Last" (middle initial or not).

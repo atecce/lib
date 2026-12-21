@@ -176,7 +176,9 @@ mod tests {
         assert!(huang.other_names.iter().any(|n| n == "Jen Hsun Huang"), "the filings' name kept");
         // A career across companies: Cloudflare's CFO, at Symantec (Gen
         // Digital now) before.
-        let seifert = people("NET".into()).into_iter().find(|p| p.name == "Thomas J Seifert").unwrap();
+        let seifert = people("NET".into()).into_iter().find(|p| p.name == "Thomas J Seifert" || p.other_names.iter().any(|n| n == "Thomas J Seifert")).unwrap();
+        // The name in reading order from the proxy first, the filings' kept.
+        assert_eq!(seifert.name, "Thomas Seifert");
         assert!(seifert.career.iter().any(|c| c.ticker.as_deref() == Some("GEN")), "{:?}", seifert.career);
         assert!(seifert.career.iter().any(|c| c.ticker.as_deref() == Some("NET")));
         // iCloud's copy reads back the same.

@@ -55,7 +55,7 @@ pub static P1865084: Person = Person {
 
 pub static P1700626: Person = Person {
     cik: 1700626,
-    names: &["Todd Mckinnon"],
+    names: &["Todd McKinnon", "Todd Mckinnon"],
     roles: &[
         Role { title: "CEO", from: chrono::NaiveDate::from_ymd_opt(2017, 12, 22).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), predecessor: None },
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2017, 12, 22).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(), predecessor: None },
@@ -461,7 +461,7 @@ pub static P1436655: Person = Person {
 
 pub static P1191713: Person = Person {
     cik: 1191713,
-    names: &["Shellye L Archambeau"],
+    names: &["Shellye Archambeau", "Shellye L Archambeau"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2018, 12, 13).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), predecessor: None },
     ],
@@ -520,7 +520,7 @@ pub static P1228718: Person = Person {
 
 pub static P1524849: Person = Person {
     cik: 1524849,
-    names: &["Robert L Dixon Jr"],
+    names: &["Robert L. Dixon Jr.", "Robert L Dixon Jr"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2019, 6, 14).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 17).unwrap(), predecessor: None },
     ],
@@ -612,7 +612,7 @@ pub static P1180610: Person = Person {
 
 pub static P1166586: Person = Person {
     cik: 1166586,
-    names: &["Benjamin A Horowitz"],
+    names: &["Benjamin Horowitz", "Benjamin A Horowitz"],
     roles: &[
         Role { title: "10% owner", from: chrono::NaiveDate::from_ymd_opt(2018, 3, 9).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2018, 3, 9).unwrap(), predecessor: None },
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2018, 3, 9).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), predecessor: None },
@@ -700,7 +700,7 @@ pub static P1311379: Person = Person {
 
 pub static P1557713: Person = Person {
     cik: 1557713,
-    names: &["Michael A. Stankey"],
+    names: &["Michael Stankey", "Michael A. Stankey"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2018, 4, 6).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2025, 6, 20).unwrap(), predecessor: None },
     ],
@@ -752,7 +752,7 @@ pub static P1700423: Person = Person {
 
 pub static P1700628: Person = Person {
     cik: 1700628,
-    names: &["Jonathan T Runyan"],
+    names: &["Jonathan Runyan", "Jonathan T Runyan"],
     roles: &[
         Role { title: "General Counsel", from: chrono::NaiveDate::from_ymd_opt(2017, 12, 20).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2023, 1, 17).unwrap(), predecessor: None },
     ],
@@ -811,7 +811,7 @@ pub static P1700628: Person = Person {
 
 pub static P1673606: Person = Person {
     cik: 1673606,
-    names: &["Ledger Susan St."],
+    names: &["Susan St. Ledger", "Ledger Susan St."],
     roles: &[
         Role { title: "See Remarks", from: chrono::NaiveDate::from_ymd_opt(2021, 3, 15).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2022, 12, 15).unwrap(), predecessor: Some(&P1615160) },
     ],
@@ -890,7 +890,7 @@ pub static P1788037: Person = Person {
 
 pub static P1079576: Person = Person {
     cik: 1079576,
-    names: &["Michael R Kourey"],
+    names: &["Michael Kourey", "Michael R Kourey"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2018, 3, 23).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2020, 12, 15).unwrap(), predecessor: None },
         Role { title: "CFO", from: chrono::NaiveDate::from_ymd_opt(2021, 3, 22).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2021, 4, 15).unwrap(), predecessor: Some(&P1306938) },
@@ -926,7 +926,7 @@ pub static P1079576: Person = Person {
 
 pub static P1306938: Person = Person {
     cik: 1306938,
-    names: &["William E Losch"],
+    names: &["William Losch", "William E Losch"],
     roles: &[
         Role { title: "CFO", from: chrono::NaiveDate::from_ymd_opt(2018, 1, 11).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2021, 1, 11).unwrap(), predecessor: None },
     ],

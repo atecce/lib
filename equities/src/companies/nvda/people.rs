@@ -83,7 +83,7 @@ pub static P1283854: Person = Person {
 
 pub static P1588670: Person = Person {
     cik: 1588670,
-    names: &["Colette Kress"],
+    names: &["Colette M. Kress", "Colette Kress"],
     roles: &[
         Role { title: "CFO", from: chrono::NaiveDate::from_ymd_opt(2020, 12, 9).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 9).unwrap(), predecessor: None },
     ],
@@ -136,7 +136,7 @@ pub static P2152188: Person = Person {
 
 pub static P1818224: Person = Person {
     cik: 1818224,
-    names: &["John Dabiri"],
+    names: &["John O. Dabiri", "John Dabiri"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2020, 12, 23).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 7).unwrap(), predecessor: None },
     ],
@@ -221,7 +221,7 @@ pub static P1197647: Person = Person {
 
 pub static P1199039: Person = Person {
     cik: 1199039,
-    names: &["Mark A Stevens"],
+    names: &["Mark A. Stevens", "Mark A Stevens"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 4).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 9, 18).unwrap(), predecessor: None },
     ],
@@ -390,7 +390,7 @@ pub static P1197649: Person = Person {
 
 pub static P1347842: Person = Person {
     cik: 1347842,
-    names: &["Ajay K Puri"],
+    names: &["Ajay K. Puri", "Ajay K Puri"],
     roles: &[
         Role { title: "EVP, Worldwide Field Ops", from: chrono::NaiveDate::from_ymd_opt(2020, 12, 9).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 8, 24).unwrap(), predecessor: None },
     ],
@@ -414,7 +414,7 @@ pub static P1347842: Person = Person {
 
 pub static P1310264: Person = Person {
     cik: 1310264,
-    names: &["Johnson Suzanne M Nora"],
+    names: &["Suzanne Nora Johnson", "Johnson Suzanne M Nora"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2026, 8, 10).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 8, 10).unwrap(), predecessor: None },
     ],
@@ -430,7 +430,7 @@ pub static P1310264: Person = Person {
 
 pub static P1197650: Person = Person {
     cik: 1197650,
-    names: &["Harvey C Jones"],
+    names: &["Harvey C. Jones", "Harvey C Jones"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 4).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), predecessor: None },
     ],
@@ -457,7 +457,7 @@ pub static P1197650: Person = Person {
 
 pub static P1197652: Person = Person {
     cik: 1197652,
-    names: &["A Brooke Seawell"],
+    names: &["Brooke Seawell", "A Brooke Seawell"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 4).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), predecessor: None },
     ],
@@ -495,7 +495,7 @@ pub static P1197652: Person = Person {
 
 pub static P1219888: Person = Person {
     cik: 1219888,
-    names: &["Dawn E Hudson"],
+    names: &["Dawn Hudson", "Dawn E Hudson"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 4).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), predecessor: None },
     ],
@@ -528,7 +528,7 @@ pub static P1219888: Person = Person {
 
 pub static P1284116: Person = Person {
     cik: 1284116,
-    names: &["Melissa Lora"],
+    names: &["Melissa B. Lora", "Melissa Lora"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2023, 8, 8).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), predecessor: None },
     ],
@@ -547,7 +547,7 @@ pub static P1284116: Person = Person {
 
 pub static P1725292: Person = Person {
     cik: 1725292,
-    names: &["Aarti S. Shah"],
+    names: &["Aarti Shah", "Aarti S. Shah"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 4).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), predecessor: None },
     ],
@@ -569,7 +569,7 @@ pub static P1725292: Person = Person {
 
 pub static P1768670: Person = Person {
     cik: 1768670,
-    names: &["Stephen C Neal"],
+    names: &["Stephen C. Neal", "Stephen C Neal"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 6, 4).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 6, 25).unwrap(), predecessor: None },
     ],
@@ -622,7 +622,7 @@ pub static P1526111: Person = Person {
 
 pub static P1636665: Person = Person {
     cik: 1636665,
-    names: &["Persis Drell"],
+    names: &["Persis S. Drell", "Persis Drell"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 4, 12).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 1, 20).unwrap(), predecessor: None },
     ],
@@ -650,7 +650,7 @@ pub static P1636665: Person = Person {
 
 pub static P1198782: Person = Person {
     cik: 1198782,
-    names: &["Robert K Burgess"],
+    names: &["Robert K. Burgess", "Robert K Burgess"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2021, 2, 26).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2025, 6, 26).unwrap(), predecessor: None },
     ],

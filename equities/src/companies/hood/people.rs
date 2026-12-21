@@ -247,7 +247,7 @@ pub static P2108589: Person = Person {
 
 pub static P1659211: Person = Person {
     cik: 1659211,
-    names: &["Steven M. Quirk"],
+    names: &["Steven Quirk", "Steven M. Quirk"],
     roles: &[
         Role { title: "Chief Brokerage Officer", from: chrono::NaiveDate::from_ymd_opt(2022, 9, 7).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 12, 1).unwrap(), predecessor: None },
     ],
@@ -466,7 +466,7 @@ pub static P1870529: Person = Person {
 
 pub static P1696042: Person = Person {
     cik: 1696042,
-    names: &["Robert B. Zoellick"],
+    names: &["Robert Zoellick", "Robert B. Zoellick"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2022, 9, 1).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 10, 1).unwrap(), predecessor: None },
     ],
@@ -628,7 +628,7 @@ pub static P1209522: Person = Person {
 
 pub static P1612163: Person = Person {
     cik: 1612163,
-    names: &["Christopher D Payne"],
+    names: &["Christopher Payne", "Christopher D Payne"],
     roles: &[
         Role { title: "Director", from: chrono::NaiveDate::from_ymd_opt(2024, 12, 16).unwrap(), to: chrono::NaiveDate::from_ymd_opt(2026, 9, 30).unwrap(), predecessor: None },
     ],

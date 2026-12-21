@@ -241,9 +241,18 @@ sub rust {
             . "pub static PEOPLE: &[&Person] = &[" . join(', ', map { "&P$_" } @order) . "];\n";
     (my $root = $dir) =~ s{/[^/]+/?$}{};
     my $tickers = tickers_by_cik($root);
+    # Names in reading order from the company's latest proxy, where it names
+    # them so (Proxies::reading_order: a surname of two words the filings'
+    # order hides), before the filings' order.
+    require Proxies;
+    my $proxy = Proxies::latest_text($dir);
     for my $who (@order) {
         my $x = $p->{$who};
         my @names = sort { $x->{names}{$b} <=> $x->{names}{$a} || $a cmp $b } keys %{$x->{names}};
+        if (defined $proxy) {
+            my ($read) = grep { defined } map { Proxies::reading_order($proxy, $_) } @names;
+            @names = ($read, grep { $_ ne $read } @names) if defined $read;
+        }
         if (my $s = $standard{$who}) {
             my %given = map { $_ => 1 } @$s;
             @names = (@$s, grep { !$given{$_} } @names);
