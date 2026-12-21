@@ -33,6 +33,10 @@ pub struct News {
     /// Who: the feed, or the filing's form ("8-K", "4").
     pub source: String,
     pub url: String,
+    /// What it says in brief: the feed's description of the story (its
+    /// first lines, as the publisher gives them); empty for a filing, or a
+    /// feed without one.
+    pub summary: String,
 }
 
 fn between<'a>(s: &'a str, open: &str, close: &str) -> Option<&'a str> {
@@ -60,8 +64,73 @@ pub fn read_yahoo_headlines(xml: &str) -> Vec<News> {
             title: unescape(between(item, "<title>", "</title>")?),
             source: "Yahoo Finance".into(),
             url: unescape(between(item, "<link>", "</link>")?),
+            summary: between(item, "<description>", "</description>").map(|d| text_of(&unescape(d))).unwrap_or_default(),
         })
     }).collect()
+}
+
+/// HTML's text: tags dropped (a script's or a style's contents too), its
+/// common entities undone, whitespace collapsed.
+fn text_of(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(open) = rest.find('<') {
+        out.push_str(&rest[..open]);
+        let tag = &rest[open..];
+        let lower = tag.get(..8).unwrap_or(tag).to_ascii_lowercase();
+        let skip_to = if lower.starts_with("<script") { "</script>" } else if lower.starts_with("<style") { "</style>" } else { ">" };
+        let low = tag.to_ascii_lowercase();
+        rest = match low.find(skip_to) { Some(i) => &tag[i + skip_to.len()..], None => "" };
+        out.push(' ');
+    }
+    out.push_str(rest);
+    let out = out.replace("&nbsp;", " ").replace("&#8217;", "'").replace("&#8216;", "'").replace("&#8220;", "\"").replace("&#8221;", "\"")
+        .replace("&#8212;", "—").replace("&#8211;", "–").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+        .replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&");
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// An article page's text, for reading on the device: its paragraphs
+/// (<p>…</p>) of a sentence or more, in order, joined, at most `max_chars`
+/// (cut at a sentence's end where one is near). A page without such
+/// paragraphs (a video, a paywall's notice) gives what it has, perhaps
+/// nothing.
+#[uniffi::export]
+pub fn article_text(html: String, max_chars: u32) -> String {
+    let max = max_chars as usize;
+    let low = html.to_ascii_lowercase();
+    let mut paragraphs = Vec::new();
+    let mut at = 0;
+    while let Some(i) = low[at..].find("<p") {
+        let start = at + i;
+        // "<p>" or "<p class=…>", not "<pre>", "<path>".
+        let next = low.as_bytes().get(start + 2).copied().unwrap_or(b' ');
+        if next != b'>' && !next.is_ascii_whitespace() { at = start + 2; continue }
+        let Some(end) = low[start..].find("</p>").map(|e| start + e) else { break };
+        let text = text_of(&html[start..end]);
+        // A sentence or more: not a caption, a byline, a button.
+        if text.len() >= 60 && text.contains(' ') { paragraphs.push(text) }
+        at = end + 4;
+    }
+    let mut out = String::new();
+    for p in paragraphs {
+        if !out.is_empty() { out.push_str("\n\n") }
+        out.push_str(&p);
+        if out.len() >= max { break }
+    }
+    if out.len() > max {
+        let mut cut = max;
+        while !out.is_char_boundary(cut) { cut -= 1 }
+        let head = &out[..cut];
+        // At the last sentence's end (a period before a space, a paragraph's
+        // break, or the cut) in its final quarter, if any.
+        let bytes = head.as_bytes();
+        let end = (cut * 3 / 4..cut).rev()
+            .find(|&e| bytes[e] == b'.' && bytes.get(e + 1).is_none_or(|b| b.is_ascii_whitespace()))
+            .map(|e| e + 1).unwrap_or(cut);
+        out.truncate(end);
+    }
+    out
 }
 
 /// What an 8-K's items say it's about, in words.
@@ -121,7 +190,7 @@ pub fn edgar_news(cik: u64, submissions: &[u8], since: i64) -> Result<Vec<News>,
         } else {
             format!("https://www.sec.gov/Archives/edgar/data/{cik}/{accession}/{document}")
         };
-        out.push(News { time, kind: NewsKind::Filing, title, source: r.form[i].clone(), url });
+        out.push(News { time, kind: NewsKind::Filing, title, source: r.form[i].clone(), url, summary: String::new() });
     }
     out.sort_by(|a, b| b.time.cmp(&a.time));
     Ok(out)
@@ -243,13 +312,33 @@ mod tests {
     #[test]
     fn reads_yahoos_headlines() {
         let xml = r#"<rss><channel><title>Yahoo</title>
-            <item><title>ABC &amp; Co. beats</title><link>https://example.com/a?x=1&amp;y=2</link><pubDate>Fri, 18 Dec 2026 22:21:15 +0000</pubDate></item>
+            <item><title>ABC &amp; Co. beats</title><link>https://example.com/a?x=1&amp;y=2</link><description>&lt;p&gt;Sales rose &amp;amp; margins held.&lt;/p&gt;</description><pubDate>Fri, 18 Dec 2026 22:21:15 +0000</pubDate></item>
             <item><title><![CDATA[No date]]></title><link>https://example.com/b</link></item>
             </channel></rss>"#;
         let h = read_yahoo_headlines(xml);
         assert_eq!(h.len(), 1, "the undated item is left out");
         assert_eq!((h[0].title.as_str(), h[0].url.as_str(), h[0].time), ("ABC & Co. beats", "https://example.com/a?x=1&y=2", 1797632475));
+        assert_eq!(h[0].summary, "Sales rose & margins held.");
         assert!(yahoo_headlines_url("brk.b").contains("s=BRK-B"));
+    }
+
+    /// An invented article page: its paragraphs of a sentence or more, in
+    /// order, without the script, the caption, the <pre>; cut near a
+    /// sentence's end.
+    #[test]
+    fn reads_an_articles_paragraphs() {
+        let html = r#"<html><head><script>var p = "<p>not this</p>";</script><style>p { color: red }</style></head><body>
+            <p class="caption">Photo: Reuters</p>
+            <p>ABC&#8217;s revenue rose 12% in the quarter, the company said on Thursday, beating what analysts expected.</p>
+            <pre>code</pre>
+            <p>Its chief executive said demand for <a href="/x">its chips</a> would stay strong through next year, citing new orders.</p>
+            </body></html>"#;
+        let text = article_text(html.into(), 10_000);
+        assert_eq!(text, "ABC's revenue rose 12% in the quarter, the company said on Thursday, beating what analysts expected.\n\n\
+                          Its chief executive said demand for its chips would stay strong through next year, citing new orders.");
+        let short = article_text(html.into(), 120);
+        assert!(short.len() <= 120 && short.ends_with("expected."), "{short}");
+        assert_eq!(article_text("<div>no paragraphs</div>".into(), 100), "");
     }
 
     /// An invented filing list: results (8-K 2.02), an insider's trade, a
