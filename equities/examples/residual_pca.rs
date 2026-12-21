@@ -31,6 +31,18 @@ fn residuals(y: &[f64], x: &[[f64; 6]]) -> Option<Vec<f64>> {
     Some(x.iter().zip(y).map(|(row, yi)| yi - b[0] - row.iter().zip(&b[1..]).map(|(f, b)| f * b).sum::<f64>()).collect())
 }
 
+/// OLS of y on [1, x]: the coefficients, intercept first.
+fn beta(y: &[f64], x: &[[f64; 6]]) -> Option<Vec<f64>> {
+    let k = 7;
+    let mut a = vec![vec![0.0; k]; k];
+    let mut v = vec![0.0; k];
+    for (row, &yi) in x.iter().zip(y) {
+        let r: Vec<f64> = std::iter::once(1.0).chain(row.iter().copied()).collect();
+        for i in 0..k { v[i] += r[i] * yi; for j in 0..k { a[i][j] += r[i] * r[j] } }
+    }
+    solve(a, v)
+}
+
 fn solve(mut a: Vec<Vec<f64>>, mut v: Vec<f64>) -> Option<Vec<f64>> {
     let n = v.len();
     for c in 0..n {
@@ -95,16 +107,46 @@ fn main() {
     let mut names = Vec::new();
     let mut rows: Vec<Vec<f64>> = Vec::new();
     let mut raw: Vec<Vec<f64>> = Vec::new();
+    // Operating companies only, where COMPANY-TICKERS (the SEC's
+    // company_tickers.json) is given: a ticker it lists under a name that
+    // isn't a fund's. A list to start from, not a definition.
+    let companies: Option<std::collections::HashSet<String>> = std::env::args().nth(2).map(|p| {
+        let j: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(p).expect("COMPANY-TICKERS")).expect("its JSON");
+        let fund = regex::Regex::new(r"(?i)\b(ETF|trust|fund|ishares|spdr|select sector|invesco|vanguard|proshares|index)\b").unwrap();
+        j.as_object().into_iter().flat_map(|o| o.values())
+            .filter(|c| !fund.is_match(c["title"].as_str().unwrap_or("")))
+            .filter_map(|c| c["ticker"].as_str().map(|t| t.replace('.', "-")))
+            .collect()
+    });
+    // Conditional: each month's residual from exposures fitted on the 36
+    // months before it.
+    const PRIOR: usize = 36;
+    let all_months: Vec<NaiveDate> = factors.keys().copied().collect();
+    let first = all_months.len() - MONTHS;
     for t in equities::prices::TICKERS {
+        if companies.as_ref().is_some_and(|c| !c.contains(*t)) { continue }
         let mut end: BTreeMap<NaiveDate, f64> = BTreeMap::new();
         for (d, c) in equities::prices::closes(t) {
             let d = equities::prices::date(d);
             end.insert(NaiveDate::from_ymd_opt(d.year(), d.month(), 1).unwrap(), c);
         }
         let prev = |m: NaiveDate| end.range(..m).next_back().map(|(_, c)| *c);
-        let r: Option<Vec<f64>> = months.iter().map(|m| Some(end.get(m)? / prev(*m)? - 1.0 - factors[m].rf)).collect();
-        let Some(r) = r else { continue };
-        let Some(e) = residuals(&r, &x) else { continue };
+        let excess = |m: &NaiveDate| Some(end.get(m)? / prev(*m)? - 1.0 - factors[m].rf);
+        let regressors = |m: &NaiveDate| { let f = factors[m]; [f.mkt_rf, f.smb, f.hml, f.rmw, f.cma, f.mom] };
+        let e: Option<Vec<f64>> = (first..all_months.len()).map(|i| {
+            let window = &all_months[i - PRIOR..i];
+            let y: Option<Vec<f64>> = window.iter().map(excess).collect();
+            let xs: Vec<[f64; 6]> = window.iter().map(regressors).collect();
+            let mut yx = y?;
+            yx.push(excess(&all_months[i])?);
+            let mut xx = xs;
+            xx.push(regressors(&all_months[i]));
+            // Fit on the 36 before; the residual is this month's.
+            let b = beta(&yx[..PRIOR], &xx[..PRIOR])?;
+            let r = yx[PRIOR];
+            Some(r - b[0] - xx[PRIOR].iter().zip(&b[1..]).map(|(f, b)| f * b).sum::<f64>())
+        }).collect();
+        let Some(e) = e else { continue };
         names.push(t.to_string());
         raw.push(e.clone());
         // Standardized: co-movement, not the loudest stocks, makes the

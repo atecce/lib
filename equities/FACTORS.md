@@ -269,25 +269,29 @@ products" (iPod, peripherals) are matched to FY2015's categories by hand.
 
 ## 10. What moves together, the factors out: software against the physical
 
-`examples/residual_pca.rs`: every compiled ticker with all 60 months
-(October 2021 – September 2026, 774), its excess returns less their fit to
-French's six factors over the window, standardized; the principal
-components of those residuals, the returns choosing the groups (names given
-after, only to read them). The first five carry 30% of the residual
-variance. Two read as the thesis that software gives way to the physical:
+`examples/residual_pca.rs` FRENCH-CACHE COMPANY-TICKERS: every compiled
+ticker the SEC lists as a company (no fund by its name: a list to start
+from, not a definition) with all 60 months (October 2021 – September 2026,
+569); each month's residual from its exposures to French's six factors
+fitted on the 36 months before (conditional, no hindsight), standardized;
+the principal components of those residuals, the returns choosing the
+groups (names given after, only to read them). The first five carry 28% of
+the residual variance.
 
-- **Component 4 (4.5%)**: software (Workday, PagerDuty, ServiceNow,
-  monday.com, Atlassian, IGV) against the builders of data centers' power,
-  cooling and wiring (Comfort Systems, Eaton, EMCOR, Vertiv, Quanta,
-  Caterpillar). Its top 30 less its bottom 30, residual, by year: 2021 +19%,
-  2022 −4%, 2023 −5%, 2024 −7%, 2025 −17%, 2026 (to September) +15%.
-- **Component 2 (7.1%)**: semiconductors (SOXX, SMH, Taiwan, Korea, AMD,
-  Seagate, Micron, UMC, Teradyne) against insurers, brokers and payroll
-  (Gallagher, Willis, Hartford, Broadridge, Paychex): 2024 −53%, 2025 +14%,
-  2026 +51%.
+- **Component 1 (8.5%), the largest**: semiconductors and the hyperscalers
+  together (AMD, ON, Amazon, Alphabet, Qualcomm, HPE, Broadcom, Micron,
+  NXP) against defensives (Republic Services, Stryker, Ecolab, Abbott,
+  utilities). Its top 30 less its bottom 30, residual, by year: 2024 −11%,
+  2025 +17%, 2026 (to September) +48%.
+- **Component 4 (4.4%)**: physical technology (Caterpillar, Teradyne,
+  Dover, Amphenol, Parker, TE Connectivity, Vertiv, Corning, Coherent,
+  Eaton) against software and IT services (Atlassian, Accenture, F5,
+  Infosys, Microsoft, Cognizant, ServiceNow, ADP): 2021 +4%, 2022 +26%,
+  2023 +7%, 2024 +20%, 2025 +20%, 2026 −19%; about +73% over 2022–2025.
+  Microsoft falls with software and services, not with Amazon and
+  Alphabet.
 
-The rest are styles (equal weight and defensives against mega-caps;
-energy against banks) and China. Caveats: ETFs are in the universe (they
-name directions; they aren't companies), survivors dominate it, the factors
-are fitted over the whole window rather than month by month, and a year's
-spread is noisy.
+The rest are rates (banks against utilities), energy, and commodities.
+Caveats: survivors dominate the universe, the name rule for funds is
+crude, and a year's spread is noisy. (A first run over the whole window,
+ETFs in, found the same two directions, smaller and noisier.)
