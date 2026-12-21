@@ -68,8 +68,9 @@ pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(2020, 8, 31).
 /// the compiled closes (crate::prices) with their adjustment for splits undone.
 /// Empty where the binary has no closes.
 pub fn actual_closes() -> Vec<(i32, f64)> {
+    if let Some(t) = crate::prices::traded("TSLA") { return t.iter().map(|r| (r.day, r.close)).collect() }
     let dividends = [];
-    crate::prices::actual(crate::prices::closes("TSLA"), SPLITS, &dividends)
+    crate::prices::actual(&crate::prices::closes("TSLA"), SPLITS, &dividends)
 }
 
 /// Who this company is with each regulator it files with (company.rs

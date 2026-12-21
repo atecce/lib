@@ -66,10 +66,11 @@ pub const SPLITS: &[(NaiveDate, f64)] = &[(NaiveDate::from_ymd_opt(1987, 6, 16).
 /// dividends (the filed, by their estimated ex-dividend days) undone.
 /// Empty where the binary has no closes.
 pub fn actual_closes() -> Vec<(i32, f64)> {
+    if let Some(t) = crate::prices::traded("AAPL") { return t.iter().map(|r| (r.day, r.close)).collect() }
     let closes = crate::prices::closes("AAPL");
     let Some(&(last, _)) = closes.last() else { return Vec::new() };
     let quarterly = crate::prices::with_unfiled(crate::prices::quarterly_dividends(dividends::dividends_per_share()), crate::prices::date(last));
-    crate::prices::actual(closes, SPLITS, &crate::prices::ex_dividends(&quarterly, SPLITS))
+    crate::prices::actual(&closes, SPLITS, &crate::prices::ex_dividends(&quarterly, SPLITS))
 }
 
 /// Who this company is with each regulator it files with (company.rs
