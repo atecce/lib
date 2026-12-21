@@ -266,3 +266,28 @@ FY2015 from the 10-K of 2017 and `aapl::breakdowns`; market value as the
 close as traded on the fiscal year's last trading day times diluted shares.
 FY2007's "Services" (music-related, software and services) and "other
 products" (iPod, peripherals) are matched to FY2015's categories by hand.
+
+## 10. What moves together, the factors out: software against the physical
+
+`examples/residual_pca.rs`: every compiled ticker with all 60 months
+(October 2021 – September 2026, 774), its excess returns less their fit to
+French's six factors over the window, standardized; the principal
+components of those residuals, the returns choosing the groups (names given
+after, only to read them). The first five carry 30% of the residual
+variance. Two read as the thesis that software gives way to the physical:
+
+- **Component 4 (4.5%)**: software (Workday, PagerDuty, ServiceNow,
+  monday.com, Atlassian, IGV) against the builders of data centers' power,
+  cooling and wiring (Comfort Systems, Eaton, EMCOR, Vertiv, Quanta,
+  Caterpillar). Its top 30 less its bottom 30, residual, by year: 2021 +19%,
+  2022 −4%, 2023 −5%, 2024 −7%, 2025 −17%, 2026 (to September) +15%.
+- **Component 2 (7.1%)**: semiconductors (SOXX, SMH, Taiwan, Korea, AMD,
+  Seagate, Micron, UMC, Teradyne) against insurers, brokers and payroll
+  (Gallagher, Willis, Hartford, Broadridge, Paychex): 2024 −53%, 2025 +14%,
+  2026 +51%.
+
+The rest are styles (equal weight and defensives against mega-caps;
+energy against banks) and China. Caveats: ETFs are in the universe (they
+name directions; they aren't companies), survivors dominate it, the factors
+are fitted over the whole window rather than month by month, and a year's
+spread is noisy.
