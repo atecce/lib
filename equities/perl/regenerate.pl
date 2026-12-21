@@ -50,6 +50,13 @@ my %generated = (
                        # Its revenue by source (options, crypto, equities, interest),
                        # a page fetch_reports.pl brings into the cache.
                        'disaggregated by revenue source|RevenueBySource|revenue_by_source|quarter']],
+    # The focus companies, read by element: the three statements first.
+    (map { my ($t, $cik) = @$_; ($t => [$cik, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd']]) }
+         [mu => 723125], [sndk => 2023554], [avgo => 1730168], [amd => 2488],
+         [crwv => 1769628], [intu => 896878], [iren => 1878848]),
 );
 # A file whose spec is "!SCRIPT" is that script's (in this directory), from
 # the company's cache directory, rather than literals.pl's; elemental.pl's
