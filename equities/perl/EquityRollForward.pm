@@ -96,8 +96,11 @@ sub roll_forwards {
         my $total = $figures->[$t];
         next unless defined $total;
         next if $element =~ /Shares|NumberOf/ && $element !~ /Value|Amount|Cost/;
-        if ($element =~ /^StockholdersEquity/ && $label =~ /\b([A-Z][a-z]{2})\.?\s+(\d{1,2}),\s+(\d{4})/) {
-            my $date = sprintf '%04d-%02d-%02d', $3, $month{$1} // 0, $2;
+        # A balance row: dated in its label ("at Dec. 31, 2024"), or not
+        # (Apple's "Beginning balances"): then known by its place, the page's.
+        if ($element =~ /^StockholdersEquity/) {
+            my $date = $label =~ /\b([A-Z][a-z]{2})\.?\s+(\d{1,2}),\s+(\d{4})/
+                ? sprintf('%04d-%02d-%02d', $3, $month{$1} // 0, $2) : "$path#" . scalar(@out);
             if ($open && @{ $open->{events} }) {
                 $open->{to} = $date;
                 $open->{end} = $total * $scale;
