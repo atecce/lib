@@ -77,9 +77,12 @@ pub fn adjusted(rows: &[Traded]) -> Vec<(i32, f64)> {
         out[i] = (rows[i].day, rows[i].close * factor);
         if i > 0 {
             // The close before in this day's shares (a split the same day
-            // divides it), the dividend paid on those.
+            // divides it), the dividend paid on those. One at least the
+            // close before is a source's error, not a distribution (two
+            // among some 800 tickers: McKesson's of 1994, Johnson
+            // Controls' of 2007), and is left out.
             let before = rows[i - 1].close / rows[i].split_factor;
-            if rows[i].dividend > 0.0 && before > 0.0 { factor *= 1.0 - rows[i].dividend / before }
+            if rows[i].dividend > 0.0 && rows[i].dividend < before { factor *= 1.0 - rows[i].dividend / before }
             factor /= rows[i].split_factor;
         }
     }
