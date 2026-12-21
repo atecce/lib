@@ -84,10 +84,30 @@ fn text_of(html: &str) -> String {
         out.push(' ');
     }
     out.push_str(rest);
-    let out = out.replace("&nbsp;", " ").replace("&#8217;", "'").replace("&#8216;", "'").replace("&#8220;", "\"").replace("&#8221;", "\"")
-        .replace("&#8212;", "—").replace("&#8211;", "–").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
-        .replace("&#39;", "'").replace("&apos;", "'").replace("&amp;", "&");
+    let out = numeric_entities(&out).replace("&nbsp;", " ").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+        .replace("&apos;", "'").replace("&rsquo;", "’").replace("&lsquo;", "‘").replace("&rdquo;", "”").replace("&ldquo;", "“")
+        .replace("&mdash;", "—").replace("&ndash;", "–").replace("&hellip;", "…").replace("&amp;", "&");
     out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Numeric character references undone: "&#8217;", "&#x27;" (one that
+/// isn't a character is left as it is).
+fn numeric_entities(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(i) = rest.find("&#") {
+        out.push_str(&rest[..i]);
+        let after = &rest[i + 2..];
+        let (hex, digits) = match after.strip_prefix(['x', 'X']) { Some(h) => (true, h), None => (false, after) };
+        let n = digits.find(';').filter(|&n| n > 0 && n <= 8);
+        let c = n.and_then(|n| u32::from_str_radix(&digits[..n], if hex { 16 } else { 10 }).ok()).and_then(char::from_u32);
+        match (n, c) {
+            (Some(n), Some(c)) => { out.push(c); rest = &digits[n + 1..] }
+            _ => { out.push_str("&#"); rest = after }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// An article page's text, for reading on the device: its paragraphs
@@ -334,11 +354,13 @@ mod tests {
             <p>Its chief executive said demand for <a href="/x">its chips</a> would stay strong through next year, citing new orders.</p>
             </body></html>"#;
         let text = article_text(html.into(), 10_000);
-        assert_eq!(text, "ABC's revenue rose 12% in the quarter, the company said on Thursday, beating what analysts expected.\n\n\
+        assert_eq!(text, "ABC’s revenue rose 12% in the quarter, the company said on Thursday, beating what analysts expected.\n\n\
                           Its chief executive said demand for its chips would stay strong through next year, citing new orders.");
         let short = article_text(html.into(), 120);
         assert!(short.len() <= 120 && short.ends_with("expected."), "{short}");
         assert_eq!(article_text("<div>no paragraphs</div>".into(), 100), "");
+        assert_eq!(text_of("SpaceX&#x27;s &#8220;Starship&#8221; &amp; Nvidia&rsquo;s &#xZZ; &#99999999999;"),
+                   "SpaceX's “Starship” & Nvidia’s &#xZZ; &#99999999999;");
     }
 
     /// An invented filing list: results (8-K 2.02), an insider's trade, a
