@@ -52,7 +52,8 @@ for my $cik (@ciks) {
         my $i = $income->{$date};
         my $rev = $i->{revenue} // next;
         next unless $rev > 0;
-        my $cost = $i->{cost_of_revenue} // (defined $i->{gross_profit} ? $rev - $i->{gross_profit} : undef);
+        # A cost printed in parentheses (NXP's) is read negative: its size.
+        my $cost = defined $i->{cost_of_revenue} ? abs $i->{cost_of_revenue} : defined $i->{gross_profit} ? $rev - $i->{gross_profit} : undef;
         my $b = $balance->{$date} // {};
         my $c = $flows->{$date} // {};
         my $capex = $c->{purchases_related_to_property_and_equipment_and_intangible_assets};
