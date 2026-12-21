@@ -319,3 +319,14 @@ NVIDIA's platform earned nothing singular for its first decade: the art was
 invisible from outside until demand found it. Micron's is the commodity's:
 ordinary for twenty years, then, its capacity scarce against AI's demand, a
 rent (in Ricardo's sense) for as long as the scarcity lasts.
+
+NVIDIA's market value decomposed, fiscal 2016 to fiscal 2026
+(`examples/nvda_platforms.rs`): $15.9B → $4,560B, ln +5.66 = revenue +3.76
+($5.0B → $215.9B) + net margin +1.51 (12.3% → 55.6%) + P/E +0.39 (25.8 →
+38.0). Data Center was 91.7% of the revenue added ($0.3B → $193.7B), its
+term +3.45; Gaming +0.24; the rest +0.08. Unlike Apple's iPhone decade, the
+multiple rose: the market came to believe, though the fundamentals did most
+of it; and the margin, which a commodity's competition would erode,
+quadrupled. Market value: the close as traded on the fiscal year's last
+trading day times the shares its 10-K's cover gives (541.6 million in 2016,
+before the splits of 2021 and 2024; 24.3 billion in 2026).
