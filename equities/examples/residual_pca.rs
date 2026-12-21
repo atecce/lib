@@ -168,6 +168,22 @@ fn main() {
         ("software", &["CRM", "NOW", "ADBE", "WDAY", "INTU", "OKTA", "TWLO", "SNOW", "MDB", "ADSK", "PANW", "CRWD", "DDOG", "ZS", "HUBS"]),
         ("not tech", &["JPM", "XOM", "PG", "KO", "JNJ", "WMT", "CAT", "UNH"]),
     ];
+    // Every company's coordinates in the basis, to LOADINGS-CSV where given
+    // (the third argument): "ticker,c1,…,cK" (correlations of its residuals
+    // with each component's, so −1 to 1), then a line of each component's
+    // share of the residual variance.
+    if let Some(path) = std::env::args().nth(3) {
+        use std::fmt::Write as _;
+        let mut csv = format!("ticker{}\n", (1..=COMPONENTS).map(|k| format!(",c{k}")).collect::<String>());
+        for (r, t) in rows.iter().zip(&names) {
+            let norm = (r.iter().map(|v| v * v).sum::<f64>()).sqrt();
+            write!(csv, "{t}").unwrap();
+            for (_, f) in eig.iter().take(COMPONENTS) { write!(csv, ",{:.4}", r.iter().zip(f).map(|(a, b)| a * b).sum::<f64>() / norm).unwrap() }
+            csv.push('\n');
+        }
+        write!(csv, "share{}\n", eig.iter().take(COMPONENTS).map(|e| format!(",{:.4}", e.0 / total)).collect::<String>()).unwrap();
+        std::fs::write(&path, csv).expect("LOADINGS-CSV");
+    }
     for (k, (value, f)) in eig.iter().take(COMPONENTS).enumerate() {
         // Loadings: each ticker's residuals against the component's months.
         let mut load: Vec<(f64, &str)> = rows.iter().zip(&names).map(|(r, t)| (r.iter().zip(f).map(|(a, b)| a * b).sum::<f64>() / value.sqrt(), t.as_str())).collect();
