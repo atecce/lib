@@ -274,6 +274,70 @@ What the July 1997 price implied about persistence, in residual income
 terms, needs that year's book value and earnings, from 10-Ks filed before
 XBRL (below).
 
+## The singular part, and the iPhone
+
+What no general model explains of Apple's return, and what made it: the
+method is `FACTORS.md` (§7, §9); here, Apple's.
+
+**The singular part.** Each month, Apple's excess return less its
+exposures times the common factors (French's market, size, value,
+profitability, investment, momentum), the exposures fitted on the 60
+months before only (`examples/singular.rs`). Over 1981–2026 the factors
+explain 29% of its monthly variance; its alpha is +1.41% a month (t 3.0).
+Compounded by era:
+
+| Era | Months | Singular, compounded | A year | t | Apple's total |
+|---|---|---|---|---|---|
+| 1986–97, Sculley to Amelio | 139 | −57% | −7.1% | 0.1 | −7% |
+| 1997–2007, Jobs's return (iMac, iPod, Mac OS X) | 119 | +7,014% | +53.7% | 3.5 | +1,866% |
+| 2007–2015, the iPhone | 102 | +554% | +24.7% | 2.5 | +523% |
+| 2016–2026, Services | 129 | +97% | +6.5% | 1.3 | +1,015% |
+
+1997–2007 is the most singular: with its dot-com exposures the factors
+expected losses in 2000–02 Apple didn't take. Since 2016 Apple has largely
+become the market: its rise is mostly exposure, what's left not
+significant.
+
+**Not in a quarter.** A product line's revenue surprise each quarter (its
+year-over-year growth less its four quarters' before) against Apple's
+residual return over the two days of the release (`examples/
+product_lines.rs`): no line explains any of it, the iPhone's t −0.02,
+total revenue's 0.20, over 48 quarters. The market prices consensus and
+guidance; a quarter is noise around the trajectory.
+
+**In the trajectory.** FY2007 to FY2015, market value in logs (which add):
+
+| | FY2007 | FY2015 | Log change |
+|---|---|---|---|
+| Revenue | $24.6B | $233.7B | +2.25 |
+| Net margin | 14.2% | 22.8% | +0.47 |
+| P/E | 39.1 | 12.4 | −1.14 |
+| Market value | $136B | $665B | +1.58 |
+
+and the revenue term by each line's share of the $209B added:
+
+| Line | FY2007 | FY2015 | Share of revenue added | Its term |
+|---|---|---|---|---|
+| iPhone | $0.6B | $155.0B | 74% | +1.66 |
+| iPad | — | $23.2B | 11% | +0.25 |
+| Services | ~$4.0B | $19.9B | 8% | +0.17 |
+| Mac | $10.3B | $25.5B | 7% | +0.16 |
+| Other products | ~$9.6B | $10.1B | 0% | +0.01 |
+
+The iPhone's term alone exceeds the whole rise in value, while the P/E
+fell from 39 to 12 as earnings grew fifteenfold: the market kept treating
+the iPhone's growth as about to end. The singular return was the
+fundamentals outrunning, year after year, a market that kept discounting
+them: the work of art in revenue and margins, not in a re-rating.
+
+Sources: FY2007 from the 10-K/A of January 2010 (restated for the change in
+recognizing iPhone revenue), FY2008–2012 from the 10-Ks of 2010–2012,
+FY2015 from the 10-K of 2017 and `aapl::breakdowns`; market value is the
+close as traded on the fiscal year's last trading day times diluted
+shares. FY2007's Services (music-related, software and services) and other
+products (iPod, peripherals) are matched to FY2015's categories by hand.
+Per share, buybacks and dividends add about +0.14 more.
+
 ## Caveats, seen here
 
 - **Buybacks wreck ROE.** From 2021 ROE runs 145–197%: Apple has bought back
