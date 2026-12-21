@@ -31,3 +31,6 @@ mod tests {
         }
     }
 }
+
+/// Its people from its insiders' Form 4s (perl/people_rs.pl).
+pub mod people;

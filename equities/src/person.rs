@@ -139,6 +139,14 @@ pub fn people(ticker: String) -> Vec<PersonView> {
         "OKTA" => crate::companies::okta::people::PEOPLE,
         "NVDA" => crate::companies::nvda::people::PEOPLE,
         "HOOD" => crate::companies::hood::people::PEOPLE,
+        "MU" => crate::companies::mu::people::PEOPLE,
+        "SNDK" => crate::companies::sndk::people::PEOPLE,
+        "AVGO" => crate::companies::avgo::people::PEOPLE,
+        "AMD" => crate::companies::amd::people::PEOPLE,
+        "CRWV" => crate::companies::crwv::people::PEOPLE,
+        "INTU" => crate::companies::intu::people::PEOPLE,
+        "IREN" => crate::companies::iren::people::PEOPLE,
+        "TWLO" => crate::companies::twlo::people::PEOPLE,
         _ => return Vec::new(),
     };
     all.iter().map(|p| PersonView::from(*p)).collect()
