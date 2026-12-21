@@ -226,3 +226,43 @@ This is research into how returns are structured, not a signal to trade.
   134(3).
 - Feng, G., Giglio, S. & Xiu, D. (2020). Taming the factor zoo. *Journal of
   Finance* 75(3).
+
+## 9. A worked example: Apple's iPhone era
+
+What the common factors leave of Apple's monthly return (`examples/singular.rs`:
+French's five factors and momentum, exposures fitted on the 60 months before
+each) is most of it: over 1981–2026 they explain 29% of its variance, its
+alpha is +1.41% a month (t 3.0). Compounded by era:
+
+| Era | Singular, a year | t |
+|---|---|---|
+| 1986–97 | −7% | 0.1 |
+| 1997–2007, Jobs's return | +54% | 3.5 |
+| 2007–2015, the iPhone | +25% | 2.5 |
+| 2016–2026, Services | +6.5% | 1.3 |
+
+A quarter's product-line revenue surprise (against the line's own trend)
+explains none of the reaction to its release (`examples/product_lines.rs`:
+the iPhone's t −0.02): the market prices consensus and guidance; a quarter is
+noise around the trajectory. The trajectory, decomposed, FY2007 to FY2015
+(log changes, which add):
+
+$$
+\ln\frac{MV_{15}}{MV_{07}} = \ln\frac{R_{15}}{R_{07}} + \ln\frac{m_{15}}{m_{07}} + \ln\frac{(P/E)_{15}}{(P/E)_{07}}:
+\quad 1.58 = 2.25 + 0.47 - 1.14
+$$
+
+(market value $136B → $665B; revenue $24.6B → $233.7B; net margin 14.2% →
+22.8%; P/E 39.1 → 12.4), the revenue term split by each line's share of the
+$209B added: the iPhone $0.6B → $155.0B, 74%, +1.66 (more than the whole rise
+in value); iPad +0.25; Services +0.17; Mac +0.16; other products +0.01. The
+multiple fell while earnings grew fifteenfold: the singular return was the
+fundamentals outrunning, year after year, a market that kept discounting
+them.
+
+Sources: FY2007 from the 10-K/A of January 2010 (restated for the change in
+recognizing iPhone revenue), FY2008–2012 from the 10-Ks of 2010–2012,
+FY2015 from the 10-K of 2017 and `aapl::breakdowns`; market value as the
+close as traded on the fiscal year's last trading day times diluted shares.
+FY2007's "Services" (music-related, software and services) and "other
+products" (iPod, peripherals) are matched to FY2015's categories by hand.
