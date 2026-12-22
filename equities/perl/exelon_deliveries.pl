@@ -21,12 +21,15 @@ for my $file (sort glob "$dir/*/exc-*.htm") {
     my $t = do { local $/; <$h> };
     next unless $t =~ /Form\s+10-K|ANNUAL REPORT PURSUANT/i;
     $t =~ s/<[^>]+>/ /g; $t =~ s/&#160;|&nbsp;/ /g; $t =~ s/&amp;/&/g; $t =~ s/&#\d+;/ /g; $t =~ s/\s+/ /g;
-    while ($t =~ /Retail Deliveries to (?:\w+ )?Customers \(in GWhs\) (20\d\d) (20\d\d)/gi) {
-        my ($y1, $y0, $at) = ($1, $2, $-[0]);
+    while ($t =~ /Retail Deliveries to (?:(\w+) )?Customers \(in GWhs\) (20\d\d) (20\d\d)/gi) {
+        my ($state, $y1, $y0, $at) = ($1, $2, $3, $-[0]);
         my $before = substr $t, ($at > 4000 ? $at - 4000 : 0), ($at > 4000 ? 4000 : $at);
         my @n = $before =~ /$names/g or next;
         my $utility = $n[-1];
         next if $only && $utility ne $only;
+        # A utility's table for one of its states (Delmarva's Delaware and
+        # Maryland): kept apart.
+        $utility .= " $state" if $state;
         my $table = substr $t, $at, 1500;
         for my $c (@classes) {
             my ($a, $b) = $table =~ /\Q$c\E(?: \(a\))? ([\d,]+) ([\d,]+)/ or next;
