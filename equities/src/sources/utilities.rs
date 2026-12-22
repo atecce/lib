@@ -38,6 +38,27 @@ pub static UTILITIES: &[Utility] = &[
     u("Sierra Pacific", "Sierra Pacific Power (NV Energy)", "Berkshire Hathaway Energy", "BRK-B", None, 39.5, -119.8),
 ];
 
+/// Every utility's yearly deliveries by class from the EIA-861 (251 that
+/// delivered at least 2 TWh in some year, 2015 on): utility_eia861.rs.
+pub use super::utility_eia861::{Year as EiaYear, YEARS as EIA_YEARS};
+
+/// A utility's EIA-861 years by its EIA number, oldest first.
+pub fn eia(id: u32) -> Vec<EiaYear> {
+    EIA_YEARS.iter().filter(|y| y.id == id).copied().collect()
+}
+
+/// The EIA's utilities, each once (its latest name), by number.
+pub fn eia_utilities() -> Vec<EiaYear> {
+    let mut out: Vec<EiaYear> = Vec::new();
+    for y in EIA_YEARS {
+        match out.last_mut() {
+            Some(last) if last.id == y.id => *last = *y,
+            _ => out.push(*y),
+        }
+    }
+    out
+}
+
 /// A utility's sales, oldest first.
 pub fn sales(name: &str) -> Vec<Sales> {
     SALES.iter().filter(|s| s.utility == name).copied().collect()
@@ -52,5 +73,15 @@ mod tests {
         for s in super::SALES { assert!(super::UTILITIES.iter().any(|u| u.name == s.utility), "{}", s.utility) }
         let at = |y| super::sales("MidAmerican Energy").into_iter().find(|s| s.year == y && s.class == "Industrial").unwrap().gwh;
         assert!(at(2025) > 1.5 * at(2015));
+    }
+
+    /// The EIA's figure and the 10-K's agree: MidAmerican Energy (EIA
+    /// 12341), 2025, total retail.
+    #[test]
+    fn eia_agrees_with_the_10k() {
+        let eia = super::eia(12341).into_iter().find(|y| y.year == 2025).unwrap().total_mwh / 1000.0;
+        let tenk = super::sales("MidAmerican Energy").into_iter().find(|s| s.year == 2025 && s.class == "Total retail").unwrap().gwh;
+        assert!((eia / tenk - 1.0).abs() < 0.001, "{eia} against {tenk}");
+        assert!(super::eia_utilities().len() > 200);
     }
 }

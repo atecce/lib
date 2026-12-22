@@ -21,6 +21,7 @@ mod grid_years;
 mod grid_sites_eia;
 pub mod utilities;
 mod utility_sales;
+mod utility_eia861;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
