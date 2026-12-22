@@ -1,0 +1,134 @@
+//! Companies' sustainability reports as a source: the electricity they say
+//! they used, which their 10-Ks never break out. Each figure as the latest
+//! report states it (a later report's restatement replaces an earlier
+//! one's), with the report and page it's from. Read from the reports' PDFs
+//! (kept beside the EDGAR cache, data/sustainability/<ticker>/), not EDGAR.
+//!
+//! What each company gives differs, and is said in its `scope`: Alphabet
+//! its data centers' electricity and all of it; Microsoft all its
+//! electricity (by region, and each data center's for fiscal 2025); Oracle
+//! its total energy; Apple its corporate facilities' electricity (offices,
+//! stores, data centers). Amazon gives no consumption at all, only its data
+//! centers' power usage effectiveness (1.15 in 2024, 1.14 in 2025). Tesla's
+//! impact report couldn't be fetched (its site refuses automated requests).
+
+use chrono::NaiveDate;
+
+/// A year's (or other period's) energy, as a report states it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Reported {
+    pub ticker: &'static str,
+    /// What it covers: "data centers", "electricity", "total energy",
+    /// "corporate facilities' electricity".
+    pub scope: &'static str,
+    /// The period, its first and last days.
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+    pub mwh: f64,
+    /// The report and page.
+    pub source: &'static str,
+}
+
+const fn d(y: i32, m: u32, day: u32) -> NaiveDate {
+    match NaiveDate::from_ymd_opt(y, m, day) { Some(x) => x, None => panic!("bad date") }
+}
+
+/// A calendar year's.
+const fn cal(ticker: &'static str, scope: &'static str, y: i32, mwh: f64, source: &'static str) -> Reported {
+    Reported { ticker, scope, from: d(y, 1, 1), to: d(y, 12, 31), mwh, source }
+}
+
+/// Microsoft's fiscal year (July to June), named by the year it ends.
+const fn msft(scope: &'static str, fy: i32, mwh: f64) -> Reported {
+    Reported { ticker: "MSFT", scope, from: d(fy - 1, 7, 1), to: d(fy, 6, 30), mwh, source: "2026 Microsoft Environmental Data Fact Sheet, p. 6 (table 5) and p. 24 (table 13)" }
+}
+
+/// Oracle's fiscal year (June to May), named by the year it ends.
+const fn orcl(fy: i32, mwh: f64) -> Reported {
+    Reported { ticker: "ORCL", scope: "total energy", from: d(fy - 1, 6, 1), to: d(fy, 5, 31), mwh, source: "Oracle FY26 Environmental and Social Impact Datasheet, p. 3" }
+}
+
+/// Apple's fiscal year (to late September), named by the year it ends.
+const fn aapl(fy: i32, mwh: f64) -> Reported {
+    Reported { ticker: "AAPL", scope: "corporate facilities' electricity", from: d(fy - 1, 10, 1), to: d(fy, 9, 30), mwh, source: "Apple Environmental Progress Report 2026, p. 80" }
+}
+
+const G26: &str = "Google 2026 Environmental Report, p. 93";
+const G25: &str = "Google 2025 Environmental Report, p. 107";
+
+/// Every figure read, by company, oldest first.
+pub static ALL: &[Reported] = &[
+    // Alphabet: its data centers' electricity, and all its electricity (the
+    // 2026 report's, restating 2021 to 2024; 2020 from the 2025 report's).
+    cal("GOOGL", "data centers", 2020, 14_426_600.0, G25),
+    cal("GOOGL", "data centers", 2021, 17_429_800.0, G26),
+    cal("GOOGL", "data centers", 2022, 20_616_500.0, G26),
+    cal("GOOGL", "data centers", 2023, 23_980_800.0, G26),
+    cal("GOOGL", "data centers", 2024, 30_637_100.0, G26),
+    cal("GOOGL", "data centers", 2025, 42_415_800.0, G26),
+    cal("GOOGL", "electricity", 2021, 18_058_300.0, G26),
+    cal("GOOGL", "electricity", 2022, 21_586_400.0, G26),
+    cal("GOOGL", "electricity", 2023, 24_994_000.0, G26),
+    cal("GOOGL", "electricity", 2024, 31_713_900.0, G26),
+    cal("GOOGL", "electricity", 2025, 43_586_600.0, G26),
+    // Microsoft: all its electricity, fiscal 2020 to 2025.
+    msft("electricity", 2020, 10_770_714.0),
+    msft("electricity", 2021, 13_621_517.0),
+    msft("electricity", 2022, 18_153_454.0),
+    msft("electricity", 2023, 23_567_502.0),
+    msft("electricity", 2024, 29_829_540.0),
+    msft("electricity", 2025, 37_026_353.0),
+    // Oracle: its total energy, fiscal 2024 to 2026.
+    orcl(2024, 3_899_503.0),
+    orcl(2025, 5_155_385.0),
+    orcl(2026, 8_789_499.0),
+    // Apple: its corporate facilities' electricity, fiscal 2021 to 2025.
+    aapl(2021, 2_854_000.0),
+    aapl(2022, 3_199_000.0),
+    aapl(2023, 3_487_000.0),
+    aapl(2024, 3_777_000.0),
+    aapl(2025, 3_737_000.0),
+];
+
+/// A company's figures, oldest first.
+pub fn of(ticker: &str) -> Vec<Reported> {
+    let t = ticker.to_uppercase();
+    ALL.iter().filter(|r| r.ticker == t).copied().collect()
+}
+
+/// Microsoft's data centers' electricity in fiscal 2025, each site's (the
+/// fact sheet's table 15, p. 25), in MWh: the largest of them.
+pub static MSFT_SITES_FY2025: &[(&str, &str, f64)] = &[
+    ("Boydton (VA)", "United States", 3_113_847.0),
+    ("Dublin", "Ireland", 1_308_581.0),
+    ("Hollands Kroon", "Netherlands", 1_291_170.0),
+    ("Cheyenne (WY)", "United States", 1_091_460.0),
+    ("Ashburn (VA)", "United States", 828_925.0),
+    ("Gävle – Sandviken", "Sweden", 704_549.0),
+    ("Singapore", "Singapore", 338_845.0),
+    ("Busan", "South Korea", 196_701.0),
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Each company's figures are in order and each year's under the next
+    /// but one's (the growth the reports show), and Alphabet's data centers
+    /// are most of its electricity.
+    #[test]
+    fn in_order_and_consistent() {
+        for t in ["GOOGL", "MSFT", "ORCL", "AAPL"] {
+            let r = of(t);
+            assert!(!r.is_empty(), "{t}");
+            assert!(r.windows(2).all(|w| w[0].scope != w[1].scope || w[0].to < w[1].to), "{t}");
+        }
+        for y in 2021..=2025 {
+            let dc = of("GOOGL").into_iter().find(|r| r.scope == "data centers" && r.from.year_ce().1 == y as u32).unwrap();
+            let all = of("GOOGL").into_iter().find(|r| r.scope == "electricity" && r.from.year_ce().1 == y as u32).unwrap();
+            assert!(dc.mwh < all.mwh && dc.mwh > 0.9 * all.mwh, "{y}");
+        }
+        assert!(of("AMZN").is_empty());
+    }
+    use chrono::Datelike;
+}

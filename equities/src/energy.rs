@@ -1,15 +1,16 @@
 //! Energy as a company's variable cost: what a data center company (a
-//! Bitcoin miner, an AI cloud) draws from the grid, against what it has
-//! connected, and what it pays for it. For these companies electricity is
-//! the cost of goods sold, and the megawatts they can energize the limit on
-//! what they can sell; so their power is read the way a manufacturer's
-//! units are.
+//! Bitcoin miner, an AI cloud, a hyperscaler) draws from the grid, against
+//! what it has connected, and what it pays for it. For these companies
+//! electricity is the cost of goods sold, and the megawatts they can
+//! energize the limit on what they can sell; so their power is read the way
+//! a manufacturer's units are.
 //!
 //! General: the types, and `of` to find a company's readings. Particular:
-//! each company module says how its readings are had from what it reports
-//! (IREN's from its monthly updates' hashrate and efficiency:
-//! companies::iren::energy), and says whether a figure is reported or
-//! estimated from others.
+//! where each company's come from. IREN's monthly updates
+//! (companies::iren::energy: reported usage, else hashrate times
+//! efficiency); the hyperscalers' and Apple's sustainability reports, a
+//! year at a time (sources::sustainability). Each reading says its period,
+//! its scope and whether it's reported or estimated.
 
 use chrono::NaiveDate;
 
@@ -23,18 +24,27 @@ pub enum Basis {
     Estimated,
 }
 
-/// A month's power: drawn (average MW, and the energy in MWh), connected
-/// (the capacity operating at month end, MW), and what the energy cost
-/// (US dollars, and cents a kWh over the energy drawn), where known.
+/// A period's power, from its first day to its last: drawn (average MW,
+/// and the energy in MWh), connected (the capacity operating at its end,
+/// MW), and what the energy cost (US dollars, and cents a kWh over the
+/// energy drawn), where known. `scope`: what it covers ("miners", "data
+/// centers", "electricity", "total energy").
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Month {
-    pub month: NaiveDate,
+pub struct Reading {
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+    pub scope: &'static str,
     pub drawn_mw: Option<f64>,
     pub drawn_mwh: Option<f64>,
     pub drawn: Basis,
     pub capacity_mw: Option<f64>,
     pub cost_usd: Option<f64>,
     pub cents_per_kwh: Option<f64>,
+}
+
+impl Reading {
+    /// The hours from its first day through its last.
+    pub fn hours(&self) -> f64 { ((self.to - self.from).num_days() + 1) as f64 * 24.0 }
 }
 
 /// A site as reported on a day: where it is, its megawatts, and whether
@@ -49,11 +59,33 @@ pub struct Site {
     pub status: Option<&'static str>,
 }
 
-/// A company's energy readings, oldest first, and its sites as each report
-/// listed them; None for a company the library hasn't read for energy.
-pub fn of(ticker: &str) -> Option<(Vec<Month>, Vec<Site>)> {
-    match ticker.to_uppercase().as_str() {
-        "IREN" => Some((crate::companies::iren::energy::months(), crate::companies::iren::energy::sites())),
-        _ => None,
+/// A company's energy readings (its own modules', then its sustainability
+/// reports' years), oldest first within each scope, and its sites as each
+/// report listed them; None for a company the library hasn't read for
+/// energy.
+pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
+    let (mut readings, sites) = match ticker.to_uppercase().as_str() {
+        "IREN" => (crate::companies::iren::energy::readings(), crate::companies::iren::energy::sites()),
+        _ => (Vec::new(), Vec::new()),
+    };
+    readings.extend(crate::sources::sustainability::of(ticker).into_iter().map(|r| {
+        let mut x = Reading { from: r.from, to: r.to, scope: r.scope, drawn_mw: None, drawn_mwh: Some(r.mwh), drawn: Basis::Reported,
+                              capacity_mw: None, cost_usd: None, cents_per_kwh: None };
+        x.drawn_mw = Some(r.mwh / x.hours());
+        x
+    }));
+    if readings.is_empty() && sites.is_empty() { None } else { Some((readings, sites)) }
+}
+
+#[cfg(test)]
+mod tests {
+    /// Microsoft's fiscal 2025: 37.0 million MWh over 365 days is about
+    /// 4,227 MW drawn on average, the year round.
+    #[test]
+    fn microsoft_fiscal_2025() {
+        let (r, _) = super::of("msft").unwrap();
+        let fy25 = r.iter().find(|x| x.to == chrono::NaiveDate::from_ymd_opt(2025, 6, 30).unwrap()).unwrap();
+        assert!((fy25.drawn_mw.unwrap() - 4226.8).abs() < 1.0);
+        assert!(super::of("amzn").is_none());
     }
 }

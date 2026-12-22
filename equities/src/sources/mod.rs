@@ -15,6 +15,7 @@ pub mod tiingo;
 pub mod yahoo;
 /// A company's news: Yahoo's headlines and its filings, as one list.
 pub mod news;
+pub mod sustainability;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
