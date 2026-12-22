@@ -16,6 +16,8 @@ pub mod yahoo;
 /// A company's news: Yahoo's headlines and its filings, as one list.
 pub mod news;
 pub mod sustainability;
+pub mod grid;
+mod grid_years;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
