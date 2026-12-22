@@ -816,3 +816,9 @@ mod balance_tests {
     }
 }
 
+
+/// Its quarterly decks' operational summaries (perl/tsla_operations.pl):
+/// storage deployed, Superchargers, cumulative deliveries, FSD.
+pub mod operations;
+/// Its energy: the fleet's draw (estimated) and the storage it deploys.
+pub mod energy;

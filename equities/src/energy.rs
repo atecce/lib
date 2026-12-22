@@ -66,6 +66,7 @@ pub struct Site {
 pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
     let (mut readings, sites) = match ticker.to_uppercase().as_str() {
         "IREN" => (crate::companies::iren::energy::readings(), crate::companies::iren::energy::sites()),
+        "TSLA" => (crate::companies::tsla::energy::readings(), Vec::new()),
         _ => (Vec::new(), Vec::new()),
     };
     readings.extend(crate::sources::sustainability::of(ticker).into_iter().map(|r| {
@@ -75,6 +76,26 @@ pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
         x
     }));
     if readings.is_empty() && sites.is_empty() { None } else { Some((readings, sites)) }
+}
+
+/// What a company put on the grid's side in a period (MWh): energy storage
+/// deployed (Tesla's Megapacks and Powerwalls), as it reports it. Capacity
+/// sold, not energy drawn.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Deployment {
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+    pub scope: &'static str,
+    pub mwh: f64,
+}
+
+/// A company's deployments, oldest first (Tesla's storage first).
+pub fn deployed(ticker: &str) -> Vec<Deployment> {
+    match ticker.to_uppercase().as_str() {
+        "TSLA" => crate::companies::tsla::energy::storage().into_iter()
+            .map(|(from, to, mwh)| Deployment { from, to, scope: "storage", mwh }).collect(),
+        _ => Vec::new(),
+    }
 }
 
 #[cfg(test)]
