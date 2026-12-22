@@ -56,7 +56,15 @@ my %generated = (
                        'balance sheets?|BalanceSheet|balance_sheets|pit',
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd']]) }
          [mu => 723125], [sndk => 2023554], [avgo => 1730168], [amd => 2488],
-         [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527], [spcx => 1181412]),
+         [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+    # SpaceX: its three statements and its revenue by segment and line
+    # (Space, Connectivity, SI; launch, Starlink's consumers and enterprises,
+    # advertising, AI solutions and infrastructure).
+    spcx => [1181412, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       'Schedule of Disaggregation of Revenue|RevenueBySegment|revenue_by_segment|quarter']],
     # IREN (Iris Energy, of Sydney, until November 2024) filed as a foreign
     # issuer to fiscal 2024: 20-Fs in IFRS ("profit or loss", "financial
     # position"), then the 20-F/A restating 2024 in US GAAP, then 10-Ks.

@@ -187,6 +187,33 @@ crate::impl_reported! {
     ]
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RevenueBySegment {
+    pub date: NaiveDate,
+    pub p: Period,
+    pub revenue: f64,
+    pub revenue_space: f64,
+    pub revenue_connectivity: f64,
+    pub revenue_product: f64,
+    pub revenue_service: f64,
+    pub revenue_launch_services: f64,
+    pub revenue_launch_and_development: f64,
+    pub revenue_consumer: f64,
+    pub revenue_enterprise_and_government: f64,
+    pub revenue_advertising: f64,
+    pub revenue_si: Option<f64>,
+    pub revenue_si_solutions_and_infrastructure: Option<f64>,
+    pub revenue_ai: Option<f64>,
+    pub revenue_ai_solutions_and_infrastructure: Option<f64>,
+}
+
+crate::impl_reported! {
+    RevenueBySegment,
+    [
+        Revenue => field revenue,
+    ]
+}
+
 /// Each filing's IncomeStatement, oldest first, by element (perl/elemental.pl).
 pub fn income_statements() -> &'static [IncomeStatement] {
     static ALL: &[IncomeStatement] = &[
@@ -419,6 +446,49 @@ pub fn cash_flow_statements() -> &'static [CashFlowStatement] {
             other_significant_noncash_transaction_value_of_consideration_given1: Some(42_723_000_000.0),
             gain_loss_on_sales_of_assets_and_asset_impairment_charges: None,
             payments_to_acquire_equity_method_investments: None,
+        },
+    ];
+    ALL
+}
+
+/// Each filing's RevenueBySegment, oldest first, by element (perl/elemental.pl).
+pub fn revenue_by_segment() -> &'static [RevenueBySegment] {
+    static ALL: &[RevenueBySegment] = &[
+        RevenueBySegment {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 6, 30).unwrap(),
+            p: crate::Period::ThreeMonths,
+            revenue: 7_814_000_000.0,
+            revenue_space: 962_000_000.0,
+            revenue_connectivity: 4_291_000_000.0,
+            revenue_product: 461_000_000.0,
+            revenue_service: 7_353_000_000.0,
+            revenue_launch_services: 648_000_000.0,
+            revenue_launch_and_development: 314_000_000.0,
+            revenue_consumer: 2_485_000_000.0,
+            revenue_enterprise_and_government: 1_806_000_000.0,
+            revenue_advertising: 367_000_000.0,
+            revenue_si: None,
+            revenue_si_solutions_and_infrastructure: None,
+            revenue_ai: Some(2_561_000_000.0),
+            revenue_ai_solutions_and_infrastructure: Some(2_194_000_000.0),
+        },
+        RevenueBySegment {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 9, 30).unwrap(),
+            p: crate::Period::ThreeMonths,
+            revenue: 14_575_000_000.0,
+            revenue_space: 1_767_000_000.0,
+            revenue_connectivity: 5_248_000_000.0,
+            revenue_product: 771_000_000.0,
+            revenue_service: 13_804_000_000.0,
+            revenue_launch_services: 1_130_000_000.0,
+            revenue_launch_and_development: 637_000_000.0,
+            revenue_consumer: 3_121_000_000.0,
+            revenue_enterprise_and_government: 2_127_000_000.0,
+            revenue_advertising: 538_000_000.0,
+            revenue_si: Some(7_560_000_000.0),
+            revenue_si_solutions_and_infrastructure: Some(7_022_000_000.0),
+            revenue_ai: None,
+            revenue_ai_solutions_and_infrastructure: None,
         },
     ];
     ALL
