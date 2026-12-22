@@ -34,3 +34,6 @@ mod tests {
 
 /// Its people from its insiders' Form 4s (perl/people_rs.pl).
 pub mod people;
+
+/// Its power, active and contracted, as it states it.
+pub mod energy;

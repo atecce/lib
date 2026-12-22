@@ -67,6 +67,7 @@ pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
     let (mut readings, sites) = match ticker.to_uppercase().as_str() {
         "IREN" => (crate::companies::iren::energy::readings(), crate::companies::iren::energy::sites()),
         "TSLA" => (crate::companies::tsla::energy::readings(), Vec::new()),
+        "CRWV" => (crate::companies::crwv::energy::readings(), Vec::new()),
         _ => (Vec::new(), Vec::new()),
     };
     readings.extend(crate::sources::sustainability::of(ticker).into_iter().map(|r| {
