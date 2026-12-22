@@ -18,6 +18,7 @@ pub mod news;
 pub mod sustainability;
 pub mod grid;
 mod grid_years;
+mod grid_sites_eia;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]

@@ -68,6 +68,54 @@ pub static ZONES: &[Zone] = &[
     z("PSCO", "Public Service Co. of Colorado (Xcel)", 39.7, -104.9),
 ];
 
+/// What a site on the grid is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SiteKind { Battery, DataCenter, Miner }
+
+/// A place that draws on the grid or stores for it: where, whose, how
+/// much (MW: a battery's or a site's capacity, or a data center's average
+/// draw where that's what's reported; the source says which).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Site {
+    pub name: &'static str,
+    pub owner: &'static str,
+    pub ticker: Option<&'static str>,
+    pub kind: SiteKind,
+    pub region: &'static str,
+    pub country: &'static str,
+    pub lat: f64,
+    pub lon: f64,
+    pub mw: f64,
+    pub mwh: Option<f64>,
+    pub source: &'static str,
+}
+
+/// Sites read from companies' own reports. Places are the town's or the
+/// county's, approximate.
+pub static REPORTED_SITES: &[Site] = &[
+    // IREN: its data centers (monthly updates to May 2025; 10-K for fiscal 2026).
+    Site { name: "Childress", owner: "IREN", ticker: Some("IREN"), kind: SiteKind::Miner, region: "TX", country: "US", lat: 34.43, lon: -100.20, mw: 750.0, mwh: None, source: "IREN monthly update, May 2025 (operating and under construction)" },
+    Site { name: "Sweetwater", owner: "IREN", ticker: Some("IREN"), kind: SiteKind::DataCenter, region: "TX", country: "US", lat: 32.47, lon: -100.41, mw: 2000.0, mwh: None, source: "IREN 10-K, fiscal 2026 (Sweetwater 1 and 2)" },
+    Site { name: "Kiowa", owner: "IREN", ticker: Some("IREN"), kind: SiteKind::DataCenter, region: "OK", country: "US", lat: 34.72, lon: -98.98, mw: 1600.0, mwh: None, source: "IREN 10-K, fiscal 2026" },
+    Site { name: "Mackenzie", owner: "IREN", ticker: Some("IREN"), kind: SiteKind::Miner, region: "BC", country: "CA", lat: 55.34, lon: -123.09, mw: 80.0, mwh: None, source: "IREN monthly update" },
+    Site { name: "Prince George", owner: "IREN", ticker: Some("IREN"), kind: SiteKind::DataCenter, region: "BC", country: "CA", lat: 53.92, lon: -122.75, mw: 50.0, mwh: None, source: "IREN monthly update" },
+    Site { name: "Canal Flats", owner: "IREN", ticker: Some("IREN"), kind: SiteKind::Miner, region: "BC", country: "CA", lat: 50.15, lon: -115.81, mw: 30.0, mwh: None, source: "IREN monthly update" },
+    // Microsoft: its largest data centers' fiscal 2025 electricity (MWh), and
+    // the average draw that is (MW).
+    Site { name: "Boydton", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "VA", country: "US", lat: 36.67, lon: -78.39, mw: 3_113_847.0 / 8760.0, mwh: Some(3_113_847.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+    Site { name: "Cheyenne", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "WY", country: "US", lat: 41.14, lon: -104.82, mw: 1_091_460.0 / 8760.0, mwh: Some(1_091_460.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+    Site { name: "Ashburn", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "VA", country: "US", lat: 39.04, lon: -77.49, mw: 828_925.0 / 8760.0, mwh: Some(828_925.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+    Site { name: "Dublin", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "", country: "IE", lat: 53.35, lon: -6.26, mw: 1_308_581.0 / 8760.0, mwh: Some(1_308_581.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+    Site { name: "Hollands Kroon", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "", country: "NL", lat: 52.88, lon: 4.98, mw: 1_291_170.0 / 8760.0, mwh: Some(1_291_170.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+    Site { name: "Gävle – Sandviken", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "", country: "SE", lat: 60.67, lon: 17.14, mw: 704_549.0 / 8760.0, mwh: Some(704_549.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+    Site { name: "Singapore", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "", country: "SG", lat: 1.35, lon: 103.82, mw: 338_845.0 / 8760.0, mwh: Some(338_845.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
+];
+
+/// Every site: the reported ones, then the EIA's largest batteries.
+pub fn sites() -> Vec<Site> {
+    REPORTED_SITES.iter().chain(super::grid_sites_eia::BATTERIES).copied().collect()
+}
+
 /// A zone's years, oldest first.
 pub fn years(code: &str) -> Vec<Year> {
     YEARS.iter().filter(|y| y.zone == code).copied().collect()
