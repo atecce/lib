@@ -34,3 +34,8 @@ mod tests {
 
 /// Its people from its insiders' Form 4s (perl/people_rs.pl).
 pub mod people;
+
+/// Its monthly investor updates' operating figures and data centers
+/// (perl/iren_monthly.pl), and the energy its miners drew from them.
+pub mod monthly;
+pub mod energy;

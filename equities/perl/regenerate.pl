@@ -56,7 +56,19 @@ my %generated = (
                        'balance sheets?|BalanceSheet|balance_sheets|pit',
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd']]) }
          [mu => 723125], [sndk => 2023554], [avgo => 1730168], [amd => 2488],
-         [crwv => 1769628], [intu => 896878], [iren => 1878848], [twlo => 1447669]),
+         [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+    # IREN (Iris Energy, of Sydney, until November 2024) filed as a foreign
+    # issuer to fiscal 2024: 20-Fs in IFRS ("profit or loss", "financial
+    # position"), then the 20-F/A restating 2024 in US GAAP, then 10-Ks.
+    iren => [1878848, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|profit or loss|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|financial position|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       # Its costs by nature: cost of revenue as electricity,
+                       # employee benefits and other, each segment's; and its
+                       # overhead's (wages, payroll taxes, stock pay).
+                       '^Cost of revenue \(Details\)|CostOfRevenueByNature|cost_of_revenue_by_nature|quarter',
+                       '^Selling, general,? and administrative expenses \(Details\)|SgaByNature|sga_by_nature|quarter']],
 );
 # A file whose spec is "!SCRIPT" is that script's (in this directory), from
 # the company's cache directory, rather than literals.pl's; elemental.pl's

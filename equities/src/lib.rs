@@ -45,6 +45,7 @@ macro_rules! impl_reported {
 }
 
 pub mod companies;
+pub mod energy;
 pub mod breakdown;
 pub mod banking;
 pub mod disclosures;
