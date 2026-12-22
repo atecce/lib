@@ -91,8 +91,26 @@ sub field {
 # own sources (the cover, the notes).
 sub dollars { $_[0] !~ /PerShare|SharesOutstanding|ShareOutstanding|NumberOfShares/ }
 
-# The 10-Qs and 10-Ks in a company's cache whose report matches $want, by
-# period end (on or after $since): [{form, page, day}...], oldest first.
+# Whether a form is a year's report (a 10-K; a foreign issuer's 20-F, or
+# its amendment, which may restate it: IREN's in US GAAP) or an interim one
+# (a 10-Q; a foreign issuer's 6-K, where it carries XBRL statements).
+sub annual { $_[0] =~ m{^(10-K|20-F(/A)?)$} }
+sub interim { $_[0] =~ m{^(10-Q|6-K(/A)?)$} }
+
+# A filing's period end from its cover page (R1's Document Period End
+# Date), for a 6-K, which EDGAR's list often leaves undated.
+sub cover_day {
+    my ($acc) = @_;
+    open my $h, '<', "$acc/R1.htm" or return;
+    my $html = do { local $/; <$h> };
+    my ($m, $d, $y) = $html =~ /Document Period End Date.*?<td[^>]*>\s*([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2}),\s+(\d{4})/s or return;
+    my %n; @n{qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)} = 1 .. 12;
+    return sprintf '%04d-%02d-%02d', $y, $n{$m}, $d;
+}
+
+# The periodic reports (annual, interim) in a company's cache whose report
+# matches $want, by period end (on or after $since): [{form, page, day}...],
+# oldest first; of two for one day, the newer filing's (an amendment's).
 sub filings {
     my ($dir, $want, $since) = @_;
     require JSON::PP;
@@ -104,9 +122,9 @@ sub filings {
         my $r = $j->{filings}{recent} // $j;
         for my $i (0 .. $#{$r->{form} // []}) {
             my $form = $r->{form}[$i];
-            next unless $form eq '10-K' || $form eq '10-Q';
+            next unless annual($form) || interim($form);
             (my $acc = $r->{accessionNumber}[$i]) =~ s/-//g;
-            my $day = $r->{reportDate}[$i] or next;
+            my $day = $r->{reportDate}[$i] || ($form =~ /^6-K/ ? cover_day("$dir/$acc") : undef) or next;
             next if $day lt ($since // '');
             my $page = ReportLabels::report("$dir/$acc", $want) or next;
             $by_day{$day} //= { form => $form, page => $page, day => $day };
@@ -133,12 +151,12 @@ sub statement {
             ($c) = sort { $cols[$b][0] <=> $cols[$a][0] || $a <=> $b } grep { ($cols[$_][1] // '') eq $latest } 0 .. $#cols;
             $c //= 0;
         } elsif ($flow eq 'quarter') {
-            my $months = $f->{form} eq '10-K' ? 12 : 3;
+            my $months = annual($f->{form}) ? 12 : 3;
             ($c) = grep { $cols[$_][0] == $months } 0 .. $#cols;
             defined $c or do { push @warnings, "$f->{day} $f->{form}: no $months months column"; next };
         }
         my $col = $cols[$c] or do { push @warnings, "$f->{day}: no columns"; next };
-        my $months = $flow eq 'pit' ? 0 : $col->[0] || ($f->{form} eq '10-K' ? 12 : 3);
+        my $months = $flow eq 'pit' ? 0 : $col->[0] || (annual($f->{form}) ? 12 : 3);
         my (%values, %count);
         # Two elements of one item on a page (Robinhood's "Transaction-based
         # revenues" and "Total net revenues", both revenue): a statement
