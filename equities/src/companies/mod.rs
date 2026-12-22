@@ -16,6 +16,7 @@ pub mod intu;
 pub mod iren;
 pub mod mu;
 pub mod sndk;
+pub mod spcx;
 pub mod twlo;
 pub mod jpm;
 pub mod net;
@@ -63,6 +64,7 @@ pub fn filed_reported(ticker: &str) -> Option<Vec<crate::item::Reported>> {
         "IREN" => by_element!(iren),
         "TWLO" => by_element!(twlo),
         "CRWD" => by_element!(crwd),
+        "SPCX" => by_element!(spcx),
         _ => return None,
     })
 }
@@ -87,6 +89,7 @@ pub fn issuer_of(ticker: &str) -> Option<crate::Issuer> {
         "IREN" => iren::ISSUERS,
         "TWLO" => twlo::ISSUERS,
         "CRWD" => crwd::ISSUERS,
+        "SPCX" => spcx::ISSUERS,
         _ => return None,
     };
     issuers.first().copied()
@@ -100,7 +103,7 @@ mod filed_reported_tests {
     /// a company not read gives none.
     #[test]
     fn each_read_company_has_its_book() {
-        for t in ["NET", "OKTA", "HOOD", "MU", "SNDK", "AVGO", "AMD", "CRWV", "INTU", "IREN", "TWLO", "CRWD", "AAPL"] {
+        for t in ["NET", "OKTA", "HOOD", "MU", "SNDK", "AVGO", "AMD", "CRWV", "INTU", "IREN", "TWLO", "CRWD", "SPCX", "AAPL"] {
             let r = super::filed_reported(t).unwrap();
             assert!(r.iter().any(|x| x.item == Item::StockholdersEquity), "{t}: no equity");
         }
