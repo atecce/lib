@@ -39,3 +39,7 @@ pub mod people;
 /// (perl/iren_monthly.pl), and the energy its miners drew from them.
 pub mod monthly;
 pub mod energy;
+
+/// Its AI cloud as its results releases state it (ARR, pricing per IT-MW),
+/// and what that makes of electricity's share.
+pub mod ai_cloud;
