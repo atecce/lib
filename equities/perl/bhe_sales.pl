@@ -11,7 +11,9 @@ use warnings;
 
 my ($dir, $only) = @ARGV;
 die "usage: bhe_sales.pl CACHE/1081316 [UTILITY]\n" unless defined $dir && -d $dir;
-my @classes = ('Residential', 'Commercial', 'Industrial', 'Other', 'Total fully bundled', 'Distribution only service',
+# PacifiCorp's 10-Ks to 2019 join industrial, irrigation and other in one
+# row: a class of its own, not comparable with the later rows apart.
+my @classes = ('Residential', 'Commercial', 'Industrial', 'Industrial, irrigation and other', 'Other', 'Total fully bundled', 'Distribution only service',
                'Total retail', 'Wholesale', 'Total sales', 'Total GWhs sold');
 my $names = qr/\b(PacifiCorp|MidAmerican Energy|Nevada Power|Sierra Pacific)\b/;
 my (%v, %from);
