@@ -45,4 +45,9 @@ for my $file (sort grep { !m{/R\d+\.htm$} } glob "$dir/*/bhe*.htm") {
 }
 die "no sales tables read\n" unless %v;
 print "utility,year,class,GWh\n";
-print "$_,$v{$_}\n" for sort keys %v;
+# The class quoted where it holds a comma ("Industrial, irrigation and other").
+for (sort keys %v) {
+    my ($u, $y, $c) = split /,/, $_, 3;
+    $c = qq("$c") if $c =~ /,/;
+    print "$u,$y,$c,$v{$_}\n";
+}
