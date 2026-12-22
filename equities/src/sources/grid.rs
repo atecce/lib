@@ -111,6 +111,28 @@ pub static REPORTED_SITES: &[Site] = &[
     Site { name: "Singapore", owner: "Microsoft", ticker: Some("MSFT"), kind: SiteKind::DataCenter, region: "", country: "SG", lat: 1.35, lon: 103.82, mw: 338_845.0 / 8760.0, mwh: Some(338_845.0), source: "2026 Microsoft Environmental Data Fact Sheet, table 15: fiscal 2025, average draw" },
 ];
 
+/// A battery plant's supplier, as public reporting names it (the EIA's
+/// inventory names owners, not vendors). `plant`: the start of its EIA
+/// plant name.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Vendor {
+    pub plant: &'static str,
+    pub vendor: &'static str,
+    pub source: &'static str,
+}
+
+/// Every supplier found, with where it was reported.
+pub static BATTERY_VENDORS: &[Vendor] = &[
+    Vendor { plant: "Menifee Power Bank", vendor: "BYD", source: "Calpine, Nova Power Bank fact sheet (2024); Canary Media" },
+    Vendor { plant: "McGrau Ford", vendor: "Tesla (Megapack 2XL)", source: "Energy-Storage.news: Georgia Power's Tesla supply agreement (2024)" },
+    Vendor { plant: "Green River Energy Center", vendor: "Tesla (484 Megapacks)", source: "Electrek, June 2026: online, PacifiCorp's PPA" },
+];
+
+/// A battery plant's supplier, where one has been found.
+pub fn battery_vendor(plant: &str) -> Option<&'static Vendor> {
+    BATTERY_VENDORS.iter().find(|v| plant.starts_with(v.plant))
+}
+
 /// Every site: the reported ones, then the EIA's largest batteries.
 pub fn sites() -> Vec<Site> {
     REPORTED_SITES.iter().chain(super::grid_sites_eia::BATTERIES).copied().collect()
@@ -132,5 +154,17 @@ mod tests {
         let at = |v: &[super::Year], y: i32| v.iter().find(|x| x.year == y).unwrap().mwh;
         assert!(at(&dom, 2025) > 1.25 * at(&dom, 2019));
         assert!((at(&pe, 2025) / at(&pe, 2019) - 1.0).abs() < 0.05);
+    }
+}
+
+#[cfg(test)]
+mod vendor_tests {
+    /// Every supplier found names a plant among the sites.
+    #[test]
+    fn vendors_name_sites() {
+        let sites = super::sites();
+        for v in super::BATTERY_VENDORS {
+            assert!(sites.iter().any(|s| s.name.starts_with(v.plant)), "{}", v.plant);
+        }
     }
 }
