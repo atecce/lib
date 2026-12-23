@@ -128,9 +128,12 @@ pub static BATTERY_VENDORS: &[Vendor] = &[
     Vendor { plant: "Green River Energy Center", vendor: "Tesla (484 Megapacks)", source: "Electrek, June 2026: online, PacifiCorp's PPA" },
 ];
 
-/// A battery plant's supplier, where one has been found.
+/// A battery plant's supplier, where one has been found: the ones read
+/// here first, then the tesla-megapack-tracker's (by the EIA's plant name
+/// exactly).
 pub fn battery_vendor(plant: &str) -> Option<&'static Vendor> {
     BATTERY_VENDORS.iter().find(|v| plant.starts_with(v.plant))
+        .or_else(|| super::grid_sites_eia::TRACKED_VENDORS.iter().find(|v| v.plant == plant))
 }
 
 /// Every site: the reported ones, then the EIA's largest batteries.
@@ -166,5 +169,21 @@ mod vendor_tests {
         for v in super::BATTERY_VENDORS {
             assert!(sites.iter().any(|s| s.name.starts_with(v.plant)), "{}", v.plant);
         }
+    }
+
+    /// The tracker's suppliers name plants exactly, and agree with the
+    /// ones read here where both name one (the maker's first word).
+    #[test]
+    fn tracker_agrees() {
+        let sites = super::sites();
+        let first = |s: &str| s.split_whitespace().next().unwrap_or("").to_string();
+        for t in super::super::grid_sites_eia::TRACKED_VENDORS {
+            assert!(sites.iter().any(|s| s.name == t.plant), "{}", t.plant);
+            if let Some(h) = super::BATTERY_VENDORS.iter().find(|h| t.plant.starts_with(h.plant)) {
+                assert_eq!(first(h.vendor), first(t.vendor), "{}", t.plant);
+            }
+        }
+        assert_eq!(super::battery_vendor("Dynegy Moss Landing Power Plant Hybrid").map(|v| v.vendor), Some("LG"));
+        assert!(super::battery_vendor("Kapolei Energy Storage").unwrap().vendor.starts_with("Tesla"));
     }
 }

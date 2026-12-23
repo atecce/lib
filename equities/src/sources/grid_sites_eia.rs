@@ -1,7 +1,8 @@
-//! The EIA-860M inventory's largest operating battery plants (at least 150 MW).
+//! The EIA-860M inventory's largest operating battery plants (at least 150 MW),
+//! and their suppliers where the tesla-megapack-tracker names them.
 //! Generated: regenerate rather than edit (examples/eia_battery_sites.rs).
 
-use super::grid::{Site, SiteKind};
+use super::grid::{Site, SiteKind, Vendor};
 
 /// Largest first.
 pub static BATTERIES: &[Site] = &[
@@ -146,4 +147,39 @@ pub static BATTERIES: &[Site] = &[
     Site { name: "Bocanova Energy Storage II", owner: "Bocanova Power II LLC", ticker: None, kind: SiteKind::Battery, region: "TX", country: "US", lat: 29.4354, lon: -95.2511, mw: 150.0, mwh: Some(300.0), source: "EIA-860M, November 2026" },
     Site { name: "Faraday Energy Storage", owner: "Lydian Energy", ticker: None, kind: SiteKind::Battery, region: "UT", country: "US", lat: 40.0820, lon: -112.0690, mw: 150.0, mwh: Some(600.0), source: "EIA-860M, November 2026" },
     Site { name: "Justice Energy Storage", owner: "Strata Clean Energy", ticker: None, kind: SiteKind::Battery, region: "AZ", country: "US", lat: 33.4080, lon: -112.4956, mw: 150.0, mwh: Some(600.0), source: "EIA-860M, November 2026" },
+];
+
+/// Suppliers from github.com/lorenz-g/tesla-megapack-tracker (MIT License,
+/// Copyright (c) 2021 Lorenz Gruber), commit 803938a: its projects.csv, joined on
+/// the EIA plant ID. Each source is the tracker's first link for the plant.
+pub static TRACKED_VENDORS: &[Vendor] = &[
+    Vendor { plant: "McGrau Ford Battery Storage Facility", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 68512: https://www.world-energy.org/article/44398.html" },
+    Vendor { plant: "Dynegy Moss Landing Power Plant Hybrid", vendor: "LG", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 260: https://www.energy-storage.news/manufacturer-reveals-involvement-in-worlds-biggest-battery-energy-storage-system-so-far/" },
+    Vendor { plant: "Green River Energy Center - Hybrid", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 67501: https://www.globenewswire.com/news-release/2026/06/23/3316017/0/en/rplus-energies-announces-commercial-operation-of-800-megawatt-green-river-energy-center-in-utah.html" },
+    Vendor { plant: "Nighthawk Energy Storage, LLC", vendor: "Tesla (Megapack 2XL)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 65889: https://arevonenergy.com/nighthawk-utility-scale-storage-facility-to-use-tesla-megapack/" },
+    Vendor { plant: "Rodeo Ranch Energy Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 67175: https://twitter.com/SharifaDarani/status/1612314449045762048" },
+    Vendor { plant: "Harquahala 2", vendor: "Tesla (Megapack 2XL)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 67474: https://x.com/Tesla_Megapack/status/2016567540315804049" },
+    Vendor { plant: "Sierra Estrella Energy Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 66334: https://www.sierraestrellaenergystorage.com/s/01_11-07-2022_READ-ONLY_Sierra-Estrella-LS-208_FullSize.pdf" },
+    Vendor { plant: "Old 300 Storage Center", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 68365: https://x.com/SawyerMerritt/status/2085490533011755080" },
+    Vendor { plant: "Medway Grid", vendor: "Tesla (Megapack 2XL)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 69720: https://www.mass.gov/info-details/medway-grid-battery-project" },
+    Vendor { plant: "Condor Energy Storage LLC", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 66285: https://arevonenergy.com/new-utility-scale-battery-storage-facility-planned-for-city-of-grand-terrace/" },
+    Vendor { plant: "Peregrine Energy Storage LLC", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 66286: https://arevonenergy.com/new-utility-scale-battery-storage-facility-planned-for-san-diego/" },
+    Vendor { plant: "Flatland Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 68529: https://x.com/SERobinsonJr/status/2072112922369613848" },
+    Vendor { plant: "Padua 3", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 68914: https://www.energy-storage.news/eolian-secures-us463-million-for-1-7gwh-texas-bess-complex/" },
+    Vendor { plant: "Sealy BESS", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 69045: https://interchange.puc.texas.gov/Documents/55749_266_1491426.PDF" },
+    Vendor { plant: "Kapolei Energy Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 66067: https://www.tesmanian.com/blogs/tesmanian-blog/tesla-565-mwh-megapack-project-in-hawaii-celebrates-groundbreaking-ceremony" },
+    Vendor { plant: "Elkhorn Battery Energy Storage System", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 62564: https://www.teslarati.com/tesla-megapack-battery-moss-landing-completion-video/" },
+    Vendor { plant: "Cross Town Energy Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 66606: https://www.greentechmedia.com/articles/read/plus-power-breaks-open-new-england-market-for-massive-batteries" },
+    Vendor { plant: "Scatter Wash 1", vendor: "Tesla (Megapack 2XL)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 67454: https://twitter.com/SawyerMerritt/status/1748500029197726146" },
+    Vendor { plant: "IP Radian, LLC", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 64859: https://www.gem.wiki/Radian_solar_farm" },
+    Vendor { plant: "Lumina II Solar Project", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 65644: https://www.gem.wiki/Lumina_Solar_Project" },
+    Vendor { plant: "Lumina Solar Project", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 65645: https://www.gem.wiki/Lumina_Solar_Project" },
+    Vendor { plant: "Eland Solar & Storage Center, Phase 1 Hy", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 61168: https://www.8minute.com/2020/01/capital-dynamics-and-8minute-solar-energy-partner-on-breakthrough-400mwac-eland-solar-storage-center/" },
+    Vendor { plant: "Eland Solar & Storage Center, Phase 2 Hy", vendor: "Tesla (Megapack 2XL)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 61169: https://twitter.com/SawyerMerritt/status/1760848348607594844" },
+    Vendor { plant: "Cranberry Point Energy Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 62844: https://www.greentechmedia.com/articles/read/plus-power-breaks-open-new-england-market-for-massive-batteries" },
+    Vendor { plant: "Arroyo Solar Energy Storage Hybrid", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 63172: https://www.energy-storage.news/new-mexicos-largest-solar-plus-storage-plant-in-utility-coal-retirement-plan-acquired-by-de-shaw/" },
+    Vendor { plant: "Vikings Energy Farm", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 65711: https://arevonenergy.com/arevon-acquires-vikings-energy-farm/" },
+    Vendor { plant: "Bocanova Energy Storage", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 68879: https://x.com/SawyerMerritt/status/1975331158884831487" },
+    Vendor { plant: "Padua 2", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 68913: https://www.energy-storage.news/eolian-secures-us463-million-for-1-7gwh-texas-bess-complex/" },
+    Vendor { plant: "Bocanova Energy Storage II", vendor: "Tesla (Megapack)", source: "tesla-megapack-tracker (MIT, Lorenz Gruber), EIA plant 69423: https://www.prnewswire.com/news-releases/nightpeak-energy-brings-bocanova-2-online-completing-300-mw-battery-storage-project-in-ercot-302907475.html" },
 ];
