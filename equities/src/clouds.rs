@@ -124,11 +124,82 @@ pub fn clouds() -> Vec<Cloud> {
               ms.iter().map(|s| (s.date, s.p, s.operating_income_agents_and_infra)).collect()),
         cloud("GOOGL", "Google Cloud",
               dates.iter().map(|&(d, p)| (d, p, gc_revenue(d))).collect(),
-              g.iter().map(|s| (s.date, s.p, s.operating_income_google_cloud)).collect()),
+              // Its income as filed, or (its 10-Ks, which give each
+              // segment's revenue and costs but not the difference) its
+              // revenue less its costs and expenses.
+              g.iter().map(|s| (s.date, s.p, s.operating_income_google_cloud
+                  .or_else(|| s.revenue_google_cloud.zip(s.costs_and_expenses_google_cloud).map(|(r, c)| r - c)))).collect()),
         cloud("ORCL", "Oracle Cloud Infrastructure",
               o.iter().map(|s| (s.date, s.p, s.revenue_cloud_infrastructure)).collect(),
               Vec::new()),
     ]
+}
+
+/// What a line of revenue is, as near as its filer breaks it out. No
+/// filer splits infrastructure (VMs, networks, storage: the commodity)
+/// from its platform's managed services (the lock-in): both are
+/// "infrastructure" here, as filed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// IaaS and PaaS together: AWS, Azure, Oracle Cloud Infrastructure.
+    Infrastructure,
+    /// SaaS: Microsoft 365 cloud, Oracle's cloud applications.
+    Software,
+    /// Cloud and something else in one line: Google Cloud (its platform
+    /// and Workspace), Microsoft's lines before September 2026 (Azure
+    /// with server licenses; Office's cloud with its licenses).
+    Mixed,
+    /// Licenses and support for software run on the customer's own
+    /// machines.
+    OnPremises,
+}
+
+/// A line of a provider's revenue, a quarter at a time (dollars).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Line {
+    pub ticker: &'static str,
+    pub line: &'static str,
+    pub kind: Kind,
+    pub quarters: Vec<(NaiveDate, f64)>,
+}
+
+fn line(ticker: &'static str, name: &'static str, kind: Kind, rows: Vec<(NaiveDate, Period, Option<f64>)>) -> Line {
+    Line { ticker, line: name, kind, quarters: quarterly(&rows).into_iter().filter_map(|(d, v)| v.map(|v| (d, v))).collect() }
+}
+
+/// Every provider's revenue by line, as each breaks it out: the clouds'
+/// infrastructure and software apart where the filings say, and the rest
+/// where they don't.
+pub fn lines() -> Vec<Line> {
+    let ms = msft::filed::revenue_by_offering();
+    let ms_prior = msft::filed::revenue_by_offering_prior();
+    // Microsoft's lines since September 2026, and the year before as those
+    // filings recast it.
+    let recast = |f: fn(&msft::filed::RevenueByOffering) -> Option<f64>, g: fn(&msft::filed::RevenueByOfferingPrior) -> Option<f64>| {
+        let mut rows: Vec<(NaiveDate, Period, Option<f64>)> = ms.iter().filter_map(|s| f(s).map(|v| (s.date, s.p, Some(v)))).collect();
+        for s in ms_prior { if let Some(v) = g(s) { if !rows.iter().any(|r| r.0 == s.date) { rows.push((s.date, s.p, Some(v))) } } }
+        rows.sort_by_key(|r| r.0);
+        rows
+    };
+    let o = orcl::filed::revenues_by_offering();
+    let aws = amzn::filed::segments();
+    let gc = clouds().into_iter().find(|c| c.ticker == "GOOGL").map(|c| c.quarters).unwrap_or_default();
+    vec![
+        line("AMZN", "AWS", Kind::Infrastructure, aws.iter().map(|s| (s.date, s.p, s.revenue_amazon_web_services_segment)).collect()),
+        line("MSFT", "Azure", Kind::Infrastructure, recast(|s| s.revenue_azure, |s| s.revenue_azure)),
+        line("MSFT", "Microsoft 365 cloud", Kind::Software, recast(|s| s.revenue_microsoft_three_six_five_cloud, |s| s.revenue_microsoft_three_six_five_cloud)),
+        line("MSFT", "Server products and cloud services (Azure with server licenses, to June 2026)", Kind::Mixed,
+             ms.iter().map(|s| (s.date, s.p, s.revenue_server_products_and_cloud_services)).collect()),
+        line("MSFT", "Microsoft 365 Commercial (its cloud with Office licenses, to June 2026)", Kind::Mixed,
+             ms.iter().map(|s| (s.date, s.p, s.revenue_microsoft_three_six_five_commercial_products_and_cloud_services)).collect()),
+        line("MSFT", "Productivity and server licensing", Kind::OnPremises, recast(|s| s.revenue_productivity_and_server_licensing, |s| s.revenue_productivity_and_server_licensing)),
+        Line { ticker: "GOOGL", line: "Google Cloud (its platform and Workspace)", kind: Kind::Mixed,
+               quarters: gc.iter().filter_map(|q| q.revenue.map(|r| (q.end, r))).collect() },
+        line("ORCL", "Oracle Cloud Infrastructure", Kind::Infrastructure, o.iter().map(|s| (s.date, s.p, s.revenue_cloud_infrastructure)).collect()),
+        line("ORCL", "Oracle cloud applications", Kind::Software, o.iter().map(|s| (s.date, s.p, s.revenue_cloud_applications)).collect()),
+        line("ORCL", "Oracle software license and support", Kind::OnPremises,
+             o.iter().map(|s| (s.date, s.p, s.revenue_software_license.zip(s.revenue_software_support).map(|(a, b)| a + b))).collect()),
+    ].into_iter().filter(|l| !l.quarters.is_empty()).collect()
 }
 
 /// Each provider's capital expenditure, a quarter at a time.
@@ -171,5 +242,18 @@ mod tests {
         for x in capex() {
             assert!(x.quarters.iter().any(|q| q.0.format("%Y").to_string() == "2026" && q.1 > 0.0), "{}", x.ticker);
         }
+    }
+
+    /// Azure in dollars since September 2026, its year before as recast
+    /// ($22.4bn to $33.2bn); Oracle's infrastructure and applications
+    /// apart.
+    #[test]
+    fn infrastructure_and_software_apart() {
+        let l = lines();
+        let azure = l.iter().find(|l| l.line == "Azure").unwrap();
+        let at = |d: NaiveDate| azure.quarters.iter().find(|q| q.0 == d).map(|q| (q.1 / 1e8).round() / 10.0);
+        assert_eq!((at(day(2025, 9, 30)), at(day(2026, 9, 30))), (Some(22.4), Some(33.2)));
+        assert_eq!(azure.kind, Kind::Infrastructure);
+        assert!(l.iter().any(|l| l.line == "Oracle cloud applications" && l.kind == Kind::Software && !l.quarters.is_empty()));
     }
 }

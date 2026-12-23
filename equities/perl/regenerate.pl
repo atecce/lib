@@ -77,7 +77,13 @@ my %generated = (
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
                        # Intelligent Cloud (Azure's) among its three.
                        'Segment Revenue|SegmentRevenue|segment_revenue|quarter',
-                       'Operating Income \(Loss\) by Segment|Segment Revenue and Operating Income|SegmentOperatingIncome|segment_operating_income|quarter']],
+                       'Operating Income \(Loss\) by Segment|Segment Revenue and Operating Income|SegmentOperatingIncome|segment_operating_income|quarter',
+                       # Its revenue by product and service: since September
+                       # 2026, Azure and Microsoft 365 cloud in dollars (before,
+                       # server products and cloud services, Office); and the
+                       # year before as each filing recasts it.
+                       '^Revenue Classified by Significant Product and Service Offerings \(Detail\)$|RevenueByOffering|revenue_by_offering|quarter',
+                       '^Revenue Classified by Significant Product and Service Offerings \(Detail\)$|RevenueByOfferingPrior|revenue_by_offering_prior|prior']],
     amzn => [1018724, ['filed.rs', '', '!elemental.pl',
                        'statements? of operations|IncomeStatement|income_statements|quarter',
                        'balance sheets?|BalanceSheet|balance_sheets|pit',

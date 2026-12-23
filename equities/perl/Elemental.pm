@@ -163,6 +163,15 @@ sub statement {
             my $months = annual($f->{form}) ? 12 : 3;
             ($c) = grep { $cols[$_][0] == $months } 0 .. $#cols;
             defined $c or do { push @warnings, "$f->{day} $f->{form}: no $months months column"; next };
+        } elsif ($flow eq 'prior') {
+            # The year before's column, as this filing presents it: a quarter
+            # recast in its new lines (Microsoft's revenue by offering since
+            # September 2026 restates its September 2025 quarter).
+            # The latest but one (a 10-K's three years: the middle one).
+            my $months = annual($f->{form}) ? 12 : 3;
+            my @same = sort { ($cols[$b][1] // '') cmp ($cols[$a][1] // '') } grep { $cols[$_][0] == $months } 0 .. $#cols;
+            @same >= 2 or do { push @warnings, "$f->{day} $f->{form}: no prior $months months column"; next };
+            $c = $same[1];
         }
         my $col = $cols[$c] or do { push @warnings, "$f->{day}: no columns"; next };
         my $months = $flow eq 'pit' ? 0 : $col->[0] || (annual($f->{form}) ? 12 : 3);

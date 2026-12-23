@@ -34,3 +34,17 @@ impl crate::Statement for SegmentOperatingIncome {
     fn ticker(&self) -> crate::Ticker { crate::Ticker::new("MSFT") }
     fn period(&self) -> Period { self.p }
 }
+
+/// Its revenue by product and service (Azure and Microsoft 365 cloud in
+/// dollars since September 2026), and each filing's year before, recast.
+pub use super::filed::{RevenueByOffering, RevenueByOfferingPrior};
+
+impl crate::Statement for RevenueByOffering {
+    fn ticker(&self) -> crate::Ticker { crate::Ticker::new("MSFT") }
+    fn period(&self) -> Period { self.p }
+}
+
+impl crate::Statement for RevenueByOfferingPrior {
+    fn ticker(&self) -> crate::Ticker { crate::Ticker::new("MSFT") }
+    fn period(&self) -> Period { self.p }
+}

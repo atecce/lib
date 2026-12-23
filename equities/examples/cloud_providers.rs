@@ -17,6 +17,12 @@ fn main() {
             println!("  {} {} {} {}", q.end, bn(q.revenue), bn(q.operating_income), margin);
         }
     }
+    println!("Revenue by line: infrastructure (IaaS and PaaS, as filed), software (SaaS), mixed, on premises");
+    for l in equities::clouds::lines() {
+        let line: Vec<String> = l.quarters[l.quarters.len().saturating_sub(5)..].iter()
+            .map(|(d, v)| format!("{} {}", d.format("%y-%m"), bn(Some(*v)).trim())).collect();
+        println!("  {:<6} {:?}: {}\n         {}", l.ticker, l.kind, l.line, line.join("  "));
+    }
     println!("Capex, each quarter");
     for x in capex() {
         let line: Vec<String> = x.quarters[x.quarters.len().saturating_sub(8)..].iter()

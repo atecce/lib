@@ -3,7 +3,8 @@
 # statements from its 10-Qs' and 10-Ks' report pages, by XBRL element
 # (Elemental.pm): what literals.pl writes from specs, without them. Each
 # STATEMENT is "REPORT-REGEX|STRUCT|FN|FLOW", FLOW "quarter" (a 10-Q's
-# three months, a 10-K's twelve: the income statement), "ytd" (the year to
+# three months, a 10-K's twelve: the income statement), "prior" (the same,
+# the year before's column, as the filing presents it: a recast), "ytd" (the year to
 # date: the cash flows) or "pit" (the balance sheet). Each field is an
 # element's, named by its item of lib's or else by the element; an Option
 # where a filing lacks it. Writes the company's filed.rs (a header, then
@@ -25,7 +26,7 @@ my ($dir, @statements) = @ARGV;
 die "usage: elemental.pl [--since DAY] [--struct] CACHE/CIK REPORT-REGEX|STRUCT|FN|FLOW...\n" unless @statements;
 # The last three parts from the right: the report's regex may hold a "|".
 my @parsed = map {
-    my @p = /^(.*)\|([A-Z]\w*)\|([a-z_]+)\|(quarter|ytd|pit)$/ or die "not REPORT-REGEX|STRUCT|FN|FLOW: $_\n";
+    my @p = /^(.*)\|([A-Z]\w*)\|([a-z_]+)\|(quarter|prior|ytd|pit)$/ or die "not REPORT-REGEX|STRUCT|FN|FLOW: $_\n";
     \@p;
 } @statements;
 
