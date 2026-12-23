@@ -29,4 +29,11 @@ fn main() {
             .map(|(d, v)| format!("{} {}", d.format("%y-%m"), bn(Some(*v)).trim())).collect();
         println!("  {:<6} {}", x.ticker, line.join("  "));
     }
+    println!("Power: average draw, MW added, capex (this year and last) per MW added, cloud revenue per MW");
+    for p in equities::clouds::power() {
+        let m = |v: Option<f64>| v.map(|v| format!("{:>7.1}m", v / 1e6)).unwrap_or_else(|| "      –".into());
+        println!("  {:<6} {} to {}  {:>6.0} MW  {:>+6.0}  capex {} {}  {}/MW  revenue {}/MW",
+                 p.ticker, p.from, p.to, p.average_mw, p.added_mw.unwrap_or(f64::NAN),
+                 bn(p.capex).trim(), bn(p.capex_before).trim(), m(p.capex_per_added_mw()), m(p.cloud_revenue_per_mw()));
+    }
 }

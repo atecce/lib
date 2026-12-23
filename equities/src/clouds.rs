@@ -214,9 +214,113 @@ pub fn capex() -> Vec<Capex> {
     vec![of!("AMZN", amzn), of!("MSFT", msft), of!("GOOGL", googl), of!("ORCL", orcl)]
 }
 
+/// A provider's electricity in a year of its sustainability report, beside
+/// its capex and its cloud's revenue in the same year: what a megawatt
+/// costs to add, and what one earns.
+///
+/// The electricity is the report's (sources::sustainability): Alphabet's
+/// data centers', Microsoft's all, Oracle's total energy (Amazon states
+/// none). `average_mw` is a draw, the year's MWh over its hours, not a
+/// capacity: a site's IT capacity (IREN's megawatts) is its peak, and
+/// more. The draw serves everything a company runs (Search, YouTube,
+/// Microsoft 365, Oracle's databases), not its cloud segment alone, so
+/// the revenue per megawatt is the cloud's revenue over all the draw.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Power {
+    pub ticker: &'static str,
+    pub scope: &'static str,
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+    pub mwh: f64,
+    pub average_mw: f64,
+    /// On the period before (the report's year before).
+    pub added_mw: Option<f64>,
+    /// The four quarters' capex ending in the period, and in the one
+    /// before (dollars): a building's spent before it draws.
+    pub capex: Option<f64>,
+    pub capex_before: Option<f64>,
+    /// The cloud segments' revenue in the period (dollars).
+    pub cloud_revenue: Option<f64>,
+}
+
+impl Power {
+    /// Dollars of capex, this period's and the one before's, per megawatt
+    /// of draw added.
+    pub fn capex_per_added_mw(&self) -> Option<f64> {
+        let mw = self.added_mw.filter(|&m| m > 0.0)?;
+        Some((self.capex? + self.capex_before?) / mw)
+    }
+
+    /// The cloud's revenue per megawatt drawn (dollars a year).
+    pub fn cloud_revenue_per_mw(&self) -> Option<f64> {
+        Some(self.cloud_revenue? / self.average_mw)
+    }
+}
+
+/// The sum of the four quarters ending in a period (a quarter's end a
+/// few days either side of the period's, for 52-week years), or none
+/// unless all four are there.
+fn in_period(quarters: &[(NaiveDate, f64)], from: NaiveDate, to: NaiveDate) -> Option<f64> {
+    let q: Vec<f64> = quarters.iter()
+        .filter(|(d, _)| *d > from + chrono::Duration::days(45) && *d <= to + chrono::Duration::days(10))
+        .map(|q| q.1).collect();
+    (q.len() == 4).then(|| q.iter().sum())
+}
+
+/// Each provider's years of electricity, its capex and its cloud's
+/// revenue beside them. Oldest first, by company.
+pub fn power() -> Vec<Power> {
+    use crate::sources::sustainability;
+    let capex = capex();
+    let clouds = clouds();
+    let mut out = Vec::new();
+    for (ticker, scope) in [("GOOGL", "data centers"), ("MSFT", "electricity"), ("ORCL", "total energy")] {
+        let spent: &[(NaiveDate, f64)] = capex.iter().find(|c| c.ticker == ticker).map(|c| c.quarters.as_slice()).unwrap_or(&[]);
+        // The cloud's quarters, its segments' summed where a company has
+        // more than one (Microsoft's two are of different years).
+        let mut revenue: Vec<(NaiveDate, f64)> = Vec::new();
+        for c in clouds.iter().filter(|c| c.ticker == ticker) {
+            for q in &c.quarters {
+                if let Some(r) = q.revenue { revenue.push((q.end, r)) }
+            }
+        }
+        revenue.sort_by_key(|q| q.0);
+        revenue.dedup_by_key(|q| q.0);
+        let years: Vec<_> = sustainability::of(ticker).into_iter().filter(|r| r.scope == scope).collect();
+        for (i, r) in years.iter().enumerate() {
+            let hours = ((r.to - r.from).num_days() + 1) as f64 * 24.0;
+            let average_mw = r.mwh / hours;
+            let before = i.checked_sub(1).map(|j| &years[j]);
+            let year_before = |d: NaiveDate| d - chrono::Duration::days(365);
+            out.push(Power {
+                ticker, scope, from: r.from, to: r.to, mwh: r.mwh, average_mw,
+                added_mw: before.map(|b| average_mw - b.mwh / (((b.to - b.from).num_days() + 1) as f64 * 24.0)),
+                capex: in_period(spent, r.from, r.to),
+                capex_before: in_period(spent, year_before(r.from), year_before(r.to)),
+                cloud_revenue: in_period(&revenue, r.from, r.to),
+            });
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Alphabet's data centers drew 42.4 TWh in 2025: about 4.8 GW on
+    /// average, some 1.35 GW more than 2024's.
+    #[test]
+    fn the_draw_and_what_it_cost() {
+        let p = power();
+        let g = p.iter().find(|p| p.ticker == "GOOGL" && p.to == day(2025, 12, 31)).unwrap();
+        assert!((g.average_mw - 4_842.0).abs() < 2.0, "{}", g.average_mw);
+        assert!((g.added_mw.unwrap() - 1_354.0).abs() < 5.0, "{:?}", g.added_mw);
+        assert!(p.iter().any(|p| p.ticker == "MSFT") && p.iter().any(|p| p.ticker == "ORCL"));
+        let q = [(day(2025, 3, 31), 1.0), (day(2025, 6, 30), 2.0), (day(2025, 9, 30), 3.0), (day(2025, 12, 31), 4.0)];
+        assert_eq!(in_period(&q, day(2025, 1, 1), day(2025, 12, 31)), Some(10.0));
+        assert_eq!(in_period(&q[1..], day(2025, 1, 1), day(2025, 12, 31)), None);
+    }
 
     fn day(y: i32, m: u32, d: u32) -> NaiveDate { NaiveDate::from_ymd_opt(y, m, d).unwrap() }
 
