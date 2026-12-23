@@ -87,6 +87,8 @@ pub mod person;
 pub mod basket;
 pub mod lots;
 pub mod lru;
+/// Named regexes shared with lib's Perl (src/patterns.txt, perl/Patterns.pm).
+pub mod patterns;
 pub mod schema;
 pub mod rent;
 pub mod schedule;

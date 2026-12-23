@@ -10,6 +10,7 @@ use strict;
 use warnings;
 use Elements;
 use Items;
+use Patterns;
 
 my %month = (Jan => 1, Feb => 2, Mar => 3, Apr => 4, May => 5, Jun => 6, Jul => 7, Aug => 8, Sep => 9, Oct => 10, Nov => 11, Dec => 12);
 
@@ -47,15 +48,13 @@ sub page {
     my (@groups, @dates);
     while ($html =~ m{<th class="th"(?: colspan="(\d+)")?[^>]*>(.*?)</th>}gs) {
         my ($span, $t) = ($1 // 1, text($2));
-        if ($t =~ /^(\d+) Months Ended$/) { push @groups, ($1) x $span; next }
+        if ($t =~ Patterns::pattern('report_months')) { push @groups, ($1) x $span; next }
         # A blank group over a column of a day, no period (Alphabet's Q3 2025
         # segments open with the EU's fine of 5 September): held, so the
         # columns after it keep their periods.
         if ($t eq '') { push @groups, (0) x $span; next }
-        # The date, and on some pages its units after it ("Sep. 30, 2026
-        # USD ($)": Amazon's segments since 2024, where a count column
-        # sits beside the dollars).
-        if ($t =~ /^([A-Z][a-z]{2})\.? (\d{1,2}), (\d{4})\b/) { push @dates, sprintf("%04d-%02d-%02d", $3, $month{$1}, $2) }
+        # The date, and on some pages its units after it (src/patterns.txt).
+        if ($t =~ Patterns::pattern('report_date')) { push @dates, sprintf("%04d-%02d-%02d", $3, $month{$1}, $2) }
     }
     my @columns = map { [$groups[$_] // 0, $dates[$_]] } 0 .. $#dates;
     my @rows;

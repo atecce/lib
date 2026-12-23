@@ -1,31 +1,47 @@
 package Patterns;
-# Named regular expressions: what lib's Perl matches in filings' text,
-# declared once, here, as data, and used by name (Patterns::pattern), not
-# rewritten in each script; a pattern a Rust reader needs is ported from
-# here. Through lib's perl crate, Rust calls them too (first, all).
+# Named regular expressions: what lib's readers match in filings' text,
+# declared once, as data, in src/patterns.txt, which lib's Rust reads too
+# (equities::patterns), and used by name (Patterns::pattern), not
+# rewritten in each script nor ported by hand. Its examples are checked
+# here (check) and in Rust, so the two languages agree on each.
 use strict;
 use warnings;
+use File::Basename qw(dirname);
 
-my $month = qr/January|February|March|April|May|June|July|August|September|October|November|December/;
+our $FILE = dirname(__FILE__) . '/../src/patterns.txt';
+# name => qr//, and name => [[matches (1 or 0), text]...].
+our (%PATTERN, %EXAMPLES);
+{
+    open my $f, '<:encoding(UTF-8)', $FILE or die "$FILE: $!\n";
+    my $last;
+    while (my $line = <$f>) {
+        chomp $line;
+        next if $line =~ /^\s*(#|$)/;
+        if ($line =~ /^([+-]) (.*)$/) {
+            defined $last or die "$FILE:$.: an example before any pattern\n";
+            push @{$EXAMPLES{$last}}, [$1 eq '+' ? 1 : 0, $2];
+        } elsif ($line =~ /^([a-z_][a-z0-9_]*)\t(.+)$/) {
+            die "$FILE:$.: $1 twice\n" if exists $PATTERN{$1};
+            $PATTERN{$1} = qr/$2/;
+            $last = $1;
+        } else {
+            die "$FILE:$.: neither a pattern (NAME<TAB>REGEX) nor an example (+ or -)\n";
+        }
+    }
+}
 
-our %PATTERN = (
-    # A cell's figure as printed: "1,234", "(56)" (negative), "$ 17.01".
-    figure          => qr/^\(?\$?\s*[\d,]+(?:\.\d+)?\)?$/,
-    # A cell that says nothing: a dash ("—", "–", "-").
-    dash            => qr/^[—–-]$/,
-    # A percentage, as a management's discussion prints its tables.
-    percent         => qr/^\(?-?[\d,]+(?:\.\d+)?\)?\s*%$/,
-    # A long date, "September 30, 2026": month, day, year.
-    long_date       => qr/\b($month)\s+(\d{1,2}),\s+(\d{4})\b/,
-    # A column heading's period, "Nine Months Ended": its count of months.
-    months_ended    => qr/\b(Three|Six|Nine|Twelve)\s+Months\s+Ended\b/i,
-    # A statement's unit, "(in millions, except per share data)".
-    unit            => qr/\(\s*(?:\$\s*)?in\s+(thousands|millions|billions)\b/i,
-    # An EDGAR accession number, with or without its dashes: its parts.
-    accession       => qr/^(\d{10})-?(\d{2})-?(\d{6})$/,
-    # A footnote mark a label carries: "Total net revenue(a)", "Cash*".
-    footnote        => qr/(?:\([a-z]\)|\*+)$/,
-);
+# Every example's disagreement with its pattern, a line each ("" when none):
+# what Rust's test asks of this side.
+sub check {
+    my @wrong;
+    for my $name (sort keys %EXAMPLES) {
+        for my $e (@{$EXAMPLES{$name}}) {
+            my ($want, $text) = @$e;
+            push @wrong, "$name " . ($want ? 'misses' : 'matches') . " \"$text\"" if (($text =~ $PATTERN{$name}) ? 1 : 0) != $want;
+        }
+    }
+    return join "\n", @wrong;
+}
 
 # The pattern NAME, or death.
 sub pattern {
