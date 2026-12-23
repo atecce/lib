@@ -16,6 +16,9 @@ pub mod yahoo;
 /// A company's news: Yahoo's headlines and its filings, as one list.
 pub mod news;
 pub mod sustainability;
+/// Remaining performance obligations: the backlog, and its named customers.
+pub mod backlog;
+mod backlog_filed;
 pub mod grid;
 mod grid_years;
 mod grid_sites_eia;

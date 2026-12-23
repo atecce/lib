@@ -23,6 +23,8 @@ pub mod amzn;
 pub mod googl;
 pub mod msft;
 pub mod orcl;
+// Their customer: Anthropic, from its prospectus (no XBRL yet).
+pub mod ant;
 pub mod jpm;
 pub mod net;
 pub mod okta;
