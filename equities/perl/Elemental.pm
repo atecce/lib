@@ -48,7 +48,14 @@ sub page {
     while ($html =~ m{<th class="th"(?: colspan="(\d+)")?[^>]*>(.*?)</th>}gs) {
         my ($span, $t) = ($1 // 1, text($2));
         if ($t =~ /^(\d+) Months Ended$/) { push @groups, ($1) x $span; next }
-        if ($t =~ /^([A-Z][a-z]{2})\.? (\d{1,2}), (\d{4})$/) { push @dates, sprintf("%04d-%02d-%02d", $3, $month{$1}, $2) }
+        # A blank group over a column of a day, no period (Alphabet's Q3 2025
+        # segments open with the EU's fine of 5 September): held, so the
+        # columns after it keep their periods.
+        if ($t eq '') { push @groups, (0) x $span; next }
+        # The date, and on some pages its units after it ("Sep. 30, 2026
+        # USD ($)": Amazon's segments since 2024, where a count column
+        # sits beside the dollars).
+        if ($t =~ /^([A-Z][a-z]{2})\.? (\d{1,2}), (\d{4})\b/) { push @dates, sprintf("%04d-%02d-%02d", $3, $month{$1}, $2) }
     }
     my @columns = map { [$groups[$_] // 0, $dates[$_]] } 0 .. $#dates;
     my @rows;
@@ -148,7 +155,10 @@ sub statement {
         my $c = 0;
         if ($flow eq 'ytd') {
             my ($latest) = sort { $b cmp $a } map { $_->[1] // '' } @cols;
-            ($c) = sort { $cols[$b][0] <=> $cols[$a][0] || $a <=> $b } grep { ($cols[$_][1] // '') eq $latest } 0 .. $#cols;
+            # An interim report's year to date is under twelve months: a 10-Q's
+            # twelve-month column is the trailing year (Amazon's cash flows).
+            my $under = interim($f->{form}) ? 12 : 13;
+            ($c) = sort { $cols[$b][0] <=> $cols[$a][0] || $a <=> $b } grep { ($cols[$_][1] // '') eq $latest && $cols[$_][0] < $under } 0 .. $#cols;
             $c //= 0;
         } elsif ($flow eq 'quarter') {
             my $months = annual($f->{form}) ? 12 : 3;

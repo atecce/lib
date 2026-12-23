@@ -18,6 +18,11 @@ pub mod mu;
 pub mod sndk;
 pub mod spcx;
 pub mod twlo;
+// The cloud providers.
+pub mod amzn;
+pub mod googl;
+pub mod msft;
+pub mod orcl;
 pub mod jpm;
 pub mod net;
 pub mod okta;
@@ -65,6 +70,10 @@ pub fn filed_reported(ticker: &str) -> Option<Vec<crate::item::Reported>> {
         "TWLO" => by_element!(twlo),
         "CRWD" => by_element!(crwd),
         "SPCX" => by_element!(spcx),
+        "ORCL" => by_element!(orcl),
+        "MSFT" => by_element!(msft),
+        "AMZN" => by_element!(amzn),
+        "GOOGL" | "GOOG" => by_element!(googl),
         _ => return None,
     })
 }
@@ -90,6 +99,10 @@ pub fn issuer_of(ticker: &str) -> Option<crate::Issuer> {
         "TWLO" => twlo::ISSUERS,
         "CRWD" => crwd::ISSUERS,
         "SPCX" => spcx::ISSUERS,
+        "ORCL" => orcl::ISSUERS,
+        "MSFT" => msft::ISSUERS,
+        "AMZN" => amzn::ISSUERS,
+        "GOOGL" | "GOOG" => googl::ISSUERS,
         _ => return None,
     };
     issuers.first().copied()

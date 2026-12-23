@@ -57,6 +57,43 @@ my %generated = (
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd']]) }
          [mu => 723125], [sndk => 2023554], [avgo => 1730168], [amd => 2488],
          [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+    # The cloud providers: the three statements, and the segments their
+    # clouds report in (pages fetch_reports.pl brings into the cache).
+    # Microsoft titles its income statement "INCOME STATEMENTS", Alphabet
+    # "STATEMENTS OF INCOME" (never the comprehensive one, which neither
+    # pattern reaches).
+    orcl => [1341439, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       # Cloud and license, hardware, services: revenue and margin.
+                       '^SEGMENT INFORMATION \(Details\)$|Segments|segments|quarter',
+                       # Its cloud's revenue by offering (applications, OCI)
+                       # and license support, by ecosystem until fiscal 2026.
+                       'REVENUES BY OFFERINGS|REVENUES BY ECOSYSTEMS?|RevenuesByOffering|revenues_by_offering|quarter']],
+    msft => [789019,  ['filed.rs', '', '!elemental.pl',
+                       '^income statements?$|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       # Intelligent Cloud (Azure's) among its three.
+                       'Segment Revenue|SegmentRevenue|segment_revenue|quarter',
+                       'Operating Income \(Loss\) by Segment|Segment Revenue and Operating Income|SegmentOperatingIncome|segment_operating_income|quarter']],
+    amzn => [1018724, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       # North America, International, AWS: net sales, expenses, income.
+                       'Reportable Segments and Reconciliation|Segments|segments|quarter',
+                       'Property and Equipment Additions from Segments|PropertyAdditionsBySegment|property_additions_by_segment|ytd']],
+    googl => [1652044, ['filed.rs', '', '!elemental.pl',
+                       'statements? of income$|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       # Google Services, Google Cloud, Other Bets.
+                       # Since its 2025 10-K, revenue and income on one page.
+                       'Revenue by Segment|Revenue and Operating Income/Loss by Segment|SegmentRevenue|segment_revenue|quarter',
+                       'Operating Income \(Loss\) by Segment|Operating Income/Loss by Segment|SegmentOperatingIncome|segment_operating_income|quarter',
+                       'Capital Expenditures by Segment|CapexBySegment|capex_by_segment|ytd']],
     # SpaceX: its three statements and its revenue by segment and line
     # (Space, Connectivity, SI; launch, Starlink's consumers and enterprises,
     # advertising, AI solutions and infrastructure).
