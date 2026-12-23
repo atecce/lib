@@ -45,6 +45,8 @@ macro_rules! impl_reported {
 }
 
 pub mod companies;
+/// A filed statement's figures as data: element, member, wording, value.
+pub mod lines;
 /// The clouds side by side: their segments and capex, a quarter at a time.
 pub mod clouds;
 /// The software-as-a-service companies, a quarter at a time, beside them.

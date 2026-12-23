@@ -61,6 +61,41 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for IncomeStatement {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "CostOfRevenue", None, "Cost of revenue", Option::<f64>::from(self.cost_of_revenue));
+        crate::lines::push(&mut v, "ResearchAndDevelopmentExpense", None, "Research and development", Option::<f64>::from(self.research_and_development));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", None, "Sales and marketing", Option::<f64>::from(self.selling_and_marketing_expense));
+        crate::lines::push(&mut v, "GeneralAndAdministrativeExpense", None, "General and administrative", Option::<f64>::from(self.general_and_administrative_expense));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income", Option::<f64>::from(self.operating_income));
+        crate::lines::push(&mut v, "NonoperatingIncomeExpense", None, "Other income (expense)", Option::<f64>::from(self.total_other_income_net));
+        crate::lines::push(&mut v, "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", None, "Income before income taxes", Option::<f64>::from(self.income_before_income_tax));
+        crate::lines::push(&mut v, "IncomeTaxExpenseBenefit", None, "Provision for income taxes", Option::<f64>::from(self.income_tax_expense));
+        crate::lines::push(&mut v, "NetIncomeLoss", None, "Net income", Option::<f64>::from(self.net_income));
+        crate::lines::push(&mut v, "GrossProfit", None, "Gross profit", Option::<f64>::from(self.gross_profit));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Product"), "Revenue", Option::<f64>::from(self.revenue_product));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("Product"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_product));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("ServiceOther"), "Revenue", Option::<f64>::from(self.revenue_service_other));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("ServiceOther"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_service_other));
+        crate::lines::push(&mut v, "CostsAndExpenses", None, "Total operating expenses", Option::<f64>::from(self.costs_and_expenses));
+        crate::lines::push(&mut v, "GoodwillImpairmentLoss", None, "Goodwill impairment", Option::<f64>::from(self.goodwill_impairment_loss));
+        crate::lines::push(&mut v, "OperatingExpenses", None, "Total operating expenses", Option::<f64>::from(self.total_operating_expenses));
+        crate::lines::push(&mut v, "BusinessCombinationIntegrationRelatedCosts", None, "Integration and restructuring", Option::<f64>::from(self.business_combination_integration_related_costs));
+        crate::lines::push(&mut v, "msft:ImpairmentIntegrationAndRestructuringExpenses", None, "Impairment, integration, and restructuring", Option::<f64>::from(self.impairment_integration_and_restructuring_expenses));
+        crate::lines::push(&mut v, "SalesRevenueGoodsNet", None, "Product", Option::<f64>::from(self.sales_revenue_goods_net));
+        crate::lines::push(&mut v, "msft:SalesRevenueServicesAndOtherNet", None, "Service and other", Option::<f64>::from(self.sales_revenue_services_and_other_net));
+        crate::lines::push(&mut v, "CostOfGoodsSold", None, "Product", Option::<f64>::from(self.cost_of_goods_sold));
+        crate::lines::push(&mut v, "msft:CostOfServicesAndOther", None, "Service and other", Option::<f64>::from(self.cost_of_services_and_other));
+        crate::lines::push(&mut v, "msft:ImpairmentAndRestructuringExpenses", None, "Impairment and restructuring", Option::<f64>::from(self.impairment_and_restructuring_expenses));
+        crate::lines::push(&mut v, "RestructuringCharges", None, "Restructuring", Option::<f64>::from(self.restructuring_and_other));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BalanceSheet {
     pub date: NaiveDate,
@@ -135,6 +170,56 @@ crate::impl_reported! {
         DeferredIncomeTaxAssets => option deferred_income_tax_assets,
         CommercialPaper => option commercial_paper,
     ]
+}
+
+impl crate::lines::Lines for BalanceSheet {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { Period::PointInTime }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents", Option::<f64>::from(self.cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "AvailableForSaleSecuritiesCurrent", None, "Short-term investments (including securities loaned of $1,181 and $62)", Option::<f64>::from(self.marketable_securities));
+        crate::lines::push(&mut v, "CashCashEquivalentsAndShortTermInvestments", None, "Total cash, cash equivalents, and short-term investments", Option::<f64>::from(self.cash_cash_equivalents_and_short_term_investments));
+        crate::lines::push(&mut v, "AccountsReceivableNetCurrent", None, "Accounts receivable, net of allowance for doubtful accounts of $333 and $375", Option::<f64>::from(self.accounts_receivable_net));
+        crate::lines::push(&mut v, "InventoryNet", None, "Inventories", Option::<f64>::from(self.inventories));
+        crate::lines::push(&mut v, "OtherAssetsCurrent", None, "Other", Option::<f64>::from(self.other_current_assets));
+        crate::lines::push(&mut v, "AssetsCurrent", None, "Total current assets", Option::<f64>::from(self.total_current_assets));
+        crate::lines::push(&mut v, "PropertyPlantAndEquipmentNet", None, "Property and equipment, net of accumulated depreciation of $9,829 and $8,629", Option::<f64>::from(self.property_and_equipment_net));
+        crate::lines::push(&mut v, "LongTermInvestments", None, "Equity and other investments", Option::<f64>::from(self.long_term_investments));
+        crate::lines::push(&mut v, "Goodwill", None, "Goodwill", Option::<f64>::from(self.goodwill));
+        crate::lines::push(&mut v, "FiniteLivedIntangibleAssetsNet", None, "Intangible assets, net", Option::<f64>::from(self.finite_lived_intangible_assets_net));
+        crate::lines::push(&mut v, "OtherAssetsNoncurrent", None, "Other long-term assets", Option::<f64>::from(self.other_assets));
+        crate::lines::push(&mut v, "Assets", None, "Total assets", Option::<f64>::from(self.total_assets));
+        crate::lines::push(&mut v, "AccountsPayableCurrent", None, "Accounts payable", Option::<f64>::from(self.accounts_payable));
+        crate::lines::push(&mut v, "EmployeeRelatedLiabilitiesCurrent", None, "Accrued compensation", Option::<f64>::from(self.employee_related_liabilities_current));
+        crate::lines::push(&mut v, "AccruedIncomeTaxesCurrent", None, "Income taxes", Option::<f64>::from(self.accrued_income_taxes_current));
+        crate::lines::push(&mut v, "DeferredRevenueCurrent", None, "Short-term unearned revenue", Option::<f64>::from(self.deferred_revenue));
+        crate::lines::push(&mut v, "OtherLiabilitiesCurrent", None, "Other", Option::<f64>::from(self.other_current_liabilities));
+        crate::lines::push(&mut v, "LiabilitiesCurrent", None, "Total current liabilities", Option::<f64>::from(self.total_current_liabilities));
+        crate::lines::push(&mut v, "LongTermDebtNoncurrent", None, "Long-term debt", Option::<f64>::from(self.long_term_debt));
+        crate::lines::push(&mut v, "DeferredRevenueNoncurrent", None, "Long-term unearned revenue", Option::<f64>::from(self.deferred_revenue_net_of_current_portion));
+        crate::lines::push(&mut v, "OtherLiabilitiesNoncurrent", None, "Other long-term liabilities", Option::<f64>::from(self.other_long_term_liabilities));
+        crate::lines::push(&mut v, "Liabilities", None, "Total liabilities", Option::<f64>::from(self.total_liabilities));
+        crate::lines::push(&mut v, "StockholdersEquity", None, "Total stockholders' equity", Option::<f64>::from(self.stockholders_equity));
+        crate::lines::push(&mut v, "LiabilitiesAndStockholdersEquity", None, "Total liabilities and stockholders' equity", Option::<f64>::from(self.liabilities_and_stockholders_equity));
+        crate::lines::push(&mut v, "LongTermDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.short_term_debt));
+        crate::lines::push(&mut v, "RetainedEarningsAccumulatedDeficit", None, "Retained earnings (deficit)", Option::<f64>::from(self.retained_earnings_accumulated_deficit));
+        crate::lines::push(&mut v, "AccumulatedOtherComprehensiveIncomeLossNetOfTax", None, "Accumulated other comprehensive income", Option::<f64>::from(self.accumulated_other_comprehensive_income_loss_net_of_tax));
+        crate::lines::push(&mut v, "CommonStocksIncludingAdditionalPaidInCapital", None, "Common stock and paid-in capital - shares authorized 24,000; outstanding 8,328 and 8,381", Option::<f64>::from(self.common_stocks_including_additional_paid_in_capital));
+        crate::lines::push(&mut v, "OperatingLeaseRightOfUseAsset", None, "Operating lease right-of-use assets", Option::<f64>::from(self.operating_lease_assets));
+        crate::lines::push(&mut v, "OperatingLeaseLiabilityNoncurrent", None, "Operating lease liabilities", Option::<f64>::from(self.long_term_operating_lease_liabilities));
+        crate::lines::push(&mut v, "AccruedIncomeTaxesNoncurrent", None, "Long-term income taxes", Option::<f64>::from(self.accrued_income_taxes_noncurrent));
+        crate::lines::push(&mut v, "DeferredIncomeTaxLiabilitiesNet", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_tax_liabilities_net));
+        crate::lines::push(&mut v, "DeferredTaxAssetsNetCurrent", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_tax_assets));
+        crate::lines::push(&mut v, "ShortTermBorrowings", None, "Short-term debt", Option::<f64>::from(self.short_term_borrowings));
+        crate::lines::push(&mut v, "DepositsReceivedForSecuritiesLoanedAtCarryingValue", None, "Securities lending payable", Option::<f64>::from(self.deposits_received_for_securities_loaned_at_carrying_value));
+        crate::lines::push(&mut v, "DeferredTaxLiabilitiesNoncurrent", None, "Deferred income taxes", Option::<f64>::from(self.deferred_tax_liabilities_noncurrent));
+        crate::lines::push(&mut v, "CommonStockIncludingAdditionalPaidInCapital", None, "Common stock and paid-in capital - shares authorized 24,000; outstanding 8,376 and 8,668", Option::<f64>::from(self.common_stock_including_additional_paid_in_capital));
+        crate::lines::push(&mut v, "msft:RetainedEarningsAccumulatedDeficitAndAccumulatedOtherComprehensiveIncomeLossNetOfTax", None, "Retained deficit, including accumulated other comprehensive income of $1,863 and $1,055", Option::<f64>::from(self.retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax));
+        crate::lines::push(&mut v, "ConvertibleDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.convertible_debt_current));
+        crate::lines::push(&mut v, "CommercialPaper", None, "Short-term debt", Option::<f64>::from(self.commercial_paper));
+        v
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -217,6 +302,70 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for CashFlowStatement {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "NetIncomeLoss", None, "Net income", Option::<f64>::from(self.net_income));
+        crate::lines::push(&mut v, "msft:DepreciationAmortizationAndOther", None, "Depreciation, amortization, and other", Option::<f64>::from(self.depreciation_amortization_and_other));
+        crate::lines::push(&mut v, "AllocatedShareBasedCompensationExpense", None, "Stock-based compensation expense", Option::<f64>::from(self.stock_based_compensation_expense));
+        crate::lines::push(&mut v, "msft:GainLossOnInvestmentsAndDerivativeInstruments", None, "Net recognized losses (gains) on investments and derivatives", Option::<f64>::from(self.gain_loss_on_investments_and_derivative_instruments));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsReceivable", None, "Accounts receivable", Option::<f64>::from(self.increase_decrease_in_accounts_receivable));
+        crate::lines::push(&mut v, "IncreaseDecreaseInInventories", None, "Inventories", Option::<f64>::from(self.change_in_inventories));
+        crate::lines::push(&mut v, "IncreaseDecreaseInOtherCurrentAssets", None, "Other current assets", Option::<f64>::from(self.increase_decrease_in_other_current_assets));
+        crate::lines::push(&mut v, "IncreaseDecreaseInOtherNoncurrentAssets", None, "Other long-term assets", Option::<f64>::from(self.increase_decrease_in_other_noncurrent_assets));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsPayable", None, "Accounts payable", Option::<f64>::from(self.change_in_accounts_payable));
+        crate::lines::push(&mut v, "IncreaseDecreaseInOtherCurrentLiabilities", None, "Other current liabilities", Option::<f64>::from(self.increase_decrease_in_other_current_liabilities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInOtherNoncurrentLiabilities", None, "Other long-term liabilities", Option::<f64>::from(self.increase_decrease_in_other_noncurrent_liabilities));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInOperatingActivities", None, "Net cash from operations", Option::<f64>::from(self.net_cash_provided_by_operating_activities));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfCommonStock", None, "Common stock issued", Option::<f64>::from(self.proceeds_from_issuance_of_common_stock));
+        crate::lines::push(&mut v, "PaymentsForRepurchaseOfCommonStock", None, "Common stock repurchased", Option::<f64>::from(self.payments_related_to_repurchases_of_common_stock));
+        crate::lines::push(&mut v, "PaymentsOfDividendsCommonStock", None, "Common stock cash dividends paid", Option::<f64>::from(self.dividends_paid));
+        crate::lines::push(&mut v, "ProceedsFromPaymentsForOtherFinancingActivities", None, "Other", Option::<f64>::from(self.proceeds_from_payments_for_other_financing_activities));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInFinancingActivities", None, "Net cash used in financing", Option::<f64>::from(self.net_cash_used_in_financing_activities));
+        crate::lines::push(&mut v, "PaymentsToAcquirePropertyPlantAndEquipment", None, "Additions to property and equipment", Option::<f64>::from(self.purchases_related_to_property_and_equipment_and_intangible_assets));
+        crate::lines::push(&mut v, "PaymentsToAcquireInvestments", None, "Purchases of investments", Option::<f64>::from(self.payments_to_acquire_investments));
+        crate::lines::push(&mut v, "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities", None, "Maturities of investments", Option::<f64>::from(self.proceeds_from_maturities_prepayments_and_calls_of_available_for_sale_securities));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInInvestingActivities", None, "Net cash used in investing", Option::<f64>::from(self.net_cash_used_in_investing_activities));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsPeriodIncreaseDecrease", None, "Net change in cash and cash equivalents", Option::<f64>::from(self.change_in_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "RepaymentsOfDebtMaturingInMoreThanThreeMonths", None, "Repayments of debt, maturities longer than 90 days", Option::<f64>::from(self.repayments_of_debt_maturing_in_more_than_three_months));
+        crate::lines::push(&mut v, "msft:AcquisitionsNetOfCashAcquiredAndPurchasesOfIntangibleAndOtherAssets", None, "Acquisition of companies, net of cash acquired, and purchases of intangible and other assets", Option::<f64>::from(self.acquisitions_net_of_cash_acquired_and_purchases_of_intangible_and_other_assets));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccruedIncomeTaxesPayable", None, "Income taxes", Option::<f64>::from(self.increase_decrease_in_accrued_income_taxes_payable));
+        crate::lines::push(&mut v, "IncreaseDecreaseInContractWithCustomerLiability", None, "Unearned revenue", Option::<f64>::from(self.increase_decrease_in_contract_with_customer_liability));
+        crate::lines::push(&mut v, "msft:ProceedsFromInvestments", None, "Sales of investments", Option::<f64>::from(self.proceeds_from_investments));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", None, "Cash and cash equivalents, beginning of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", None, "Cash and cash equivalents, end of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_cash_and_cash_equivalents_end_of_period));
+        crate::lines::push(&mut v, "PaymentsForProceedsFromOtherInvestingActivities", None, "Other, net", Option::<f64>::from(self.payments_for_proceeds_from_other_investing_activities));
+        crate::lines::push(&mut v, "EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations", None, "Effect of foreign exchange rates on cash and cash equivalents", Option::<f64>::from(self.effect_of_exchange_rate_on_cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_including_disposal_group_and_discontinued_operations));
+        crate::lines::push(&mut v, "DeferredIncomeTaxesAndTaxCredits", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_taxes_and_tax_credits));
+        crate::lines::push(&mut v, "ExcessTaxBenefitFromShareBasedCompensationOperatingActivities", None, "Excess tax benefits from stock-based compensation", Option::<f64>::from(self.excess_tax_benefit_from_share_based_compensation_operating_activities));
+        crate::lines::push(&mut v, "DeferredIncomeTaxExpenseBenefit", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_tax_expense_benefit));
+        crate::lines::push(&mut v, "IncreaseDecreaseInDeferredRevenue", None, "Deferral of unearned revenue", Option::<f64>::from(self.increase_decrease_in_deferred_revenue));
+        crate::lines::push(&mut v, "RecognitionOfDeferredRevenue", None, "Recognition of unearned revenue", Option::<f64>::from(self.recognition_of_deferred_revenue));
+        crate::lines::push(&mut v, "ProceedsFromRepaymentsOfShortTermDebtMaturingInThreeMonthsOrLess", None, "Short-term debt borrowings (repayments), maturities of 90 days or less, net", Option::<f64>::from(self.proceeds_from_repayments_of_short_term_debt_maturing_in_three_months_or_less));
+        crate::lines::push(&mut v, "msft:ProceedsFromShortAndLongTermBorrowings", None, "Proceeds from issuance of debt, maturities longer than 90 days", Option::<f64>::from(self.proceeds_from_short_and_long_term_borrowings));
+        crate::lines::push(&mut v, "msft:RepaymentsOfShortTermAndLongTermBorrowings", None, "Repayments of debt, maturities longer than 90 days", Option::<f64>::from(self.repayments_of_short_term_and_long_term_borrowings));
+        crate::lines::push(&mut v, "ExcessTaxBenefitFromShareBasedCompensationFinancingActivities", None, "Excess tax benefits from stock-based compensation", Option::<f64>::from(self.excess_tax_benefit_from_share_based_compensation_financing_activities));
+        crate::lines::push(&mut v, "PaymentsToAcquireBusinessesNetOfCashAcquired", None, "Acquisition of companies, net of cash acquired", Option::<f64>::from(self.acquisitions_net_of_cash_acquired));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfAvailableForSaleSecurities", None, "Sales of investments", Option::<f64>::from(self.proceeds_from_sale_of_available_for_sale_securities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInCashCollateralForLoanedSecurities", None, "Securities lending payable", Option::<f64>::from(self.increase_decrease_in_cash_collateral_for_loaned_securities));
+        crate::lines::push(&mut v, "EffectOfExchangeRateOnCashAndCashEquivalents", None, "Effect of exchange rates on cash and cash equivalents", Option::<f64>::from(self.effect_of_exchange_rate_on_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents, beginning of period", Option::<f64>::from(self.cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents, end of period", Option::<f64>::from(self.cash_and_cash_equivalents_cash_and_cash_equivalents_end_of_period));
+        crate::lines::push(&mut v, "msft:AcquisitionsNetofCashAcquiredAndPurchasesOfIntangibleandOtherAssets", None, "Acquisition of companies, net of cash acquired, and purchases of intangible and other assets", Option::<f64>::from(self.acquisitions_netof_cash_acquired_and_purchases_of_intangibleand_other_assets));
+        crate::lines::push(&mut v, "ProceedsFromDebtMaturingInMoreThanThreeMonths", None, "Proceeds from issuance of debt, maturities longer than 90 days", Option::<f64>::from(self.proceeds_from_debt_maturing_in_more_than_three_months));
+        crate::lines::push(&mut v, "GoodwillImpairmentLoss", None, "Goodwill impairment", Option::<f64>::from(self.goodwill_impairment_loss));
+        crate::lines::push(&mut v, "IncreaseDecreaseInCollateralHeldUnderSecuritiesLending", None, "Securities lending payable", Option::<f64>::from(self.increase_decrease_in_collateral_held_under_securities_lending));
+        crate::lines::push(&mut v, "AssetImpairmentCharges", None, "Goodwill and asset impairments", Option::<f64>::from(self.asset_impairment_charges));
+        crate::lines::push(&mut v, "PaymentsOfDebtExtinguishmentCosts", None, "Cash premium on debt exchange", Option::<f64>::from(self.payments_of_debt_extinguishment_costs));
+        crate::lines::push(&mut v, "PaymentsOfDebtRestructuringCosts", None, "Cash premium on debt exchange", Option::<f64>::from(self.payments_of_debt_restructuring_costs));
+        crate::lines::push(&mut v, "ProceedsFromShortTermDebtMaturingInThreeMonthsOrLess", None, "Proceeds from issuance of debt, maturities of 90 days or less, net", Option::<f64>::from(self.proceeds_from_short_term_debt_maturing_in_three_months_or_less));
+        crate::lines::push(&mut v, "RepaymentsOfShortTermDebtMaturingInThreeMonthsOrLess", None, "Repayments of debt, maturities of 90 days or less", Option::<f64>::from(self.repayments_of_short_term_debt_maturing_in_three_months_or_less));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SegmentRevenue {
     pub date: NaiveDate,
@@ -281,6 +430,62 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for SegmentRevenue {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income (loss)", Option::<f64>::from(self.operating_income));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("DevicesAndConsumer"), "Revenue", Option::<f64>::from(self.revenue_devices_and_consumer));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", None, "Cost of revenue", Option::<f64>::from(self.cost_of_revenue));
+        crate::lines::push(&mut v, "OperatingExpenses", None, "Operating expenses", Option::<f64>::from(self.total_operating_expenses));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("AgentsAndInfra"), "Revenue", Option::<f64>::from(self.revenue_agents_and_infra));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("AgentsAndInfra"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_agents_and_infra));
+        crate::lines::push(&mut v, "OperatingExpenses", Some("AgentsAndInfra"), "Operating expenses", Option::<f64>::from(self.total_operating_expenses_agents_and_infra));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("AgentsAndInfra"), "Operating income", Option::<f64>::from(self.operating_income_agents_and_infra));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("DevicesAndConsumer"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_devices_and_consumer));
+        crate::lines::push(&mut v, "OperatingExpenses", Some("DevicesAndConsumer"), "Operating expenses", Option::<f64>::from(self.total_operating_expenses_devices_and_consumer));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("DevicesAndConsumer"), "Operating income", Option::<f64>::from(self.operating_income_devices_and_consumer));
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue_revenue));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income (loss)", Option::<f64>::from(self.operating_income_operating_income_loss));
+        crate::lines::push(&mut v, "GrossProfit", None, "Gross margin", Option::<f64>::from(self.gross_profit));
+        crate::lines::push(&mut v, "GrossProfit", None, "Gross margin", Option::<f64>::from(self.gross_profit_gross_margin));
+        crate::lines::push(&mut v, "GrossProfit", Some("DevicesAndConsumer"), "Gross margin", Option::<f64>::from(self.gross_profit_devices_and_consumer));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("DevicesAndConsumerLicensing"), "Revenue", Option::<f64>::from(self.revenue_devices_and_consumer_licensing));
+        crate::lines::push(&mut v, "GrossProfit", Some("DevicesAndConsumerLicensing"), "Gross margin", Option::<f64>::from(self.gross_profit_devices_and_consumer_licensing));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("DevicesAndConsumerOther"), "Revenue", Option::<f64>::from(self.revenue_devices_and_consumer_other));
+        crate::lines::push(&mut v, "GrossProfit", Some("DevicesAndConsumerOther"), "Gross margin", Option::<f64>::from(self.gross_profit_devices_and_consumer_other));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Hardware"), "Revenue", Option::<f64>::from(self.revenue_hardware));
+        crate::lines::push(&mut v, "GrossProfit", Some("Hardware"), "Gross margin", Option::<f64>::from(self.gross_profit_hardware));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ComputingAndGamingHardware"), "Revenue", Option::<f64>::from(self.revenue_computing_and_gaming_hardware));
+        crate::lines::push(&mut v, "GrossProfit", Some("ComputingAndGamingHardware"), "Gross margin", Option::<f64>::from(self.gross_profit_computing_and_gaming_hardware));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("PhoneHardware"), "Revenue", Option::<f64>::from(self.revenue_phone_hardware));
+        crate::lines::push(&mut v, "GrossProfit", Some("PhoneHardware"), "Gross margin", Option::<f64>::from(self.gross_profit_phone_hardware));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Commercial"), "Revenue", Option::<f64>::from(self.revenue_commercial));
+        crate::lines::push(&mut v, "GrossProfit", Some("Commercial"), "Gross margin", Option::<f64>::from(self.gross_profit_commercial));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("CommercialLicensing"), "Revenue", Option::<f64>::from(self.revenue_commercial_licensing));
+        crate::lines::push(&mut v, "GrossProfit", Some("CommercialLicensing"), "Gross margin", Option::<f64>::from(self.gross_profit_commercial_licensing));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("CommercialOther"), "Revenue", Option::<f64>::from(self.revenue_commercial_other));
+        crate::lines::push(&mut v, "GrossProfit", Some("CommercialOther"), "Gross margin", Option::<f64>::from(self.gross_profit_commercial_other));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("CorporateAndReconcilingItems"), "Revenue", Option::<f64>::from(self.revenue_corporate_and_reconciling_items));
+        crate::lines::push(&mut v, "GrossProfit", Some("CorporateAndReconcilingItems"), "Gross margin", Option::<f64>::from(self.gross_profit_corporate_and_reconciling_items));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ProductivityAndBusinessProcesses"), "Revenue", Option::<f64>::from(self.revenue_productivity_and_business_processes));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("IntelligentCloud"), "Revenue", Option::<f64>::from(self.revenue_intelligent_cloud));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("MorePersonalComputing"), "Revenue", Option::<f64>::from(self.revenue_more_personal_computing));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("ProductivityAndBusinessProcesses"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_productivity_and_business_processes));
+        crate::lines::push(&mut v, "OperatingExpenses", Some("ProductivityAndBusinessProcesses"), "Operating expenses", Option::<f64>::from(self.total_operating_expenses_productivity_and_business_processes));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("ProductivityAndBusinessProcesses"), "Operating income", Option::<f64>::from(self.operating_income_productivity_and_business_processes));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("IntelligentCloud"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_intelligent_cloud));
+        crate::lines::push(&mut v, "OperatingExpenses", Some("IntelligentCloud"), "Operating expenses", Option::<f64>::from(self.total_operating_expenses_intelligent_cloud));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("IntelligentCloud"), "Operating income", Option::<f64>::from(self.operating_income_intelligent_cloud));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("MorePersonalComputing"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_more_personal_computing));
+        crate::lines::push(&mut v, "OperatingExpenses", Some("MorePersonalComputing"), "Operating expenses", Option::<f64>::from(self.total_operating_expenses_more_personal_computing));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("MorePersonalComputing"), "Operating income", Option::<f64>::from(self.operating_income_more_personal_computing));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SegmentOperatingIncome {
     pub date: NaiveDate,
@@ -304,6 +509,26 @@ crate::impl_reported! {
         OperatingIncome => option operating_income,
         Revenue => option revenue,
     ]
+}
+
+impl crate::lines::Lines for SegmentOperatingIncome {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income (loss)", Option::<f64>::from(self.operating_income));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("ProductivityAndBusinessProcesses"), "Operating income (loss)", Option::<f64>::from(self.operating_income_productivity_and_business_processes));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("IntelligentCloud"), "Operating income (loss)", Option::<f64>::from(self.operating_income_intelligent_cloud));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("MorePersonalComputing"), "Operating income (loss)", Option::<f64>::from(self.operating_income_more_personal_computing));
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue_revenue));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income (loss)", Option::<f64>::from(self.operating_income_operating_income_loss));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income", Option::<f64>::from(self.operating_income_operating_income));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("DevicesAndConsumer"), "Operating income", Option::<f64>::from(self.operating_income_devices_and_consumer));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("Commercial"), "Operating income", Option::<f64>::from(self.operating_income_commercial));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("CorporateAndReconcilingItems"), "Operating income", Option::<f64>::from(self.operating_income_corporate_and_reconciling_items));
+        v
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -352,6 +577,48 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for RevenueByOffering {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Xbox"), "Revenue", Option::<f64>::from(self.revenue_xbox));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Azure"), "Revenue", Option::<f64>::from(self.revenue_azure));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("MicrosoftThreeSixFiveCloud"), "Revenue", Option::<f64>::from(self.revenue_microsoft_three_six_five_cloud));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("ProductivityAndServerLicensing"), "Revenue", Option::<f64>::from(self.revenue_productivity_and_server_licensing));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SearchAndAdvertising"), "Revenue", Option::<f64>::from(self.revenue_search_and_advertising));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("IndustrySolutions"), "Revenue", Option::<f64>::from(self.revenue_industry_solutions));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("WindowsOEMAndDevices"), "Revenue", Option::<f64>::from(self.revenue_windows_oem_and_devices));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("FrontierAndSupportServices"), "Revenue", Option::<f64>::from(self.revenue_frontier_and_support_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue_revenue));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("MicrosoftOfficeSystem"), "Revenue", Option::<f64>::from(self.revenue_microsoft_office_system));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ServerProductsAndTools"), "Revenue", Option::<f64>::from(self.revenue_server_products_and_tools));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("WindowsOperatingSystemsForComputingDevices"), "Revenue", Option::<f64>::from(self.revenue_windows_operating_systems_for_computing_devices));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Phone"), "Revenue", Option::<f64>::from(self.revenue_phone));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ConsultingAndProductSupportServices"), "Revenue", Option::<f64>::from(self.revenue_consulting_and_product_support_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Advertising"), "Revenue", Option::<f64>::from(self.revenue_advertising));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Surface"), "Revenue", Option::<f64>::from(self.revenue_surface));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("OtherProductsAndServices"), "Revenue", Option::<f64>::from(self.revenue_other_products_and_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("OfficeProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_office_products_and_cloud_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ServerProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_server_products_and_cloud_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Windows"), "Revenue", Option::<f64>::from(self.revenue_windows));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Gaming"), "Revenue", Option::<f64>::from(self.revenue_gaming));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("SearchAdvertising"), "Revenue", Option::<f64>::from(self.revenue_search_advertising));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("EnterpriseServices"), "Revenue", Option::<f64>::from(self.revenue_enterprise_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Devices"), "Revenue", Option::<f64>::from(self.revenue_devices));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("LinkedInCorporation"), "Revenue", Option::<f64>::from(self.revenue_linked_in_corporation));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SearchAndNewsAdvertising"), "Revenue", Option::<f64>::from(self.revenue_search_and_news_advertising));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Dynamics"), "Revenue", Option::<f64>::from(self.revenue_dynamics));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("EnterpriseAndPartnerServices"), "Revenue", Option::<f64>::from(self.revenue_enterprise_and_partner_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("DynamicsProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_dynamics_products_and_cloud_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("MicrosoftThreeSixFiveCommercialProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_microsoft_three_six_five_commercial_products_and_cloud_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("WindowsAndDevices"), "Revenue", Option::<f64>::from(self.revenue_windows_and_devices));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("MicrosoftThreeSixFiveConsumerProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_microsoft_three_six_five_consumer_products_and_cloud_services));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RevenueByOfferingPrior {
     pub date: NaiveDate,
@@ -396,6 +663,48 @@ crate::impl_reported! {
     [
         Revenue => field revenue,
     ]
+}
+
+impl crate::lines::Lines for RevenueByOfferingPrior {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Xbox"), "Revenue", Option::<f64>::from(self.revenue_xbox));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Azure"), "Revenue", Option::<f64>::from(self.revenue_azure));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("MicrosoftThreeSixFiveCloud"), "Revenue", Option::<f64>::from(self.revenue_microsoft_three_six_five_cloud));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("ProductivityAndServerLicensing"), "Revenue", Option::<f64>::from(self.revenue_productivity_and_server_licensing));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SearchAndAdvertising"), "Revenue", Option::<f64>::from(self.revenue_search_and_advertising));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("IndustrySolutions"), "Revenue", Option::<f64>::from(self.revenue_industry_solutions));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("WindowsOEMAndDevices"), "Revenue", Option::<f64>::from(self.revenue_windows_oem_and_devices));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("FrontierAndSupportServices"), "Revenue", Option::<f64>::from(self.revenue_frontier_and_support_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Revenue", Option::<f64>::from(self.revenue_revenue));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("MicrosoftOfficeSystem"), "Revenue", Option::<f64>::from(self.revenue_microsoft_office_system));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ServerProductsAndTools"), "Revenue", Option::<f64>::from(self.revenue_server_products_and_tools));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("WindowsOperatingSystemsForComputingDevices"), "Revenue", Option::<f64>::from(self.revenue_windows_operating_systems_for_computing_devices));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Phone"), "Revenue", Option::<f64>::from(self.revenue_phone));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ConsultingAndProductSupportServices"), "Revenue", Option::<f64>::from(self.revenue_consulting_and_product_support_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Advertising"), "Revenue", Option::<f64>::from(self.revenue_advertising));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Surface"), "Revenue", Option::<f64>::from(self.revenue_surface));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("OtherProductsAndServices"), "Revenue", Option::<f64>::from(self.revenue_other_products_and_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("OfficeProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_office_products_and_cloud_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("ServerProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_server_products_and_cloud_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Windows"), "Revenue", Option::<f64>::from(self.revenue_windows));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Gaming"), "Revenue", Option::<f64>::from(self.revenue_gaming));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("SearchAdvertising"), "Revenue", Option::<f64>::from(self.revenue_search_advertising));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("EnterpriseServices"), "Revenue", Option::<f64>::from(self.revenue_enterprise_services));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("Devices"), "Revenue", Option::<f64>::from(self.revenue_devices));
+        crate::lines::push(&mut v, "SalesRevenueNet", Some("LinkedInCorporation"), "Revenue", Option::<f64>::from(self.revenue_linked_in_corporation));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SearchAndNewsAdvertising"), "Revenue", Option::<f64>::from(self.revenue_search_and_news_advertising));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Dynamics"), "Revenue", Option::<f64>::from(self.revenue_dynamics));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("EnterpriseAndPartnerServices"), "Revenue", Option::<f64>::from(self.revenue_enterprise_and_partner_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("DynamicsProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_dynamics_products_and_cloud_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("MicrosoftThreeSixFiveCommercialProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_microsoft_three_six_five_commercial_products_and_cloud_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("WindowsAndDevices"), "Revenue", Option::<f64>::from(self.revenue_windows_and_devices));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("MicrosoftThreeSixFiveConsumerProductsAndCloudServices"), "Revenue", Option::<f64>::from(self.revenue_microsoft_three_six_five_consumer_products_and_cloud_services));
+        v
+    }
 }
 
 /// Each filing's IncomeStatement, oldest first, by element (perl/elemental.pl).

@@ -235,16 +235,19 @@ pub fn suppliers() -> Vec<Supplier> {
     let s = |ticker, line, rows: Vec<(NaiveDate, Period, Option<f64>)>| Supplier {
         ticker, line, quarters: quarterly(&rows).into_iter().filter_map(|(d, v)| v.map(|v| (d, v))).collect(),
     };
+    // A segment's revenue, asked by element and member (crate::lines):
+    // whatever field a filer's wording put it in ("Datacenter" to 2023).
+    use crate::lines::{values, Ask, REVENUE};
+    let segment = |rows: Vec<(NaiveDate, Period, f64)>| rows.into_iter().map(|(d, p, v)| (d, p, Some(v))).collect::<Vec<_>>();
+    let ask = |member| Ask { elements: REVENUE, member: Some(member) };
     let n = nvda::filed_breakdowns::revenue_by_market_platform();
-    let a = amd::segments();
-    let b = avgo::filed::segments();
-    let m = mu::filed::segments();
+    let (a, b, m) = (amd::segments(), avgo::filed::segments(), mu::filed::segments());
     vec![
         s("NVDA", "Data Center", n.iter().map(|r| (r.date, r.p, r.data_center)).collect()),
-        s("AMD", "Data Center", a.iter().map(|r| (r.date, r.p, r.revenue_data_center.or(r.revenue_datacenter))).collect()),
-        s("AVGO", "Semiconductor solutions", b.iter().map(|r| (r.date, r.p, r.revenue_semiconductor_solutions)).collect()),
-        s("MU", "Cloud Memory (CMBU)", m.iter().map(|r| (r.date, r.p, r.revenue_cmbu)).collect()),
-        s("MU", "Compute and Networking (CNBU)", m.iter().map(|r| (r.date, r.p, r.revenue_cnbu)).collect()),
+        s("AMD", "Data Center", segment(values(&a, ask("Data Center")))),
+        s("AVGO", "Semiconductor solutions", segment(values(b, ask("Semiconductor Solutions")))),
+        s("MU", "Cloud Memory (CMBU)", segment(values(m, ask("CMBU")))),
+        s("MU", "Compute and Networking (CNBU)", segment(values(m, ask("CNBU")))),
     ]
 }
 

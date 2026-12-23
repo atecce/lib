@@ -101,6 +101,82 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for IncomeStatement {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "Revenues", None, "Total revenues", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", None, "Sales and marketing", Option::<f64>::from(self.selling_and_marketing_expense));
+        crate::lines::push(&mut v, "ResearchAndDevelopmentExpense", None, "Research and development", Option::<f64>::from(self.research_and_development));
+        crate::lines::push(&mut v, "GeneralAndAdministrativeExpense", None, "General and administrative", Option::<f64>::from(self.general_and_administrative_expense));
+        crate::lines::push(&mut v, "AmortizationOfIntangibleAssets", None, "Amortization of intangible assets", Option::<f64>::from(self.amortization_of_intangible_assets));
+        crate::lines::push(&mut v, "CostsAndExpenses", None, "Total operating expenses", Option::<f64>::from(self.costs_and_expenses));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income", Option::<f64>::from(self.operating_income));
+        crate::lines::push(&mut v, "InterestExpense", None, "Interest expense", Option::<f64>::from(self.interest_expense));
+        crate::lines::push(&mut v, "IncomeTaxExpenseBenefit", None, "Provision for income taxes", Option::<f64>::from(self.income_tax_expense));
+        crate::lines::push(&mut v, "NetIncomeLossAvailableToCommonStockholdersBasic", None, "Net income", Option::<f64>::from(self.net_income));
+        crate::lines::push(&mut v, "orcl:HardwareRevenues", None, "Total hardware revenues", Option::<f64>::from(self.hardware_revenues));
+        crate::lines::push(&mut v, "orcl:CloudRevenues", None, "Total cloud revenues", Option::<f64>::from(self.cloud_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareExpenses", None, "Hardware", Option::<f64>::from(self.hardware_expenses));
+        crate::lines::push(&mut v, "orcl:NonoperatingIncomeExpenseIncludingEliminationOfNetIncomeLossAttributableToNoncontrollingInterests", None, "Non-operating income, net", Option::<f64>::from(self.nonoperating_income_expense_including_elimination_of_net_income_loss_attributable_to_noncontrolling_interests));
+        crate::lines::push(&mut v, "orcl:IncomeLossFromContinuingOperationsIncludingNoncontrollingInterestBeforeIncomeTaxesExtraordinaryItems", None, "Income before provision for income taxes", Option::<f64>::from(self.income_loss_from_continuing_operations_including_noncontrolling_interest_before_income_taxes_extraordinary_items));
+        crate::lines::push(&mut v, "orcl:SalesRevenueServicesNet1", None, "Services", Option::<f64>::from(self.sales_revenue_services_net1));
+        crate::lines::push(&mut v, "orcl:ServicesExpense", None, "Services", Option::<f64>::from(self.services_expense));
+        crate::lines::push(&mut v, "orcl:SoftwareRevenues", None, "Software", Option::<f64>::from(self.software_revenues));
+        crate::lines::push(&mut v, "orcl:CloudAndSoftwareExpenses", None, "Cloud and software", Option::<f64>::from(self.cloud_and_software_expenses));
+        crate::lines::push(&mut v, "NetIncomeLoss", None, "Net income", Option::<f64>::from(self.net_income_loss));
+        crate::lines::push(&mut v, "PreferredStockDividendsIncomeStatementImpact", None, "Preferred stock dividends", Option::<f64>::from(self.preferred_stock_dividends_income_statement_impact));
+        crate::lines::push(&mut v, "NetIncomeLossAvailableToCommonStockholdersDiluted", None, "Net income available to common shareholders, Diluted", Option::<f64>::from(self.net_income_loss_available_to_common_stockholders_diluted));
+        crate::lines::push(&mut v, "orcl:RestructuringAndOtherExpenses", None, "Restructuring and other", Option::<f64>::from(self.restructuring_and_other_expenses));
+        crate::lines::push(&mut v, "orcl:LicensesRevenueNew", None, "New software licenses", Option::<f64>::from(self.licenses_revenue_new));
+        crate::lines::push(&mut v, "orcl:LicensesRevenuesUpdatesAndSupport", None, "Software license updates and product support", Option::<f64>::from(self.licenses_revenues_updates_and_support));
+        crate::lines::push(&mut v, "LicensesRevenue", None, "Software revenues", Option::<f64>::from(self.licenses_revenue));
+        crate::lines::push(&mut v, "SalesRevenueGoodsNet", None, "Hardware systems products", Option::<f64>::from(self.sales_revenue_goods_net));
+        crate::lines::push(&mut v, "SalesRevenueServicesNet", None, "Hardware systems support", Option::<f64>::from(self.sales_revenue_services_net));
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Hardware systems revenues", Option::<f64>::from(self.sales_revenue_net));
+        crate::lines::push(&mut v, "TechnologyServicesRevenue", None, "Services", Option::<f64>::from(self.technology_services_revenue));
+        crate::lines::push(&mut v, "LicenseCosts", None, "Software license updates and product support", Option::<f64>::from(self.license_costs));
+        crate::lines::push(&mut v, "CostOfRevenue", None, "Hardware systems products", Option::<f64>::from(self.cost_of_revenue));
+        crate::lines::push(&mut v, "CostOfServices", None, "Hardware systems support", Option::<f64>::from(self.cost_of_services));
+        crate::lines::push(&mut v, "TechnologyServicesCosts", None, "Services", Option::<f64>::from(self.technology_services_costs));
+        crate::lines::push(&mut v, "BusinessCombinationAcquisitionRelatedCosts", None, "Acquisition related and other", Option::<f64>::from(self.business_combination_acquisition_related_costs));
+        crate::lines::push(&mut v, "RestructuringCharges", None, "Restructuring", Option::<f64>::from(self.restructuring_and_other));
+        crate::lines::push(&mut v, "NonoperatingIncomeExpense", None, "Non-operating income (expense), net", Option::<f64>::from(self.total_other_income_net));
+        crate::lines::push(&mut v, "orcl:TotalIncomeBeforeProvisionForIncomeTaxes", None, "Income before provision for income taxes", Option::<f64>::from(self.total_income_before_provision_for_income_taxes));
+        crate::lines::push(&mut v, "MaintenanceRevenue", None, "Software license updates and product support", Option::<f64>::from(self.maintenance_revenue));
+        crate::lines::push(&mut v, "LicenseAndMaintenanceRevenue", None, "Software revenues", Option::<f64>::from(self.license_and_maintenance_revenue));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsRevenues", None, "Hardware systems products", Option::<f64>::from(self.hardware_systems_products_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportRevenues", None, "Hardware systems support", Option::<f64>::from(self.hardware_systems_support_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsRevenues", None, "Hardware systems revenues", Option::<f64>::from(self.hardware_systems_revenues));
+        crate::lines::push(&mut v, "CostOfServicesMaintenanceCosts", None, "Software license updates and product support", Option::<f64>::from(self.cost_of_services_maintenance_costs));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsCost", None, "Hardware systems products", Option::<f64>::from(self.hardware_systems_products_cost));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportCost", None, "Hardware systems support", Option::<f64>::from(self.hardware_systems_support_cost));
+        crate::lines::push(&mut v, "IncomeTaxExpenseBenefitContinuingOperations", None, "Provision for income taxes", Option::<f64>::from(self.income_tax_expense_benefit_continuing_operations));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesAndCloudSoftwareSubscriptions", None, "New software licenses and cloud software subscriptions", Option::<f64>::from(self.new_software_licenses_and_cloud_software_subscriptions));
+        crate::lines::push(&mut v, "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest", None, "Income before provision for income taxes", Option::<f64>::from(self.income_before_income_tax));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareSubscriptions", None, "Cloud software-as-a-service and platform-as-a-service", Option::<f64>::from(self.cloud_software_subscriptions));
+        crate::lines::push(&mut v, "orcl:SoftwareAndCloudRevenues", None, "Software and cloud revenues", Option::<f64>::from(self.software_and_cloud_revenues));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareSubscriptionsCosts", None, "Cloud software-as-a-service and platform-as-a-service", Option::<f64>::from(self.cloud_software_subscriptions_costs));
+        crate::lines::push(&mut v, "orcl:CloudInfrastructureAsAServiceCost", None, "Cloud infrastructure-as-a-service", Option::<f64>::from(self.cloud_infrastructure_as_a_service_cost));
+        crate::lines::push(&mut v, "orcl:TotalCloudRevenues", None, "Total cloud revenues", Option::<f64>::from(self.total_cloud_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareProductsRevenues", None, "Hardware products", Option::<f64>::from(self.hardware_products_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareSupportRevenues", None, "Hardware support", Option::<f64>::from(self.hardware_support_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareSupportCost", None, "Hardware support", Option::<f64>::from(self.hardware_support_cost));
+        crate::lines::push(&mut v, "orcl:CloudInfrastructureAsAService", None, "Cloud infrastructure as a service", Option::<f64>::from(self.cloud_infrastructure_as_a_service));
+        crate::lines::push(&mut v, "orcl:CloudOnPremiseSoftwareRevenues", None, "Total cloud and on-premise software revenues", Option::<f64>::from(self.cloud_on_premise_software_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareProductsCost", None, "Hardware products", Option::<f64>::from(self.hardware_products_cost));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsService", None, "Cloud software as a service", Option::<f64>::from(self.cloud_software_as_service));
+        crate::lines::push(&mut v, "orcl:CloudPlatformAsServiceAndInfrastructureAsService", None, "Cloud platform as a service and infrastructure as a service", Option::<f64>::from(self.cloud_platform_as_service_and_infrastructure_as_service));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsServiceExpenses", None, "Cloud software as a service", Option::<f64>::from(self.cloud_software_as_service_expenses));
+        crate::lines::push(&mut v, "orcl:CloudPlatformAsServiceAndInfrastructureAsServiceExpenses", None, "Cloud platform as a service and infrastructure as a service", Option::<f64>::from(self.cloud_platform_as_service_and_infrastructure_as_service_expenses));
+        crate::lines::push(&mut v, "orcl:CloudServicesAndLicenseSupportRevenue", None, "Cloud services and license support", Option::<f64>::from(self.cloud_services_and_license_support_revenue));
+        crate::lines::push(&mut v, "orcl:CloudLicenseAndOnPremiseLicenseRevenue", None, "Cloud license and on-premise license", Option::<f64>::from(self.cloud_license_and_on_premise_license_revenue));
+        crate::lines::push(&mut v, "orcl:CloudServicesAndLicenseSupportExpenses", None, "Cloud services and license support", Option::<f64>::from(self.cloud_services_and_license_support_expenses));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BalanceSheet {
     pub date: NaiveDate,
@@ -183,6 +259,64 @@ crate::impl_reported! {
         IntangibleAssetsNet => option intangible_assets_net,
         ShortTermDebt => option short_term_debt,
     ]
+}
+
+impl crate::lines::Lines for BalanceSheet {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { Period::PointInTime }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents", Option::<f64>::from(self.cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "AvailableForSaleSecuritiesCurrent", None, "Marketable securities", Option::<f64>::from(self.marketable_securities));
+        crate::lines::push(&mut v, "AccountsReceivableNetCurrent", None, "Trade receivables, net of allowances for doubtful accounts of $372 and $305 as of May 31, 2011 and 2010, respectively", Option::<f64>::from(self.accounts_receivable_net));
+        crate::lines::push(&mut v, "DeferredTaxAssetsNetCurrent", None, "Deferred tax assets", Option::<f64>::from(self.deferred_income_tax_assets));
+        crate::lines::push(&mut v, "AssetsCurrent", None, "Total current assets", Option::<f64>::from(self.total_current_assets));
+        crate::lines::push(&mut v, "PropertyPlantAndEquipmentNet", None, "Property, plant and equipment, net", Option::<f64>::from(self.property_and_equipment_net));
+        crate::lines::push(&mut v, "Goodwill", None, "Goodwill", Option::<f64>::from(self.goodwill));
+        crate::lines::push(&mut v, "OtherAssetsNoncurrent", None, "Other assets", Option::<f64>::from(self.other_assets));
+        crate::lines::push(&mut v, "AssetsNoncurrent", None, "Total non-current assets", Option::<f64>::from(self.total_non_current_assets));
+        crate::lines::push(&mut v, "Assets", None, "Total assets", Option::<f64>::from(self.total_assets));
+        crate::lines::push(&mut v, "AccountsPayableCurrent", None, "Accounts payable", Option::<f64>::from(self.accounts_payable));
+        crate::lines::push(&mut v, "EmployeeRelatedLiabilitiesCurrent", None, "Accrued compensation and related benefits", Option::<f64>::from(self.employee_related_liabilities_current));
+        crate::lines::push(&mut v, "DeferredRevenueCurrent", None, "Deferred revenues", Option::<f64>::from(self.deferred_revenue));
+        crate::lines::push(&mut v, "OtherLiabilitiesCurrent", None, "Other current liabilities", Option::<f64>::from(self.other_current_liabilities));
+        crate::lines::push(&mut v, "LiabilitiesCurrent", None, "Total current liabilities", Option::<f64>::from(self.total_current_liabilities));
+        crate::lines::push(&mut v, "AccruedIncomeTaxesNoncurrent", None, "Income taxes payable", Option::<f64>::from(self.accrued_income_taxes_noncurrent));
+        crate::lines::push(&mut v, "OtherLiabilitiesNoncurrent", None, "Other non-current liabilities", Option::<f64>::from(self.other_long_term_liabilities));
+        crate::lines::push(&mut v, "LiabilitiesNoncurrent", None, "Total non-current liabilities", Option::<f64>::from(self.total_non_current_liabilities));
+        crate::lines::push(&mut v, "PreferredStockValue", None, "Preferred stock, $0.01 par value-authorized: 1.0 shares; outstanding: none", Option::<f64>::from(self.preferred_stock_value));
+        crate::lines::push(&mut v, "RetainedEarningsAccumulatedDeficit", None, "Retained earnings", Option::<f64>::from(self.retained_earnings_accumulated_deficit));
+        crate::lines::push(&mut v, "AccumulatedOtherComprehensiveIncomeLossNetOfTax", None, "Accumulated other comprehensive income", Option::<f64>::from(self.accumulated_other_comprehensive_income_loss_net_of_tax));
+        crate::lines::push(&mut v, "StockholdersEquity", None, "Total Oracle Corporation stockholders' equity", Option::<f64>::from(self.stockholders_equity));
+        crate::lines::push(&mut v, "MinorityInterest", None, "Noncontrolling interests", Option::<f64>::from(self.minority_interest));
+        crate::lines::push(&mut v, "LiabilitiesAndStockholdersEquity", None, "Total liabilities and equity", Option::<f64>::from(self.liabilities_and_stockholders_equity));
+        crate::lines::push(&mut v, "CommonStocksIncludingAdditionalPaidInCapital", None, "Common stock, $0.01 par value and additional paid in capital-authorized: 11,000 shares; outstanding: 4,569 shares and 4,646 shares as of August 31, 2013 and May 31, 2013, respectively", Option::<f64>::from(self.common_stocks_including_additional_paid_in_capital));
+        crate::lines::push(&mut v, "PrepaidExpenseAndOtherAssetsCurrent", None, "Prepaid expenses and other current assets", Option::<f64>::from(self.prepaid_expenses_and_other_current_assets));
+        crate::lines::push(&mut v, "LongTermNotesAndLoans", None, "Notes payable and other borrowings, non-current", Option::<f64>::from(self.long_term_notes_and_loans));
+        crate::lines::push(&mut v, "NotesPayableCurrent", None, "Notes payable, current", Option::<f64>::from(self.notes_payable_current));
+        crate::lines::push(&mut v, "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", None, "Total stockholders' equity", Option::<f64>::from(self.stockholders_equity_total_stockholders_equity));
+        crate::lines::push(&mut v, "OperatingLeaseLiabilityNoncurrent", None, "Operating lease liabilities", Option::<f64>::from(self.long_term_operating_lease_liabilities));
+        crate::lines::push(&mut v, "OperatingLeaseRightOfUseAsset", None, "Operating lease right-of-use assets", Option::<f64>::from(self.operating_lease_assets));
+        crate::lines::push(&mut v, "InventoryNet", None, "Inventories", Option::<f64>::from(self.inventories));
+        crate::lines::push(&mut v, "OtherAssetsCurrent", None, "Prepaid expenses and other current assets", Option::<f64>::from(self.other_current_assets));
+        crate::lines::push(&mut v, "IntangibleAssetsNetExcludingGoodwill", None, "Intangible assets, net", Option::<f64>::from(self.intangible_assets_net));
+        crate::lines::push(&mut v, "DeferredTaxAssetsNetNoncurrent", None, "Deferred tax assets", Option::<f64>::from(self.deferred_tax_assets_net_noncurrent));
+        crate::lines::push(&mut v, "NotesAndLoansPayableCurrent", None, "Notes payable, current and other current borrowings", Option::<f64>::from(self.notes_and_loans_payable_current));
+        crate::lines::push(&mut v, "LongTermNotesPayable", None, "Notes payable and other non-current borrowings", Option::<f64>::from(self.long_term_notes_payable));
+        crate::lines::push(&mut v, "DeferredTaxLiabilitiesNoncurrent", None, "Deferred tax liabilities", Option::<f64>::from(self.deferred_tax_liabilities_noncurrent));
+        crate::lines::push(&mut v, "orcl:CommonStockValueAndAPIC", None, "Common stock, $0.01 par value and additional paid in capital-authorized: 11,000 shares; outstanding: 5,068 shares and 5,026 shares as of May 31, 2011 and 2010, respectively", Option::<f64>::from(self.common_stock_value_and_apic));
+        crate::lines::push(&mut v, "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", None, "Total equity", Option::<f64>::from(self.stockholders_equity_total_equity));
+        crate::lines::push(&mut v, "CommonStockIncludingAdditionalPaidInCapital", None, "Common stock, $0.01 par value and additional paid in capital-authorized: 11,000 shares; outstanding: 5,051 shares as of August 31, 2011 and 5,068 shares as of May 31, 2011", Option::<f64>::from(self.common_stock_including_additional_paid_in_capital));
+        crate::lines::push(&mut v, "DebtCurrent", None, "Notes payable, current and other current borrowings", Option::<f64>::from(self.short_term_debt));
+        crate::lines::push(&mut v, "AccruedIncomeTaxesCurrent", None, "Income taxes payable", Option::<f64>::from(self.accrued_income_taxes_current));
+        crate::lines::push(&mut v, "FiniteLivedIntangibleAssetsNet", None, "Intangible assets, net", Option::<f64>::from(self.finite_lived_intangible_assets_net));
+        crate::lines::push(&mut v, "CommitmentsAndContingencies", None, "Commitments and contingencies", Option::<f64>::from(self.commitments_and_contingencies));
+        crate::lines::push(&mut v, "DeferredIncomeTaxLiabilitiesNet", None, "Deferred tax liabilities", Option::<f64>::from(self.deferred_income_tax_liabilities_net));
+        crate::lines::push(&mut v, "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", None, "Total stockholders' (deficit) equity", Option::<f64>::from(self.stockholders_equity_total_stockholders_deficit_equity));
+        crate::lines::push(&mut v, "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", None, "Total stockholders' deficit", Option::<f64>::from(self.stockholders_equity_total_stockholders_deficit));
+        crate::lines::push(&mut v, "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", None, "Total stockholders' equity (deficit)", Option::<f64>::from(self.stockholders_equity_total_stockholders_equity_deficit));
+        v
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -290,6 +424,98 @@ crate::impl_reported! {
         PaymentsRelatedToRepurchasesOfCommonStock => option payments_related_to_repurchases_of_common_stock,
         CashAndCashEquivalents => option cash_and_cash_equivalents,
     ]
+}
+
+impl crate::lines::Lines for CashFlowStatement {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "NetIncomeLossAvailableToCommonStockholdersBasic", None, "Net income", Option::<f64>::from(self.net_income));
+        crate::lines::push(&mut v, "Depreciation", None, "Depreciation", Option::<f64>::from(self.depreciation));
+        crate::lines::push(&mut v, "DeferredIncomeTaxExpenseBenefit", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_tax_expense_benefit));
+        crate::lines::push(&mut v, "ShareBasedCompensation", None, "Stock-based compensation", Option::<f64>::from(self.stock_based_compensation_expense));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsReceivable", None, "(Increase) decrease in trade receivables", Option::<f64>::from(self.increase_decrease_in_accounts_receivable));
+        crate::lines::push(&mut v, "IncreaseDecreaseInPrepaidDeferredExpenseAndOtherAssets", None, "Decrease in prepaid expenses and other assets", Option::<f64>::from(self.increase_decrease_in_prepaid_deferred_expense_and_other_assets));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccruedIncomeTaxesPayable", None, "(Decrease) increase in income taxes payable", Option::<f64>::from(self.increase_decrease_in_accrued_income_taxes_payable));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInOperatingActivities", None, "Net cash provided by operating activities", Option::<f64>::from(self.net_cash_provided_by_operating_activities));
+        crate::lines::push(&mut v, "PaymentsToAcquireInvestments", None, "Purchases of marketable securities and other investments", Option::<f64>::from(self.payments_to_acquire_investments));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInInvestingActivities", None, "Net cash used for investing activities", Option::<f64>::from(self.net_cash_used_in_investing_activities));
+        crate::lines::push(&mut v, "PaymentsOfDividendsCommonStock", None, "Payments of dividends to stockholders", Option::<f64>::from(self.dividends_paid));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInFinancingActivities", None, "Net cash provided by (used for) financing activities", Option::<f64>::from(self.net_cash_used_in_financing_activities));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsPeriodIncreaseDecrease", None, "Net increase in cash and cash equivalents", Option::<f64>::from(self.change_in_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "AmortizationOfIntangibleAssets", None, "Amortization of intangible assets", Option::<f64>::from(self.amortization_of_intangible_assets));
+        crate::lines::push(&mut v, "PaymentsToAcquirePropertyPlantAndEquipment", None, "Capital expenditures", Option::<f64>::from(self.purchases_related_to_property_and_equipment_and_intangible_assets));
+        crate::lines::push(&mut v, "RepaymentsOfDebt", None, "Repayments of borrowings", Option::<f64>::from(self.repayments_of_debt));
+        crate::lines::push(&mut v, "ProceedsFromPaymentsForOtherFinancingActivities", None, "Other, net", Option::<f64>::from(self.proceeds_from_payments_for_other_financing_activities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsPayableAndOtherOperatingLiabilities", None, "Decrease in accounts payable and other liabilities", Option::<f64>::from(self.increase_decrease_in_accounts_payable_and_other_operating_liabilities));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfCommonStock", None, "Proceeds from issuances of common stock", Option::<f64>::from(self.proceeds_from_issuance_of_common_stock));
+        crate::lines::push(&mut v, "EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations", None, "Effect of exchange rate changes on cash and cash equivalents", Option::<f64>::from(self.effect_of_exchange_rate_on_cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_including_disposal_group_and_discontinued_operations));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations", None, "Cash and cash equivalents at beginning of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_including_disposal_group_and_discontinued_operations));
+        crate::lines::push(&mut v, "ProceedsFromSaleAndMaturityOfAvailableForSaleSecurities", None, "Proceeds from sales and maturities of marketable securities and other investments", Option::<f64>::from(self.proceeds_from_sale_and_maturity_of_available_for_sale_securities));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfSeniorLongTermDebt", None, "Proceeds from issuances of senior notes and other borrowings, net of issuance costs", Option::<f64>::from(self.proceeds_from_issuance_of_senior_long_term_debt));
+        crate::lines::push(&mut v, "RepaymentsOfCommercialPaper", None, "Repayments of commercial paper", Option::<f64>::from(self.repayments_of_commercial_paper));
+        crate::lines::push(&mut v, "CapitalExpendituresIncurredButNotYetPaid", None, "Unpaid capital expenditures", Option::<f64>::from(self.capital_expenditures_incurred_but_not_yet_paid));
+        crate::lines::push(&mut v, "orcl:GainsFromInvestmentsAndOtherNet", None, "Gains from investments and other, net", Option::<f64>::from(self.gains_from_investments_and_other_net));
+        crate::lines::push(&mut v, "orcl:IncreaseDecreaseInOtherDeferredRevenues", None, "Increase in other deferred revenues", Option::<f64>::from(self.increase_decrease_in_other_deferred_revenues));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfSharesUnderIncentiveAndShareBasedCompensationPlans", None, "Net proceeds from employee stock programs", Option::<f64>::from(self.proceeds_from_issuance_of_shares_under_incentive_and_share_based_compensation_plans));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations", None, "Cash, cash equivalents and restricted cash at end of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_including_disposal_group_and_discontinued_operations_cash_cash_equivalents_and_restricted_cash_at_end_of_period));
+        crate::lines::push(&mut v, "orcl:IncreaseInDeferredRevenuesAndOtherLiabilitiesFromCustomerPrepayments", None, "Increase in deferred revenues and other liabilities from customer prepayments", Option::<f64>::from(self.increase_in_deferred_revenues_and_other_liabilities_from_customer_prepayments));
+        crate::lines::push(&mut v, "PaymentsForProceedsFromOtherInvestingActivities", None, "Other investing activities", Option::<f64>::from(self.payments_for_proceeds_from_other_investing_activities));
+        crate::lines::push(&mut v, "orcl:AmortizationIntangibleAssetsInCashFlowStatement", None, "Amortization of intangible assets", Option::<f64>::from(self.amortization_intangible_assets_in_cash_flow_statement));
+        crate::lines::push(&mut v, "ProvisionForDoubtfulAccounts", None, "Allowances for doubtful accounts receivable", Option::<f64>::from(self.provision_for_doubtful_accounts));
+        crate::lines::push(&mut v, "TaxBenefitFromStockOptionsExercised", None, "Tax benefits on the exercise of stock options and vesting of restricted stock-based awards", Option::<f64>::from(self.tax_benefit_from_stock_options_exercised));
+        crate::lines::push(&mut v, "ExcessTaxBenefitFromShareBasedCompensationOperatingActivities", None, "Excess tax benefits on the exercise of stock options and vesting of restricted stock-based awards", Option::<f64>::from(self.excess_tax_benefit_from_share_based_compensation_operating_activities));
+        crate::lines::push(&mut v, "AdjustmentsNoncashItemsToReconcileNetIncomeLossToCashProvidedByUsedInOperatingActivitiesOther", None, "Other, net", Option::<f64>::from(self.adjustments_noncash_items_to_reconcile_net_income_loss_to_cash_provided_by_used_in_operating_activities_other));
+        crate::lines::push(&mut v, "IncreaseDecreaseInInventories", None, "(Increase) decrease in inventories", Option::<f64>::from(self.change_in_inventories));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsPayableAndAccruedLiabilities", None, "Decrease in accounts payable and other liabilities", Option::<f64>::from(self.increase_decrease_in_accounts_payable_and_accrued_liabilities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInDeferredRevenue", None, "Increase in deferred revenues", Option::<f64>::from(self.increase_decrease_in_deferred_revenue));
+        crate::lines::push(&mut v, "ProceedsFromSaleMaturityAndCollectionsOfInvestments", None, "Proceeds from maturities and sales of marketable securities and other investments", Option::<f64>::from(self.proceeds_from_sale_maturity_and_collections_of_investments));
+        crate::lines::push(&mut v, "PaymentsToAcquireBusinessesNetOfCashAcquired", None, "Acquisitions, net of cash acquired", Option::<f64>::from(self.acquisitions_net_of_cash_acquired));
+        crate::lines::push(&mut v, "PaymentsForProceedsFromProductiveAssets", None, "Capital expenditures", Option::<f64>::from(self.payments_for_proceeds_from_productive_assets));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfBuildings", None, "Proceeds from sale of property", Option::<f64>::from(self.proceeds_from_sale_of_buildings));
+        crate::lines::push(&mut v, "PaymentsForRepurchaseOfCommonStock", None, "Payments for repurchases of common stock", Option::<f64>::from(self.payments_related_to_repurchases_of_common_stock));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfSharesUnderIncentiveAndShareBasedCompensationPlansIncludingStockOptions", None, "Proceeds from issuances of common stock", Option::<f64>::from(self.proceeds_from_issuance_of_shares_under_incentive_and_share_based_compensation_plans_including_stock_options));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfLongTermDebt", None, "Proceeds from borrowings, net of issuance costs", Option::<f64>::from(self.proceeds_from_issuance_of_long_term_debt));
+        crate::lines::push(&mut v, "RepaymentsOfShortTermDebt", None, "Repayments of borrowings", Option::<f64>::from(self.repayments_of_short_term_debt));
+        crate::lines::push(&mut v, "ExcessTaxBenefitFromShareBasedCompensationFinancingActivities", None, "Excess tax benefits on the exercise of stock options and vesting of restricted stock-based awards", Option::<f64>::from(self.excess_tax_benefit_from_share_based_compensation_financing_activities));
+        crate::lines::push(&mut v, "PaymentsToMinorityShareholders", None, "Distributions to noncontrolling interests", Option::<f64>::from(self.payments_to_minority_shareholders));
+        crate::lines::push(&mut v, "EffectOfExchangeRateOnCashAndCashEquivalents", None, "Effect of exchange rate changes on cash and cash equivalents", Option::<f64>::from(self.effect_of_exchange_rate_on_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents at beginning of period", Option::<f64>::from(self.cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents at end of period", Option::<f64>::from(self.cash_and_cash_equivalents_cash_and_cash_equivalents_at_end_of_period));
+        crate::lines::push(&mut v, "orcl:FairValueofAwardsAssumed", None, "Fair value of stock options and restricted stock-based awards assumed in connection with acquisitions", Option::<f64>::from(self.fair_valueof_awards_assumed));
+        crate::lines::push(&mut v, "orcl:DecreaseInUnsettledRepurchasesCommonStock", None, "Increase (decrease) in unsettled repurchases of common stock", Option::<f64>::from(self.decrease_in_unsettled_repurchases_common_stock));
+        crate::lines::push(&mut v, "IncomeTaxesPaid", None, "Cash paid for income taxes", Option::<f64>::from(self.income_taxes_paid));
+        crate::lines::push(&mut v, "InterestPaid", None, "Cash paid for interest", Option::<f64>::from(self.interest_paid));
+        crate::lines::push(&mut v, "OtherNoncashIncomeExpense", None, "Other, net", Option::<f64>::from(self.other_noncash_income_expense));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfDebt", None, "Proceeds from borrowing, net of issuance costs", Option::<f64>::from(self.proceeds_from_issuance_of_debt));
+        crate::lines::push(&mut v, "PaymentsOfDividendsMinorityInterest", None, "Distributions to noncontrolling interests", Option::<f64>::from(self.payments_of_dividends_minority_interest));
+        crate::lines::push(&mut v, "orcl:BusinessAcquisitionContingentConsiderationAtFairValueInCashFlowStatement", None, "Fair value of contingent consideration payable in connection with acquisition", Option::<f64>::from(self.business_acquisition_contingent_consideration_at_fair_value_in_cash_flow_statement));
+        crate::lines::push(&mut v, "orcl:IncreaseDecreaseInUnsettledRepurchasesCommonStock", None, "Increase in unsettled repurchases of common stock", Option::<f64>::from(self.increase_decrease_in_unsettled_repurchases_common_stock));
+        crate::lines::push(&mut v, "orcl:FairValueOfStockOptionsAndRestrictedStockBasedAwardsAssumedInConnectionWithAcquisitions", None, "Fair value of stock options and restricted stock-based awards assumed in connection with acquisitions", Option::<f64>::from(self.fair_value_of_stock_options_and_restricted_stock_based_awards_assumed_in_connection_with_acquisitions));
+        crate::lines::push(&mut v, "IncreaseDecreaseInIncomeTaxes", None, "Increase (decrease) in income taxes payable", Option::<f64>::from(self.increase_decrease_in_income_taxes));
+        crate::lines::push(&mut v, "orcl:FairValueStockOptionsRestrictedStockBasedAwardsAssumedInConnectionWithAcquisitions", None, "Fair value of stock options and restricted stock-based awards assumed in connection with acquisitions", Option::<f64>::from(self.fair_value_stock_options_restricted_stock_based_awards_assumed_in_connection_with_acquisitions));
+        crate::lines::push(&mut v, "TaxBenefitFromStockOptionsExercised1", None, "Tax benefits on the exercise of stock options and vesting of restricted stock-based awards", Option::<f64>::from(self.tax_benefit_from_stock_options_exercised1));
+        crate::lines::push(&mut v, "orcl:FairValueStockOptionsAssumedInConnectionWithAcquisitions", None, "Fair value of stock options assumed in connection with acquisitions", Option::<f64>::from(self.fair_value_stock_options_assumed_in_connection_with_acquisitions));
+        crate::lines::push(&mut v, "orcl:FairValueStockOptionsRsaAssumedInConnectionWithAcquisitions", None, "Fair value of stock options and restricted stock-based awards assumed in connection with acquisitions", Option::<f64>::from(self.fair_value_stock_options_rsa_assumed_in_connection_with_acquisitions));
+        crate::lines::push(&mut v, "DeferredTaxExpenseFromStockOptionsExercised", None, "Tax benefits on the exercise of stock options and vesting of restricted stock-based awards", Option::<f64>::from(self.deferred_tax_expense_from_stock_options_exercised));
+        crate::lines::push(&mut v, "orcl:IncreaseDecreaseInUnsettledPurchasesOfMarketableSecurities", None, "Increase in unsettled purchases of marketable securities", Option::<f64>::from(self.increase_decrease_in_unsettled_purchases_of_marketable_securities));
+        crate::lines::push(&mut v, "BusinessCombinationConsiderationTransferredEquityInterestsIssuedAndIssuable", None, "Fair value of stock options and restricted stock-based awards assumed in connection with acquisitions", Option::<f64>::from(self.business_combination_consideration_transferred_equity_interests_issued_and_issuable));
+        crate::lines::push(&mut v, "PaymentsRelatedToTaxWithholdingForShareBasedCompensation", None, "Shares repurchased for tax withholdings upon vesting of restricted stock-based awards", Option::<f64>::from(self.payments_related_to_tax_withholding_for_share_based_compensation));
+        crate::lines::push(&mut v, "ProceedsFromDebtNetOfIssuanceCosts", None, "Proceeds from borrowings, net of issuance costs", Option::<f64>::from(self.proceeds_from_debt_net_of_issuance_costs));
+        crate::lines::push(&mut v, "InterestPaidNet", None, "Cash paid for interest", Option::<f64>::from(self.interest_paid_net));
+        crate::lines::push(&mut v, "IncreaseDecreaseInContractWithCustomerLiability", None, "Increase (decrease) in deferred revenues", Option::<f64>::from(self.increase_decrease_in_contract_with_customer_liability));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsIncludingDisposalGroupAndDiscontinuedOperations", None, "Cash and cash equivalents at end of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_including_disposal_group_and_discontinued_operations_cash_and_cash_equivalents_at_end_of_period));
+        crate::lines::push(&mut v, "orcl:IncreaseDecreaseInUnsettledInvestmentSales", None, "Change in unsettled investment sales", Option::<f64>::from(self.increase_decrease_in_unsettled_investment_sales));
+        crate::lines::push(&mut v, "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities", None, "Proceeds from maturities of marketable securities and other investments", Option::<f64>::from(self.proceeds_from_maturities_prepayments_and_calls_of_available_for_sale_securities));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfAvailableForSaleSecuritiesDebt", None, "Proceeds from sales of marketable securities", Option::<f64>::from(self.proceeds_from_sale_of_available_for_sale_securities_debt));
+        crate::lines::push(&mut v, "ProceedsFromRepaymentsOfCommercialPaper", None, "Proceeds from issuances of commercial paper, net of repayments", Option::<f64>::from(self.proceeds_from_repayments_of_commercial_paper));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfCommercialPaper", None, "Proceeds from issuances of commercial paper, net of repayments", Option::<f64>::from(self.proceeds_from_issuance_of_commercial_paper));
+        crate::lines::push(&mut v, "ProceedsFromLongTermLinesOfCredit", None, "Proceeds from issuances of term loan credit agreements", Option::<f64>::from(self.proceeds_from_long_term_lines_of_credit));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfConvertiblePreferredStock", None, "Proceeds from issuances of mandatory convertible preferred stock, net of issuance costs", Option::<f64>::from(self.proceeds_from_issuance_of_convertible_preferred_stock));
+        crate::lines::push(&mut v, "orcl:IncreaseDecreaseInDeferredRevenuesFromCustomerPrepaymentsWithSignificantFinancingComponent", None, "Increase in deferred revenues from customer prepayments with significant financing component", Option::<f64>::from(self.increase_decrease_in_deferred_revenues_from_customer_prepayments_with_significant_financing_component));
+        v
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -510,6 +736,215 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for Segments {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "Revenues", None, "Total revenues", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "Revenues", Some("Services"), "Revenues", Option::<f64>::from(self.revenue_services));
+        crate::lines::push(&mut v, "Revenues", Some("OperatingSegments"), "Revenues", Option::<f64>::from(self.revenue_operating_segments));
+        crate::lines::push(&mut v, "orcl:DirectExpenses", Some("OperatingSegments"), "Expenses", Option::<f64>::from(self.direct_expenses_operating_segments));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", None, "Sales and marketing expenses", Option::<f64>::from(self.selling_and_marketing_expense));
+        crate::lines::push(&mut v, "Revenues", Some("Hardware"), "Revenues", Option::<f64>::from(self.revenue_hardware));
+        crate::lines::push(&mut v, "orcl:HardwareProductsAndSupportExpenses", Some("Hardware"), "Hardware products and support expenses", Option::<f64>::from(self.hardware_products_and_support_expenses_hardware));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", Some("Hardware"), "Sales and marketing expenses", Option::<f64>::from(self.selling_and_marketing_expense_hardware));
+        crate::lines::push(&mut v, "orcl:ServicesSegmentExpenses", Some("Services"), "Services expenses", Option::<f64>::from(self.services_segment_expenses_services));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Margin", Option::<f64>::from(self.operating_income));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("OperatingSegments"), "Margin", Option::<f64>::from(self.operating_income_operating_segments));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("Hardware"), "Margin", Option::<f64>::from(self.operating_income_hardware));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("Services"), "Margin", Option::<f64>::from(self.operating_income_services));
+        crate::lines::push(&mut v, "orcl:CloudAndSoftwareExpenses", None, "Cloud and software expenses", Option::<f64>::from(self.cloud_and_software_expenses));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("CloudAndSoftware"), "Revenues", Option::<f64>::from(self.revenue_cloud_and_software));
+        crate::lines::push(&mut v, "orcl:CloudAndSoftwareExpenses", Some("CloudAndSoftware"), "Cloud and software expenses", Option::<f64>::from(self.cloud_and_software_expenses_cloud_and_software));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", Some("CloudAndSoftware"), "Sales and marketing expenses", Option::<f64>::from(self.selling_and_marketing_expense_cloud_and_software));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("CloudAndSoftware"), "Margin", Option::<f64>::from(self.operating_income_cloud_and_software));
+        crate::lines::push(&mut v, "orcl:TotalRevenuesSegmentDetail", None, "Total revenues for reportable segments", Option::<f64>::from(self.total_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesProductSupportRevenuesSegmentNotRecognized", None, "Software license updates and product support revenues", Option::<f64>::from(self.software_license_updates_product_support_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportRevenuesSegmentNotRecognized", None, "Hardware systems support revenues", Option::<f64>::from(self.hardware_systems_support_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "orcl:TotalMarginSegmentDetail", None, "Total margin for reportable segments", Option::<f64>::from(self.total_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesProductSupportRevenuesSegmentNotRecognized", None, "Software license updates and product support revenues", Option::<f64>::from(self.software_license_updates_product_support_revenues_segment_not_recognized_software_license_updates_and_product_support_revenues));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportRevenuesSegmentNotRecognized", None, "Hardware systems support revenues", Option::<f64>::from(self.hardware_systems_support_revenues_segment_not_recognized_hardware_systems_support_revenues));
+        crate::lines::push(&mut v, "orcl:ProductDevelopmentInformationTechnologyExpensesDetail", None, "Product development and information technology expenses", Option::<f64>::from(self.product_development_information_technology_expenses_detail));
+        crate::lines::push(&mut v, "orcl:MarketingPartnerProgramExpensesDetail", None, "Marketing and partner program expenses", Option::<f64>::from(self.marketing_partner_program_expenses_detail));
+        crate::lines::push(&mut v, "orcl:CorporateGeneralAdministrativeExpensesDetail", None, "Corporate and general and administrative expenses", Option::<f64>::from(self.corporate_general_administrative_expenses_detail));
+        crate::lines::push(&mut v, "AmortizationOfIntangibleAssets", None, "Amortization of Intangible Assets", Option::<f64>::from(self.amortization_of_intangible_assets));
+        crate::lines::push(&mut v, "BusinessCombinationAcquisitionRelatedCosts", None, "Acquisition related and other", Option::<f64>::from(self.business_combination_acquisition_related_costs));
+        crate::lines::push(&mut v, "RestructuringCharges", None, "Restructuring", Option::<f64>::from(self.restructuring_and_other));
+        crate::lines::push(&mut v, "InterestExpense", None, "Interest expense", Option::<f64>::from(self.interest_expense));
+        crate::lines::push(&mut v, "orcl:TotalIncomeBeforeProvisionForIncomeTaxes", None, "Income before provision for income taxes", Option::<f64>::from(self.total_income_before_provision_for_income_taxes));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicenseRevenuesSegment", None, "Revenues", Option::<f64>::from(self.new_software_license_revenues_segment));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesSalesDistributionExpensesSegmentDetail", None, "Sales and distribution expenses", Option::<f64>::from(self.new_software_licenses_sales_distribution_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesMarginSegment", None, "Margin", Option::<f64>::from(self.new_software_licenses_margin_segment));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesProductSupportRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.software_license_updates_product_support_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesProductSupportExpensesSegmentDetail", None, "Software license updates and product support expenses", Option::<f64>::from(self.software_license_updates_product_support_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesProductSupportMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.software_license_updates_product_support_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalSoftwareBusinessRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.total_software_business_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalSoftwareBusinessExpensesSegment", None, "Expenses", Option::<f64>::from(self.total_software_business_expenses_segment));
+        crate::lines::push(&mut v, "orcl:TotalSoftwareBusinessMarginSegment", None, "Margin", Option::<f64>::from(self.total_software_business_margin_segment));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsRevenuesSegment", None, "Revenues", Option::<f64>::from(self.hardware_systems_products_revenues_segment));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsExpensesSegmentDetail", None, "Hardware systems products expenses", Option::<f64>::from(self.hardware_systems_products_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegment", None, "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.hardware_systems_products_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.hardware_systems_support_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportExpensesSegmentDetail", None, "Hardware systems support expenses", Option::<f64>::from(self.hardware_systems_support_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.hardware_systems_support_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalHardwareSystemsBusinessRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.total_hardware_systems_business_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalHardwareSystemsBusinessExpensesSegmentDetail", None, "Expenses", Option::<f64>::from(self.total_hardware_systems_business_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalHardwareSystemsBusinessMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.total_hardware_systems_business_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:ConsultingRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.consulting_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:ConsultingServicesExpensesSegmentDetail", None, "Services expenses", Option::<f64>::from(self.consulting_services_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:ConsultingMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.consulting_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:OnDemandRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.on_demand_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:OnDemandServicesExpensesSegmentDetail", None, "Services expenses", Option::<f64>::from(self.on_demand_services_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:OnDemandMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.on_demand_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:EducationRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.education_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:EducationServicesExpensesSegmentDetail", None, "Services expenses", Option::<f64>::from(self.education_services_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:EducationMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.education_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalServicesRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.total_services_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalServicesExpensesSegmentDetail", None, "Services expenses", Option::<f64>::from(self.total_services_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalServicesMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.total_services_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.total_revenues_segment_detail_revenues));
+        crate::lines::push(&mut v, "orcl:TotalExpensesSegmentDetail", None, "Expenses", Option::<f64>::from(self.total_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.total_margin_segment_detail_margin));
+        crate::lines::push(&mut v, "OtherSalesRevenueNet", None, "Revenues", Option::<f64>::from(self.other_sales_revenue_net));
+        crate::lines::push(&mut v, "orcl:LongLivedAssets", None, "Long Lived Assets", Option::<f64>::from(self.long_lived_assets));
+        crate::lines::push(&mut v, "OtherSalesRevenueNet", None, "Revenues", Option::<f64>::from(self.other_sales_revenue_net_revenues));
+        crate::lines::push(&mut v, "orcl:LongLivedAssets", None, "Long Lived Assets", Option::<f64>::from(self.long_lived_assets_long_lived_assets));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductRevenuesSegmentNotRecognized", None, "Hardware systems support revenues", Option::<f64>::from(self.hardware_systems_product_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "orcl:ProductDevelopmentInformationTechnologyExpenses", None, "Product development and information technology expenses", Option::<f64>::from(self.product_development_information_technology_expenses));
+        crate::lines::push(&mut v, "orcl:NonOperatingIncomeExpenseNetSegment", None, "Non-operating income (expense), net", Option::<f64>::from(self.non_operating_income_expense_net_segment));
+        crate::lines::push(&mut v, "orcl:TotalRevenuesSegmentDetails", None, "Total revenues for operating segments", Option::<f64>::from(self.total_revenues_segment_details));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductRevenuesSegmentNotRecognized", None, "Hardware systems support revenues", Option::<f64>::from(self.hardware_systems_product_revenues_segment_not_recognized_hardware_systems_support_revenues));
+        crate::lines::push(&mut v, "orcl:TotalRevenuesSegmentDetails", None, "Revenues", Option::<f64>::from(self.total_revenues_segment_details_revenues));
+        crate::lines::push(&mut v, "orcl:ProductDevelopmentAndInformationTechnologyExpenses", None, "Product development and information technology expenses", Option::<f64>::from(self.product_development_and_information_technology_expenses));
+        crate::lines::push(&mut v, "orcl:MarketingPartnerProgramExpensesDetails", None, "Marketing and partner program expenses", Option::<f64>::from(self.marketing_partner_program_expenses_details));
+        crate::lines::push(&mut v, "orcl:CorporateGeneralAdministrativeExpensesDetails", None, "Corporate and general and administrative expenses", Option::<f64>::from(self.corporate_general_administrative_expenses_details));
+        crate::lines::push(&mut v, "orcl:StockBasedCompensationSegment", None, "Stock-based compensation", Option::<f64>::from(self.stock_based_compensation_segment));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesRevenuesSegmentNotRecognized", None, "New software licenses revenues", Option::<f64>::from(self.new_software_licenses_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "orcl:OtherNetSegment", None, "Other, net", Option::<f64>::from(self.other_net_segment));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesRevenuesSegmentNotRecognized", None, "New software licenses revenues", Option::<f64>::from(self.new_software_licenses_revenues_segment_not_recognized_new_software_licenses_revenues));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicenseRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.new_software_license_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalSoftwareBusinessExpensesSegmentDetail", None, "Expenses", Option::<f64>::from(self.total_software_business_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:TotalSoftwareBusinessMarginSegmentDetail", None, "Margin", Option::<f64>::from(self.total_software_business_margin_segment_detail));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsRevenuesSegmentDetail", None, "Revenues", Option::<f64>::from(self.hardware_systems_products_revenues_segment_detail));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesAndCloudSoftwareSubscriptionsRevenuesSegmentNotRecognized", None, "New software licenses and cloud software subscriptions revenues", Option::<f64>::from(self.new_software_licenses_and_cloud_software_subscriptions_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesAndCloudSoftwareSubscriptionsRevenuesSegmentNotRecognized", None, "New software licenses and cloud software subscriptions revenues", Option::<f64>::from(self.new_software_licenses_and_cloud_software_subscriptions_revenues_segment_not_recognized_new_software_licenses_and_cloud_software_subscriptions_revenues));
+        crate::lines::push(&mut v, "orcl:NewSoftwareLicensesCloudSoftwareSubscriptionsRevenuesSegmentNotRecognized", None, "New software licenses and cloud software subscriptions revenues", Option::<f64>::from(self.new_software_licenses_cloud_software_subscriptions_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "SegmentReportingInformationRevenue", None, "Revenues", Option::<f64>::from(self.segment_reporting_information_revenue));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", None, "Expenses", Option::<f64>::from(self.expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", None, "Margin", Option::<f64>::from(self.margin_segment_detail));
+        crate::lines::push(&mut v, "SegmentReportingInformationRevenue", None, "Revenues", Option::<f64>::from(self.segment_reporting_information_revenue_revenues));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", None, "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", None, "Margin", Option::<f64>::from(self.margin_segment_detail_margin));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesAndProductSupportExpensesSegmentDetail", None, "Software license updates and product support expenses", Option::<f64>::from(self.software_license_updates_and_product_support_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", None, "Expenses", Option::<f64>::from(self.expenses_segment_detail_expenses));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", None, "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail_sales_and_distribution_expenses));
+        crate::lines::push(&mut v, "orcl:ServicesExpensesSegmentDetail", None, "Services expenses", Option::<f64>::from(self.services_expenses_segment_detail));
+        crate::lines::push(&mut v, "Revenues", None, "Revenues", Option::<f64>::from(self.revenue_revenues));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsServicePlatformAsServiceRevenuesSegmentNotRecognized", None, "Cloud software as a service and platform as a service revenues", Option::<f64>::from(self.cloud_software_as_service_platform_as_service_revenues_segment_not_recognized));
+        crate::lines::push(&mut v, "Revenues", Some("NewSoftwareLicensesAndCloudSoftwareSubscriptions"), "Revenues", Option::<f64>::from(self.revenue_new_software_licenses_and_cloud_software_subscriptions));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsServicePlatformAsServiceExpensesSegmentDetail", Some("NewSoftwareLicensesAndCloudSoftwareSubscriptions"), "Cloud software as a service and platform as a service expenses", Option::<f64>::from(self.cloud_software_as_service_platform_as_service_expenses_segment_detail_new_software_licenses_and_cloud_software_subscriptions));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", Some("NewSoftwareLicensesAndCloudSoftwareSubscriptions"), "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail_new_software_licenses_and_cloud_software_subscriptions));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("NewSoftwareLicensesAndCloudSoftwareSubscriptions"), "Margin", Option::<f64>::from(self.margin_segment_detail_new_software_licenses_and_cloud_software_subscriptions));
+        crate::lines::push(&mut v, "Revenues", Some("CloudInfrastructureAsService"), "Revenues", Option::<f64>::from(self.revenue_cloud_infrastructure_as_service));
+        crate::lines::push(&mut v, "orcl:CloudInfrastructureAsServiceExpensesSegmentDetail", Some("CloudInfrastructureAsService"), "Cloud infrastructure as a service expenses", Option::<f64>::from(self.cloud_infrastructure_as_service_expenses_segment_detail_cloud_infrastructure_as_service));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", Some("CloudInfrastructureAsService"), "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail_cloud_infrastructure_as_service));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("CloudInfrastructureAsService"), "Margin", Option::<f64>::from(self.margin_segment_detail_cloud_infrastructure_as_service));
+        crate::lines::push(&mut v, "Revenues", Some("SoftwareLicenseUpdatesProductSupport"), "Revenues", Option::<f64>::from(self.revenue_software_license_updates_product_support));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesProductSupportExpensesSegmentDetail", Some("SoftwareLicenseUpdatesProductSupport"), "Software license updates and product support expenses", Option::<f64>::from(self.software_license_updates_product_support_expenses_segment_detail_software_license_updates_product_support));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("SoftwareLicenseUpdatesProductSupport"), "Margin", Option::<f64>::from(self.margin_segment_detail_software_license_updates_product_support));
+        crate::lines::push(&mut v, "Revenues", Some("SoftwareCloudBusiness"), "Revenues", Option::<f64>::from(self.revenue_software_cloud_business));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", Some("SoftwareCloudBusiness"), "Expenses", Option::<f64>::from(self.expenses_segment_detail_software_cloud_business));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("SoftwareCloudBusiness"), "Margin", Option::<f64>::from(self.margin_segment_detail_software_cloud_business));
+        crate::lines::push(&mut v, "Revenues", Some("HardwareSystemsProducts"), "Revenues", Option::<f64>::from(self.revenue_hardware_systems_products));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsExpensesSegmentDetail", Some("HardwareSystemsProducts"), "Hardware systems products expenses", Option::<f64>::from(self.hardware_systems_products_expenses_segment_detail_hardware_systems_products));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", Some("HardwareSystemsProducts"), "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail_hardware_systems_products));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("HardwareSystemsProducts"), "Margin", Option::<f64>::from(self.margin_segment_detail_hardware_systems_products));
+        crate::lines::push(&mut v, "Revenues", Some("HardwareSystemsSupport"), "Revenues", Option::<f64>::from(self.revenue_hardware_systems_support));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportExpensesSegmentDetail", Some("HardwareSystemsSupport"), "Hardware systems support expenses", Option::<f64>::from(self.hardware_systems_support_expenses_segment_detail_hardware_systems_support));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("HardwareSystemsSupport"), "Margin", Option::<f64>::from(self.margin_segment_detail_hardware_systems_support));
+        crate::lines::push(&mut v, "Revenues", Some("HardwareSystemsBusiness"), "Revenues", Option::<f64>::from(self.revenue_hardware_systems_business));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", Some("HardwareSystemsBusiness"), "Expenses", Option::<f64>::from(self.expenses_segment_detail_hardware_systems_business));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("HardwareSystemsBusiness"), "Margin", Option::<f64>::from(self.margin_segment_detail_hardware_systems_business));
+        crate::lines::push(&mut v, "orcl:ServicesExpensesSegmentDetail", Some("Services"), "Services expenses", Option::<f64>::from(self.services_expenses_segment_detail_services));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("Services"), "Margin", Option::<f64>::from(self.margin_segment_detail_services));
+        crate::lines::push(&mut v, "Revenues", Some("TotalForOperatingSegments"), "Revenues", Option::<f64>::from(self.revenue_total_for_operating_segments));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", Some("TotalForOperatingSegments"), "Expenses", Option::<f64>::from(self.expenses_segment_detail_total_for_operating_segments));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("TotalForOperatingSegments"), "Margin", Option::<f64>::from(self.margin_segment_detail_total_for_operating_segments));
+        crate::lines::push(&mut v, "Revenues", Some("HardwareProducts"), "Revenues", Option::<f64>::from(self.revenue_hardware_products));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsProductsExpensesSegmentDetail", Some("HardwareProducts"), "Hardware products expenses", Option::<f64>::from(self.hardware_systems_products_expenses_segment_detail_hardware_products));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", Some("HardwareProducts"), "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail_hardware_products));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("HardwareProducts"), "Margin", Option::<f64>::from(self.margin_segment_detail_hardware_products));
+        crate::lines::push(&mut v, "Revenues", Some("HardwareSupport"), "Revenues", Option::<f64>::from(self.revenue_hardware_support));
+        crate::lines::push(&mut v, "orcl:HardwareSystemsSupportExpensesSegmentDetail", Some("HardwareSupport"), "Hardware support expenses", Option::<f64>::from(self.hardware_systems_support_expenses_segment_detail_hardware_support));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("HardwareSupport"), "Margin", Option::<f64>::from(self.margin_segment_detail_hardware_support));
+        crate::lines::push(&mut v, "Revenues", Some("HardwareBusiness"), "Revenues", Option::<f64>::from(self.revenue_hardware_business));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", Some("HardwareBusiness"), "Expenses", Option::<f64>::from(self.expenses_segment_detail_hardware_business));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("HardwareBusiness"), "Margin", Option::<f64>::from(self.margin_segment_detail_hardware_business));
+        crate::lines::push(&mut v, "Revenues", Some("ServicesBusiness"), "Revenues", Option::<f64>::from(self.revenue_services_business));
+        crate::lines::push(&mut v, "orcl:ServicesExpensesSegmentDetail", Some("ServicesBusiness"), "Services expenses", Option::<f64>::from(self.services_expenses_segment_detail_services_business));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("ServicesBusiness"), "Margin", Option::<f64>::from(self.margin_segment_detail_services_business));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", Some("OperatingSegments"), "Expenses", Option::<f64>::from(self.expenses_segment_detail_operating_segments));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("OperatingSegments"), "Margin", Option::<f64>::from(self.margin_segment_detail_operating_segments));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsServicePlatformAsServiceExpensesSegmentDetail", None, "Cloud software as a service and platform as a service expenses", Option::<f64>::from(self.cloud_software_as_service_platform_as_service_expenses_segment_detail));
+        crate::lines::push(&mut v, "orcl:HardwareSupportExpensesSegmentDetail", Some("HardwareSupport"), "Hardware support expenses", Option::<f64>::from(self.hardware_support_expenses_segment_detail_hardware_support));
+        crate::lines::push(&mut v, "Revenues", Some("CloudSoftwareOnPremiseSoftware"), "Revenues", Option::<f64>::from(self.revenue_cloud_software_on_premise_software));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsServicePlatformAsServiceExpensesSegmentDetail", Some("CloudSoftwareOnPremiseSoftware"), "Cloud software as a service and platform as a service expenses", Option::<f64>::from(self.cloud_software_as_service_platform_as_service_expenses_segment_detail_cloud_software_on_premise_software));
+        crate::lines::push(&mut v, "orcl:SalesDistributionExpensesSegmentDetail", Some("CloudSoftwareOnPremiseSoftware"), "Sales and distribution expenses", Option::<f64>::from(self.sales_distribution_expenses_segment_detail_cloud_software_on_premise_software));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("CloudSoftwareOnPremiseSoftware"), "Margin", Option::<f64>::from(self.margin_segment_detail_cloud_software_on_premise_software));
+        crate::lines::push(&mut v, "Revenues", Some("TotalCloudOnPremiseSoftwareBusiness"), "Revenues", Option::<f64>::from(self.revenue_total_cloud_on_premise_software_business));
+        crate::lines::push(&mut v, "orcl:ExpensesSegmentDetail", Some("TotalCloudOnPremiseSoftwareBusiness"), "Expenses", Option::<f64>::from(self.expenses_segment_detail_total_cloud_on_premise_software_business));
+        crate::lines::push(&mut v, "orcl:MarginSegmentDetail", Some("TotalCloudOnPremiseSoftwareBusiness"), "Margin", Option::<f64>::from(self.margin_segment_detail_total_cloud_on_premise_software_business));
+        crate::lines::push(&mut v, "GrossProfit", None, "Margin", Option::<f64>::from(self.gross_profit));
+        crate::lines::push(&mut v, "GrossProfit", Some("OperatingSegments"), "Margin", Option::<f64>::from(self.gross_profit_operating_segments));
+        crate::lines::push(&mut v, "Revenues", Some("TotalCloudAndOnPremiseSoftwareBusiness"), "Revenues", Option::<f64>::from(self.revenue_total_cloud_and_on_premise_software_business));
+        crate::lines::push(&mut v, "orcl:DirectExpenses", Some("TotalCloudAndOnPremiseSoftwareBusiness"), "Expenses", Option::<f64>::from(self.direct_expenses_total_cloud_and_on_premise_software_business));
+        crate::lines::push(&mut v, "GrossProfit", Some("TotalCloudAndOnPremiseSoftwareBusiness"), "Margin", Option::<f64>::from(self.gross_profit_total_cloud_and_on_premise_software_business));
+        crate::lines::push(&mut v, "Revenues", Some("CloudSoftwareAndOnPremiseSoftware"), "Revenues", Option::<f64>::from(self.revenue_cloud_software_and_on_premise_software));
+        crate::lines::push(&mut v, "orcl:CloudSoftwareAsServicePlatformAsServiceExpenses", Some("CloudSoftwareAndOnPremiseSoftware"), "Cloud software as a service and platform as a service expenses", Option::<f64>::from(self.cloud_software_as_service_platform_as_service_expenses_cloud_software_and_on_premise_software));
+        crate::lines::push(&mut v, "orcl:SalesAndDistributionExpenses", Some("CloudSoftwareAndOnPremiseSoftware"), "Sales and distribution expenses", Option::<f64>::from(self.sales_and_distribution_expenses_cloud_software_and_on_premise_software));
+        crate::lines::push(&mut v, "GrossProfit", Some("CloudSoftwareAndOnPremiseSoftware"), "Margin", Option::<f64>::from(self.gross_profit_cloud_software_and_on_premise_software));
+        crate::lines::push(&mut v, "Revenues", Some("CloudInfrastructureAsAService"), "Revenues", Option::<f64>::from(self.revenue_cloud_infrastructure_as_a_service));
+        crate::lines::push(&mut v, "orcl:CloudInfrastructureAsServiceExpenses", Some("CloudInfrastructureAsAService"), "Cloud infrastructure as a service expenses", Option::<f64>::from(self.cloud_infrastructure_as_service_expenses_cloud_infrastructure_as_a_service));
+        crate::lines::push(&mut v, "orcl:SalesAndDistributionExpenses", Some("CloudInfrastructureAsAService"), "Sales and distribution expenses", Option::<f64>::from(self.sales_and_distribution_expenses_cloud_infrastructure_as_a_service));
+        crate::lines::push(&mut v, "GrossProfit", Some("CloudInfrastructureAsAService"), "Margin", Option::<f64>::from(self.gross_profit_cloud_infrastructure_as_a_service));
+        crate::lines::push(&mut v, "Revenues", Some("SoftwareLicenseUpdatesAndProductSupport"), "Revenues", Option::<f64>::from(self.revenue_software_license_updates_and_product_support));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesAndProductSupportExpenses", Some("SoftwareLicenseUpdatesAndProductSupport"), "Software license updates and product support expenses", Option::<f64>::from(self.software_license_updates_and_product_support_expenses_software_license_updates_and_product_support));
+        crate::lines::push(&mut v, "GrossProfit", Some("SoftwareLicenseUpdatesAndProductSupport"), "Margin", Option::<f64>::from(self.gross_profit_software_license_updates_and_product_support));
+        crate::lines::push(&mut v, "Revenues", Some("TotalHardwareBusiness"), "Revenues", Option::<f64>::from(self.revenue_total_hardware_business));
+        crate::lines::push(&mut v, "orcl:DirectExpenses", Some("TotalHardwareBusiness"), "Expenses", Option::<f64>::from(self.direct_expenses_total_hardware_business));
+        crate::lines::push(&mut v, "GrossProfit", Some("TotalHardwareBusiness"), "Margin", Option::<f64>::from(self.gross_profit_total_hardware_business));
+        crate::lines::push(&mut v, "orcl:HardwareProductsExpenses", Some("HardwareProducts"), "Hardware products expenses", Option::<f64>::from(self.hardware_products_expenses_hardware_products));
+        crate::lines::push(&mut v, "orcl:SalesAndDistributionExpenses", Some("HardwareProducts"), "Sales and distribution expenses", Option::<f64>::from(self.sales_and_distribution_expenses_hardware_products));
+        crate::lines::push(&mut v, "GrossProfit", Some("HardwareProducts"), "Margin", Option::<f64>::from(self.gross_profit_hardware_products));
+        crate::lines::push(&mut v, "orcl:HardwareSupportExpenses", Some("HardwareSupport"), "Hardware support expenses", Option::<f64>::from(self.hardware_support_expenses_hardware_support));
+        crate::lines::push(&mut v, "GrossProfit", Some("HardwareSupport"), "Margin", Option::<f64>::from(self.gross_profit_hardware_support));
+        crate::lines::push(&mut v, "Revenues", Some("TotalServicesBusiness"), "Revenues", Option::<f64>::from(self.revenue_total_services_business));
+        crate::lines::push(&mut v, "orcl:ServicesExpenses", Some("TotalServicesBusiness"), "Services expenses", Option::<f64>::from(self.services_expenses_total_services_business));
+        crate::lines::push(&mut v, "GrossProfit", Some("TotalServicesBusiness"), "Margin", Option::<f64>::from(self.gross_profit_total_services_business));
+        crate::lines::push(&mut v, "orcl:SalesMarketingAndDistributionExpenses", Some("CloudSoftwareAndOnPremiseSoftware"), "Sales, marketing and distribution expenses", Option::<f64>::from(self.sales_marketing_and_distribution_expenses_cloud_software_and_on_premise_software));
+        crate::lines::push(&mut v, "orcl:SalesMarketingAndDistributionExpenses", Some("CloudInfrastructureAsAService"), "Sales, marketing and distribution expenses", Option::<f64>::from(self.sales_marketing_and_distribution_expenses_cloud_infrastructure_as_a_service));
+        crate::lines::push(&mut v, "orcl:SalesMarketingAndDistributionExpenses", Some("HardwareProducts"), "Sales, marketing and distribution expenses", Option::<f64>::from(self.sales_marketing_and_distribution_expenses_hardware_products));
+        crate::lines::push(&mut v, "orcl:DirectSegmentExpenses", Some("OperatingSegments"), "Expenses", Option::<f64>::from(self.direct_segment_expenses_operating_segments));
+        crate::lines::push(&mut v, "Revenues", Some("CloudAndOnPremiseSoftware"), "Revenues", Option::<f64>::from(self.revenue_cloud_and_on_premise_software));
+        crate::lines::push(&mut v, "orcl:CloudSaaSPaaSAndIaaSExpenses", Some("CloudAndOnPremiseSoftware"), "Cloud SaaS, PaaS and IaaS expenses", Option::<f64>::from(self.cloud_saa_s_paa_s_and_iaa_s_expenses_cloud_and_on_premise_software));
+        crate::lines::push(&mut v, "orcl:SoftwareLicenseUpdatesAndProductSupportSegmentExpenses", Some("CloudAndOnPremiseSoftware"), "Software license updates and product support expenses", Option::<f64>::from(self.software_license_updates_and_product_support_segment_expenses_cloud_and_on_premise_software));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", Some("CloudAndOnPremiseSoftware"), "Sales and marketing expenses", Option::<f64>::from(self.selling_and_marketing_expense_cloud_and_on_premise_software));
+        crate::lines::push(&mut v, "GrossProfit", Some("CloudAndOnPremiseSoftware"), "Margin", Option::<f64>::from(self.gross_profit_cloud_and_on_premise_software));
+        crate::lines::push(&mut v, "GrossProfit", Some("Hardware"), "Margin", Option::<f64>::from(self.gross_profit_hardware));
+        crate::lines::push(&mut v, "GrossProfit", Some("Services"), "Margin", Option::<f64>::from(self.gross_profit_services));
+        crate::lines::push(&mut v, "orcl:CloudServicesAndLicenseSupportExpenses", None, "Cloud services and license support expenses", Option::<f64>::from(self.cloud_services_and_license_support_expenses));
+        crate::lines::push(&mut v, "Revenues", Some("CloudAndLicense"), "Revenues", Option::<f64>::from(self.revenue_cloud_and_license));
+        crate::lines::push(&mut v, "orcl:CloudServicesAndLicenseSupportExpenses", Some("CloudAndLicense"), "Cloud services and license support expenses", Option::<f64>::from(self.cloud_services_and_license_support_expenses_cloud_and_license));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", Some("CloudAndLicense"), "Sales and marketing expenses", Option::<f64>::from(self.selling_and_marketing_expense_cloud_and_license));
+        crate::lines::push(&mut v, "GrossProfit", Some("CloudAndLicense"), "Margin", Option::<f64>::from(self.gross_profit_cloud_and_license));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", Some("CloudAndLicense"), "Margin", Option::<f64>::from(self.operating_income_cloud_and_license));
+        crate::lines::push(&mut v, "orcl:DirectExpenses", Some("Services"), "Expenses", Option::<f64>::from(self.direct_expenses_services));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RevenuesByOffering {
     pub date: NaiveDate,
@@ -537,6 +972,31 @@ crate::impl_reported! {
     [
         Revenue => field revenue,
     ]
+}
+
+impl crate::lines::Lines for RevenuesByOffering {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", None, "Total cloud and license revenues", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SoftwareLicense"), "Total revenues", Option::<f64>::from(self.revenue_software_license));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SoftwareSupport"), "Total revenues", Option::<f64>::from(self.revenue_software_support));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("SoftwareRevenues"), "Total revenues", Option::<f64>::from(self.revenue_software_revenues));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("CloudApplications"), "Total revenues", Option::<f64>::from(self.revenue_cloud_applications));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("CloudInfrastructure"), "Total revenues", Option::<f64>::from(self.revenue_cloud_infrastructure));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("CloudRevenues"), "Total revenues", Option::<f64>::from(self.revenue_cloud_revenues));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Applications"), "Total cloud and license revenues", Option::<f64>::from(self.revenue_applications));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("PlatformAndInfrastructure"), "Total cloud and license revenues", Option::<f64>::from(self.revenue_platform_and_infrastructure));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Ecosystem"), "Total cloud and license revenues", Option::<f64>::from(self.revenue_ecosystem));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("Infrastructure"), "Total revenue", Option::<f64>::from(self.revenue_infrastructure));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("ApplicationsCloudServicesAndLicenseSupport"), "Total revenue", Option::<f64>::from(self.revenue_applications_cloud_services_and_license_support));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("InfrastructureCloudServicesAndLicenseSupport"), "Total revenue", Option::<f64>::from(self.revenue_infrastructure_cloud_services_and_license_support));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("CloudServicesAndLicenseSupport"), "Total revenue", Option::<f64>::from(self.revenue_cloud_services_and_license_support));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("CloudServices"), "Total revenues", Option::<f64>::from(self.revenue_cloud_services));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("LicenseSupport"), "Total revenues", Option::<f64>::from(self.revenue_license_support));
+        v
+    }
 }
 
 /// Each filing's IncomeStatement, oldest first, by element (perl/elemental.pl).

@@ -162,7 +162,7 @@ sub filings {
 # "pit" (the first column: a balance sheet's).
 sub statement {
     my ($dir, $want, $since, $flow) = @_;
-    my (@statements, @order, %seen_field, %item_of, @warnings);
+    my (@statements, @order, %seen_field, %item_of, %meta, @warnings);
     for my $f (filings($dir, $want, $since)) {
         my $p = page($f->{page});
         my @cols = @{$p->{columns}};
@@ -220,6 +220,9 @@ sub statement {
             # The page's scale is its dollars': not a percentage's, nor a
             # count's (a number of segments).
             $values{$name} = $element =~ /Percent|NumberOf/i ? $v : $v * $p->{scale};
+            # What the field is, as data (crate::lines): its element, its
+            # member and its wording, the first filing's that had it.
+            $meta{$name} //= [$element, $member, $label];
             $item_of{$name} = $item if $item && $first;
             push @order, $name unless $seen_field{$name}++;
         }
@@ -230,7 +233,7 @@ sub statement {
     @rank{@latest} = 0 .. $#latest;
     my @fields = sort { ($rank{$a} // 1e6) <=> ($rank{$b} // 1e6) } @order;
     my %optional = map { my $f = $_; ($f => (grep { !exists $_->{values}{$f} } @statements) ? 1 : 0) } @fields;
-    return { statements => \@statements, fields => \@fields, optional => \%optional, item_of => \%item_of, warnings => \@warnings };
+    return { statements => \@statements, fields => \@fields, optional => \%optional, item_of => \%item_of, meta => \%meta, warnings => \@warnings };
 }
 
 my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'TwelveMonths');
@@ -259,7 +262,22 @@ sub rust_struct {
         next if $used{$s->{item_of}{$f}}++;
         $out .= sprintf "        %s => %s %s,\n", $s->{item_of}{$f}, ($s->{optional}{$f} ? 'option' : 'field'), $f;
     }
-    return $out . "    ]\n}\n";
+    $out .= "    ]\n}\n";
+    # Its fields as data (crate::lines): each one's element, member and
+    # wording beside its value, for code that asks by element and member
+    # (a segment's revenue) rather than by a field's name.
+    my $q = sub { my $t = shift // ''; $t =~ s/(["\\])/\\$1/g; qq("$t") };
+    $out .= "\nimpl crate::lines::Lines for $struct {\n"
+          . "    fn date(&self) -> NaiveDate { self.date }\n"
+          . "    fn period(&self) -> Period { " . ($flow eq 'pit' ? 'Period::PointInTime' : 'self.p') . " }\n"
+          . "    fn lines(&self) -> Vec<crate::lines::Line> {\n"
+          . "        let mut v = Vec::new();\n";
+    for my $f (@{$s->{fields}}) {
+        my ($element, $member, $label) = @{$s->{meta}{$f} // [$f, undef, $f]};
+        $out .= sprintf "        crate::lines::push(&mut v, %s, %s, %s, Option::<f64>::from(self.%s));\n",
+                        $q->($element), (defined $member ? 'Some(' . $q->($member) . ')' : 'None'), $q->($label), $f;
+    }
+    return $out . "        v\n    }\n}\n";
 }
 
 # A statement's literals, oldest first, as filed.rs's function.

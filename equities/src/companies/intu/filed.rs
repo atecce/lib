@@ -78,6 +78,60 @@ crate::impl_reported! {
     ]
 }
 
+impl crate::lines::Lines for IncomeStatement {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "SalesRevenueNet", None, "Total net revenue", Option::<f64>::from(self.revenue));
+        crate::lines::push(&mut v, "AmortizationOfIntangibleAssets", None, "Amortization of acquired technology", Option::<f64>::from(self.amortization_of_intangible_assets));
+        crate::lines::push(&mut v, "SellingAndMarketingExpense", None, "Selling and marketing", Option::<f64>::from(self.selling_and_marketing_expense));
+        crate::lines::push(&mut v, "ResearchAndDevelopmentExpense", None, "Research and development", Option::<f64>::from(self.research_and_development));
+        crate::lines::push(&mut v, "GeneralAndAdministrativeExpense", None, "General and administrative", Option::<f64>::from(self.general_and_administrative_expense));
+        crate::lines::push(&mut v, "CostsAndExpenses", None, "Total costs and expenses", Option::<f64>::from(self.costs_and_expenses));
+        crate::lines::push(&mut v, "OperatingIncomeLoss", None, "Operating income from continuing operations", Option::<f64>::from(self.operating_income));
+        crate::lines::push(&mut v, "InterestExpenseDebt", None, "Interest expense", Option::<f64>::from(self.interest_expense_debt));
+        crate::lines::push(&mut v, "OtherNonoperatingIncomeExpense", None, "Interest and other income, net", Option::<f64>::from(self.other_income_net));
+        crate::lines::push(&mut v, "IncomeTaxExpenseBenefit", None, "Income tax provision", Option::<f64>::from(self.income_tax_expense));
+        crate::lines::push(&mut v, "NetIncomeLoss", None, "Net income", Option::<f64>::from(self.net_income));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSoldAmortization", None, "Amortization of acquired technology", Option::<f64>::from(self.cost_of_goods_and_services_sold_amortization));
+        crate::lines::push(&mut v, "Revenues", Some("Service"), "Total net revenue", Option::<f64>::from(self.revenue_service));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("Service"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_service));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("ProductAndOther"), "Net revenue:", Option::<f64>::from(self.revenue_product_and_other));
+        crate::lines::push(&mut v, "RestructuringCharges", None, "Restructuring", Option::<f64>::from(self.restructuring_and_other));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("ProductAndOther"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_product_and_other));
+        crate::lines::push(&mut v, "IncomeLossAttributableToParent", None, "Income before income taxes", Option::<f64>::from(self.income_loss_attributable_to_parent));
+        crate::lines::push(&mut v, "SalesRevenueGoodsNet", None, "Product", Option::<f64>::from(self.sales_revenue_goods_net));
+        crate::lines::push(&mut v, "SalesRevenueServicesNet", None, "Service and other", Option::<f64>::from(self.sales_revenue_services_net));
+        crate::lines::push(&mut v, "CostOfGoodsSold", None, "Cost of product revenue", Option::<f64>::from(self.cost_of_revenue));
+        crate::lines::push(&mut v, "CostOfServices", None, "Cost of service and other revenue", Option::<f64>::from(self.cost_of_services));
+        crate::lines::push(&mut v, "AmortizationOfAcquisitionCosts", None, "Amortization of other acquired intangible assets", Option::<f64>::from(self.amortization_of_acquisition_costs));
+        crate::lines::push(&mut v, "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments", None, "Income from continuing operations before income taxes", Option::<f64>::from(self.income_before_income_tax));
+        crate::lines::push(&mut v, "IncomeLossFromContinuingOperations", None, "Net income from continuing operations", Option::<f64>::from(self.income_loss_from_continuing_operations));
+        crate::lines::push(&mut v, "IncomeLossFromContinuingOperationsPerBasicShare", None, "Basic net income per share from continuing operations", Option::<f64>::from(self.income_loss_from_continuing_operations_per_basic_share));
+        crate::lines::push(&mut v, "IncomeLossFromContinuingOperationsPerDilutedShare", None, "Diluted net income per share from continuing operations", Option::<f64>::from(self.income_loss_from_continuing_operations_per_diluted_share));
+        crate::lines::push(&mut v, "AmortizationOfAcquiredIntangibleAssets", None, "Amortization of other acquired intangible assets", Option::<f64>::from(self.amortization_of_acquired_intangible_assets));
+        crate::lines::push(&mut v, "GoodwillAndIntangibleAssetImpairment", None, "Goodwill and intangible asset impairment charge", Option::<f64>::from(self.goodwill_and_intangible_asset_impairment));
+        crate::lines::push(&mut v, "IncomeLossFromDiscontinuedOperationsNetOfTaxAttributableToReportingEntity", None, "Net income from discontinued operations", Option::<f64>::from(self.income_loss_from_discontinued_operations_net_of_tax_attributable_to_reporting_entity));
+        crate::lines::push(&mut v, "IncomeLossFromDiscontinuedOperationsNetOfTaxPerBasicShare", None, "Basic net income per share from discontinued operations", Option::<f64>::from(self.income_loss_from_discontinued_operations_net_of_tax_per_basic_share));
+        crate::lines::push(&mut v, "IncomeLossFromDiscontinuedOperationsNetOfTaxPerDilutedShare", None, "Diluted net income per share from discontinued operations", Option::<f64>::from(self.income_loss_from_discontinued_operations_net_of_tax_per_diluted_share));
+        crate::lines::push(&mut v, "OtherDepreciationAndAmortization", None, "Amortization of other acquired intangible assets", Option::<f64>::from(self.other_depreciation_and_amortization));
+        crate::lines::push(&mut v, "CostOfServicesAmortization", None, "Amortization of acquired technology", Option::<f64>::from(self.cost_of_services_amortization));
+        crate::lines::push(&mut v, "intu:DisposalGroupIncludingDiscontinuedOperationsGoodwillandIntangibleAssetImpairment", None, "Goodwill and intangible asset impairment charges", Option::<f64>::from(self.disposal_group_including_discontinued_operations_goodwilland_intangible_asset_impairment));
+        crate::lines::push(&mut v, "GoodwillImpairmentLoss", None, "Goodwill impairment charge", Option::<f64>::from(self.goodwill_impairment_loss));
+        crate::lines::push(&mut v, "Revenues", Some("Product"), "Total net revenue", Option::<f64>::from(self.revenue_product));
+        crate::lines::push(&mut v, "CostOfGoodsAndServicesSold", Some("Product"), "Cost of revenue", Option::<f64>::from(self.cost_of_revenue_product));
+        crate::lines::push(&mut v, "CostOfServicesExcludingDepreciationDepletionAndAmortization", Some("Product"), "Cost of revenue", Option::<f64>::from(self.cost_of_services_excluding_depreciation_depletion_and_amortization_product));
+        crate::lines::push(&mut v, "CostOfServicesExcludingDepreciationDepletionAndAmortization", Some("Service"), "Cost of revenue", Option::<f64>::from(self.cost_of_services_excluding_depreciation_depletion_and_amortization_service));
+        crate::lines::push(&mut v, "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization", Some("Product"), "Cost of revenue", Option::<f64>::from(self.cost_of_goods_and_service_excluding_depreciation_depletion_and_amortization_product));
+        crate::lines::push(&mut v, "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization", Some("Service"), "Cost of revenue", Option::<f64>::from(self.cost_of_goods_and_service_excluding_depreciation_depletion_and_amortization_service));
+        crate::lines::push(&mut v, "RevenueFromContractWithCustomerExcludingAssessedTax", Some("ServiceAndOther"), "Net revenue:", Option::<f64>::from(self.revenue_service_and_other));
+        crate::lines::push(&mut v, "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization", Some("ServiceAndOther"), "Cost of revenue", Option::<f64>::from(self.cost_of_goods_and_service_excluding_depreciation_depletion_and_amortization_service_and_other));
+        crate::lines::push(&mut v, "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization", Some("ProductAndOther"), "Cost of revenue", Option::<f64>::from(self.cost_of_goods_and_service_excluding_depreciation_depletion_and_amortization_product_and_other));
+        v
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BalanceSheet {
     pub date: NaiveDate,
@@ -179,6 +233,83 @@ crate::impl_reported! {
         DeferredRevenueNetOfCurrentPortion => option deferred_revenue_net_of_current_portion,
         FinanceReceivablesCurrent => option finance_receivables_current,
     ]
+}
+
+impl crate::lines::Lines for BalanceSheet {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { Period::PointInTime }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents", Option::<f64>::from(self.cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "AvailableForSaleSecuritiesDebtSecuritiesCurrent", None, "Investments", Option::<f64>::from(self.marketable_securities));
+        crate::lines::push(&mut v, "AccountsReceivableNetCurrent", None, "Accounts receivable, net", Option::<f64>::from(self.accounts_receivable_net));
+        crate::lines::push(&mut v, "IncomeTaxesReceivable", None, "Income taxes receivable", Option::<f64>::from(self.income_taxes_receivable));
+        crate::lines::push(&mut v, "DeferredTaxAssetsNetCurrent", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_tax_assets));
+        crate::lines::push(&mut v, "AssetsCurrent", None, "Total current assets", Option::<f64>::from(self.total_current_assets));
+        crate::lines::push(&mut v, "PropertyPlantAndEquipmentNet", None, "Property and equipment, net", Option::<f64>::from(self.property_and_equipment_net));
+        crate::lines::push(&mut v, "Goodwill", None, "Goodwill", Option::<f64>::from(self.goodwill));
+        crate::lines::push(&mut v, "FiniteLivedIntangibleAssetsNet", None, "Acquired intangible assets, net", Option::<f64>::from(self.finite_lived_intangible_assets_net));
+        crate::lines::push(&mut v, "OtherAssetsNoncurrent", None, "Other assets", Option::<f64>::from(self.other_assets));
+        crate::lines::push(&mut v, "Assets", None, "Total assets", Option::<f64>::from(self.total_assets));
+        crate::lines::push(&mut v, "LongTermDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.short_term_debt));
+        crate::lines::push(&mut v, "AccountsPayableCurrent", None, "Accounts payable", Option::<f64>::from(self.accounts_payable));
+        crate::lines::push(&mut v, "EmployeeRelatedLiabilitiesCurrent", None, "Accrued compensation and related liabilities", Option::<f64>::from(self.employee_related_liabilities_current));
+        crate::lines::push(&mut v, "DeferredRevenueCurrent", None, "Deferred revenue", Option::<f64>::from(self.deferred_revenue));
+        crate::lines::push(&mut v, "AccruedIncomeTaxesCurrent", None, "Income taxes payable", Option::<f64>::from(self.accrued_income_taxes_current));
+        crate::lines::push(&mut v, "OtherLiabilitiesCurrent", None, "Other current liabilities", Option::<f64>::from(self.other_current_liabilities));
+        crate::lines::push(&mut v, "intu:CurrentLiabilitiesBeforeCustomerFundDeposits", None, "Current liabilities before customer fund deposits", Option::<f64>::from(self.current_liabilities_before_customer_fund_deposits));
+        crate::lines::push(&mut v, "LiabilitiesCurrent", None, "Total current liabilities", Option::<f64>::from(self.total_current_liabilities));
+        crate::lines::push(&mut v, "OtherLiabilitiesNoncurrent", None, "Other long-term obligations", Option::<f64>::from(self.other_long_term_liabilities));
+        crate::lines::push(&mut v, "Liabilities", None, "Total liabilities", Option::<f64>::from(self.total_liabilities));
+        crate::lines::push(&mut v, "PreferredStockValue", None, "Preferred stock", Option::<f64>::from(self.preferred_stock_value));
+        crate::lines::push(&mut v, "AccumulatedOtherComprehensiveIncomeLossNetOfTax", None, "Accumulated other comprehensive income", Option::<f64>::from(self.accumulated_other_comprehensive_income_loss_net_of_tax));
+        crate::lines::push(&mut v, "RetainedEarningsAccumulatedDeficit", None, "Retained earnings", Option::<f64>::from(self.retained_earnings_accumulated_deficit));
+        crate::lines::push(&mut v, "StockholdersEquity", None, "Total stockholders' equity", Option::<f64>::from(self.stockholders_equity));
+        crate::lines::push(&mut v, "LiabilitiesAndStockholdersEquity", None, "Total liabilities and stockholders' equity", Option::<f64>::from(self.liabilities_and_stockholders_equity));
+        crate::lines::push(&mut v, "PrepaidExpenseAndOtherAssetsCurrent", None, "Prepaid expenses and other current assets", Option::<f64>::from(self.prepaid_expenses_and_other_current_assets));
+        crate::lines::push(&mut v, "LongTermDebt", None, "Long-term debt", Option::<f64>::from(self.long_term_debt));
+        crate::lines::push(&mut v, "CommonStocksIncludingAdditionalPaidInCapital", None, "Common stock and additional paid-in capital", Option::<f64>::from(self.common_stocks_including_additional_paid_in_capital));
+        crate::lines::push(&mut v, "DeferredIncomeTaxLiabilitiesNet", None, "Long-term deferred income tax liabilities", Option::<f64>::from(self.deferred_income_tax_liabilities_net));
+        crate::lines::push(&mut v, "OperatingLeaseRightOfUseAsset", None, "Operating lease right-of-use assets", Option::<f64>::from(self.operating_lease_assets));
+        crate::lines::push(&mut v, "OperatingLeaseLiabilityNoncurrent", None, "Operating lease liabilities", Option::<f64>::from(self.long_term_operating_lease_liabilities));
+        crate::lines::push(&mut v, "intu:FundsReceivableAndAmountsHeldForCustomers", None, "Funds receivable and amounts held for customers", Option::<f64>::from(self.funds_receivable_and_amounts_held_for_customers));
+        crate::lines::push(&mut v, "intu:FundsPayableAndAmountsDueToCustomers", None, "Funds payable and amounts due to customers", Option::<f64>::from(self.funds_payable_and_amounts_due_to_customers));
+        crate::lines::push(&mut v, "intu:CurrentAssetsBeforeFundsReceivableAndAmountsHeldForCustomers", None, "Current assets before funds receivable and amounts held for customers", Option::<f64>::from(self.current_assets_before_funds_receivable_and_amounts_held_for_customers));
+        crate::lines::push(&mut v, "FinancingReceivableExcludingAccruedInterestAfterAllowanceForCreditLossCurrent", None, "Notes receivable", Option::<f64>::from(self.financing_receivable_excluding_accrued_interest_after_allowance_for_credit_loss_current));
+        crate::lines::push(&mut v, "DebtSecuritiesAvailableForSaleExcludingAccruedInterestNoncurrent", None, "Long-term investments", Option::<f64>::from(self.debt_securities_available_for_sale_excluding_accrued_interest_noncurrent));
+        crate::lines::push(&mut v, "LoansReceivableHeldForSaleAmount", None, "Notes receivable held for sale", Option::<f64>::from(self.loans_receivable_held_for_sale_amount));
+        crate::lines::push(&mut v, "OtherAssetsCurrent", None, "Prepaid expenses and other current assets", Option::<f64>::from(self.other_current_assets));
+        crate::lines::push(&mut v, "intu:CurrentAssetsBeforeFundsHeldForCustomers", None, "Current assets before funds held for customers", Option::<f64>::from(self.current_assets_before_funds_held_for_customers));
+        crate::lines::push(&mut v, "FundsHeldForClients", None, "Funds held for customers", Option::<f64>::from(self.funds_held_for_clients));
+        crate::lines::push(&mut v, "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent", None, "Long-term investments", Option::<f64>::from(self.available_for_sale_securities_debt_securities_noncurrent));
+        crate::lines::push(&mut v, "DeferredTaxAssetsNetNoncurrent", None, "Long-term deferred income taxes", Option::<f64>::from(self.deferred_tax_assets_net_noncurrent));
+        crate::lines::push(&mut v, "CustomerDepositsCurrent", None, "Customer fund deposits", Option::<f64>::from(self.customer_deposits_current));
+        crate::lines::push(&mut v, "SeniorLongTermNotes", None, "Long-term debt", Option::<f64>::from(self.senior_long_term_notes));
+        crate::lines::push(&mut v, "CommonStockIncludingAdditionalPaidInCapital", None, "Common stock and additional paid-in capital", Option::<f64>::from(self.common_stock_including_additional_paid_in_capital));
+        crate::lines::push(&mut v, "TreasuryStockValue", None, "Treasury stock, at cost", Option::<f64>::from(self.treasury_stock_value));
+        crate::lines::push(&mut v, "SeniorNotesCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.senior_notes_current));
+        crate::lines::push(&mut v, "CommonStockValue", None, "Common stock, $0.01 par value Authorized - 750,000 shares Outstanding - 300,597 shares at July 31, 2011 and 313,861 shares at July 31, 2010", Option::<f64>::from(self.common_stock_value));
+        crate::lines::push(&mut v, "AdditionalPaidInCapitalCommonStock", None, "Additional paid-in capital", Option::<f64>::from(self.additional_paid_in_capital_common_stock));
+        crate::lines::push(&mut v, "AssetsOfDisposalGroupIncludingDiscontinuedOperationCurrent", None, "Current assets of discontinued operations", Option::<f64>::from(self.assets_of_disposal_group_including_discontinued_operation_current));
+        crate::lines::push(&mut v, "AssetsOfDisposalGroupIncludingDiscontinuedOperationNoncurrent", None, "Long-term assets of discontinued operations", Option::<f64>::from(self.assets_of_disposal_group_including_discontinued_operation_noncurrent));
+        crate::lines::push(&mut v, "LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent", None, "Current liabilities of discontinued operations", Option::<f64>::from(self.liabilities_of_disposal_group_including_discontinued_operation_current));
+        crate::lines::push(&mut v, "LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationNoncurrent", None, "Long-term obligations of discontinued operations", Option::<f64>::from(self.liabilities_of_disposal_group_including_discontinued_operation_noncurrent));
+        crate::lines::push(&mut v, "DisposalGroupIncludingDiscontinuedOperationLongLivedAssetsNoncurrent", None, "Long-term assets of discontinued operations", Option::<f64>::from(self.disposal_group_including_discontinued_operation_long_lived_assets_noncurrent));
+        crate::lines::push(&mut v, "DeferredRevenueNoncurrent", None, "Long-term deferred revenue", Option::<f64>::from(self.deferred_revenue_net_of_current_portion));
+        crate::lines::push(&mut v, "DisposalGroupIncludingDiscontinuedOperationAssetsNoncurrent", None, "Long-term assets of discontinued operations", Option::<f64>::from(self.disposal_group_including_discontinued_operation_assets_noncurrent));
+        crate::lines::push(&mut v, "LinesOfCreditCurrent", None, "Borrowings under credit facility", Option::<f64>::from(self.lines_of_credit_current));
+        crate::lines::push(&mut v, "DeferredTaxAssetsNetCurrent", None, "Deferred income taxes", Option::<f64>::from(self.deferred_tax_assets_net_current));
+        crate::lines::push(&mut v, "ShortTermBorrowings", None, "Short-term Debt", Option::<f64>::from(self.short_term_borrowings));
+        crate::lines::push(&mut v, "intu:DeferredTaxAssetsAndOtherAssets", None, "Other assets", Option::<f64>::from(self.deferred_tax_assets_and_other_assets));
+        crate::lines::push(&mut v, "intu:ContractwithCustomerLiabilityAndOtherLiabilitiesNoncurrent", None, "Other long-term obligations", Option::<f64>::from(self.contractwith_customer_liability_and_other_liabilities_noncurrent));
+        crate::lines::push(&mut v, "intu:CustomerFundDepositsCurrent", None, "Customer fund deposits", Option::<f64>::from(self.customer_fund_deposits_current));
+        crate::lines::push(&mut v, "ContractWithCustomerRefundLiability", None, "Customer fund deposits", Option::<f64>::from(self.contract_with_customer_refund_liability));
+        crate::lines::push(&mut v, "NotesAndLoansReceivableNetCurrent", None, "Notes receivable", Option::<f64>::from(self.finance_receivables_current));
+        crate::lines::push(&mut v, "intu:CurrentLiabilitiesBeforeFundsPayableAndAmountsDueToCustomers", None, "Current liabilities before funds payable and amounts due to customers", Option::<f64>::from(self.current_liabilities_before_funds_payable_and_amounts_due_to_customers));
+        crate::lines::push(&mut v, "AccruedIncomeTaxesCurrent", None, "Income taxes payable", Option::<f64>::from(self.accrued_income_taxes_current_income_taxes_payable));
+        crate::lines::push(&mut v, "CommonStockSharesIssued", None, "Common Stock, Shares, Issued", Option::<f64>::from(self.common_stock_shares_issued));
+        v
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -301,6 +432,114 @@ crate::impl_reported! {
         AcquisitionsNetOfCashAcquired => option acquisitions_net_of_cash_acquired,
         DividendsPaid => option dividends_paid,
     ]
+}
+
+impl crate::lines::Lines for CashFlowStatement {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "NetIncomeLoss", None, "Net income", Option::<f64>::from(self.net_income));
+        crate::lines::push(&mut v, "Depreciation", None, "Depreciation", Option::<f64>::from(self.depreciation));
+        crate::lines::push(&mut v, "AdjustmentForAmortization", None, "Amortization of acquired intangible assets", Option::<f64>::from(self.adjustment_for_amortization));
+        crate::lines::push(&mut v, "ShareBasedCompensation", None, "Share-based compensation expense", Option::<f64>::from(self.stock_based_compensation_expense));
+        crate::lines::push(&mut v, "DeferredIncomeTaxExpenseBenefit", None, "Deferred income taxes", Option::<f64>::from(self.deferred_income_tax_expense_benefit));
+        crate::lines::push(&mut v, "OtherNoncashIncomeExpense", None, "Other", Option::<f64>::from(self.other_noncash_income_expense));
+        crate::lines::push(&mut v, "AdjustmentsNoncashItemsToReconcileNetIncomeLossToCashProvidedByUsedInOperatingActivities", None, "Total adjustments", Option::<f64>::from(self.adjustments_noncash_items_to_reconcile_net_income_loss_to_cash_provided_by_used_in_operating_activities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsReceivable", None, "Accounts receivable", Option::<f64>::from(self.increase_decrease_in_accounts_receivable));
+        crate::lines::push(&mut v, "IncreaseDecreaseInPrepaidDeferredExpenseAndOtherAssets", None, "Prepaid expenses, income taxes receivable and other assets", Option::<f64>::from(self.increase_decrease_in_prepaid_deferred_expense_and_other_assets));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccountsPayableTrade", None, "Accounts payable", Option::<f64>::from(self.increase_decrease_in_accounts_payable_trade));
+        crate::lines::push(&mut v, "IncreaseDecreaseInEmployeeRelatedLiabilities", None, "Accrued compensation and related liabilities", Option::<f64>::from(self.increase_decrease_in_employee_related_liabilities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInDeferredRevenue", None, "Deferred revenue", Option::<f64>::from(self.increase_decrease_in_deferred_revenue));
+        crate::lines::push(&mut v, "IncreaseDecreaseInOtherOperatingLiabilities", None, "Other liabilities", Option::<f64>::from(self.increase_decrease_in_other_operating_liabilities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInOperatingCapital", None, "Total changes in operating assets and liabilities", Option::<f64>::from(self.increase_decrease_in_operating_capital));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInOperatingActivities", None, "Net cash provided by operating activities", Option::<f64>::from(self.net_cash_provided_by_operating_activities));
+        crate::lines::push(&mut v, "PaymentsToAcquireAvailableForSaleSecuritiesDebt", None, "Purchases of available-for-sale debt securities", Option::<f64>::from(self.payments_to_acquire_available_for_sale_securities_debt));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfAvailableForSaleSecuritiesDebt", None, "Sales of available-for-sale debt securities", Option::<f64>::from(self.proceeds_from_sale_of_available_for_sale_securities_debt));
+        crate::lines::push(&mut v, "ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities", None, "Maturities of available-for-sale debt securities", Option::<f64>::from(self.proceeds_from_maturities_prepayments_and_calls_of_available_for_sale_securities));
+        crate::lines::push(&mut v, "PaymentsToAcquirePropertyPlantAndEquipment", None, "Purchases of property and equipment", Option::<f64>::from(self.purchases_related_to_property_and_equipment_and_intangible_assets));
+        crate::lines::push(&mut v, "PaymentsForProceedsFromOtherInvestingActivities", None, "Other", Option::<f64>::from(self.payments_for_proceeds_from_other_investing_activities));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInInvestingActivities", None, "Net cash provided by (used in) investing activities", Option::<f64>::from(self.net_cash_used_in_investing_activities));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfSharesUnderIncentiveAndShareBasedCompensationPlansIncludingStockOptions", None, "Net proceeds from issuance of common stock under stock plans", Option::<f64>::from(self.proceeds_from_issuance_of_shares_under_incentive_and_share_based_compensation_plans_including_stock_options));
+        crate::lines::push(&mut v, "PaymentsForRepurchaseOfCommonStock", None, "Purchases of treasury stock", Option::<f64>::from(self.payments_related_to_repurchases_of_common_stock));
+        crate::lines::push(&mut v, "NetCashProvidedByUsedInFinancingActivities", None, "Net cash used in financing activities", Option::<f64>::from(self.net_cash_used_in_financing_activities));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsPeriodIncreaseDecrease", None, "Net increase (decrease) in cash and cash equivalents", Option::<f64>::from(self.change_in_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents at beginning of period", Option::<f64>::from(self.cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "PaymentsToAcquireBusinessesNetOfCashAcquired", None, "Acquisitions of businesses, net of cash acquired", Option::<f64>::from(self.acquisitions_net_of_cash_acquired));
+        crate::lines::push(&mut v, "ProceedsFromPaymentsForOtherFinancingActivities", None, "Other", Option::<f64>::from(self.proceeds_from_payments_for_other_financing_activities));
+        crate::lines::push(&mut v, "PaymentsOfDividends", None, "Cash dividends paid to stockholders", Option::<f64>::from(self.dividends_paid));
+        crate::lines::push(&mut v, "RepaymentsOfLongTermDebt", None, "Repayment of debt", Option::<f64>::from(self.repayments_of_long_term_debt));
+        crate::lines::push(&mut v, "IncreaseDecreaseInIncomeTaxesReceivable", None, "Income taxes receivable", Option::<f64>::from(self.increase_decrease_in_income_taxes_receivable));
+        crate::lines::push(&mut v, "PaymentsRelatedToTaxWithholdingForShareBasedCompensation", None, "Payments for employee taxes withheld upon vesting of restricted stock units", Option::<f64>::from(self.payments_related_to_tax_withholding_for_share_based_compensation));
+        crate::lines::push(&mut v, "EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", None, "Effect of exchange rates on cash, cash equivalents, restricted cash, and restricted cash equivalents", Option::<f64>::from(self.effect_of_exchange_rate_on_cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", None, "Cash, cash equivalents, restricted cash, and restricted cash equivalents at beginning of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", None, "Cash, cash equivalents, restricted cash, and restricted cash equivalents at end of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_at_end_of_period));
+        crate::lines::push(&mut v, "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", None, "Total cash, cash equivalents, restricted cash, and restricted cash equivalents at end of period", Option::<f64>::from(self.cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_total_cash_cash_equivalents_restricted_cash_and_restricted_cash_equivalents_at_end_of_period));
+        crate::lines::push(&mut v, "intu:OperatingLeaseCostNoncash", None, "Non-cash operating lease cost", Option::<f64>::from(self.operating_lease_cost_noncash));
+        crate::lines::push(&mut v, "intu:IncreaseDecreaseInOperatingLeaseLiability", None, "Operating lease liabilities", Option::<f64>::from(self.increase_decrease_in_operating_lease_liability));
+        crate::lines::push(&mut v, "RestrictedCashAndCashEquivalents", None, "Restricted cash and restricted cash equivalents included in funds held for customers", Option::<f64>::from(self.restricted_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "intu:PaymentsForProceedsFromFundsReceivableAndAmountsDueToCustomers", None, "Net change in funds receivable and funds payable and amounts due to customers", Option::<f64>::from(self.payments_for_proceeds_from_funds_receivable_and_amounts_due_to_customers));
+        crate::lines::push(&mut v, "ProceedsFromSecuredLinesOfCredit", None, "Proceeds from borrowings under secured revolving credit facilities", Option::<f64>::from(self.proceeds_from_secured_lines_of_credit));
+        crate::lines::push(&mut v, "PaymentsToAcquireLoansHeldForInvestment", None, "Originations and purchases of loans held for investment", Option::<f64>::from(self.payments_to_acquire_loans_held_for_investment));
+        crate::lines::push(&mut v, "ProceedsFromPrincipalRepaymentsOnLoansAndLeasesHeldForInvestment", None, "Principal repayments of loans held for investment", Option::<f64>::from(self.proceeds_from_principal_repayments_on_loans_and_leases_held_for_investment));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfLoansHeldForInvestment", None, "Sales of loans originally classified as held for investment", Option::<f64>::from(self.proceeds_from_sale_of_loans_held_for_investment));
+        crate::lines::push(&mut v, "TransferOfPortfolioLoansAndLeasesToHeldForSale1", None, "Transfers of loans originated or purchased as held for investment to held for sale", Option::<f64>::from(self.transfer_of_portfolio_loans_and_leases_to_held_for_sale1));
+        crate::lines::push(&mut v, "ProvisionForLoanLossesExpensed", None, "Provision for credit losses", Option::<f64>::from(self.provision_for_loan_losses_expensed));
+        crate::lines::push(&mut v, "UnrealizedGainLossOnInvestments", None, "Unrealized gains on long-term investments, net", Option::<f64>::from(self.unrealized_gain_loss_on_investments));
+        crate::lines::push(&mut v, "TaxBenefitFromStockOptionsExercised", None, "Tax benefit from share-based compensation plans", Option::<f64>::from(self.tax_benefit_from_stock_options_exercised));
+        crate::lines::push(&mut v, "ExcessTaxBenefitFromShareBasedCompensationOperatingActivities", None, "Excess tax benefit from share-based compensation plans", Option::<f64>::from(self.excess_tax_benefit_from_share_based_compensation_operating_activities));
+        crate::lines::push(&mut v, "IncreaseDecreaseInAccruedIncomeTaxesPayable", None, "Income taxes payable", Option::<f64>::from(self.increase_decrease_in_accrued_income_taxes_payable));
+        crate::lines::push(&mut v, "IncreaseDecreaseInClientFundsHeld", None, "Net change in money market funds and other cash equivalents held to satisfy customer fund obligations", Option::<f64>::from(self.increase_decrease_in_client_funds_held));
+        crate::lines::push(&mut v, "IncreaseDecreaseInCustomerDeposits", None, "Net change in customer fund deposits", Option::<f64>::from(self.increase_decrease_in_customer_deposits));
+        crate::lines::push(&mut v, "PaymentsToAcquireIntangibleAssets", None, "Acquisitions of intangible assets", Option::<f64>::from(self.payments_to_acquire_intangible_assets));
+        crate::lines::push(&mut v, "intu:TaxPaymentsRelatedToIssuanceOfRestrictedStockUnits", None, "Tax payments related to issuance of restricted stock units", Option::<f64>::from(self.tax_payments_related_to_issuance_of_restricted_stock_units));
+        crate::lines::push(&mut v, "ExcessTaxBenefitFromShareBasedCompensationFinancingActivities", None, "Excess tax benefit from share-based compensation plans", Option::<f64>::from(self.excess_tax_benefit_from_share_based_compensation_financing_activities));
+        crate::lines::push(&mut v, "EffectOfExchangeRateOnCashAndCashEquivalents", None, "Effect of exchange rates on cash and cash equivalents", Option::<f64>::from(self.effect_of_exchange_rate_on_cash_and_cash_equivalents));
+        crate::lines::push(&mut v, "CashAndCashEquivalentsAtCarryingValue", None, "Cash and cash equivalents at end of period", Option::<f64>::from(self.cash_and_cash_equivalents_cash_and_cash_equivalents_at_end_of_period));
+        crate::lines::push(&mut v, "GoodwillAndIntangibleAssetImpairment", None, "Goodwill and intangible asset impairment charge", Option::<f64>::from(self.goodwill_and_intangible_asset_impairment));
+        crate::lines::push(&mut v, "DiscontinuedOperationGainLossFromDisposalOfDiscontinuedOperationBeforeIncomeTax", None, "Pre-tax gain on sale of discontinued operations", Option::<f64>::from(self.discontinued_operation_gain_loss_from_disposal_of_discontinued_operation_before_income_tax));
+        crate::lines::push(&mut v, "PaymentsToDevelopSoftware", None, "Capitalization of internal use software", Option::<f64>::from(self.payments_to_develop_software));
+        crate::lines::push(&mut v, "ProceedsFromDivestitureOfBusinessesNetOfCashDivested", None, "Proceeds from divestiture of businesses", Option::<f64>::from(self.proceeds_from_divestiture_of_businesses_net_of_cash_divested));
+        crate::lines::push(&mut v, "InterestPaid", None, "Interest paid", Option::<f64>::from(self.interest_paid));
+        crate::lines::push(&mut v, "IncomeTaxesPaid", None, "Income taxes paid", Option::<f64>::from(self.income_taxes_paid));
+        crate::lines::push(&mut v, "intu:LicenseFeePayableIncurredForAcquisitionOfPurchasedIntangibleAssets", None, "License fee payable incurred for acquisition of purchased intangible assets", Option::<f64>::from(self.license_fee_payable_incurred_for_acquisition_of_purchased_intangible_assets));
+        crate::lines::push(&mut v, "TaxBenefitFromStockOptionsExercised1", None, "Tax benefit from share-based compensation plans", Option::<f64>::from(self.tax_benefit_from_stock_options_exercised1));
+        crate::lines::push(&mut v, "DiscontinuedOperationIncomeLossFromDiscontinuedOperationBeforeIncomeTax", None, "Pre-tax gain on sale of discontinued operations", Option::<f64>::from(self.discontinued_operation_income_loss_from_discontinued_operation_before_income_tax));
+        crate::lines::push(&mut v, "ProceedsFromDivestitureOfBusinesses", None, "Proceeds from divestiture of businesses", Option::<f64>::from(self.proceeds_from_divestiture_of_businesses));
+        crate::lines::push(&mut v, "DeferredTaxExpenseFromStockOptionsExercised", None, "Tax benefit from share-based compensation plans", Option::<f64>::from(self.deferred_tax_expense_from_stock_options_exercised));
+        crate::lines::push(&mut v, "AvailableforsaleSecuritiesGrossRealizedGainLossExcludingOtherThanTemporaryImpairments", None, "Net realized gain on sale of available-for-sale equity securities", Option::<f64>::from(self.availableforsale_securities_gross_realized_gain_loss_excluding_other_than_temporary_impairments));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfAvailableForSaleSecuritiesEquity", None, "Proceeds from the sale of available-for-sale equity securities", Option::<f64>::from(self.proceeds_from_sale_of_available_for_sale_securities_equity));
+        crate::lines::push(&mut v, "ProceedsFromLongTermLinesOfCredit", None, "Proceeds from borrowings under credit facility", Option::<f64>::from(self.proceeds_from_long_term_lines_of_credit));
+        crate::lines::push(&mut v, "intu:GoodwillImpairmentLossIncludingPortionRelatedtoDiscontinuedOperations", None, "Goodwill impairment charge", Option::<f64>::from(self.goodwill_impairment_loss_including_portion_relatedto_discontinued_operations));
+        crate::lines::push(&mut v, "ProceedsFromLinesOfCredit", None, "Proceeds from borrowings under revolving credit facilities", Option::<f64>::from(self.proceeds_from_lines_of_credit));
+        crate::lines::push(&mut v, "RepaymentsOfLinesOfCredit", None, "Repayments on borrowings under revolving credit facilities", Option::<f64>::from(self.repayments_of_lines_of_credit));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfLongTermDebt", None, "Proceeds from long-term debt", Option::<f64>::from(self.proceeds_from_issuance_of_long_term_debt));
+        crate::lines::push(&mut v, "GainLossOnDispositionOfAssets1", None, "Loss on sale of long-lived assets", Option::<f64>::from(self.gain_loss_on_disposition_of_assets1));
+        crate::lines::push(&mut v, "intu:OriginationsOfTermLoansToSmallBusinesses", None, "Originations of term loans to small businesses", Option::<f64>::from(self.originations_of_term_loans_to_small_businesses));
+        crate::lines::push(&mut v, "intu:PrincipalRepaymentsofTermLoansForSmallBusinesses", None, "Principal repayments of term loans from small businesses", Option::<f64>::from(self.principal_repaymentsof_term_loans_for_small_businesses));
+        crate::lines::push(&mut v, "IncreaseDecreaseInContractWithCustomerLiability", None, "Deferred revenue", Option::<f64>::from(self.increase_decrease_in_contract_with_customer_liability));
+        crate::lines::push(&mut v, "intu:PaymentsForProceedsFromCustomerFundDeposits", None, "Net change in customer fund deposits", Option::<f64>::from(self.payments_for_proceeds_from_customer_fund_deposits));
+        crate::lines::push(&mut v, "InterestPaidNet", None, "Interest paid", Option::<f64>::from(self.interest_paid_net));
+        crate::lines::push(&mut v, "intu:PaymentsForOriginationsOfLoansHeldForSale", None, "Originations of loans held for sale", Option::<f64>::from(self.payments_for_originations_of_loans_held_for_sale));
+        crate::lines::push(&mut v, "intu:ProceedsFromSaleAndPrincipalPaymentsOfLoansHeldForSale", None, "Sale and principal payments of loans held for sale", Option::<f64>::from(self.proceeds_from_sale_and_principal_payments_of_loans_held_for_sale));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfSeniorLongTermDebt", None, "Proceeds from issuance of long-term debt, net of discount and issuance costs", Option::<f64>::from(self.proceeds_from_issuance_of_senior_long_term_debt));
+        crate::lines::push(&mut v, "ProceedsFromIssuanceOfUnsecuredDebt", None, "Proceeds from borrowings under secured revolving credit facility", Option::<f64>::from(self.proceeds_from_issuance_of_unsecured_debt));
+        crate::lines::push(&mut v, "StockIssuedDuringPeriodValueAcquisitions", None, "Issuance of stock in business combination", Option::<f64>::from(self.stock_issued_during_period_value_acquisitions));
+        crate::lines::push(&mut v, "intu:PrincipalRepaymentsOfTermLoansForSmallBusinesses", None, "Principal repayments of term loans from small businesses", Option::<f64>::from(self.principal_repayments_of_term_loans_for_small_businesses));
+        crate::lines::push(&mut v, "intu:PaymentsForProceedsFromFundsReceivableAndFundsPayableAndAmountsDueToCustomers", None, "Net change in funds receivable and funds payable and amounts due to customers", Option::<f64>::from(self.payments_for_proceeds_from_funds_receivable_and_funds_payable_and_amounts_due_to_customers));
+        crate::lines::push(&mut v, "PaymentsToAcquireNotesReceivable", None, "Originations and purchases of loans", Option::<f64>::from(self.payments_to_acquire_notes_receivable));
+        crate::lines::push(&mut v, "ProceedsFromCollectionOfNotesReceivable", None, "Principal repayments of loans", Option::<f64>::from(self.proceeds_from_collection_of_notes_receivable));
+        crate::lines::push(&mut v, "intu:ProceedsReceivedFromBankPartner", None, "Cash received from a bank partner", Option::<f64>::from(self.proceeds_received_from_bank_partner));
+        crate::lines::push(&mut v, "RepaymentsOfLongTermLinesOfCredit", None, "Repayments on borrowings under secured revolving credit facilities", Option::<f64>::from(self.repayments_of_long_term_lines_of_credit));
+        crate::lines::push(&mut v, "PaymentsForOriginationAndPurchasesOfLoansHeldForSale", None, "Originations of loans held for sale", Option::<f64>::from(self.payments_for_origination_and_purchases_of_loans_held_for_sale));
+        crate::lines::push(&mut v, "ProceedsFromSaleOfOtherLoansHeldForSale", None, "Sale and principal payments of loans held for sale", Option::<f64>::from(self.proceeds_from_sale_of_other_loans_held_for_sale));
+        crate::lines::push(&mut v, "intu:IncreaseDecreaseInOperatingCapitalExcludingLoansHeldForSale", None, "Total changes in operating assets and liabilities", Option::<f64>::from(self.increase_decrease_in_operating_capital_excluding_loans_held_for_sale));
+        crate::lines::push(&mut v, "ProceedsFromUnsecuredLinesOfCredit", None, "Proceeds from borrowings under unsecured revolving credit facility", Option::<f64>::from(self.proceeds_from_unsecured_lines_of_credit));
+        crate::lines::push(&mut v, "intu:RepaymentsOfUnsecuredLinesOfCredit", None, "Repayments on borrowings under unsecured revolving credit facility", Option::<f64>::from(self.repayments_of_unsecured_lines_of_credit));
+        crate::lines::push(&mut v, "intu:RepaymentsOfUnsecuredLineOfCredit", None, "Repayments on borrowings under unsecured revolving credit facility", Option::<f64>::from(self.repayments_of_unsecured_line_of_credit));
+        crate::lines::push(&mut v, "TreasuryStockRetiredCostMethodAmount", None, "Retirement of treasury stock", Option::<f64>::from(self.treasury_stock_retired_cost_method_amount));
+        v
+    }
 }
 
 /// Each filing's IncomeStatement, oldest first, by element (perl/elemental.pl).
