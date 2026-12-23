@@ -30,7 +30,10 @@ sub figure {
     return undef if $s eq '' || $s =~ /^[-—–]+$/;
     my $negative = $s =~ s/^\((.*)\)$/$1/;
     $s =~ s/,//g;
+    # A percentage ("24.00%", a customer's share of revenue) as a fraction.
+    my $percent = $s =~ s/%$//;
     return undef unless $s =~ /^-?\d+(\.\d+)?$/;
+    $s /= 100 if $percent;
     return $negative ? -$s : $s + 0;
 }
 
@@ -69,8 +72,12 @@ sub page {
             ($member) = $tr =~ m{defref_[A-Za-z0-9_-]+Axis=[A-Za-z0-9-]+_([A-Za-z0-9]+?)(?:Member)?'};
             # Members of two axes, the first the consolidation's ("Operating
             # segments | CMBU", Micron's since fiscal 2026): the link names
-            # that generic one alone, the label the segment too, last.
-            if ($tr =~ m{ConsolidationItemsAxis=} and my ($last) = $tr =~ m{>[^<]*\|\s*([^<|]+?)\s*</a>}) {
+            # that generic one alone, the label the segment too, last. And
+            # a link to an axis alone, no member ("MajorCustomersAxis",
+            # CoreWeave's "Customer A"): the label is the member's.
+            my $axis_alone = $tr =~ m{defref_[A-Za-z0-9_-]+Axis'};
+            if (($axis_alone || $tr =~ m{ConsolidationItemsAxis=}) and my ($last) = $tr =~ m{>(?:[^<]*\|)?\s*([^<|]+?)\s*</a>}) {
+                next unless $axis_alone || $tr =~ m{>[^<]*\|};
                 (my $m = $last) =~ s/[^A-Za-z0-9]+(.)?/defined $1 ? uc $1 : ''/ge;
                 $m =~ s/Member$//;
                 $member = ucfirst $m if $m ne '';
@@ -210,7 +217,9 @@ sub statement {
             # As printed: a page shows a figure as the filer presents it (a
             # "negated label" flips it), which the page itself doesn't mark;
             # the XBRL instance's facts carry the element's own sign.
-            $values{$name} = $v * $p->{scale};
+            # The page's scale is its dollars': not a percentage's, nor a
+            # count's (a number of segments).
+            $values{$name} = $element =~ /Percent|NumberOf/i ? $v : $v * $p->{scale};
             $item_of{$name} = $item if $item && $first;
             push @order, $name unless $seen_field{$name}++;
         }
@@ -228,6 +237,11 @@ my %period = (3 => 'ThreeMonths', 6 => 'SixMonths', 9 => 'NineMonths', 12 => 'Tw
 
 sub rust_number {
     my ($v) = @_;
+    # A fraction (a percentage's, 0.24) as it is; dollars and counts whole.
+    if (abs($v) < 1e3 && abs($v - sprintf('%.0f', $v)) > 1e-9) {
+        (my $f = sprintf('%.6f', $v)) =~ s/0+$//;
+        return $f;
+    }
     my $s = sprintf '%.0f', abs $v;
     1 while $s =~ s/^(\d+)(\d{3})/$1_$2/;
     return ($v < 0 ? '-' : '') . "$s.0";

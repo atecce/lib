@@ -55,7 +55,16 @@ my %generated = (
                        'statements? of operations|IncomeStatement|income_statements|quarter',
                        'balance sheets?|BalanceSheet|balance_sheets|pit',
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd']]) }
-         [sndk => 2023554], [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+         [sndk => 2023554], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+    # CoreWeave: the three statements, its debt facility by facility, its
+    # interest, and its customers' shares of its revenue.
+    crwv => [1769628, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       '^Debt - Schedule of Debt \(Details\)$|Debt|debt|pit',
+                       '^Debt - (Schedule of Debt )?Interest Expense \(Details\)$|InterestExpense|interest_expense|quarter',
+                       '^Revenue - (Schedule of Customer )?Concentration Risk \(Details\)$|CustomerConcentration|customer_concentration|quarter']],
     # The clouds' suppliers: the three statements, and the segments their
     # data center sales report in (AMD's Data Center, Broadcom's
     # semiconductor solutions, Micron's cloud memory since fiscal 2026).

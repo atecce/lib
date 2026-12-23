@@ -14,6 +14,10 @@ pub use statements::{BalanceSheet, CashFlowStatement, IncomeStatement};
 /// Every 10-Q's and 10-K's statements as filed, read by element.
 pub mod filed;
 
+/// Its quarters by the megawatt: revenue, interest, capex and debt beside
+/// its capacity, backlog and customers.
+pub mod economics;
+
 #[cfg(test)]
 mod tests {
     use super::filed::{balance_sheets, cash_flow_statements, income_statements};
