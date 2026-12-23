@@ -31,6 +31,32 @@ pub fn chart_url(ticker: &str, range: &str) -> String {
     format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?{}&interval=1d&events=div%2Csplits", symbol(ticker), span)
 }
 
+/// A listing's bars within the last `range` ("1d", "5d", "1mo") at
+/// `interval` ("5m", "15m", "1h"): today's session as it trades, the last
+/// week's. Yahoo keeps 1-minute bars for about a week, 2- to 30-minute
+/// ones for 60 days, hourly for two years. Regular hours only.
+pub fn intraday_url(ticker: &str, range: &str, interval: &str) -> String {
+    format!("https://query1.finance.yahoo.com/v8/finance/chart/{}?range={}&interval={}&includePrePost=false", symbol(ticker), range, interval)
+}
+
+/// A listing's bars within a day or a few: each its time (seconds since
+/// 1970) and close, the one trading included; and the close before the
+/// range began, what the change over it is measured against.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Intraday {
+    pub bars: Vec<(i64, f64)>,
+    pub previous_close: Option<f64>,
+}
+
+/// A reply's bars, as intraday_url asks for them; bars without a close
+/// (a minute nothing traded) are left out.
+pub fn read_intraday(ticker: &str, body: &[u8]) -> std::result::Result<Intraday, String> {
+    let r = parse(ticker, body)?;
+    let closes = r.indicators.quote.first().map(|q| q.close.as_slice()).unwrap_or(&[]);
+    let bars = r.timestamp.iter().enumerate().filter_map(|(i, &t)| Some((t, (*closes.get(i)?)?))).collect();
+    Ok(Intraday { bars, previous_close: r.meta.chart_previous_close })
+}
+
 /// A listing's latest quote, as the chart's meta gives it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Quote {
@@ -66,6 +92,9 @@ struct Result {
 struct Meta {
     regular_market_price: Option<f64>,
     regular_market_time: Option<i64>,
+    /// The close before the chart's range began (for range=1d, the last
+    /// session's).
+    chart_previous_close: Option<f64>,
     #[serde(default)]
     currency: String,
     /// The exchange's offset from UTC, in seconds: a bar's day is its
@@ -202,6 +231,16 @@ mod tests {
         // The quote's day is the third session's: the last close before it
         // is the second's (not chartPreviousClose).
         assert_eq!((q.price, q.previous_close, q.currency.as_str()), (51.5, Some(50.0), "USD"));
+    }
+
+    /// Intraday: every bar with a close, the one trading too, against the
+    /// close before the range.
+    #[test]
+    fn reads_intraday_bars() {
+        let i = read_intraday("ABC", BODY).unwrap();
+        assert_eq!(i.bars, vec![(1767191400, 49.0), (1767277800, 50.0)]);
+        assert_eq!(i.previous_close, Some(40.0));
+        assert!(intraday_url("brk.b", "1d", "5m").contains("/BRK-B?range=1d&interval=5m"));
     }
 
     #[test]
