@@ -120,28 +120,62 @@ my %generated = (
 # with the day it starts from and its statements.
 
 my @tickers = @ARGV ? @ARGV : sort keys %generated;
-for my $ticker (@tickers) {
-    my $g = $generated{$ticker} or die "no generated files for $ticker\n";
-    my ($cik, @files) = @$g;
-    for my $f (@files) {
-        my ($file, $since, @specs) = @$f;
-        my @args = $specs[0] eq '!elemental.pl' ? ("$FindBin::Bin/elemental.pl", ($since ? ('--since', $since) : ()), "$cache/$cik", @specs[1 .. $#specs])
-                 : $specs[0] =~ /^!(.+)$/ ? ("$FindBin::Bin/$1", "$cache/$cik")
-                 : ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
-                    map { "$companies/$ticker/$_.spec" } @specs);
-        my $path = "$companies/$ticker/$file";
-        my $warnings = "$tmp/regenerate-$ticker-$file.txt";
-        open my $out, '-|', join(' ', map { quotemeta } @args) . " 2>" . quotemeta($warnings) or die "literals.pl: $!\n";
-        my $text = do { local $/; <$out> };
-        close $out or die "$ticker $file: literals.pl failed (see $warnings)\n";
-        open my $old, '<', $path or die "$path: $!\n";
-        my $was = do { local $/; <$old> };
-        close $old;
-        if ($text eq $was) { print "$ticker/$file: as it was\n"; next }
-        open my $new, '>', $path or die "$path: $!\n";
-        print $new $text;
-        close $new;
-        my ($before, $after) = (scalar(() = $was =~ /\n/g), scalar(() = $text =~ /\n/g));
-        print "$ticker/$file: rewritten ($before lines, now $after)\n";
-    }
+$generated{$_} or die "no generated files for $_\n" for @tickers;
+
+# One generated file: written where it changed; what happened, in a line.
+sub regenerate {
+    my ($ticker, $cik, $file, $since, @specs) = @_;
+    my @args = $specs[0] eq '!elemental.pl' ? ("$FindBin::Bin/elemental.pl", ($since ? ('--since', $since) : ()), "$cache/$cik", @specs[1 .. $#specs])
+             : $specs[0] =~ /^!(.+)$/ ? ("$FindBin::Bin/$1", "$cache/$cik")
+             : ("$FindBin::Bin/literals.pl", ($since ? ('--since', $since) : ()), "$cache/$cik",
+                map { "$companies/$ticker/$_.spec" } @specs);
+    my $path = "$companies/$ticker/$file";
+    my $warnings = "$tmp/regenerate-$ticker-$file.txt";
+    open my $out, '-|', join(' ', map { quotemeta } @args) . " 2>" . quotemeta($warnings) or die "$ticker $file: $!\n";
+    my $text = do { local $/; <$out> };
+    close $out or die "$ticker $file: failed (see $warnings)\n";
+    open my $old, '<', $path or die "$path: $!\n";
+    my $was = do { local $/; <$old> };
+    close $old;
+    return "$ticker/$file: as it was" if $text eq $was;
+    open my $new, '>', $path or die "$path: $!\n";
+    print $new $text;
+    close $new;
+    my ($before, $after) = (scalar(() = $was =~ /\n/g), scalar(() = $text =~ /\n/g));
+    return "$ticker/$file: rewritten ($before lines, now $after)";
 }
+
+# Every file a job of its own, as many at once as half the machine's cores
+# (REGENERATE_JOBS to say otherwise: the rest left to the CI's builds and
+# whatever else runs): each file is its company's alone, so
+# none waits on another. Each job's line into a file of its own; printed in
+# order once all are done, the failures with them, and then the exit.
+my @jobs = map { my $t = $_; my ($cik, @files) = @{$generated{$t}}; map { [$t, $cik, @$_] } @files } @tickers;
+my $max = $ENV{REGENERATE_JOBS} || int((`sysctl -n hw.ncpu 2>/dev/null` + 0) / 2) || 2;
+my (%running, @results);
+for my $i (0 .. $#jobs) {
+    if (keys %running >= $max) { my $pid = wait; delete $running{$pid} }
+    my $result = "$tmp/regenerate-job-$$-$i.txt";
+    $results[$i] = $result;
+    my $pid = fork // die "fork: $!\n";
+    if (!$pid) {
+        my $line = eval { regenerate(@{$jobs[$i]}) };
+        open my $r, '>', $result or exit 2;
+        print $r defined $line ? "ok $line\n" : "failed $@";
+        close $r;
+        exit 0;
+    }
+    $running{$pid} = 1;
+}
+1 while wait != -1;
+my $failed = 0;
+for my $result (@results) {
+    open my $r, '<', $result or do { print "a job left no result\n"; $failed++; next };
+    my $line = <$r> // "failed (no line)\n";
+    close $r;
+    unlink $result;
+    $failed++ if $line =~ s/^failed //;
+    $line =~ s/^ok //;
+    print $line;
+}
+exit($failed ? 1 : 0);
