@@ -1,50 +1,26 @@
-//! cloud_providers: the clouds' revenue and operating income as their
-//! segments report them (AWS, Microsoft's Intelligent Cloud and its
-//! successor Agents and Infra, Google Cloud, Oracle's cloud
-//! infrastructure), the latest quarters; and each company's capital
-//! expenditure (purchases of property and equipment), its fiscal years.
-//! Figures in billions, as filed.
-use equities::companies::{amzn, googl, msft, orcl};
+//! cloud_providers: the clouds side by side (equities::clouds): each
+//! provider's cloud segment the last eight quarters, its revenue,
+//! operating income and margin; and each company's capex, the same
+//! quarters. Billions, as filed (a fourth quarter worked out from its
+//! year).
+use equities::clouds::{capex, clouds};
 
-fn bn(v: impl Into<Option<f64>>) -> String {
-    v.into().map(|x| format!("{:>7.2}", x / 1e9)).unwrap_or_else(|| "      –".into())
+fn bn(v: Option<f64>) -> String {
+    v.map(|x| format!("{:>7.2}", x / 1e9)).unwrap_or_else(|| "      –".into())
 }
 
 fn main() {
-    let n = 8;
-    println!("AWS (net sales, operating income)");
-    let s = amzn::filed::segments();
-    for x in &s[s.len().saturating_sub(n)..] {
-        println!("  {} {:?} {} {}", x.date, x.p, bn(x.revenue_amazon_web_services_segment), bn(x.operating_income_amazon_web_services_segment));
+    for c in clouds() {
+        println!("{} ({})", c.segment, c.ticker);
+        for q in &c.quarters[c.quarters.len().saturating_sub(8)..] {
+            let margin = q.revenue.zip(q.operating_income).map(|(r, i)| format!("{:>5.1}%", 100.0 * i / r)).unwrap_or_default();
+            println!("  {} {} {} {}", q.end, bn(q.revenue), bn(q.operating_income), margin);
+        }
     }
-    println!("Microsoft: Intelligent Cloud, then Agents and Infra (revenue, operating income)");
-    let s = msft::filed::segment_revenue();
-    for x in &s[s.len().saturating_sub(n)..] {
-        println!("  {} {:?} IC {} {}  A&I {} {}", x.date, x.p, bn(x.revenue_intelligent_cloud), bn(x.operating_income_intelligent_cloud),
-                 bn(x.revenue_agents_and_infra), bn(x.operating_income_agents_and_infra));
+    println!("Capex, each quarter");
+    for x in capex() {
+        let line: Vec<String> = x.quarters[x.quarters.len().saturating_sub(8)..].iter()
+            .map(|(d, v)| format!("{} {}", d.format("%y-%m"), bn(Some(*v)).trim())).collect();
+        println!("  {:<6} {}", x.ticker, line.join("  "));
     }
-    println!("Google Cloud (revenue, operating income)");
-    let s = googl::filed::segment_operating_income();
-    for x in &s[s.len().saturating_sub(n)..] {
-        println!("  {} {:?} {} {}", x.date, x.p, bn(x.revenue_google_cloud), bn(x.operating_income_google_cloud));
-    }
-    println!("Oracle: cloud infrastructure (OCI) and applications revenue, of total");
-    let s = orcl::filed::revenues_by_offering();
-    for x in &s[s.len().saturating_sub(n)..] {
-        println!("  {} {:?} OCI {} apps {} of {}", x.date, x.p, bn(x.revenue_cloud_infrastructure), bn(x.revenue_cloud_applications), bn(x.revenue));
-    }
-    println!("Capital expenditure, fiscal years (year-to-date at each year's end)");
-    macro_rules! capex {
-        ($name:literal, $m:ident) => {{
-            let years: Vec<_> = $m::filed::cash_flow_statements().iter()
-                .filter(|c| matches!(c.p, equities::Period::TwelveMonths)).collect();
-            let line: Vec<String> = years[years.len().saturating_sub(6)..].iter()
-                .map(|c| format!("{} {}", c.date.format("%Y"), bn(c.purchases_related_to_property_and_equipment_and_intangible_assets).trim())).collect();
-            println!("  {:<10} {}", $name, line.join("  "));
-        }};
-    }
-    capex!("Amazon", amzn);
-    capex!("Microsoft", msft);
-    capex!("Alphabet", googl);
-    capex!("Oracle", orcl);
 }

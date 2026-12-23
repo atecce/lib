@@ -45,6 +45,8 @@ macro_rules! impl_reported {
 }
 
 pub mod companies;
+/// The clouds side by side: their segments and capex, a quarter at a time.
+pub mod clouds;
 pub mod energy;
 pub mod breakdown;
 pub mod banking;
