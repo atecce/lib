@@ -94,9 +94,12 @@ pub fn readings() -> Vec<Reading> { FOCUS.iter().map(|t| reading(t)).collect() }
 mod tests {
     use super::*;
 
-    /// Every focus company has its revenue, net income, capex and equity;
-    /// those that don't are named (and must be fixed, or excused here with
-    /// the reason).
+    /// Every focus company has its revenue, net income, capex, equity and
+    /// debt (zero where it has none, as filed); those that don't are named
+    /// (and must be fixed, or excused here with the reason). Debt read
+    /// wrong until each filer's elements were the item's: Oracle's notes
+    /// payable, Broadcom's and Micron's debt with leases, Cloudflare's
+    /// convertible notes.
     #[test]
     fn every_focus_company_reads() {
         // Excused: SpaceX listed in 2026, two 10-Qs filed; its years before
@@ -104,7 +107,7 @@ mod tests {
         // 2027, gives a year.
         let excused = ["SPCX"];
         let missing: Vec<String> = readings().iter().filter(|r| !excused.contains(&r.ticker)).flat_map(|r| {
-            [("revenue", r.revenue), ("net income", r.net_income), ("capex", r.capex), ("equity", r.equity)]
+            [("revenue", r.revenue), ("net income", r.net_income), ("capex", r.capex), ("equity", r.equity), ("debt", r.debt)]
                 .into_iter().filter(|x| x.1.is_none()).map(|x| format!("{} {}", r.ticker, x.0)).collect::<Vec<_>>()
         }).collect();
         assert!(missing.is_empty(), "missing: {}", missing.join(", "));

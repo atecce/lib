@@ -94,11 +94,11 @@ pub struct BalanceSheet {
     pub total_assets: f64,
     pub accounts_payable: f64,
     pub deferred_revenue: f64,
-    pub long_term_debt_and_capital_lease_obligations_current: f64,
+    pub short_term_debt: f64,
     pub accrued_and_other_current_liabilities: f64,
     pub total_current_liabilities: f64,
     pub deferred_revenue_net_of_current_portion: f64,
-    pub long_term_debt_and_capital_lease_obligations: f64,
+    pub long_term_debt: f64,
     pub other_long_term_liabilities: f64,
     pub total_liabilities: f64,
     pub temporary_equity_carrying_amount_attributable_to_parent: f64,
@@ -131,9 +131,11 @@ crate::impl_reported! {
         TotalAssets => field total_assets,
         AccountsPayable => field accounts_payable,
         DeferredRevenue => field deferred_revenue,
+        ShortTermDebt => field short_term_debt,
         AccruedAndOtherCurrentLiabilities => field accrued_and_other_current_liabilities,
         TotalCurrentLiabilities => field total_current_liabilities,
         DeferredRevenueNetOfCurrentPortion => field deferred_revenue_net_of_current_portion,
+        LongTermDebt => field long_term_debt,
         OtherLongTermLiabilities => field other_long_term_liabilities,
         TotalLiabilities => field total_liabilities,
         TemporaryEquityCarryingAmountAttributableToParent => field temporary_equity_carrying_amount_attributable_to_parent,
@@ -162,11 +164,11 @@ impl crate::lines::Lines for BalanceSheet {
         crate::lines::push(&mut v, "Assets", None, "Total assets", Option::<f64>::from(self.total_assets));
         crate::lines::push(&mut v, "AccountsPayableCurrent", None, "Accounts payable", Option::<f64>::from(self.accounts_payable));
         crate::lines::push(&mut v, "ContractWithCustomerLiabilityCurrent", None, "Deferred revenue, current", Option::<f64>::from(self.deferred_revenue));
-        crate::lines::push(&mut v, "LongTermDebtAndCapitalLeaseObligationsCurrent", None, "Debt and finance leases, current (related party of $2,039 and $455 at June 30, 2026 and December 31, 2025, respectively)", Option::<f64>::from(self.long_term_debt_and_capital_lease_obligations_current));
+        crate::lines::push(&mut v, "LongTermDebtAndCapitalLeaseObligationsCurrent", None, "Debt and finance leases, current (related party of $2,039 and $455 at June 30, 2026 and December 31, 2025, respectively)", Option::<f64>::from(self.short_term_debt));
         crate::lines::push(&mut v, "AccruedLiabilitiesCurrent", None, "Accrued expenses and other current liabilities", Option::<f64>::from(self.accrued_and_other_current_liabilities));
         crate::lines::push(&mut v, "LiabilitiesCurrent", None, "Total current liabilities", Option::<f64>::from(self.total_current_liabilities));
         crate::lines::push(&mut v, "ContractWithCustomerLiabilityNoncurrent", None, "Deferred revenue, net of current", Option::<f64>::from(self.deferred_revenue_net_of_current_portion));
-        crate::lines::push(&mut v, "LongTermDebtAndCapitalLeaseObligations", None, "Debt and finance leases, net of current (related party of $11,290 and $4,052 at June 30, 2026 and December 31, 2025, respectively)", Option::<f64>::from(self.long_term_debt_and_capital_lease_obligations));
+        crate::lines::push(&mut v, "LongTermDebtAndCapitalLeaseObligations", None, "Debt and finance leases, net of current (related party of $11,290 and $4,052 at June 30, 2026 and December 31, 2025, respectively)", Option::<f64>::from(self.long_term_debt));
         crate::lines::push(&mut v, "OtherLiabilitiesNoncurrent", None, "Other liabilities", Option::<f64>::from(self.other_long_term_liabilities));
         crate::lines::push(&mut v, "Liabilities", None, "Total liabilities", Option::<f64>::from(self.total_liabilities));
         crate::lines::push(&mut v, "TemporaryEquityCarryingAmountAttributableToParent", None, "Redeemable convertible preferred stock, par value $0.001; - and 2,351 shares issued; - and 2,046 shares outstanding as of June 30, 2026 and December 31, 2025, respectively", Option::<f64>::from(self.temporary_equity_carrying_amount_attributable_to_parent));
@@ -429,11 +431,11 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             total_assets: 192_770_000_000.0,
             accounts_payable: 8_243_000_000.0,
             deferred_revenue: 7_977_000_000.0,
-            long_term_debt_and_capital_lease_obligations_current: 2_525_000_000.0,
+            short_term_debt: 2_525_000_000.0,
             accrued_and_other_current_liabilities: 2_377_000_000.0,
             total_current_liabilities: 21_122_000_000.0,
             deferred_revenue_net_of_current_portion: 6_309_000_000.0,
-            long_term_debt_and_capital_lease_obligations: 36_839_000_000.0,
+            long_term_debt: 36_839_000_000.0,
             other_long_term_liabilities: 1_276_000_000.0,
             total_liabilities: 65_546_000_000.0,
             temporary_equity_carrying_amount_attributable_to_parent: 0.0,
@@ -465,11 +467,11 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             total_assets: 254_045_000_000.0,
             accounts_payable: 13_259_000_000.0,
             deferred_revenue: 10_784_000_000.0,
-            long_term_debt_and_capital_lease_obligations_current: 2_698_000_000.0,
+            short_term_debt: 2_698_000_000.0,
             accrued_and_other_current_liabilities: 5_997_000_000.0,
             total_current_liabilities: 32_738_000_000.0,
             deferred_revenue_net_of_current_portion: 6_736_000_000.0,
-            long_term_debt_and_capital_lease_obligations: 36_146_000_000.0,
+            long_term_debt: 36_146_000_000.0,
             other_long_term_liabilities: 1_657_000_000.0,
             total_liabilities: 77_277_000_000.0,
             temporary_equity_carrying_amount_attributable_to_parent: 0.0,

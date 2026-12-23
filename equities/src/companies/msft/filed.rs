@@ -138,7 +138,6 @@ pub struct BalanceSheet {
     pub deferred_tax_liabilities_noncurrent: Option<f64>,
     pub common_stock_including_additional_paid_in_capital: Option<f64>,
     pub retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: Option<f64>,
-    pub convertible_debt_current: Option<f64>,
     pub commercial_paper: Option<f64>,
 }
 
@@ -202,7 +201,7 @@ impl crate::lines::Lines for BalanceSheet {
         crate::lines::push(&mut v, "Liabilities", None, "Total liabilities", Option::<f64>::from(self.total_liabilities));
         crate::lines::push(&mut v, "StockholdersEquity", None, "Total stockholders' equity", Option::<f64>::from(self.stockholders_equity));
         crate::lines::push(&mut v, "LiabilitiesAndStockholdersEquity", None, "Total liabilities and stockholders' equity", Option::<f64>::from(self.liabilities_and_stockholders_equity));
-        crate::lines::push(&mut v, "LongTermDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.short_term_debt));
+        crate::lines::push(&mut v, "ConvertibleDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.short_term_debt));
         crate::lines::push(&mut v, "RetainedEarningsAccumulatedDeficit", None, "Retained earnings (deficit)", Option::<f64>::from(self.retained_earnings_accumulated_deficit));
         crate::lines::push(&mut v, "AccumulatedOtherComprehensiveIncomeLossNetOfTax", None, "Accumulated other comprehensive income", Option::<f64>::from(self.accumulated_other_comprehensive_income_loss_net_of_tax));
         crate::lines::push(&mut v, "CommonStocksIncludingAdditionalPaidInCapital", None, "Common stock and paid-in capital - shares authorized 24,000; outstanding 8,328 and 8,381", Option::<f64>::from(self.common_stocks_including_additional_paid_in_capital));
@@ -216,7 +215,6 @@ impl crate::lines::Lines for BalanceSheet {
         crate::lines::push(&mut v, "DeferredTaxLiabilitiesNoncurrent", None, "Deferred income taxes", Option::<f64>::from(self.deferred_tax_liabilities_noncurrent));
         crate::lines::push(&mut v, "CommonStockIncludingAdditionalPaidInCapital", None, "Common stock and paid-in capital - shares authorized 24,000; outstanding 8,376 and 8,668", Option::<f64>::from(self.common_stock_including_additional_paid_in_capital));
         crate::lines::push(&mut v, "msft:RetainedEarningsAccumulatedDeficitAndAccumulatedOtherComprehensiveIncomeLossNetOfTax", None, "Retained deficit, including accumulated other comprehensive income of $1,863 and $1,055", Option::<f64>::from(self.retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax));
-        crate::lines::push(&mut v, "ConvertibleDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.convertible_debt_current));
         crate::lines::push(&mut v, "CommercialPaper", None, "Short-term debt", Option::<f64>::from(self.commercial_paper));
         v
     }
@@ -2588,7 +2586,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_456.0),
             common_stock_including_additional_paid_in_capital: Some(63_415.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: Some(-6_332.0),
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2632,7 +2629,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_040.0),
             common_stock_including_additional_paid_in_capital: Some(63_492.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: Some(-4_101.0),
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2676,7 +2672,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_456.0),
             common_stock_including_additional_paid_in_capital: Some(65_273.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: Some(3_386.0),
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2706,7 +2701,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             total_liabilities: Some(54_908.0),
             stockholders_equity: Some(66_363.0),
             liabilities_and_stockholders_equity: Some(121_271.0),
-            short_term_debt: None,
+            short_term_debt: Some(1_231.0),
             retained_earnings_accumulated_deficit: None,
             accumulated_other_comprehensive_income_loss_net_of_tax: None,
             common_stocks_including_additional_paid_in_capital: None,
@@ -2720,7 +2715,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_893.0),
             common_stock_including_additional_paid_in_capital: Some(65_797.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: Some(566.0),
-            convertible_debt_current: Some(1_231.0),
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2764,7 +2758,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_209.0),
             common_stock_including_additional_paid_in_capital: Some(66_084.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2808,7 +2801,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_394.0),
             common_stock_including_additional_paid_in_capital: Some(66_334.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2852,7 +2844,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_424.0),
             common_stock_including_additional_paid_in_capital: Some(66_826.0),
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2896,7 +2887,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_709.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2940,7 +2930,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_236.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -2984,7 +2973,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_377.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3028,7 +3016,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_318.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3072,7 +3059,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_728.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3116,7 +3102,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_714.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3160,7 +3145,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3204,7 +3188,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3248,7 +3231,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_835_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3292,7 +3274,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_169_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3336,7 +3317,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_194_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3380,7 +3360,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_674_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3424,7 +3403,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_476_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3468,7 +3446,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_564_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3512,7 +3489,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_133_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3556,7 +3532,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(465_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3600,7 +3575,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(531_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3644,7 +3618,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(5_513_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3688,7 +3661,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(3_186_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3732,7 +3704,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_417_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3776,7 +3747,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(541_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3820,7 +3790,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_977_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3864,7 +3833,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(2_062_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3908,7 +3876,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(1_838_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3952,7 +3919,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: Some(233_000_000.0),
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -3996,7 +3962,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4040,7 +4005,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4084,7 +4048,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4128,7 +4091,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4172,7 +4134,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4216,7 +4177,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4260,7 +4220,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4304,7 +4263,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4348,7 +4306,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4392,7 +4349,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4436,7 +4392,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4480,7 +4435,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4524,7 +4478,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4568,7 +4521,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4612,7 +4564,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4656,7 +4607,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -4700,7 +4650,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(25_808_000_000.0),
         },
         BalanceSheet {
@@ -4744,7 +4693,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(27_041_000_000.0),
         },
         BalanceSheet {
@@ -4788,7 +4736,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(20_535_000_000.0),
         },
         BalanceSheet {
@@ -4832,7 +4779,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(6_693_000_000.0),
         },
         BalanceSheet {
@@ -4876,7 +4822,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(0.0),
         },
         BalanceSheet {
@@ -4920,7 +4865,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(0.0),
         },
         BalanceSheet {
@@ -4964,7 +4908,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(0.0),
         },
         BalanceSheet {
@@ -5008,7 +4951,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: Some(0.0),
         },
         BalanceSheet {
@@ -5052,7 +4994,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -5096,7 +5037,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -5140,7 +5080,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -5184,7 +5123,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
         BalanceSheet {
@@ -5228,7 +5166,6 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             deferred_tax_liabilities_noncurrent: None,
             common_stock_including_additional_paid_in_capital: None,
             retained_earnings_accumulated_deficit_and_accumulated_other_comprehensive_income_loss_net_of_tax: None,
-            convertible_debt_current: None,
             commercial_paper: None,
         },
     ];

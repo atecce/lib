@@ -132,14 +132,18 @@ items! {
         AccruedAndOtherCurrentLiabilities => [r"^Accrued (and other current liabilities|liabilities( and other( current liabilities)?)?)$"] @ ["AccruedLiabilitiesCurrent"],
         DeferredRevenue => [r"^Deferred revenue$"] @ ["ContractWithCustomerLiabilityCurrent", "DeferredRevenueCurrent"],
         // TODO(atec): Current portion of debt and finance leases
-        ShortTermDebt => [r"^((Convertible )?[Ss]hort-term debt|Convertible debt, short-term|Current portion of (long-term )?debt and (finance|capital) leases)$"] @ ["DebtCurrent", "LongTermDebtCurrent"],
+        // Its elements as filers use them: Oracle's notes payable, Broadcom's
+        // debt with its leases, Cloudflare's convertible notes.
+        ShortTermDebt => [r"^((Convertible )?[Ss]hort-term debt|Convertible debt, short-term|Current portion of (long-term )?debt and (finance|capital) leases)$"] @ ["DebtCurrent", "LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "NotesPayableCurrent", "NotesAndLoansPayableCurrent", "ConvertibleDebtCurrent"],
         CommercialPaper => [r"^Commercial paper( and repurchase agreements?)?$"] @ ["CommercialPaper"],
         TermDebt => [r"^Term debt$"],
         OtherCurrentLiabilities => [r"^Other current liabilities$"] @ ["OtherLiabilitiesCurrent"],
         // 流動負債 (ryūdō fusai): current liabilities
         // 流動負債合計 (ryūdō fusai gōkei): total current liabilities
         TotalCurrentLiabilities => [r"^Total current liabilities$", r"^流動負債(合計)?$" /* ryūdō fusai (gōkei) */, r"^流動負債合計$" /* liúdòng fùzhài héjì */] @ ["LiabilitiesCurrent", "ifrs-full_CurrentLiabilities", "jpigp_cor:TotalCurrentLiabilitiesIFRS", "jppfs_cor:CurrentLiabilities"],
-        LongTermDebt => [r"^Long-term debt$"] @ ["LongTermDebtNoncurrent", "LongTermDebt"],
+        // Likewise: Broadcom's and Micron's with their leases, Oracle's
+        // notes and loans, Cloudflare's convertible notes.
+        LongTermDebt => [r"^Long-term debt$"] @ ["LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations", "LongTermNotesAndLoans", "LongTermNotesPayable", "ConvertibleDebtNoncurrent"],
         DebtAndFinanceLeasesNetOfCurrentPortion => [r"^(Long-term )?[Dd]ebt and (finance|capital) leases, net of current portion$"],
         DeferredRevenueNetOfCurrentPortion => [r"^Deferred revenue, (net of|less) current portion$"] @ ["ContractWithCustomerLiabilityNoncurrent", "DeferredRevenueNoncurrent"],
         LongTermOperatingLeaseLiabilities => [r"^Long-term operating lease liabilities$"] @ ["OperatingLeaseLiabilityNoncurrent"],

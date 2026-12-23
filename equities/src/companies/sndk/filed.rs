@@ -126,7 +126,7 @@ pub struct BalanceSheet {
     pub treasury_stock_common_value: Option<f64>,
     pub parent_company_investment: Option<f64>,
     pub finance_receivables_current_related_party: Option<f64>,
-    pub notes_payable_current_related_party: Option<f64>,
+    pub short_term_debt_related_party: Option<f64>,
     pub short_term_debt: Option<f64>,
     pub long_term_debt: Option<f64>,
 }
@@ -197,7 +197,7 @@ impl crate::lines::Lines for BalanceSheet {
         crate::lines::push(&mut v, "TreasuryStockCommonValue", None, "Treasury stock", Option::<f64>::from(self.treasury_stock_common_value));
         crate::lines::push(&mut v, "sndk:ParentCompanyInvestment", None, "Parent company net investment", Option::<f64>::from(self.parent_company_investment));
         crate::lines::push(&mut v, "NotesAndLoansReceivableNetCurrent", Some("RelatedParty"), "Notes due from Parent", Option::<f64>::from(self.finance_receivables_current_related_party));
-        crate::lines::push(&mut v, "NotesPayableCurrent", Some("RelatedParty"), "Notes due to Parent", Option::<f64>::from(self.notes_payable_current_related_party));
+        crate::lines::push(&mut v, "NotesPayableCurrent", Some("RelatedParty"), "Notes due to Parent", Option::<f64>::from(self.short_term_debt_related_party));
         crate::lines::push(&mut v, "LongTermDebtCurrent", None, "Current portion of long-term debt", Option::<f64>::from(self.short_term_debt));
         crate::lines::push(&mut v, "LongTermDebtNoncurrent", None, "Long-term debt", Option::<f64>::from(self.long_term_debt));
         v
@@ -614,7 +614,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: None,
             parent_company_investment: Some(12_435_000_000.0),
             finance_receivables_current_related_party: Some(0.0),
-            notes_payable_current_related_party: Some(553_000_000.0),
+            short_term_debt_related_party: Some(553_000_000.0),
             short_term_debt: None,
             long_term_debt: None,
         },
@@ -656,7 +656,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: None,
             parent_company_investment: Some(0.0),
             finance_receivables_current_related_party: Some(0.0),
-            notes_payable_current_related_party: Some(0.0),
+            short_term_debt_related_party: Some(0.0),
             short_term_debt: Some(20_000_000.0),
             long_term_debt: Some(1_927_000_000.0),
         },
@@ -698,7 +698,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: None,
             parent_company_investment: Some(0.0),
             finance_receivables_current_related_party: Some(0.0),
-            notes_payable_current_related_party: Some(0.0),
+            short_term_debt_related_party: Some(0.0),
             short_term_debt: Some(20_000_000.0),
             long_term_debt: Some(1_829_000_000.0),
         },
@@ -740,7 +740,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: None,
             parent_company_investment: None,
             finance_receivables_current_related_party: None,
-            notes_payable_current_related_party: None,
+            short_term_debt_related_party: None,
             short_term_debt: Some(20_000_000.0),
             long_term_debt: Some(1_331_000_000.0),
         },
@@ -782,7 +782,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: None,
             parent_company_investment: None,
             finance_receivables_current_related_party: None,
-            notes_payable_current_related_party: None,
+            short_term_debt_related_party: None,
             short_term_debt: Some(20_000_000.0),
             long_term_debt: Some(583_000_000.0),
         },
@@ -824,7 +824,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: None,
             parent_company_investment: None,
             finance_receivables_current_related_party: None,
-            notes_payable_current_related_party: None,
+            short_term_debt_related_party: None,
             short_term_debt: Some(0.0),
             long_term_debt: Some(0.0),
         },
@@ -866,7 +866,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: Some(-4_537_000_000.0),
             parent_company_investment: None,
             finance_receivables_current_related_party: None,
-            notes_payable_current_related_party: None,
+            short_term_debt_related_party: None,
             short_term_debt: Some(0.0),
             long_term_debt: Some(0.0),
         },
@@ -908,7 +908,7 @@ pub fn balance_sheets() -> &'static [BalanceSheet] {
             treasury_stock_common_value: Some(-9_581_000_000.0),
             parent_company_investment: None,
             finance_receivables_current_related_party: None,
-            notes_payable_current_related_party: None,
+            short_term_debt_related_party: None,
             short_term_debt: None,
             long_term_debt: None,
         },
