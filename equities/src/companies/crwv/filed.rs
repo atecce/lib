@@ -452,8 +452,8 @@ pub struct Debt {
     pub debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: Option<f64>,
     pub debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: Option<f64>,
     pub debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: Option<f64>,
+    pub total_debt_net_of_unamortized_discount_and_issuance_costs: Option<f64>,
     pub short_term_debt: Option<f64>,
-    pub long_term_debt_total_debt_non_current: Option<f64>,
     pub debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: Option<f64>,
     pub debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: Option<f64>,
     pub long_term_debt_noncurrent: Option<f64>,
@@ -481,7 +481,7 @@ impl crate::lines::Lines for Debt {
     fn lines(&self) -> Vec<crate::lines::Line> {
         let mut v = Vec::new();
         crate::lines::push(&mut v, "DebtInstrumentCarryingAmount", None, "Total principal of debt", Option::<f64>::from(self.debt_instrument_carrying_amount));
-        crate::lines::push(&mut v, "LongTermDebt", None, "Total debt, net of unamortized discount and issuance costs", Option::<f64>::from(self.long_term_debt));
+        crate::lines::push(&mut v, "LongTermDebtNoncurrent", None, "Total debt, non-current", Option::<f64>::from(self.long_term_debt));
         crate::lines::push(&mut v, "DebtInstrumentCarryingAmount", Some("OEMFinancingArrangements"), "Total principal of debt", Option::<f64>::from(self.debt_instrument_carrying_amount_oem_financing_arrangements));
         crate::lines::push(&mut v, "DebtInstrumentInterestRateEffectivePercentage", Some("OEMFinancingArrangements"), "Effective Interest Rates", Option::<f64>::from(self.debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements));
         crate::lines::push(&mut v, "DebtInstrumentInterestRateEffectivePercentage", Some("OEMFinancingArrangements"), "Effective Interest Rates", Option::<f64>::from(self.debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements_effective_interest_rates));
@@ -521,8 +521,8 @@ impl crate::lines::Lines for Debt {
         crate::lines::push(&mut v, "DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet", Some("SeniorNotes"), "Less: Unamortized discount and issuance costs", Option::<f64>::from(self.debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs));
         crate::lines::push(&mut v, "DebtInstrumentCarryingAmount", Some("ConvertibleDebt"), "Long-term debt, gross", Option::<f64>::from(self.debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross));
         crate::lines::push(&mut v, "DebtInstrumentUnamortizedDiscountPremiumAndDebtIssuanceCostsNet", None, "Less: Unamortized discount and issuance costs", Option::<f64>::from(self.debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net));
+        crate::lines::push(&mut v, "LongTermDebt", None, "Total debt, net of unamortized discount and issuance costs", Option::<f64>::from(self.total_debt_net_of_unamortized_discount_and_issuance_costs));
         crate::lines::push(&mut v, "LongTermDebtCurrent", None, "Less: Debt, current", Option::<f64>::from(self.short_term_debt));
-        crate::lines::push(&mut v, "LongTermDebtNoncurrent", None, "Total debt, non-current", Option::<f64>::from(self.long_term_debt_total_debt_non_current));
         crate::lines::push(&mut v, "DebtInstrumentCarryingAmount", Some("LineOfCredit"), "Total principal of debt", Option::<f64>::from(self.debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt));
         crate::lines::push(&mut v, "DebtInstrumentCarryingAmount", Some("SeniorNotes"), "Total principal of debt", Option::<f64>::from(self.debt_instrument_carrying_amount_senior_notes_total_principal_of_debt));
         crate::lines::push(&mut v, "LongTermDebtNoncurrent", None, "Total debt, non-current", Option::<f64>::from(self.long_term_debt_noncurrent));
@@ -1722,7 +1722,7 @@ pub fn debt() -> &'static [Debt] {
         Debt {
             date: chrono::NaiveDate::from_ymd_opt(2025, 3, 31).unwrap(),
             debt_instrument_carrying_amount: Some(8_807_921_000.0),
-            long_term_debt: Some(8_711_666_000.0),
+            long_term_debt: Some(4_935_071_000.0),
             debt_instrument_carrying_amount_oem_financing_arrangements: Some(1_225_201_000.0),
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements: 0.09,
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements_effective_interest_rates: Some(0.1),
@@ -1762,8 +1762,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: None,
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: None,
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: Some(-96_255_000.0),
+            total_debt_net_of_unamortized_discount_and_issuance_costs: Some(8_711_666_000.0),
             short_term_debt: Some(-3_776_595_000.0),
-            long_term_debt_total_debt_non_current: Some(4_935_071_000.0),
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: Some(1_000_000_000.0),
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: None,
             long_term_debt_noncurrent: None,
@@ -1779,7 +1779,7 @@ pub fn debt() -> &'static [Debt] {
         Debt {
             date: chrono::NaiveDate::from_ymd_opt(2025, 6, 30).unwrap(),
             debt_instrument_carrying_amount: Some(11_171_485_000.0),
-            long_term_debt: Some(11_051_501_000.0),
+            long_term_debt: Some(7_423_837_000.0),
             debt_instrument_carrying_amount_oem_financing_arrangements: Some(1_728_388_000.0),
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements: 0.09,
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements_effective_interest_rates: Some(0.1),
@@ -1819,8 +1819,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: None,
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: None,
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: Some(-119_984_000.0),
+            total_debt_net_of_unamortized_discount_and_issuance_costs: Some(11_051_501_000.0),
             short_term_debt: Some(-3_627_664_000.0),
-            long_term_debt_total_debt_non_current: Some(7_423_837_000.0),
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: Some(0.0),
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: None,
             long_term_debt_noncurrent: None,
@@ -1836,7 +1836,7 @@ pub fn debt() -> &'static [Debt] {
         Debt {
             date: chrono::NaiveDate::from_ymd_opt(2025, 9, 30).unwrap(),
             debt_instrument_carrying_amount: Some(14_205_268_000.0),
-            long_term_debt: Some(14_034_934_000.0),
+            long_term_debt: Some(10_322_757_000.0),
             debt_instrument_carrying_amount_oem_financing_arrangements: Some(1_185_709_000.0),
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements: 0.08,
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements_effective_interest_rates: Some(0.1),
@@ -1876,8 +1876,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: None,
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: None,
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: Some(-170_334_000.0),
+            total_debt_net_of_unamortized_discount_and_issuance_costs: Some(14_034_934_000.0),
             short_term_debt: Some(-3_712_177_000.0),
-            long_term_debt_total_debt_non_current: Some(10_322_757_000.0),
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: Some(0.0),
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: Some(1_750_000_000.0),
             long_term_debt_noncurrent: None,
@@ -1933,8 +1933,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: None,
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: None,
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: Some(-242_000_000.0),
+            total_debt_net_of_unamortized_discount_and_issuance_costs: None,
             short_term_debt: Some(-6_708_000_000.0),
-            long_term_debt_total_debt_non_current: None,
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: Some(0.0),
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: Some(1_750_000_000.0),
             long_term_debt_noncurrent: Some(14_665_000_000.0),
@@ -1950,7 +1950,7 @@ pub fn debt() -> &'static [Debt] {
         Debt {
             date: chrono::NaiveDate::from_ymd_opt(2026, 3, 31).unwrap(),
             debt_instrument_carrying_amount: Some(25_149_000_000.0),
-            long_term_debt: Some(24_859_000_000.0),
+            long_term_debt: Some(17_312_000_000.0),
             debt_instrument_carrying_amount_oem_financing_arrangements: Some(5_036_000_000.0),
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements: 10.0,
             debt_instrument_interest_rate_effective_percentage_oem_financing_arrangements_effective_interest_rates: None,
@@ -1990,8 +1990,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: None,
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: None,
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: Some(-290_000_000.0),
+            total_debt_net_of_unamortized_discount_and_issuance_costs: Some(24_859_000_000.0),
             short_term_debt: Some(-7_547_000_000.0),
-            long_term_debt_total_debt_non_current: Some(17_312_000_000.0),
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: Some(1_260_000_000.0),
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: Some(1_750_000_000.0),
             long_term_debt_noncurrent: None,
@@ -2047,8 +2047,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: None,
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: None,
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: None,
+            total_debt_net_of_unamortized_discount_and_issuance_costs: None,
             short_term_debt: None,
-            long_term_debt_total_debt_non_current: None,
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: None,
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: None,
             long_term_debt_noncurrent: None,
@@ -2104,8 +2104,8 @@ pub fn debt() -> &'static [Debt] {
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net_senior_notes_less_unamortized_discount_and_issuance_costs: Some(-69_000_000.0),
             debt_instrument_carrying_amount_convertible_debt_long_term_debt_gross: Some(0.0),
             debt_instrument_unamortized_discount_premium_and_debt_issuance_costs_net: None,
+            total_debt_net_of_unamortized_discount_and_issuance_costs: None,
             short_term_debt: None,
-            long_term_debt_total_debt_non_current: None,
             debt_instrument_carrying_amount_line_of_credit_total_principal_of_debt: None,
             debt_instrument_carrying_amount_senior_notes_total_principal_of_debt: None,
             long_term_debt_noncurrent: None,

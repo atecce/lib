@@ -204,7 +204,17 @@ sub statement {
             my ($element, $label, $figures, $member) = @$row;
             next unless dollars($element);
             my ($name, $item) = @{field($element)};
-            if ($item && !defined $member && $item_element{$item} ne $element) { ($name, $item) = (snake($element), undef) }
+            if ($item && !defined $member && $item_element{$item} ne $element) {
+                # Not the item's line: named by its element; or, where that
+                # is the item's own field's name (Oracle's "Total Oracle
+                # stockholders' equity" beside its "Total equity", both
+                # equity's elements), by its wording, so the item's line
+                # keeps the name and the item.
+                my $own = field($item_element{$item})->[0];
+                $name = snake($element);
+                $name = snake(join '', map { ucfirst lc } split /\W+/, $label) if $name eq $own;
+                $item = undef;
+            }
             # A member's line: the element's name and the member's; the
             # item is the whole's, not a member's.
             if (defined $member) { $name .= '_' . snake($member); $item = undef }

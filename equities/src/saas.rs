@@ -50,12 +50,12 @@ pub struct Company {
 /// An item's figures by period end, each period once (the latest filing's
 /// where several file it), as quarters: three months and years as filed,
 /// or years to date taken apart.
-fn quarters_of(rows: &[crate::item::Reported], item: Item) -> BTreeMap<NaiveDate, f64> {
+pub(crate) fn quarters_of(rows: &[crate::item::Reported], item: Item) -> BTreeMap<NaiveDate, f64> {
     quarters_from(rows.iter().filter(|r| r.item == item).map(|r| (r.date, r.p, r.val)))
 }
 
 /// Figures by period end and period, as quarters (quarters_of's).
-fn quarters_from(rows: impl IntoIterator<Item = (NaiveDate, Period, f64)>) -> BTreeMap<NaiveDate, f64> {
+pub(crate) fn quarters_from(rows: impl IntoIterator<Item = (NaiveDate, Period, f64)>) -> BTreeMap<NaiveDate, f64> {
     let mut by: BTreeMap<(NaiveDate, u8), (Period, f64)> = BTreeMap::new();
     for (date, p, val) in rows {
         let months = match p { Period::ThreeMonths => 3, Period::SixMonths => 6, Period::NineMonths => 9, Period::TwelveMonths => 12, Period::PointInTime => continue };

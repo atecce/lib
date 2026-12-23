@@ -469,6 +469,7 @@ impl_reported! {
         LongTermOperatingLeaseLiabilities => option long_term_operating_lease_liabilities,
         OtherLongTermLiabilities => option other_long_term_liabilities,
         TotalLiabilities => method total_liabilities,
+        StockholdersEquity => field shareholders_equity,
     ]
 }
 
