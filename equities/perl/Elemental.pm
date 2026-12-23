@@ -67,6 +67,14 @@ sub page {
         my ($class, $tr) = ($1, $2);
         if ($class eq 'rh') {
             ($member) = $tr =~ m{defref_[A-Za-z0-9_-]+Axis=[A-Za-z0-9-]+_([A-Za-z0-9]+?)(?:Member)?'};
+            # Members of two axes, the first the consolidation's ("Operating
+            # segments | CMBU", Micron's since fiscal 2026): the link names
+            # that generic one alone, the label the segment too, last.
+            if ($tr =~ m{ConsolidationItemsAxis=} and my ($last) = $tr =~ m{>[^<]*\|\s*([^<|]+?)\s*</a>}) {
+                (my $m = $last) =~ s/[^A-Za-z0-9]+(.)?/defined $1 ? uc $1 : ''/ge;
+                $m =~ s/Member$//;
+                $member = ucfirst $m if $m ne '';
+            }
             next;
         }
         my ($prefix, $name, $label) = $tr =~ m{<td class="pl[^"]*"[^>]*>\s*<a\b[^>]*defref_([A-Za-z0-9-]+)_([A-Za-z0-9]+)'[^>]*>(.*?)</a>}s or next;

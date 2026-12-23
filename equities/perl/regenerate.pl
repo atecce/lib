@@ -55,8 +55,18 @@ my %generated = (
                        'statements? of operations|IncomeStatement|income_statements|quarter',
                        'balance sheets?|BalanceSheet|balance_sheets|pit',
                        'cash flows?|CashFlowStatement|cash_flow_statements|ytd']]) }
-         [mu => 723125], [sndk => 2023554], [avgo => 1730168], [amd => 2488],
-         [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+         [sndk => 2023554], [crwv => 1769628], [intu => 896878], [twlo => 1447669], [crwd => 1535527]),
+    # The clouds' suppliers: the three statements, and the segments their
+    # data center sales report in (AMD's Data Center, Broadcom's
+    # semiconductor solutions, Micron's cloud memory since fiscal 2026).
+    (map { my ($t, $cik, $seg) = @$_; ($t => [$cik, ['filed.rs', '', '!elemental.pl',
+                       'statements? of operations|IncomeStatement|income_statements|quarter',
+                       'balance sheets?|BalanceSheet|balance_sheets|pit',
+                       'cash flows?|CashFlowStatement|cash_flow_statements|ytd',
+                       "$seg|Segments|segments|quarter"]]) }
+         [amd => 2488, '^Segment Reporting( - Summary of Operations by Segment)? \(Details\)$'],
+         [avgo => 1730168, '^Segment Information \(Details\)$'],
+         [mu => 723125, '^Segment and Other Information( - Results by Segment)? \(Details\)$']),
     # The cloud providers: the three statements, and the segments their
     # clouds report in (pages fetch_reports.pl brings into the cache).
     # Microsoft titles its income statement "INCOME STATEMENTS", Alphabet

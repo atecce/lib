@@ -20,3 +20,11 @@ impl crate::Statement for CashFlowStatement {
     fn ticker(&self) -> crate::Ticker { crate::Ticker::new("AVGO") }
     fn period(&self) -> Period { self.p }
 }
+
+/// Its segments (semiconductor solutions, infrastructure software): revenue and operating income.
+pub use super::filed::Segments;
+
+impl crate::Statement for Segments {
+    fn ticker(&self) -> crate::Ticker { crate::Ticker::new("AVGO") }
+    fn period(&self) -> Period { self.p }
+}

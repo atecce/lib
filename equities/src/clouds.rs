@@ -214,6 +214,61 @@ pub fn capex() -> Vec<Capex> {
     vec![of!("AMZN", amzn), of!("MSFT", msft), of!("GOOGL", googl), of!("ORCL", orcl)]
 }
 
+/// A supplier's sales into data centers as its segments report them, a
+/// quarter at a time (dollars): where the clouds' capex goes after the
+/// buildings. Each at its own fiscal quarter's end (NVIDIA's late January,
+/// Broadcom's early November, Micron's early December and so on).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Supplier {
+    pub ticker: &'static str,
+    pub line: &'static str,
+    pub quarters: Vec<(NaiveDate, f64)>,
+}
+
+/// The clouds' suppliers: NVIDIA's data center platform, AMD's Data
+/// Center segment, Broadcom's semiconductor solutions (its AI chips and
+/// networking with its other chips: the filings don't split them),
+/// Micron's cloud memory (CMBU, since fiscal 2026) and its compute and
+/// networking before (CNBU, to fiscal 2025, a different segment).
+pub fn suppliers() -> Vec<Supplier> {
+    use crate::companies::{amd, avgo, mu, nvda};
+    let s = |ticker, line, rows: Vec<(NaiveDate, Period, Option<f64>)>| Supplier {
+        ticker, line, quarters: quarterly(&rows).into_iter().filter_map(|(d, v)| v.map(|v| (d, v))).collect(),
+    };
+    let n = nvda::filed_breakdowns::revenue_by_market_platform();
+    let a = amd::segments();
+    let b = avgo::filed::segments();
+    let m = mu::filed::segments();
+    vec![
+        s("NVDA", "Data Center", n.iter().map(|r| (r.date, r.p, r.data_center)).collect()),
+        s("AMD", "Data Center", a.iter().map(|r| (r.date, r.p, r.revenue_data_center.or(r.revenue_datacenter))).collect()),
+        s("AVGO", "Semiconductor solutions", b.iter().map(|r| (r.date, r.p, r.revenue_semiconductor_solutions)).collect()),
+        s("MU", "Cloud Memory (CMBU)", m.iter().map(|r| (r.date, r.p, r.revenue_cmbu)).collect()),
+        s("MU", "Compute and Networking (CNBU)", m.iter().map(|r| (r.date, r.p, r.revenue_cnbu)).collect()),
+    ]
+}
+
+/// The four clouds' capex summed by calendar quarter (each company's
+/// quarter in the calendar quarter its end falls in: Oracle's end a month
+/// before the others'), where all four have one.
+pub fn capex_together() -> Vec<(NaiveDate, f64)> {
+    use chrono::Datelike;
+    let all = capex();
+    let quarter_end = |d: NaiveDate| {
+        let m = ((d.month() - 1) / 3 + 1) * 3;
+        NaiveDate::from_ymd_opt(d.year(), m, 1).unwrap() + chrono::Months::new(1) - chrono::Duration::days(1)
+    };
+    let mut by: std::collections::BTreeMap<NaiveDate, (usize, f64)> = Default::default();
+    for c in &all {
+        for &(d, v) in &c.quarters {
+            let e = by.entry(quarter_end(d)).or_default();
+            e.0 += 1;
+            e.1 += v;
+        }
+    }
+    by.into_iter().filter(|(_, (n, _))| *n == all.len()).map(|(d, (_, v))| (d, v)).collect()
+}
+
 /// A provider's electricity in a year of its sustainability report, beside
 /// its capex and its cloud's revenue in the same year: what a megawatt
 /// costs to add, and what one earns.
@@ -307,6 +362,21 @@ pub fn power() -> Vec<Power> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The suppliers read: AMD's Data Center in the fourth quarter of 2024
+    /// its year less its three ($12,579m less 8,720m); Micron's cloud
+    /// memory $20.9bn in its quarter to 3 December 2026; the four clouds'
+    /// capex together each calendar quarter.
+    #[test]
+    fn the_suppliers_read() {
+        let s = suppliers();
+        let at = |t: &str, line: &str, d: NaiveDate| s.iter().find(|s| s.ticker == t && s.line.starts_with(line))
+            .and_then(|s| s.quarters.iter().find(|q| q.0 == d)).map(|q| (q.1 / 1e6).round());
+        assert_eq!(at("AMD", "Data Center", day(2024, 12, 28)), Some(3_859.0));
+        assert_eq!(at("MU", "Cloud Memory", day(2026, 12, 3)), Some(20_909.0));
+        assert!(s.iter().any(|s| s.ticker == "NVDA" && s.quarters.len() > 20));
+        assert!(capex_together().iter().any(|q| q.0 == day(2026, 9, 30)));
+    }
 
     /// Alphabet's data centers drew 42.4 TWh in 2025: about 4.8 GW on
     /// average, some 1.35 GW more than 2024's.

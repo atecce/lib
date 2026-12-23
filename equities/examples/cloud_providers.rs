@@ -36,4 +36,11 @@ fn main() {
                  p.ticker, p.from, p.to, p.average_mw, p.added_mw.unwrap_or(f64::NAN),
                  bn(p.capex).trim(), bn(p.capex_before).trim(), m(p.capex_per_added_mw()), m(p.cloud_revenue_per_mw()));
     }
+    println!("Suppliers, each quarter, against the four clouds' capex together");
+    let tail = |q: &[(chrono::NaiveDate, f64)]| q[q.len().saturating_sub(8)..].iter()
+        .map(|(d, v)| format!("{} {}", d.format("%y-%m"), bn(Some(*v)).trim())).collect::<Vec<_>>().join("  ");
+    println!("  {:<38} {}", "capex, the four", tail(&equities::clouds::capex_together()));
+    for s in equities::clouds::suppliers() {
+        println!("  {:<38} {}", format!("{} {}", s.ticker, s.line), tail(&s.quarters));
+    }
 }
