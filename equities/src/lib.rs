@@ -47,6 +47,8 @@ macro_rules! impl_reported {
 pub mod companies;
 /// The clouds side by side: their segments and capex, a quarter at a time.
 pub mod clouds;
+/// The software-as-a-service companies, a quarter at a time, beside them.
+pub mod saas;
 pub mod energy;
 pub mod breakdown;
 pub mod banking;

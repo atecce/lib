@@ -15,6 +15,15 @@ pub use statements::{BalanceSheet, CashFlowStatement, IncomeStatement};
 /// Every 10-Q's and 10-K's statements as filed, read by element.
 pub mod filed;
 
+/// Its capital expenditure, each year to date (dollars spent, positive):
+/// mostly software it develops for itself (capitalized), with purchases
+/// of property and equipment where it files them.
+pub fn capex() -> Vec<(chrono::NaiveDate, crate::Period, f64)> {
+    filed::cash_flow_statements().iter().map(|s| {
+        (s.date, s.p, s.payments_to_develop_software.abs() + s.purchases_related_to_property_and_equipment_and_intangible_assets.map_or(0.0, f64::abs))
+    }).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::filed::{balance_sheets, cash_flow_statements, income_statements};
