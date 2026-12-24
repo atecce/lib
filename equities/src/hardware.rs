@@ -27,7 +27,7 @@ pub struct Chip {
     /// The chip's rated power (its TDP), watts.
     pub watts: Option<f64>,
     /// How many chips share one scale-up domain (an NVLink rack, a TPU pod,
-    /// an UltraServer).
+    /// an UltraServer); 0 where its maker states none.
     pub scale_up: u32,
     pub source: &'static str,
     pub note: &'static str,
@@ -43,6 +43,10 @@ impl Chip {
     /// faster, as on Gaudi 3, is not assumed).
     pub fn fp8_per_watt(&self) -> Option<f64> { Some(self.fp8_tflops? / self.watts?) }
     pub fn bf16_per_watt(&self) -> Option<f64> { Some(self.bf16_tflops? / self.watts?) }
+    /// TFLOPS a watt at the least precision both a chip and its forebears
+    /// can be measured at: FP8 where it has it, else BF16 (FP16 on a V100),
+    /// for the generational trend.
+    pub fn fp8_or_bf16_per_watt(&self) -> Option<f64> { self.fp8_per_watt().or(self.bf16_per_watt()) }
     pub fn lowest_per_watt(&self) -> Option<f64> { Some(self.lowest_precision()?.1 / self.watts?) }
     /// Memory a kilowatt, GB.
     pub fn memory_per_kw(&self) -> Option<f64> { Some(self.memory_gb / self.watts? * 1000.0) }
@@ -84,19 +88,93 @@ pub fn chips() -> &'static [Chip] {
 /// A maker's chips.
 pub fn by(maker: &str) -> Vec<&'static Chip> { chips().iter().filter(|c| c.maker == maker).collect() }
 
+/// A system the chips come in (systems.tsv): a server, a rack, a pod, and
+/// its whole power as published, so what a megawatt buys counts the CPUs,
+/// networking, cooling and power conversion beside the chips.
+#[derive(Clone, Debug, PartialEq)]
+pub struct System {
+    pub maker: &'static str,
+    pub name: &'static str,
+    /// hardware.tsv's model.
+    pub chip_model: &'static str,
+    pub chips: u32,
+    pub year: i32,
+    /// The whole system's power, kW: `None` where unpublished.
+    pub kw: Option<f64>,
+    pub source: &'static str,
+    pub note: &'static str,
+}
+
+impl System {
+    pub fn chip(&self) -> &'static Chip { chips().iter().find(|c| c.model == self.chip_model).expect("systems.tsv names a chip hardware.tsv has") }
+    /// Its chips' memory, TB.
+    pub fn memory_tb(&self) -> f64 { self.chip().memory_gb * self.chips as f64 / 1000.0 }
+    /// Its chips' dense FP8 compute, PFLOPS.
+    pub fn fp8_pflops(&self) -> Option<f64> { Some(self.chip().fp8_tflops? * self.chips as f64 / 1000.0) }
+    /// Chips a megawatt of system power.
+    pub fn chips_per_mw(&self) -> Option<f64> { Some(self.chips as f64 / self.kw? * 1000.0) }
+    /// FP8 PFLOPS a megawatt of system power (the chip's own,
+    /// Chip::fp8_pflops_per_mw, counts the chips alone).
+    pub fn fp8_pflops_per_mw(&self) -> Option<f64> { Some(self.fp8_pflops()? / self.kw? * 1000.0) }
+    /// The system's watts for each watt of its chips: what the rest of it
+    /// (CPUs, network, cooling, conversion) adds.
+    pub fn overhead(&self) -> Option<f64> { Some(self.kw? * 1000.0 / (self.chip().watts? * self.chips as f64)) }
+}
+
+/// Every system in systems.tsv, oldest first.
+pub fn systems() -> &'static [System] {
+    static SYSTEMS: OnceLock<Vec<System>> = OnceLock::new();
+    SYSTEMS.get_or_init(|| {
+        let mut v: Vec<System> = include_str!("systems.tsv").lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()).map(|l| {
+            let f: Vec<&'static str> = l.split('\t').collect();
+            let g = |i: usize| f.get(i).copied().unwrap_or("");
+            System { maker: g(0), name: g(1), chip_model: g(2), chips: g(3).parse().expect("chips"), year: g(4).parse().expect("year"),
+                     kw: num(g(5)), source: g(6), note: g(7) }
+        }).collect();
+        v.sort_by_key(|s| s.year);
+        v
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn every_row_reads() {
-        assert!(chips().len() >= 14);
+        assert!(chips().len() >= 21);
         for c in chips() {
             assert!(!c.source.is_empty(), "{} has no source", c.model);
             assert!(c.bf16_tflops.is_some() || c.fp8_tflops.is_some(), "{} has no compute", c.model);
         }
     }
 
+    /// A watt's compute, generation by generation at the least precision
+    /// each runs: a V100's 0.42 TFLOPS (FP16), an A100's 0.78 (BF16), an
+    /// H100's 2.83 and a B200's 4.50 (FP8).
+    #[test]
+    fn generations() {
+        let w = |n: &str| chips().iter().find(|c| c.model == n).unwrap().fp8_or_bf16_per_watt().unwrap();
+        let line = ["V100 SXM2", "A100 SXM 80GB", "H100 SXM", "B200 HGX"].map(w);
+        assert!(line.windows(2).all(|p| p[1] > p[0]), "{line:?}");
+        assert!((line[0] - 0.4167).abs() < 0.001 && (line[3] - 4.5).abs() < 0.001);
+        assert!(line[3] / line[0] > 10.0, "a watt does ten times the arithmetic it did in 2017");
+    }
+
+    /// A GB200 NVL72 rack: 360 FP8 PFLOPS on 125 kW, 2,880 PFLOPS a
+    /// megawatt, against 4,167 counting its GPUs alone: the rack draws
+    /// 1.45 W for each GPU watt.
+    #[test]
+    fn system_against_chip() {
+        let s = systems().iter().find(|s| s.name == "GB200 NVL72").unwrap();
+        let system = s.fp8_pflops_per_mw().unwrap();
+        let chip = s.chip().fp8_pflops_per_mw().unwrap();
+        assert!((system - 2880.0).abs() < 1.0, "{system}");
+        assert!(system < chip);
+        assert!((s.overhead().unwrap() - 1.4468).abs() < 0.001);
+        assert!(systems().iter().all(|s| s.chips > 0 && !s.source.is_empty()));
+        assert!(systems().iter().find(|s| s.name == "Trn3 UltraServer").unwrap().kw.is_none(), "AWS states no power");
+    }
     /// An H100 does 2.8 FP8 TFLOPS a watt; a GB300 3.6, and 10.7 at FP4:
     /// a watt's compute rose with each generation, most at lower precision.
     #[test]

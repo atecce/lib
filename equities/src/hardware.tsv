@@ -2,7 +2,8 @@
 # their makers publish them (equities::hardware). Compute is dense (no
 # structured sparsity), in TFLOPS, per chip (a GB200 or GB300 per GPU, its
 # Grace CPU apart). Empty: unpublished, never guessed (Google and AWS don't
-# state their chips' power). Columns, tab-separated:
+# state their chips' power; scale_up 0 where its maker states none).
+# Columns, tab-separated:
 # maker	model	kind	year	process	transistors_bn	memory	memory_gb	bandwidth_tbs	bf16_tflops	fp8_tflops	fp4_tflops	watts	scale_up	source	note
 NVIDIA	H100 SXM	gpu	2022	TSMC 4N	80	HBM3	80	3.35	989	1979		700	8	NVIDIA H100 datasheet
 NVIDIA	H200 SXM	gpu	2024	TSMC 4N	80	HBM3e	141	4.8	989	1979		700	8	NVIDIA H200 datasheet	H100's chip, more and faster memory
@@ -18,3 +19,10 @@ Google	TPU v7 Ironwood	tpu	2025			HBM3e	192	7.37		4614			9216	Google, Ironwood: 
 AWS	Trainium2	asic	2024			HBM3	96	2.9	667	1299			64	AWS Trainium page
 AWS	Trainium3	asic	2025	TSMC N3		HBM3e	144	4.9		2520			144	AWS, Trn3 UltraServers (December 2025)
 Intel	Gaudi 3	asic	2024	TSMC N5		HBM2e	128	3.7	1835	1835		900	8	Intel, Hot Chips 2024 (1,835 TFLOPS; 900 W air-cooled)	Intel's white paper gives 1,678 TFLOPS
+NVIDIA	V100 SXM2	gpu	2017	TSMC 12FFN	21.1	HBM2	32	0.9	125			300	8	NVIDIA Tesla V100 datasheet (125 TFLOPS tensor, 300 W, 900 GB/s)	FP16 tensor in the BF16 column: Volta has no BF16; an earlier datasheet gave 120 TFLOPS
+NVIDIA	A100 SXM 80GB	gpu	2020	TSMC N7	54.2	HBM2e	80	2.039	312			400	8	NVIDIA A100 80GB datasheet (2,039 GB/s, 400 W); NVIDIA Ampere architecture in depth (312 TFLOPS BF16 dense, 624 sparse)	no FP8
+AMD	Instinct MI250X	gpu	2021	TSMC N6	58.2	HBM2e	128	3.2768	383			560	8	AMD MI250X product page (383 TFLOPS BF16, 500 W TDP, 560 W peak)	two dies; 560 W peak, the figure AMD ties to its 383 TFLOPS; no FP8
+Google	TPU v4	tpu	2021			HBM2	32	1.2	275			192	4096	Google Cloud TPU v4 documentation (275 TFLOPS bf16, 32 GiB, 1,200 GB/s, 90/170/192 W)	watts: Google's measured maximum (mean 170), not a TDP
+Intel	Gaudi 2	asic	2022	TSMC N7		HBM2e	96	2.45	432	865		600	8	Intel, Hot Chips 2022 (600 W, 432 TFLOPS BF16, 2.45 TB/s); Intel's Gaudi 3 comparison (865 TFLOPS FP8)	
+Microsoft	Maia 100	asic	2023	TSMC N5		HBM2e	64	1.8	800			700	0	Microsoft, Hot Chips 2024 (0.8 POPS BF16 dense; 700 W design TDP, 500 W provisioned); TechRadar (64 GB, 1.8 TB/s)	scale-up unpublished (0); MX formats: 1.5 POPS 9-bit, 3 POPS 6-bit
+Meta	MTIA v2	asic	2024	TSMC N5		LPDDR5	128	0.2048	177			90	0	Meta, next-generation MTIA (177 TFLOPS FP16/BF16 dense, 354 INT8; 90 W; 128 GB LPDDR5 at 204.8 GB/s)	inference only; scale-up unpublished (0)
