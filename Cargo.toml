@@ -23,7 +23,10 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     # Statistics, general: time series and least squares.
     "stats",
     # Perl's interpreter in a Rust process: lib's Perl modules called by name.
-    "perl"]
+    "perl",
+    # Physics, general: vector calculus and electromagnetism (Feynman's
+    # fields first).
+    "physics"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse
 # whole filings in tests and examples). Workspace crates stay

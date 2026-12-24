@@ -1,0 +1,12 @@
+[package]
+name = "physics"
+version = "0.1.0"
+edition = "2024"
+
+# Physics, pure and general, std only: vectors, the calculus of fields
+# (gradient, divergence, curl, line and surface integrals) and
+# electromagnetism (Biot–Savart, line charges, the Poynting vector). First
+# for Feynman, a Vision Pro app that draws the fields of a model DC
+# transmission line from its measured voltages and currents.
+
+[dependencies]
