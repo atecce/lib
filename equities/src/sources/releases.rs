@@ -43,7 +43,7 @@ pub struct Stated {
     pub measure: Measure,
     pub unit: Unit,
     pub value: f64,
-    /// Said of the future (a target, guidance, an expectation: patterns.txt's
+    /// Said of the future (a target, guidance, an expectation: src/patterns/releases.txt's
     /// forward), not the quarter.
     pub forward: bool,
     pub said: &'static str,

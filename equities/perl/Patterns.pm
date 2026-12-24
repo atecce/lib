@@ -1,6 +1,6 @@
 package Patterns;
 # Named regular expressions: what lib's readers match in filings' text,
-# declared once, as data, in src/patterns.txt, which lib's Rust reads too
+# declared once, as data, in src/patterns/*.txt, which lib's Rust reads too
 # (equities::patterns), and used by name (Patterns::pattern), not
 # rewritten in each script nor ported by hand. Its examples are checked
 # here (check) and in Rust, so the two languages agree on each.
@@ -8,26 +8,32 @@ use strict;
 use warnings;
 use File::Basename qw(dirname);
 
-our $FILE = dirname(__FILE__) . '/../src/patterns.txt';
+# The files, a domain each (core, xbrl, releases, agreements...), read in
+# their names' order as Rust's build.rs concatenates them; a name is one
+# across them all.
+our $DIR = dirname(__FILE__) . '/../src/patterns';
+our @FILES = sort glob "$DIR/*.txt";
 # name => qr//, and name => [[matches (1 or 0), text]...].
 our (%PATTERN, %EXAMPLES);
-{
-    open my $f, '<:encoding(UTF-8)', $FILE or die "$FILE: $!\n";
+@FILES or die "$DIR: no patterns\n";
+for my $file (@FILES) {
+    open my $f, '<:encoding(UTF-8)', $file or die "$file: $!\n";
     my $last;
     while (my $line = <$f>) {
         chomp $line;
         next if $line =~ /^\s*(#|$)/;
         if ($line =~ /^([+-]) (.*)$/) {
-            defined $last or die "$FILE:$.: an example before any pattern\n";
+            defined $last or die "$file:$.: an example before any pattern\n";
             push @{$EXAMPLES{$last}}, [$1 eq '+' ? 1 : 0, $2];
         } elsif ($line =~ /^([a-z_][a-z0-9_]*)\t(.+)$/) {
-            die "$FILE:$.: $1 twice\n" if exists $PATTERN{$1};
+            die "$file:$.: $1 twice\n" if exists $PATTERN{$1};
             $PATTERN{$1} = qr/$2/;
             $last = $1;
         } else {
-            die "$FILE:$.: neither a pattern (NAME<TAB>REGEX) nor an example (+ or -)\n";
+            die "$file:$.: neither a pattern (NAME<TAB>REGEX) nor an example (+ or -)\n";
         }
     }
+    close $f;
 }
 
 # Every example's disagreement with its pattern, a line each ("" when none):

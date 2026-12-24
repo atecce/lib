@@ -5,7 +5,7 @@
 # company announces) filed since SINCE (2024-01-01), its own document and
 # its EX-99 exhibits, read as sentences (Sentences.pm); a sentence naming a
 # party (src/parties.txt) other than the filer, with an amount
-# (patterns.txt's money_scaled) and an agreement's words (agreement), is
+# (src/patterns/releases.txt's money_scaled) and an agreement's words (agreement), is
 # kept: the party, the amount nearest its name, whether it's said of the
 # future (forward), the sentence as said. Which way the money goes is
 # equities::commitments' to read, by the parties' roles.

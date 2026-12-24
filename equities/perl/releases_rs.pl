@@ -3,7 +3,7 @@
 # their filings' XBRL doesn't carry, as Rust (src/sources/releases_filed.rs,
 # on standard output): each results 8-K's (item 2.02) press releases, its
 # EX-99 exhibits as its index types them, read as sentences; a sentence that
-# names a measure (src/patterns.txt's active_power, contracted_power,
+# names a measure (src/patterns/releases.txt's active_power, contracted_power,
 # run_rate, backlog, ai_revenue) and states a figure in its unit (power's
 # megawatts, money_scaled's dollars) is kept, the figure nearest the
 # measure's words, with the sentence as said. From the EDGAR cache

@@ -56,7 +56,7 @@ sub page {
         # segments open with the EU's fine of 5 September): held, so the
         # columns after it keep their periods.
         if ($t eq '') { push @groups, (0) x $span; next }
-        # The date, and on some pages its units after it (src/patterns.txt).
+        # The date, and on some pages its units after it (src/patterns/xbrl.txt).
         if ($t =~ Patterns::pattern('report_date')) { push @dates, sprintf("%04d-%02d-%02d", $3, $month{$1}, $2) }
     }
     my @columns = map { [$groups[$_] // 0, $dates[$_]] } 0 .. $#dates;

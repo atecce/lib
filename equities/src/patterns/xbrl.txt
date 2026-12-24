@@ -1,0 +1,18 @@
+# An XBRL report page's column headings (perl/Elemental.pm).
+# The layout, and what a pattern is: core.txt's head.
+
+# An XBRL report page's column group, "3 Months Ended": its months
+# (perl/Elemental.pm).
+report_months	^(\d+) Months Ended$
++ 3 Months Ended
++ 12 Months Ended
+- Three Months Ended
+
+# An XBRL report page's column date, "Sep. 30, 2026", and whatever units
+# follow it on some pages ("Sep. 30, 2026 USD ($)": Amazon's segments since
+# 2024): month, day, year (perl/Elemental.pm).
+report_date	^([A-Z][a-z]{2})\.? (\d{1,2}), (\d{4})\b
++ Sep. 30, 2026
++ May 31, 2026
++ Sep. 30, 2026 USD ($)
+- 3 Months Ended

@@ -1,0 +1,65 @@
+# Commitments' words in 8-Ks and their releases (perl/agreements_rs.pl).
+# The layout, and what a pattern is: core.txt's head.
+
+# A commitment's words: what a sentence naming a counterparty and an amount
+# must say to be about an agreement (perl/agreements_rs.pl).
+agreement	(?i)\b(agreements?|contracts?|leases?|orders?|deal|commitments?|partnership|arrangements?|purchase obligations?|offtake)\b
++ signed a 15-year lease with Fluidstack
++ entered into a master services agreement with OpenAI valued at $11.9 billion
++ an order for up to $6.5 billion
+- revenue grew 40% year over year
+
+# Words before or after an amount that say it isn't a commitment: a
+# company's size, its results, its whole backlog (perl/agreements_rs.pl:
+# Cipher's tenant's "$691Bn LTM revenue", Oracle's RPO of "$523 billion"
+# beside the customers in it).
+not_commitment	(?i)(market cap(italization)?|\bLTM\b|\b(annual|quarterly|total|record|fiscal|Q[1-4]) revenues?\b|\bRPO\b|remaining performance obligations|valuation|net (loss|income)|cash flow|\b(contracts|agreements|deals|orders) (totaling|totalling|worth|valued at)|\bin (the )?aggregate\b)
++ with >$691Bn LTM revenue as of 3Q
++ up 15% sequentially to $523 billion RPO
++ a $2.6 Trillion market capitalization
++ signed over 30 AI sales contracts totaling more than $12.5 billion
++ record revenue of $18.0 billion
+- a 10-year lease valued at $3.7 billion
+- approximately $6.7 billion of contracted revenue over the lease term
+
+# A guarantee, not a payment: one party's credit behind another's lease
+# (matched by the words beside an amount, not the whole sentence's).
+guarantee	(?i)\b(backstop(ped|s)?|credit support|credit enhancement|guarantee[ds]?|guaranty|backed by|lease backing)\b
++ with a Google backstop of the lease obligations
++ Google will provide credit support for $3.2 billion
++ backed by a $1.3 billion Google credit enhancement
++ Fluidstack leases, backed by Google, providing 450 MW
++ Google Support: $1.3 billion long-term lease backing in support of project
+- Fluidstack signed a 10-year lease
+
+# A news headline quoted in a deck, its date in brackets after it ("...
+# deal with Meta (September 30, 2025)"): another's news, not the filer's.
+headline	\((January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\)|(?i:\brecord (annual|quarterly|full-year) revenue\b)
++ CoreWeave signs $14.2 billion AI infrastructure deal with Meta (September 30, 2025)
++ Record annual revenue of $2.024B Record annual non-GAAP gross margin
+- revenue was a record
+- as of September 30, 2025
+
+# A sentence of the filer's own (it names itself, or speaks for itself).
+first_person	(?i)\b(we|our|us|the Company)\b
++ We signed a 15-year lease with Fluidstack
++ the Company entered into an agreement
+- CoreWeave signs $14.2 billion deal with Meta
+
+# An option's value, not what's committed: renewals and extensions a
+# party may exercise, a contract's potential (perl/agreements_rs.pl, by
+# the words beside an amount: "up to approximately $33 billion if
+# Anthropic exercises both five-year extension options").
+option_value	(?i)(\bup to\b|\bpotential\b|renewal options?|extension options?|\bif [A-Za-z0-9 ]{1,40} exercises\b|\bincluding (all )?(renewal|extension)s?\b)
++ up to approximately $33 billion if Anthropic exercises both five-year extension options
++ renewal options increase potential contract value to approximately $17.7 billion
+- approximately $19 billion of contracted revenue over the initial term
+
+# A commitment of power, not money: a power purchase agreement, an offtake
+# or a supply of electricity, in megawatts (perl/agreements_rs.pl: a
+# generator's deal with a hyperscaler, rarely priced).
+power_agreement	(?i)\b(power purchase agreements?|PPAs?|offtake|energy supply agreements?|electricity supply|supply of (carbon-free )?(power|electricity|energy))\b
++ a 20-year power purchase agreement for 1,121 MW
++ entered into a PPA with Microsoft
++ the supply of carbon-free energy to Amazon
+- revenue grew 40% year over year

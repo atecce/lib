@@ -22,6 +22,8 @@ use std::path::Path;
 
 #[path = "build/companies.rs"]
 mod companies;
+#[path = "build/patterns.rs"]
+mod patterns;
 
 struct Ticker {
     name: String,
@@ -30,6 +32,7 @@ struct Ticker {
 }
 
 fn main() {
+    patterns::generate();
     println!("cargo::rerun-if-env-changed=EQUITIES_PRICES");
     let mut tickers = Vec::new();
     if let Some(dir) = std::env::var("EQUITIES_PRICES").ok().filter(|d| !d.is_empty()) {

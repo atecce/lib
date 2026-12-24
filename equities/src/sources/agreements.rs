@@ -24,7 +24,7 @@ pub struct Stated {
     /// Megawatts, where it's a commitment of power (a power purchase
     /// agreement) rather than of money (`usd` 0).
     pub mw: f64,
-    /// Said of the future (patterns.txt's forward).
+    /// Said of the future (src/patterns/releases.txt's forward).
     pub forward: bool,
     /// A guarantee (a backstop, credit support), not a payment.
     pub guarantee: bool,
