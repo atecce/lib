@@ -82,29 +82,42 @@ impl Characteristics {
 const CAPACITY_KNOWN_AFTER_DAYS: i64 = 45;
 const DRAW_KNOWN_AFTER_DAYS: i64 = 180;
 
+/// A company's power as known on a date, each with the day it's of: its
+/// active capacity at a quarter's end (MW), and its average draw over a
+/// year (MW), that year's last day.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Power {
+    pub capacity: Option<(NaiveDate, f64)>,
+    pub drawn: Option<(NaiveDate, f64)>,
+}
+
 /// `ticker`'s power as known on `date` (crate::energy): its latest active
-/// capacity (MW) and its latest year's average draw (MW).
-pub fn power_known_at(ticker: &str, date: NaiveDate) -> (Option<f64>, Option<f64>) {
-    let Some((readings, _)) = crate::energy::of(ticker) else { return (None, None) };
+/// capacity and its latest year's average draw (its data centers' where it
+/// states them apart, else all it drew).
+pub fn power_known_at(ticker: &str, date: NaiveDate) -> Power {
+    let Some((readings, _)) = crate::energy::of(ticker) else { return Power::default() };
     let known = |r: &crate::energy::Reading, lag: i64| (date - r.to).num_days() >= lag;
     let capacity = readings.iter()
         .filter(|r| r.capacity_mw.is_some() && r.scope.ends_with("active") && known(r, CAPACITY_KNOWN_AFTER_DAYS))
-        .max_by_key(|r| r.to).and_then(|r| r.capacity_mw);
-    // A year's draw: its data centers' where it states them apart, else all.
+        .max_by_key(|r| r.to).and_then(|r| Some((r.to, r.capacity_mw?)));
     let years: Vec<_> = readings.iter().filter(|r| r.drawn_mw.is_some() && (r.to - r.from).num_days() >= 360 && known(r, DRAW_KNOWN_AFTER_DAYS)).collect();
     let pick = years.iter().filter(|r| r.scope == "data centers").max_by_key(|r| r.to)
         .or_else(|| years.iter().max_by_key(|r| r.to));
-    (capacity, pick.and_then(|r| r.drawn_mw))
+    Power { capacity, drawn: pick.and_then(|r| Some((r.to, r.drawn_mw?))) }
 }
 
 impl Characteristics {
-    /// With its revenue per megawatt, where it states its power: `revenue`
-    /// the last year's as known on `date`.
-    pub fn with_power(mut self, ticker: &str, revenue: Option<f64>, date: NaiveDate) -> Self {
-        let (capacity, drawn) = power_known_at(ticker, date);
-        let per = |mw: Option<f64>| revenue.zip(mw.filter(|m| *m > 0.0)).map(|(r, m)| r / m);
-        self.revenue_per_mw_capacity = per(capacity);
-        self.revenue_per_mw_drawn = per(drawn);
+    /// With its revenue per megawatt, where it states its power, as known on
+    /// `date`: the revenue of the twelve months to the power's own day
+    /// (`revenue_for(day)`), so a year's draw is set against that year's
+    /// revenue, not a later one's (a fast grower's latest revenue over an
+    /// older year's power would flatter it), and a quarter's capacity
+    /// against the year to that quarter.
+    pub fn with_power(mut self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>) -> Self {
+        let p = power_known_at(ticker, date);
+        let per = |x: Option<(NaiveDate, f64)>| x.and_then(|(day, mw)| Some(revenue_for(day)? / Some(mw).filter(|m| *m > 0.0)?));
+        self.revenue_per_mw_capacity = per(p.capacity);
+        self.revenue_per_mw_drawn = per(p.drawn);
         self
     }
 }
@@ -147,10 +160,14 @@ pub fn characteristics(reports: &[Report], market_value: Option<f64>, date: Naiv
     }
 }
 
-/// The last year's revenue known on `date`, from a company's reports (for
-/// `Characteristics::with_power`).
-pub fn revenue_known_at(reports: &[Report], date: NaiveDate) -> Option<f64> {
-    known_at(reports, "Revenue", "12m", date).map(|(_, v)| v)
+/// The revenue of the twelve months ending about `end` (within six weeks:
+/// fiscal years end where they end), as first reported in a filing made by
+/// `date` (for `Characteristics::with_power`).
+pub fn revenue_for_year_ending(reports: &[Report], end: NaiveDate, date: NaiveDate) -> Option<f64> {
+    reports.iter()
+        .filter(|r| r.item == "Revenue" && r.period == "12m" && r.filed_at <= date && (r.period_end - end).num_days().abs() <= 45)
+        .min_by_key(|r| ((r.period_end - end).num_days().abs(), r.filed_at))
+        .map(|r| r.value)
 }
 
 /// A characteristic across companies at a date: its percentile breakpoints,
@@ -335,17 +352,26 @@ mod tests {
     /// Revenue per megawatt, as known on the day: CoreWeave's on its active
     /// capacity (1.7 GW at 30 September 2026, known six weeks on), and
     /// Alphabet's on its data centers' draw (2025's 4.8 GW, known six months
-    /// on); and not before they're known. A file published before them
-    /// reads back without them.
+    /// on), each over the revenue of the year to the power's own day; and
+    /// not before they're known. A file published before them reads back
+    /// without them.
     #[test]
     fn revenue_per_megawatt() {
+        use chrono::Datelike;
         let day = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
-        let c = Characteristics::default().with_power("CRWV", Some(10e9), day(2026, 12, 1));
+        // Revenue known only for the year to the day asked: 10 at 30
+        // September 2026, 4 at 31 December 2025.
+        let revenue = |end: NaiveDate| match (end.year(), end.month()) { (2026, 9) => Some(10e9), (2025, 12) => Some(400e9), (2026, 6) => Some(8e9), _ => None };
+        let c = Characteristics::default().with_power("CRWV", day(2026, 12, 1), revenue);
         assert!((c.revenue_per_mw_capacity.unwrap() - 10e9 / 1_700.0).abs() < 1.0);
-        assert_eq!(Characteristics::default().with_power("CRWV", Some(10e9), day(2026, 10, 15)).revenue_per_mw_capacity, Some(10e9 / 1_500.0));
-        let g = Characteristics::default().with_power("GOOGL", Some(400e9), day(2026, 7, 1));
+        assert_eq!(Characteristics::default().with_power("CRWV", day(2026, 10, 15), revenue).revenue_per_mw_capacity, Some(8e9 / 1_500.0));
+        let g = Characteristics::default().with_power("GOOGL", day(2026, 7, 1), revenue);
         assert!((g.revenue_per_mw_drawn.unwrap() - 400e9 / (42_415_800.0 / 8_760.0)).abs() < 1e3, "{g:?}");
-        assert_eq!(Characteristics::default().with_power("KO", Some(1.0), day(2026, 7, 1)).revenue_per_mw_drawn, None);
+        assert_eq!(Characteristics::default().with_power("KO", day(2026, 7, 1), revenue).revenue_per_mw_drawn, None);
+        // Ten companies state a year's draw: enough for a distribution.
+        let drawn = ["GOOGL", "MSFT", "ORCL", "AAPL", "META", "EQIX", "DLR", "MU", "TXN", "GFS"].iter()
+            .filter(|t| power_known_at(t, day(2026, 12, 23)).drawn.is_some()).count();
+        assert!(drawn >= 10, "{drawn}");
         let old = r#"[{"date":"2026-01-02","size":null,"book_to_market":null,"profitability":null,"investment":null}]"#;
         assert_eq!(read_breakpoints(old.into()).len(), 1);
     }

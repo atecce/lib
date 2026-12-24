@@ -41,12 +41,20 @@ pub struct Reading {
 impl Reading {
     /// Net income over equity at the end.
     pub fn return_on_equity(&self) -> Option<f64> { Some(self.net_income? / self.equity.filter(|&e| e > 0.0)?) }
-    /// Revenue per megawatt of active capacity and of average draw, as
-    /// known at the reading's end plus the lags (characteristics'
-    /// power_known_at): where it states its power.
+    /// Revenue per megawatt of active capacity and of average draw, where
+    /// it states its power, as known now: each over the revenue of the four
+    /// quarters to the power's own day (characteristics' with_power).
     pub fn revenue_per_mw(&self) -> (Option<f64>, Option<f64>) {
-        let Some(end) = self.end else { return (None, None) };
-        let c = crate::characteristics::Characteristics::default().with_power(self.ticker, self.revenue, end + chrono::Duration::days(180));
+        let rows = crate::companies::filed_reported(self.ticker).unwrap_or_default();
+        let quarters = quarters_of(&rows, Item::Revenue);
+        let year_to = |end: NaiveDate| {
+            // The four quarters ending about `end` (the first some 270
+            // days before it; not the same quarter a year before, 365).
+            let q: Vec<f64> = quarters.range(end - chrono::Duration::days(320)..=end + chrono::Duration::days(10)).map(|x| *x.1).collect();
+            (q.len() == 4).then(|| q.iter().sum())
+        };
+        let today = chrono::Local::now().date_naive();
+        let c = crate::characteristics::Characteristics::default().with_power(self.ticker, today, year_to);
         (c.revenue_per_mw_capacity, c.revenue_per_mw_drawn)
     }
 

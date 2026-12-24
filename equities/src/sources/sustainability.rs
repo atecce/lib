@@ -13,7 +13,10 @@
 //! impact report couldn't be fetched (its site refuses automated requests).
 //! Meta its data centers' electricity and all of it; Equinix its
 //! electricity (one year, rounded); Digital Realty its total energy, from
-//! its 10-K (its report's site refuses automated requests too).
+//! its 10-K (its report's site refuses automated requests too). The
+//! chipmakers' total energy: Micron's, Texas Instruments', GlobalFoundries'.
+//! TSMC's and Intel's report sites refuse automated requests; TSMC's 20-F
+//! states only its renewable energy (5,780 GWh in 2025), not its total.
 
 use chrono::NaiveDate;
 
@@ -59,6 +62,8 @@ const fn aapl(fy: i32, mwh: f64) -> Reported {
 const G26: &str = "Google 2026 Environmental Report, p. 93";
 const G25: &str = "Google 2025 Environmental Report, p. 107";
 const M26: &str = "2026 Meta Sustainability Report, p. 74 (2.1 Electricity)";
+const MU26: &str = "Micron Technology 2026 Sustainability Report, Performance at a glance: Energy";
+const TI25: &str = "Texas Instruments 2025 Corporate Citizenship Report, p. 43 (Energy use by type)";
 
 /// Every figure read, by company, oldest first.
 pub static ALL: &[Reported] = &[
@@ -109,6 +114,21 @@ pub static ALL: &[Reported] = &[
     // it gives (97% of it grid electricity); its own report's site refuses
     // automated requests, its 10-K states it.
     cal("DLR", "total energy", 2024, 11_649_837.0, "Digital Realty 10-K for 2025, Energy Management (accession 0001104659-26-015365)"),
+    // The chipmakers: fabs, the most power-hungry plants there are.
+    // Micron: its total energy (79% grid electricity in fiscal 2025),
+    // calendar 2022 and 2023, then its fiscal years (to late August).
+    cal("MU", "total energy", 2022, 11_140_042.0, MU26),
+    cal("MU", "total energy", 2023, 11_388_860.0, MU26),
+    Reported { ticker: "MU", scope: "total energy", from: d(2023, 9, 1), to: d(2024, 8, 29), mwh: 11_792_797.0, source: MU26 },
+    Reported { ticker: "MU", scope: "total energy", from: d(2024, 8, 30), to: d(2025, 8, 28), mwh: 12_428_550.0, source: MU26 },
+    // Texas Instruments: its total energy use (83% grid electricity in 2025).
+    cal("TXN", "total energy", 2021, 3_185_664.0, TI25),
+    cal("TXN", "total energy", 2022, 3_746_755.0, TI25),
+    cal("TXN", "total energy", 2023, 3_892_188.0, TI25),
+    cal("TXN", "total energy", 2024, 4_042_565.0, TI25),
+    cal("TXN", "total energy", 2025, 4_291_895.0, TI25),
+    // GlobalFoundries: its total energy, 13,864,993 GJ in 2025 (3.6 GJ a MWh).
+    cal("GFS", "total energy", 2025, 13_864_993.0 / 3.6, "GlobalFoundries 2026 Sustainability Report, GRI index (302-1), p. 65"),
 ];
 
 /// A company's figures, oldest first.
