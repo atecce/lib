@@ -11,6 +11,9 @@ use chrono::NaiveDate;
 const STATED: &[(i32, u32, u32, Option<f64>, Option<f64>, &str)] = &[
     (2023, 12, 31, Some(70.0), None, "10-K for 2025: 10 data centers, approximately 70 MW active"),
     (2024, 12, 31, Some(360.0), None, "10-K for 2025: 32 data centers, approximately 360 MW active"),
+    // These two found by sources::releases (perl/releases_rs.pl).
+    (2025, 3, 31, Some(420.0), Some(1_600.0), "Q1 2025 results release: approximately 420 MW active, 1.6 GW contracted at quarter end"),
+    (2025, 6, 30, Some(470.0), Some(2_200.0), "Q2 2025 results release: approximately 470 MW active, contracted up 600 MW to 2.2 GW"),
     (2025, 9, 30, Some(590.0), Some(2_900.0), "Q3 2025 results release"),
     (2025, 12, 31, Some(850.0), Some(3_100.0), "Q4 2025 results release; 10-K for 2025 (43 data centers)"),
     (2026, 3, 31, Some(1_000.0), Some(3_500.0), "Q1 2026 results release"),

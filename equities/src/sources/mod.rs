@@ -19,6 +19,9 @@ pub mod sustainability;
 /// Remaining performance obligations: the backlog, and its named customers.
 pub mod backlog;
 mod backlog_filed;
+/// What results releases state that XBRL doesn't: power, run-rates, AI revenue.
+pub mod releases;
+mod releases_filed;
 pub mod grid;
 mod grid_years;
 mod grid_sites_eia;
