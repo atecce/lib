@@ -117,9 +117,124 @@ pub fn score(r: &Registration, observations: &[Observation]) -> Option<Score> {
     Some(Score { n: q.len(), omega: fit.coefficients[1], gamma: fit.coefficients[2], gamma_t: fit.t_stats[2], significant: fit.t_stats[2].abs() > 3.0 })
 }
 
+/// Roundaboutness: how far up the structure of production a company has
+/// committed itself, and at what rate, as Austrian capital theory reads
+/// the buildout.
+///
+/// Böhm-Bawerk (Capital and Interest, vol. II, The Positive Theory of
+/// Capital, 1889): capital is production carried out over time, by
+/// roundabout methods (Produktionsumwege), more productive the longer the
+/// period of production, and interest the price of that time. Hayek
+/// (Prices and Production, 1931; The Pure Theory of Capital, 1941): credit
+/// cheaper than savings warrant lengthens the structure beyond what can be
+/// completed; when the rate rises the longest projects are the first to
+/// fail. Lachmann (Capital and Its Structure, 1956): capital goods are
+/// complements in a plan (GPUs, shells, power, contracts), not a fund.
+/// Garrison (Time and Money, 2001) puts the structure in modern macro;
+/// Hicks (Capital and Time, 1973) gives a neo-Austrian version. Against:
+/// Knight's critique (in Econometrica, 1934-36, with Hayek) that no
+/// average period of production can be measured; and the Cambridge
+/// capital controversy. Here the period is measured stage by stage where a
+/// company states them (examples/period_of_production: CoreWeave, contract
+/// to energize about six quarters, capex to megawatts about two, megawatts
+/// to revenue one or two).
+pub static ROUNDABOUTNESS: Registration = Registration {
+    id: "roundaboutness-rate-roe",
+    registered: d(2026, 12, 23),
+    hypothesis: "A company committed far up the structure of production, at a high rate, earns less next year than \
+                 its present return foretells: Hayek's reading of Böhm-Bawerk, the long projects the first to fail \
+                 as the rate rises (γ3 < 0). The thesis's counter: the demand is real, the structure completes, and \
+                 roundaboutness itself pays (γ1 > 0). Both are registered; the data decides.",
+    model: "ROE(t+1) = a + ω ROE(t) + γ1 ln(1 + R)(t) + γ2 r(t) + γ3 ln(1 + R)(t)·r(t) + e, by ordinary least squares; \
+            R = commitments not yet producing (leases not yet commenced, unconditional purchase and supply obligations, \
+            as the notes state them) over the last four quarters' revenue; r = the last four quarters' interest expense \
+            over debt at the end; ROE = net income over average equity, capped at ±1. Each γ at |t| > 3.",
+    rules: &[
+        "A company-year: the four quarters to a 10-Q or 10-K whose notes state commitments not yet on the balance sheet.",
+        "Interest, debt, revenue, net income and equity as first filed (EDGAR's company-concept facts, the focus readings).",
+        "ROE on average equity (the start and end of the four quarters), capped at ±1, not dropped.",
+        "Revenue in US dollars; debt positive.",
+        "Scored only on outcomes (the next four quarters) ending after the registration date.",
+        "Scored once twenty company-years qualify; none before.",
+    ],
+    horizon: "Each company's next four quarters as filed, from its 2027 10-Qs on; first scorable when twenty qualify.",
+};
+
+/// A company recorded at the roundaboutness registration: its four
+/// quarters to `end`, its outcome still to come.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RecordedStructure {
+    pub ticker: &'static str,
+    pub end: NaiveDate,
+    /// R: commitments not yet producing over a year's revenue.
+    pub roundaboutness: f64,
+    /// r: a year's interest over debt at the end.
+    pub rate: f64,
+    /// ROE on average equity, capped at ±1.
+    pub roe: f64,
+}
+
+/// Recorded at registration, 23 December 2026, from the notes and the
+/// concept facts: NVIDIA (commitments $518bn over revenue $361.8bn;
+/// interest $801m over debt $32.4bn; net income $226.3bn over average
+/// equity $192.8bn, capped) and Oracle ($263bn of leases not yet
+/// commenced and $62.2bn of purchase obligations over revenue $77.8bn;
+/// interest $5,578m over debt $134.9bn; $17.6bn over average equity
+/// $55.6bn).
+pub static RECORDED_STRUCTURE: &[RecordedStructure] = &[
+    RecordedStructure { ticker: "NVDA", end: d(2026, 10, 25), roundaboutness: 1.432, rate: 0.0247, roe: 1.0 },
+    RecordedStructure { ticker: "ORCL", end: d(2026, 11, 30), roundaboutness: 4.180, rate: 0.0413, roe: 0.317 },
+];
+
+/// A scorable company-year under the roundaboutness registration.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StructureObservation {
+    pub ticker: String,
+    pub end: NaiveDate,
+    pub roundaboutness: f64,
+    pub rate: f64,
+    pub roe: f64,
+    pub roe_next: f64,
+    pub outcome_end: NaiveDate,
+}
+
+/// The roundaboutness test's result: each γ and its t.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StructureScore {
+    pub n: usize,
+    pub gammas: [f64; 3],
+    pub t: [f64; 3],
+}
+
+/// The registered roundaboutness test over the company-years that qualify
+/// (outcomes after registration, ROE capped); none with fewer than twenty.
+pub fn score_structure(r: &Registration, observations: &[StructureObservation]) -> Option<StructureScore> {
+    let cap = |x: f64| x.clamp(-1.0, 1.0);
+    let q: Vec<&StructureObservation> = observations.iter().filter(|o| o.outcome_end > r.registered && o.rate.is_finite() && o.roundaboutness >= 0.0).collect();
+    if q.len() < 20 { return None }
+    let x: Vec<Vec<f64>> = q.iter().map(|o| { let l = (1.0 + o.roundaboutness).ln(); vec![1.0, cap(o.roe), l, o.rate, l * o.rate] }).collect();
+    let y: Vec<f64> = q.iter().map(|o| cap(o.roe_next)).collect();
+    let fit = stats::regression::least_squares(&x, &y, 0.0)?;
+    Some(StructureScore { n: q.len(), gammas: [fit.coefficients[2], fit.coefficients[3], fit.coefficients[4]], t: [fit.t_stats[2], fit.t_stats[3], fit.t_stats[4]] })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The roundaboutness test scores nothing before twenty outcomes after
+    /// its registration; what it recorded is in its rules.
+    #[test]
+    fn roundaboutness_waits_for_twenty() {
+        let r = &ROUNDABOUTNESS;
+        let obs = |n: usize| (0..n).map(|i| StructureObservation {
+            ticker: "X".into(), end: d(2027, 6, 30), roundaboutness: 0.5 + i as f64 * 0.2, rate: 0.02 + (i % 5) as f64 * 0.01,
+            roe: 0.1 + (i % 7) as f64 * 0.03, roe_next: 0.12 + (i % 4) as f64 * 0.02 + i as f64 * 0.001, outcome_end: d(2028, 6, 30),
+        }).collect::<Vec<_>>();
+        assert_eq!(score_structure(r, &obs(19)), None);
+        assert_eq!(score_structure(r, &obs(25)).map(|s| s.n), Some(25));
+        for x in RECORDED_STRUCTURE { assert!(x.roe.abs() <= 1.0 && x.rate > 0.0 && x.roundaboutness > 0.0, "{x:?}") }
+    }
 
     fn o(t: &str, end: NaiveDate, roe: f64, per_mw: f64, next: f64) -> Observation {
         Observation { ticker: t.into(), power_year_end: end, roe, revenue_per_mw: per_mw, roe_next: next, outcome_year_end: end + chrono::Duration::days(365) }
