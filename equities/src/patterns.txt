@@ -177,8 +177,10 @@ guarantee	(?i)\b(backstop(ped|s)?|credit support|credit enhancement|guarantee[ds
 - Fluidstack signed a 10-year lease
 # A news headline quoted in a deck, its date in brackets after it ("...
 # deal with Meta (September 30, 2025)"): another's news, not the filer's.
-headline	\((January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\)
+headline	\((January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\)|(?i:\brecord (annual|quarterly|full-year) revenue\b)
 + CoreWeave signs $14.2 billion AI infrastructure deal with Meta (September 30, 2025)
++ Record annual revenue of $2.024B Record annual non-GAAP gross margin
+- revenue was a record
 - as of September 30, 2025
 # A sentence of the filer's own (it names itself, or speaks for itself).
 first_person	(?i)\b(we|our|us|the Company)\b
@@ -193,3 +195,11 @@ option_value	(?i)(\bup to\b|\bpotential\b|renewal options?|extension options?|\b
 + up to approximately $33 billion if Anthropic exercises both five-year extension options
 + renewal options increase potential contract value to approximately $17.7 billion
 - approximately $19 billion of contracted revenue over the initial term
+# A commitment of power, not money: a power purchase agreement, an offtake
+# or a supply of electricity, in megawatts (perl/agreements_rs.pl: a
+# generator's deal with a hyperscaler, rarely priced).
+power_agreement	(?i)\b(power purchase agreements?|PPAs?|offtake|energy supply agreements?|electricity supply|supply of (carbon-free )?(power|electricity|energy))\b
++ a 20-year power purchase agreement for 1,121 MW
++ entered into a PPA with Microsoft
++ the supply of carbon-free energy to Amazon
+- revenue grew 40% year over year

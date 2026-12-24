@@ -70,6 +70,9 @@ pub struct Edge {
     pub direction_stated: bool,
     /// Said of the future (an announcement's target, not a contract).
     pub forward: bool,
+    /// Megawatts, where the commitment is of power (a power purchase
+    /// agreement), its dollars unstated (`low`, `high` 0).
+    pub mw: f64,
 }
 
 /// The party a name in a filing is: the first whose aliases (parties.txt's
@@ -92,13 +95,13 @@ pub fn edges() -> Vec<Edge> {
             payer: Some("Anthropic"), payee, other: "Anthropic", low: c.low * 1e9, high: c.high * 1e9,
             what: format!("{}{}", c.what, if c.in_total { "" } else { " (not in its committed total)" }),
             stated_by: "Anthropic", stated: NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
-            source: crate::companies::ant::PROSPECTUS.to_string(), direction_stated: true, forward: !c.in_total,
+            source: crate::companies::ant::PROSPECTUS.to_string(), direction_stated: true, forward: !c.in_total, mw: 0.0,
         });
     }
     for b in crate::sources::backlog::CUSTOMERS {
         let (Some(payer), Some(payee)) = (party_in(b.customer), party_of_ticker(b.ticker)) else { continue };
         out.push(Edge { payer: Some(payer), payee, other: payer, low: b.usd, high: b.usd, what: format!("in {}'s backlog at {}", b.ticker, b.end),
-                        stated_by: payee, stated: b.filed, source: format!("{} {}", b.ticker, b.form), direction_stated: true, forward: false });
+                        stated_by: payee, stated: b.filed, source: format!("{} {}", b.ticker, b.form), direction_stated: true, forward: false, mw: 0.0 });
     }
     for s in crate::sources::agreements::STATED {
         let (Some(a), Some(b)) = (role(s.filer), role(s.party)) else { continue };
@@ -111,19 +114,19 @@ pub fn edges() -> Vec<Edge> {
         };
         // An option's value is the most it could come to: low 0.
         out.push(Edge { payer, payee, other, low: if s.option { 0.0 } else { s.usd }, high: s.usd, what: s.said.to_string(), stated_by: s.ticker, stated: s.filed,
-                        source: format!("{} 8-K {} ({})", s.ticker, s.accession, s.document), direction_stated: false, forward: s.forward });
+                        source: format!("{} 8-K {} ({})", s.ticker, s.accession, s.document), direction_stated: false, forward: s.forward, mw: s.mw });
     }
     // The notes to the statements: a company's commitments by category, to
     // counterparties it doesn't name (audited, all of them at once).
     let (day, rows) = crate::companies::nvda::commitments();
     for (what, to, usd) in rows {
         out.push(Edge { payer: Some("NVIDIA"), payee: to, other: "NVIDIA", low: usd, high: usd, what: what.to_string(), stated_by: "NVDA",
-                        stated: day.unwrap_or_default(), source: "NVIDIA 10-Q, Commitments and Contingencies note".into(), direction_stated: true, forward: false });
+                        stated: day.unwrap_or_default(), source: "NVIDIA 10-Q, Commitments and Contingencies note".into(), direction_stated: true, forward: false, mw: 0.0 });
     }
     let (day, rows) = crate::companies::orcl::commitments();
     for (what, to, usd, guarantee) in rows {
         out.push(Edge { payer: (!guarantee).then_some("Oracle"), payee: to, other: "Oracle", low: usd, high: usd, what: what.to_string(), stated_by: "ORCL",
-                        stated: day.unwrap_or_default(), source: "Oracle 10-Q, Leases and Other Commitments note".into(), direction_stated: true, forward: false });
+                        stated: day.unwrap_or_default(), source: "Oracle 10-Q, Leases and Other Commitments note".into(), direction_stated: true, forward: false, mw: 0.0 });
     }
     out
 }
@@ -131,7 +134,8 @@ pub fn edges() -> Vec<Edge> {
 /// The party a ticker is.
 fn party_of_ticker(ticker: &str) -> Option<&'static str> {
     Some(match ticker { "AMZN" => "Amazon", "MSFT" => "Microsoft", "GOOGL" => "Google", "ORCL" => "Oracle", "META" => "Meta",
-                        "CRWV" => "CoreWeave", "NVDA" => "NVIDIA", "AMD" => "AMD", "AVGO" => "Broadcom", "MU" => "Micron", _ => return None })
+                        "CRWV" => "CoreWeave", "NVDA" => "NVIDIA", "AMD" => "AMD", "AVGO" => "Broadcom", "MU" => "Micron",
+                        "CEG" => "Constellation", "VST" => "Vistra", "TLN" => "Talen", "GEV" => "GE Vernova", "BE" => "Bloom Energy", "VRT" => "Vertiv", "ETN" => "Eaton", _ => return None })
 }
 
 /// What's committed of an edge: its least where it states a range (an
@@ -163,10 +167,35 @@ pub fn owed_by(payer: &str) -> Vec<(&'static str, f64)> {
     by
 }
 
+/// The power `party` has contracted, by counterparty, in megawatts: each
+/// counterparty's largest stated power purchase agreement with it, either
+/// way (who buys from whom is the roles': a generator sells), contracts
+/// only (not what's said of the future, nor an option's).
+pub fn power_with(party: &str) -> Vec<(&'static str, f64)> {
+    let mut by: Vec<(&'static str, f64)> = Vec::new();
+    for e in edges().into_iter().filter(|e| e.mw > 0.0 && !e.forward && (e.payee == party || e.payer == Some(party) || e.other == party)) {
+        let other = if e.payee == party { e.payer.unwrap_or(e.other) } else { e.payee };
+        if other == party { continue }
+        match by.iter_mut().find(|x| x.0 == other) { Some(x) => x.1 = x.1.max(e.mw), None => by.push((other, e.mw)) }
+    }
+    by.sort_by(|a, b| b.1.total_cmp(&a.1));
+    by
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// The generators' power purchase agreements, as their 8-Ks state them:
+    /// Talen's 1,920 MW and Vistra's Beaver Valley 1,900 MW to Amazon,
+    /// Vistra's 2,609 MW to Meta.
+    #[test]
+    fn power_purchase_agreements() {
+        let amazon = power_with("Amazon");
+        assert!(amazon.iter().any(|x| x.0 == "Talen" && x.1 == 1920.0), "{amazon:?}");
+        assert!(amazon.iter().any(|x| x.0 == "Vistra" && x.1 == 1900.0), "{amazon:?}");
+        assert!(power_with("Meta").iter().any(|x| x.0 == "Vistra" && x.1 == 2609.0));
+    }
     /// Anthropic's commitments as its prospectus states them (Google's
     /// $121.3bn), OpenAI's in Amazon's backlog, and the roles' reading
     /// (Meta pays CoreWeave).

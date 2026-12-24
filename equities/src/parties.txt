@@ -44,3 +44,5 @@ GE Vernova	power	GE Vernova
 Bloom Energy	power	Bloom Energy
 Equinix	landlord	Equinix
 Digital Realty	landlord	Digital Realty
+Vertiv	power	Vertiv
+Eaton	power	Eaton Corporation|Eaton

@@ -21,6 +21,9 @@ pub struct Stated {
     pub accession: &'static str,
     pub document: &'static str,
     pub usd: f64,
+    /// Megawatts, where it's a commitment of power (a power purchase
+    /// agreement) rather than of money (`usd` 0).
+    pub mw: f64,
     /// Said of the future (patterns.txt's forward).
     pub forward: bool,
     /// A guarantee (a backstop, credit support), not a payment.

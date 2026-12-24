@@ -38,7 +38,8 @@ while (<$pf>) {
 my %filer = (CRWV => 'CoreWeave', IREN => 'IREN', AVGO => 'Broadcom', META => 'Meta', CORZ => 'Core Scientific', CIFR => 'Cipher',
              WULF => 'TeraWulf', APLD => 'Applied Digital', HUT => 'Hut 8', GLXY => 'Galaxy', RIOT => 'Riot', MARA => 'Marathon',
              CLSK => 'CleanSpark', EQIX => 'Equinix', DLR => 'Digital Realty', NVDA => 'NVIDIA', MSFT => 'Microsoft', AMZN => 'Amazon',
-             GOOGL => 'Google', ORCL => 'Oracle', MU => 'Micron', AMD => 'AMD', SPCX => 'xAI', NBIS => 'Nebius');
+             GOOGL => 'Google', ORCL => 'Oracle', MU => 'Micron', AMD => 'AMD', SPCX => 'xAI', NBIS => 'Nebius',
+             CEG => 'Constellation', VST => 'Vistra', TLN => 'Talen', GEV => 'GE Vernova', BE => 'Bloom Energy', VRT => 'Vertiv', ETN => 'Eaton');
 
 sub value_of { my ($n, $unit) = @_; $n =~ s/,//g; return $n * ($unit =~ /^(b|bn|billion)$/i ? 1e9 : 1e6) }
 sub rs { my $s = shift; $s =~ s/(["\\])/\\$1/g; return qq("$s") }
@@ -51,6 +52,8 @@ my $guarantee = Patterns::pattern('guarantee');
 my $first_person = Patterns::pattern('first_person');
 my $headline = Patterns::pattern('headline');
 my $option_value = Patterns::pattern('option_value');
+my $power_agreement = Patterns::pattern('power_agreement');
+my $power = Patterns::pattern('power');
 my (@out, %seen);
 for my $arg (@ARGV) {
     my ($ticker, $cik) = $arg =~ /^([A-Z.]+)=(\d+)$/ or die "not TICKER=CIK: $arg\n";
@@ -68,8 +71,11 @@ for my $arg (@ARGV) {
             open my $h, '<:encoding(UTF-8)', "$dir/$folder/$doc" or next;
             my $text = Sentences::text_of(do { local $/; <$h> });
             my $own = $self ? (grep { $_->[0] eq $self } @parties)[0] : undef;
-            for my $s (grep { length $_ <= 600 && index($_, '$') >= 0 } Sentences::sentences($text)) {
-                next unless $s =~ $agreement && $s =~ $money;
+            for my $s (grep { length $_ <= 600 } Sentences::sentences($text)) {
+                # Money, or power: a power purchase agreement's megawatts.
+                my $is_money = index($s, '$') >= 0 && $s =~ $agreement && $s =~ $money;
+                my $is_power = !$is_money && $s =~ $power_agreement && $s =~ $agreement && $s =~ $power;
+                next unless $is_money || $is_power;
                 next if $s =~ $headline;
                 # Each other party named, where. (A release's fragments
                 # needn't name the filer: "Executed three ten-year Fluidstack
@@ -92,7 +98,8 @@ for my $arg (@ARGV) {
                 # The amounts collected first: the matches below on the same
                 # sentence would reset a /g loop's place in it, for ever.
                 my @amounts;
-                while ($s =~ /$money/g) { push @amounts, [$1, $2, $-[0], $+[0]] }
+                my $re = $is_money ? $money : $power;
+                while ($s =~ /$re/g) { push @amounts, [$1, $2, $-[0], $+[0]] }
                 for my $amount (@amounts) {
                     my ($n, $unit, $start, $end) = @$amount;
                     my $context = substr($s, $start > 60 ? $start - 60 : 0, ($start > 60 ? 60 : $start) + ($end - $start) + 30);
@@ -120,15 +127,16 @@ for my $arg (@ARGV) {
                         my ($near) = sort { $a <=> $b } map { abs($_ - $start) } @mine;
                         $side = $other->[0] if !defined $near || abs($other->[1] - $start) < $near;
                     }
-                    my $usd = value_of($n, $unit);
-                    next if $seen{"$side $party->[0] $usd $acc"}++;
+                    # Dollars, or megawatts (a gigawatt a thousand).
+                    my ($usd, $mw) = $is_money ? (value_of($n, $unit), 0) : (0, do { (my $x = $n) =~ s/,//g; $unit =~ /^g/i ? $x * 1000 : $x });
+                    next if $seen{"$side $party->[0] $usd $mw $acc"}++;
                     (my $said = $s) =~ s/\s+/ /g;
                     $said = substr($said, 0, 397) . '...' if length $said > 400;
                     # An option's value (renewals, extensions, "up to"), by
                     # the words beside it (60 before, 80 after).
                     my $around = substr($s, $start > 60 ? $start - 60 : 0, ($start > 60 ? 60 : $start) + ($end - $start) + 80);
                     my $is_option = $around =~ $option_value ? 1 : 0;
-                    push @out, [$ticker, $side, $party->[0], $filed, $acc, $doc, $usd, ($s =~ $forward ? 1 : 0), $is_guarantee, $is_option, $said];
+                    push @out, [$ticker, $side, $party->[0], $filed, $acc, $doc, $usd, ($s =~ $forward ? 1 : 0), $is_guarantee, $is_option, $said, $mw];
                 }
             }
         }
@@ -152,10 +160,10 @@ const fn d(y: i32, m: u32, day: u32) -> chrono::NaiveDate {
 pub static STATED: &[Stated] = &[
 HEAD
 for my $r (sort { $a->[0] cmp $b->[0] || $a->[3] cmp $b->[3] || $a->[2] cmp $b->[2] } @out) {
-    my ($t, $self, $party, $filed, $acc, $doc, $usd, $fwd, $guar, $opt, $said) = @$r;
+    my ($t, $self, $party, $filed, $acc, $doc, $usd, $fwd, $guar, $opt, $said, $mw) = @$r;
     my ($y, $mo, $dd) = split /-/, $filed;
     my $b = sub { $_[0] ? 'true' : 'false' };
-    printf "    Stated { ticker: %s, filer: %s, party: %s, filed: d(%d, %d, %d), accession: %s, document: %s, usd: %s, forward: %s, guarantee: %s, option: %s, said: %s },\n",
-           rs($t), rs($self), rs($party), $y, $mo, $dd, rs($acc), rs($doc), sprintf('%.1f', $usd), $b->($fwd), $b->($guar), $b->($opt), rs($said);
+    printf "    Stated { ticker: %s, filer: %s, party: %s, filed: d(%d, %d, %d), accession: %s, document: %s, usd: %s, mw: %s, forward: %s, guarantee: %s, option: %s, said: %s },\n",
+           rs($t), rs($self), rs($party), $y, $mo, $dd, rs($acc), rs($doc), sprintf('%.1f', $usd), sprintf('%.1f', $mw // 0), $b->($fwd), $b->($guar), $b->($opt), rs($said);
 }
 print "];\n";
