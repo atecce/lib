@@ -39,6 +39,21 @@ pub struct Characteristics {
     /// MWh over its hours, as a sustainability report states them: the
     /// hyperscalers'). The draw serves all it does, so all its revenue.
     pub revenue_per_mw_drawn: Option<f64>,
+    /// The interest it paid a megawatt-hour it drew: the year's interest
+    /// expense over the year's MWh (average draw × 8,760 hours), the same
+    /// year as the draw (`with_interest`). What its creditors take of each
+    /// unit of electricity it turns into revenue.
+    pub interest_per_mwh_drawn: Option<f64>,
+    /// The interest it paid a megawatt-hour its active capacity could draw
+    /// in a year (capacity × 8,760 hours): a neocloud's, a miner's, which
+    /// state capacity, not draw; the year to the capacity's quarter.
+    pub interest_per_mwh_capacity: Option<f64>,
+    /// Interest per MWh over revenue per MWh: its interest coverage in
+    /// physical terms. The megawatt-hours cancel, so it's the year's
+    /// interest over the year's revenue, but taken only where power is
+    /// known and over the power's own year (drawn where stated, else
+    /// capacity), so a sort on it is among the physical companies alone.
+    pub interest_share_of_revenue: Option<f64>,
 }
 
 /// One of the characteristics, by name: what a sort is on.
@@ -50,14 +65,20 @@ pub enum Characteristic {
     Investment,
     RevenuePerMwCapacity,
     RevenuePerMwDrawn,
+    InterestPerMwhDrawn,
+    InterestPerMwhCapacity,
+    InterestShareOfRevenue,
 }
 
 impl Characteristic {
     /// Whether its factor is long the low end: investment's (CMA,
     /// conservative minus aggressive); the others are long the high end
-    /// (HML, RMW), but size, whose SMB is long the small.
+    /// (HML, RMW), but size, whose SMB is long the small, and interest a
+    /// megawatt-hour, long the lightly indebted (the hypothesis Hayek's
+    /// reading of a long, borrowed structure gives; untested).
     pub fn low_minus_high(self) -> bool {
-        matches!(self, Characteristic::Investment | Characteristic::Size)
+        matches!(self, Characteristic::Investment | Characteristic::Size | Characteristic::InterestPerMwhDrawn
+                     | Characteristic::InterestPerMwhCapacity | Characteristic::InterestShareOfRevenue)
     }
 }
 
@@ -71,6 +92,9 @@ impl Characteristics {
             Characteristic::Investment => self.investment,
             Characteristic::RevenuePerMwCapacity => self.revenue_per_mw_capacity,
             Characteristic::RevenuePerMwDrawn => self.revenue_per_mw_drawn,
+            Characteristic::InterestPerMwhDrawn => self.interest_per_mwh_drawn,
+            Characteristic::InterestPerMwhCapacity => self.interest_per_mwh_capacity,
+            Characteristic::InterestShareOfRevenue => self.interest_share_of_revenue,
         }
     }
 }
@@ -118,6 +142,34 @@ impl Characteristics {
         let per = |x: Option<(NaiveDate, f64)>| x.and_then(|(day, mw)| Some(revenue_for(day)? / Some(mw).filter(|m| *m > 0.0)?));
         self.revenue_per_mw_capacity = per(p.capacity);
         self.revenue_per_mw_drawn = per(p.drawn);
+        self
+    }
+
+    /// With its interest a megawatt-hour, where it states its power, as
+    /// known on `date`, by the same rule as `with_power`: the interest
+    /// expense of the twelve months to the power's own day
+    /// (`interest_for(day)`), over that year's megawatt-hours (a year's
+    /// average draw, or active capacity, × 8,760); and its share of revenue
+    /// over the same year (drawn where stated, else capacity). A company
+    /// with no interest expense filed has none (not zero: unstated isn't
+    /// nothing).
+    ///
+    /// Scored as a forecast, under equities::forecasts' rules, it would be
+    /// registered before any outcome with its spec fixed: the sign of its
+    /// coefficient on next year's excess return on equity (Ohlson's
+    /// abnormal earnings, beyond ω times this year's) across the companies
+    /// with power known at each 10-K, one observation per fiscal year,
+    /// only outcomes after the registration, at least twenty before it's
+    /// judged, |t| > 3 the bar. Not registered: that's the user's call.
+    pub fn with_interest(mut self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>,
+                         interest_for: impl Fn(NaiveDate) -> Option<f64>) -> Self {
+        const HOURS: f64 = 8_760.0;
+        let p = power_known_at(ticker, date);
+        let per_mwh = |x: Option<(NaiveDate, f64)>| x.and_then(|(day, mw)| Some(interest_for(day)? / (Some(mw).filter(|m| *m > 0.0)? * HOURS)));
+        self.interest_per_mwh_drawn = per_mwh(p.drawn);
+        self.interest_per_mwh_capacity = per_mwh(p.capacity);
+        self.interest_share_of_revenue = p.drawn.or(p.capacity)
+            .and_then(|(day, _)| Some(interest_for(day)? / revenue_for(day).filter(|r| *r > 0.0)?));
         self
     }
 }
@@ -226,6 +278,12 @@ pub struct Breakpoints {
     pub revenue_per_mw_capacity: Option<Distribution>,
     #[serde(default)]
     pub revenue_per_mw_drawn: Option<Distribution>,
+    #[serde(default)]
+    pub interest_per_mwh_drawn: Option<Distribution>,
+    #[serde(default)]
+    pub interest_per_mwh_capacity: Option<Distribution>,
+    #[serde(default)]
+    pub interest_share_of_revenue: Option<Distribution>,
 }
 
 /// Where a company sits among the others on each characteristic: its
@@ -238,6 +296,9 @@ pub struct Placement {
     pub investment: Option<f64>,
     pub revenue_per_mw_capacity: Option<f64>,
     pub revenue_per_mw_drawn: Option<f64>,
+    pub interest_per_mwh_drawn: Option<f64>,
+    pub interest_per_mwh_capacity: Option<f64>,
+    pub interest_share_of_revenue: Option<f64>,
 }
 
 /// `characteristics` among `breakpoints`.
@@ -251,6 +312,9 @@ pub fn place(characteristics: Characteristics, breakpoints: Breakpoints) -> Plac
         investment: at(&breakpoints.investment, characteristics.investment),
         revenue_per_mw_capacity: at(&breakpoints.revenue_per_mw_capacity, characteristics.revenue_per_mw_capacity),
         revenue_per_mw_drawn: at(&breakpoints.revenue_per_mw_drawn, characteristics.revenue_per_mw_drawn),
+        interest_per_mwh_drawn: at(&breakpoints.interest_per_mwh_drawn, characteristics.interest_per_mwh_drawn),
+        interest_per_mwh_capacity: at(&breakpoints.interest_per_mwh_capacity, characteristics.interest_per_mwh_capacity),
+        interest_share_of_revenue: at(&breakpoints.interest_share_of_revenue, characteristics.interest_share_of_revenue),
     }
 }
 
@@ -303,7 +367,8 @@ mod tests {
         use crate::measures::Observation;
         let d = |lo: f64| distribution((0..=100).map(|x| lo + x as f64).collect());
         let b = Breakpoints { date: "2026-11-27".into(), size: d(0.0), book_to_market: d(0.0), profitability: None, investment: d(0.0),
-                              revenue_per_mw_capacity: None, revenue_per_mw_drawn: None };
+                              revenue_per_mw_capacity: None, revenue_per_mw_drawn: None,
+                              interest_per_mwh_drawn: None, interest_per_mwh_capacity: None, interest_share_of_revenue: None };
         let back = read_breakpoints(write_breakpoints(&[b.clone()]));
         assert_eq!(back, vec![b.clone()]);
         let day = 86_400.0;
@@ -374,6 +439,34 @@ mod tests {
         assert!(drawn >= 10, "{drawn}");
         let old = r#"[{"date":"2026-01-02","size":null,"book_to_market":null,"profitability":null,"investment":null}]"#;
         assert_eq!(read_breakpoints(old.into()).len(), 1);
+    }
+
+    /// Interest a megawatt-hour, by the same day rule as revenue per MW:
+    /// CoreWeave's interest over its active capacity's possible MWh, the
+    /// year to the capacity's quarter; Alphabet's over its data centers'
+    /// drawn MWh; the share of revenue over the same year; none without
+    /// power, nor without interest filed.
+    #[test]
+    fn interest_per_megawatt_hour() {
+        use chrono::Datelike;
+        let day = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let revenue = |end: NaiveDate| match (end.year(), end.month()) { (2026, 9) => Some(10e9), (2025, 12) => Some(400e9), _ => None };
+        let interest = |end: NaiveDate| match (end.year(), end.month()) { (2026, 9) => Some(2e9), (2025, 12) => Some(4e9), _ => None };
+        let c = Characteristics::default().with_interest("CRWV", day(2026, 12, 1), revenue, interest);
+        assert!((c.interest_per_mwh_capacity.unwrap() - 2e9 / (1_700.0 * 8_760.0)).abs() < 1e-6, "{c:?}");
+        assert_eq!(c.interest_share_of_revenue, Some(0.2));
+        let g = Characteristics::default().with_interest("GOOGL", day(2026, 7, 1), revenue, interest);
+        assert!((g.interest_per_mwh_drawn.unwrap() - 4e9 / 42_415_800.0).abs() < 1e-6, "{g:?}");
+        assert_eq!(g.interest_share_of_revenue, Some(0.01));
+        // No power stated: none, whatever its interest.
+        let ko = Characteristics::default().with_interest("KO", day(2026, 7, 1), revenue, interest);
+        assert_eq!((ko.interest_per_mwh_drawn, ko.interest_per_mwh_capacity, ko.interest_share_of_revenue), (None, None, None));
+        // Power, but no interest filed: none, not zero.
+        let none = Characteristics::default().with_interest("GOOGL", day(2026, 7, 1), revenue, |_| None);
+        assert_eq!((none.interest_per_mwh_drawn, none.interest_share_of_revenue), (None, None));
+        assert!(Characteristic::InterestPerMwhDrawn.low_minus_high());
+        let old = r#"[{"date":"2026-01-02","size":null,"book_to_market":null,"profitability":null,"investment":null,"revenue_per_mw_drawn":null}]"#;
+        assert_eq!(read_breakpoints(old.into())[0].interest_per_mwh_drawn, None);
     }
 
     #[test]

@@ -58,6 +58,29 @@ impl Reading {
         (c.revenue_per_mw_capacity, c.revenue_per_mw_drawn)
     }
 
+    /// Interest a megawatt-hour drawn, and of active capacity, and interest
+    /// over revenue in the power's year, where it states its power, as
+    /// known now (characteristics' with_interest): the interest expense and
+    /// revenue of the four quarters to the power's own day, or the fiscal
+    /// year ending within six weeks of it where quarters aren't filed.
+    pub fn interest_per_mwh(&self) -> (Option<f64>, Option<f64>, Option<f64>) {
+        let rows = crate::companies::filed_reported(self.ticker).unwrap_or_default();
+        let year_to = |figures: Vec<(NaiveDate, Period, f64)>| {
+            let quarters = crate::saas::quarters_from(figures.iter().copied());
+            let years: Vec<(NaiveDate, f64)> = figures.iter().filter(|r| r.1 == Period::TwelveMonths).map(|r| (r.0, r.2)).collect();
+            move |end: NaiveDate| {
+                let q: Vec<f64> = quarters.range(end - chrono::Duration::days(320)..=end + chrono::Duration::days(10)).map(|x| *x.1).collect();
+                if q.len() == 4 { return Some(q.iter().sum::<f64>()) }
+                years.iter().filter(|(d, _)| (*d - end).num_days().abs() <= 45).min_by_key(|(d, _)| (*d - end).num_days().abs()).map(|x| x.1)
+            }
+        };
+        let revenue = rows.iter().filter(|r| r.item == Item::Revenue).map(|r| (r.date, r.p, r.val)).collect();
+        let today = chrono::Local::now().date_naive();
+        let c = crate::characteristics::Characteristics::default()
+            .with_interest(self.ticker, today, year_to(revenue), year_to(crate::companies::interest_expense(self.ticker)));
+        (c.interest_per_mwh_drawn, c.interest_per_mwh_capacity, c.interest_share_of_revenue)
+    }
+
     /// Buybacks and dividends over net income.
     pub fn paid_out(&self) -> Option<f64> {
         let paid = self.buybacks.unwrap_or(0.0) + self.dividends.unwrap_or(0.0);
@@ -110,6 +133,24 @@ pub fn readings() -> Vec<Reading> { FOCUS.iter().map(|t| reading(t)).collect() }
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// From the filed figures: Oracle's interest over its drawn MWh (its
+    /// notes' interest, some $500 a MWh, a few percent of revenue);
+    /// Micron's, a fab's, a tenth of that; CoreWeave's over its active
+    /// capacity's possible MWh, a fifth of its revenue going to interest.
+    #[test]
+    fn interest_per_megawatt_hour_filed() {
+        let (orcl, _, orcl_share) = reading("ORCL").interest_per_mwh();
+        assert!((300.0..900.0).contains(&orcl.unwrap()), "{orcl:?}");
+        assert!((0.02..0.15).contains(&orcl_share.unwrap()), "{orcl_share:?}");
+        let (mu, _, _) = reading("MU").interest_per_mwh();
+        assert!(mu.unwrap() < orcl.unwrap() / 5.0, "{mu:?}");
+        let (_, crwv, crwv_share) = reading("CRWV").interest_per_mwh();
+        assert!((50.0..400.0).contains(&crwv.unwrap()), "{crwv:?}");
+        assert!(crwv_share.unwrap() > 0.1, "{crwv_share:?}");
+        // No power stated: none.
+        assert_eq!(reading("OKTA").interest_per_mwh(), (None, None, None));
+    }
 
     /// Every focus company has its revenue, net income, capex, equity and
     /// debt (zero where it has none, as filed); those that don't are named

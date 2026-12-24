@@ -126,3 +126,18 @@ mod filed_reported_tests {
         assert_eq!(super::issuer_of("iren"), Some(crate::Issuer::Sec(1878848)));
     }
 }
+
+/// A company's interest expense as (period end, period, dollars, positive):
+/// its statements' InterestExpense where they carry one (filed_reported),
+/// else its interest note where lib reads one apart (CoreWeave's). Empty
+/// where neither: many net interest into other income on the face and
+/// lib hasn't read their notes.
+pub fn interest_expense(ticker: &str) -> Vec<(chrono::NaiveDate, crate::Period, f64)> {
+    let rows: Vec<_> = filed_reported(ticker).unwrap_or_default().into_iter()
+        .filter(|r| r.item == crate::item::Item::InterestExpense).map(|r| (r.date, r.p, r.val.abs())).collect();
+    if !rows.is_empty() { return rows }
+    match ticker.to_uppercase().as_str() {
+        "CRWV" => crwv::statements::interest_expense_rows(),
+        _ => Vec::new(),
+    }
+}

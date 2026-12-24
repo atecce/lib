@@ -47,3 +47,10 @@ impl crate::Statement for CustomerConcentration {
     fn ticker(&self) -> crate::Ticker { crate::Ticker::new("CRWV") }
     fn period(&self) -> Period { self.p }
 }
+
+/// Its interest expense on debt as (period end, period, dollars): the
+/// interest note's total (after capitalized interest), for
+/// characteristics' interest a megawatt-hour (companies::interest_expense).
+pub fn interest_expense_rows() -> Vec<(chrono::NaiveDate, Period, f64)> {
+    super::filed::interest_expense().iter().map(|r| (r.date, r.p, r.interest_expense_debt)).collect()
+}
