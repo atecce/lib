@@ -188,8 +188,52 @@ pub struct RecordedStructure {
 /// A record taken later is no less clean: its year is past, its outcome
 /// not yet come. (perl/roundabout_rs.pl screens the concept facts for a
 /// lower bound of R; it misses dimensioned commitments, so it isn't the
-/// record.)
-pub static RECORDED_STRUCTURE: &[RecordedStructure] = &[];
+/// record.) Each with what it's read from: R's commitments from the 10-K's
+/// note pages; revenue, net income, equity, interest and debt as first
+/// filed in that 10-K (company facts: none of them dimensioned).
+pub static RECORDED_STRUCTURE: &[RecordedStructure] = &[
+    // Alphabet, 2025: leases not yet commenced $5.8bn current + $52.7bn
+    // noncurrent (Leases - Narrative; the $9.9bn prepaid for finance leases
+    // not yet commenced left out, paid), guaranteed purchase commitment
+    // $7.7bn (Commitments and Contingencies), over revenue $402.8bn;
+    // interest $736m over debt $49.1bn; net income $132.2bn over average
+    // equity $370.2bn.
+    RecordedStructure { ticker: "GOOGL", end: d(2025, 12, 31), roundaboutness: 0.1644, rate: 0.0150, roe: 0.3571 },
+    // Amazon, 2025: other commitments $18.9bn (Principal Contractual
+    // Commitments Excluding Open Orders: its other rows, debt and leases,
+    // on the balance sheet), over revenue $716.9bn; interest $2,274m over
+    // debt $68.8bn; net income $77.7bn over average equity $348.6bn.
+    RecordedStructure { ticker: "AMZN", end: d(2025, 12, 31), roundaboutness: 0.0263, rate: 0.0330, roe: 0.2228 },
+    // Meta, 2025: contractual commitments $131.0bn (Contractual
+    // Commitments, by year, $17.9bn after 2030: not its 30-year leases) and
+    // leases not yet commenced $103.8bn (Leases - Narrative; tagged as a
+    // purchase obligation, labeled a lease, $12.3bn a year before), over
+    // revenue $201.0bn; interest $1,165m over debt $58.7bn; net income
+    // $60.5bn over average equity $199.9bn.
+    RecordedStructure { ticker: "META", end: d(2025, 12, 31), roundaboutness: 1.1682, rate: 0.0198, roe: 0.3025 },
+    // Microsoft, fiscal 2026: leases not yet commenced, primarily data
+    // centers, $329.1bn, 1 to 20 years (Leases - Additional Information;
+    // its purchase obligations are in its MD&A, not its notes: R a lower
+    // bound), over revenue $331.8bn; interest $3,051m (with its finance
+    // leases') over debt $40.3bn; net income $133.7bn over average equity
+    // $393.0bn.
+    RecordedStructure { ticker: "MSFT", end: d(2026, 6, 30), roundaboutness: 0.9919, rate: 0.0757, roe: 0.3402 },
+    // NVIDIA, fiscal 2026: supply and capacity $95.2bn, multi-year cloud
+    // service agreements $27.0bn, investment commitments $11.4bn, other
+    // $3.4bn (Commitments and Contingencies - Narrative), leases not yet
+    // commenced $22.7bn (Leases - Narrative), over revenue $215.9bn;
+    // interest $259m over debt $8.5bn; net income $120.1bn over average
+    // equity $118.3bn (ROE 1.02, capped).
+    RecordedStructure { ticker: "NVDA", end: d(2026, 1, 25), roundaboutness: 0.7397, rate: 0.0306, roe: 1.0 },
+    // Oracle, fiscal 2026: additional operating leases not yet commenced
+    // $260bn, 15 to 19 years (Leases, Other Commitments and Certain
+    // Contingencies Narrative), unconditional purchase obligations $13.3bn
+    // (its schedule), over revenue $67.4bn; interest $4,599m over debt
+    // $130.1bn; net income $17.1bn over average equity $31.5bn. It also
+    // guarantees $3.3bn of a lessor's borrowing (not a commitment of its
+    // own, left out).
+    RecordedStructure { ticker: "ORCL", end: d(2026, 5, 31), roundaboutness: 4.0574, rate: 0.0353, roe: 0.5429 },
+];
 
 /// A scorable company-year under the roundaboutness registration.
 #[derive(Clone, Debug, PartialEq)]

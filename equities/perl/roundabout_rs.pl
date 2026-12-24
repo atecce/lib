@@ -126,6 +126,9 @@ for my $t (@ARGV) {
     $v{debt} //= do { my ($s, $u) = (level([usd($d, qr/^SecuredDebt$/)], $end), level([usd($d, qr/^UnsecuredDebt$/)], $end));
                       (defined $s || defined $u) ? ($s // 0) + ($u // 0) : undef }
               // level([usd($d, qr/^DebtLongtermAndShorttermCombinedAmount$/)], $end);
+    # INPUTS=1: each company's inputs, whatever's missing (for a record
+    # whose R is read from the notes' pages).
+    warn sprintf("%s %s: %s\n", $t, $end, join(' ', map { "$_=" . (defined $v{$_} ? sprintf('%.4g', $v{$_}) : '-') } sort keys %v)) if $ENV{INPUTS};
     my @missing = grep { !defined $v{$_} } qw(revenue ni interest eq_end eq_start debt);
     my $committed = ($v{purchases} // 0) + ($v{leases} // 0);
     $committed = $v{other} if defined $v{other} && $v{other} > $committed;
