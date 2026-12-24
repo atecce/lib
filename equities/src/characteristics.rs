@@ -222,6 +222,23 @@ pub fn revenue_for_year_ending(reports: &[Report], end: NaiveDate, date: NaiveDa
         .map(|r| r.value)
 }
 
+/// The interest expense of the twelve months ending about `end`, as known
+/// by `date` (for `Characteristics::with_interest`): a report's
+/// InterestExpense filed by then, else lib's own reading
+/// (companies::interest_expense: the statements', or a company's note)
+/// for a fiscal year that ended at least 75 days before `date`, a 10-K's
+/// usual lag, its filing day not kept.
+pub fn interest_for_year_ending(ticker: &str, reports: &[Report], end: NaiveDate, date: NaiveDate) -> Option<f64> {
+    reports.iter()
+        .filter(|r| r.item == "InterestExpense" && r.period == "12m" && r.filed_at <= date && (r.period_end - end).num_days().abs() <= 45)
+        .min_by_key(|r| ((r.period_end - end).num_days().abs(), r.filed_at))
+        .map(|r| r.value.abs())
+        .or_else(|| crate::companies::interest_expense(ticker).into_iter()
+            .filter(|r| r.1 == crate::Period::TwelveMonths && (r.0 - end).num_days().abs() <= 45 && r.0 + chrono::Duration::days(75) <= date)
+            .min_by_key(|r| (r.0 - end).num_days().abs())
+            .map(|r| r.2))
+}
+
 /// A characteristic across companies at a date: its percentile breakpoints,
 /// the 0th to the 100th, so any company's value can be placed among them.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize, uniffi::Record)]
