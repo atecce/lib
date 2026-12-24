@@ -50,6 +50,11 @@ fn level(f: &[(Option<NaiveDate>, NaiveDate, f64, NaiveDate)], end: NaiveDate) -
 fn main() {
     let without: Vec<String> = std::env::args().skip_while(|a| a != "--without").nth(1)
         .map(|s| s.split(',').map(str::to_string).collect()).unwrap_or_default();
+    // --snapshot: each company's latest year of power whose next year's
+    // outcome is still to come (ends after the registration), under the
+    // registration's rules (equities::forecasts): what it records.
+    let snapshot = std::env::args().any(|a| a == "--snapshot");
+    let registered = equities::forecasts::REVENUE_PER_MW.registered;
     let companies: &[(&str, u64)] = &[("GOOGL", 1652044), ("MSFT", 789019), ("ORCL", 1341439), ("AAPL", 320193), ("META", 1326801),
                                       ("MU", 723125), ("TXN", 97476), ("EQIX", 1101239), ("DLR", 1297996), ("GFS", 1709048)];
     let year = chrono::Duration::days(365);
@@ -66,6 +71,17 @@ fn main() {
         for r in readings.iter().filter(|r| r.scope == scope) {
             let hours = ((r.to - r.from).num_days() + 1) as f64 * 24.0;
             let mw = r.mwh / hours;
+            if snapshot {
+                let outcome_end = r.to + year;
+                if outcome_end <= registered || !equities::forecasts::SCOPES.contains(&r.scope) { continue }
+                let (Some(revenue), Some(ni_t), Some(b_open)) = (year_flow(&rev, r.to), year_flow(&ni, r.to), level(&eq, r.to - year)) else {
+                    println!("// {ticker} {}: not all its figures filed", r.to); continue };
+                let roe = ni_t / b_open;
+                if b_open <= 0.0 || roe.abs() > 1.0 { println!("// {ticker} {}: outside the rules (ROE {:.0}%)", r.to, roe * 100.0); continue }
+                let (y1, m1, d1) = (chrono::Datelike::year(&r.to), chrono::Datelike::month(&r.to), chrono::Datelike::day(&r.to));
+                println!("    Recorded {{ ticker: \"{ticker}\", power_year_end: d({y1}, {m1}, {d1}), roe: {roe:.4}, revenue_per_mw: {:.0}.0, scope: \"{}\" }},", revenue / mw, r.scope);
+                continue;
+            }
             let (Some(revenue), Some(ni_t), Some(ni_next), Some(b_open), Some(b_end)) =
                 (year_flow(&rev, r.to), year_flow(&ni, r.to), year_flow(&ni, r.to + year), level(&eq, r.to - year), level(&eq, r.to)) else { continue };
             if b_open <= 0.0 || b_end <= 0.0 { continue }

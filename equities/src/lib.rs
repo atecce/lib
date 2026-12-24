@@ -49,6 +49,8 @@ pub mod companies;
 pub mod lines;
 /// The focus companies, the same few figures for each.
 pub mod focus;
+/// Forecasts registered before their outcomes, and their scoring.
+pub mod forecasts;
 /// The clouds side by side: their segments and capex, a quarter at a time.
 pub mod clouds;
 /// The software-as-a-service companies, a quarter at a time, beside them.
