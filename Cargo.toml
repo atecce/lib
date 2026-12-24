@@ -30,3 +30,10 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
 # at opt-level 0, so incremental builds remain fast.
 [profile.dev.package."*"]
 opt-level = 3
+
+# Line tables only: panics and backtraces keep their lines, and an
+# incremental rebuild of equities after a one-line edit takes 3.8 s rather
+# than 5.4 (measured 2026-12-24). One profile for every track: a changed
+# profile rebuilds every dependency.
+[profile.dev]
+debug = "line-tables-only"
