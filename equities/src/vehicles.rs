@@ -140,6 +140,65 @@ pub fn lineups(year: i32) -> Vec<Lineup> {
     out
 }
 
+/// A name's words, uppercase, letters and digits only ("Mach-E" is MACHE,
+/// "F-150" F150).
+fn words(s: &str) -> Vec<String> {
+    s.split(|c: char| c.is_whitespace() || c == '/' || c == '(').map(|w| w.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_uppercase()).filter(|w| !w.is_empty()).collect()
+}
+
+/// The EPA's models a sales nameplate counts, in `parent`'s `year`: those
+/// whose name begins with the nameplate's words (light duty's LD and a
+/// parenthesis dropped; "Model 3/Y" either; "F-Series", its Super Duty too, the
+/// F-150), an electric nameplate only electric models and the rest none.
+pub fn models_of(parent: &str, nameplate: &str, year: i32) -> Vec<&'static Vehicle> {
+    let base = nameplate.split('(').next().unwrap_or(nameplate);
+    let alternatives: Vec<Vec<String>> = match base.trim() {
+        "F-Series" => vec![words("F150")],
+        b if b.contains('/') && b.starts_with("Model ") => b.trim_start_matches("Model ").split('/').map(|x| words(&format!("Model {x}"))).collect(),
+        b => vec![words(b).into_iter().filter(|w| w != "LD").collect()],
+    };
+    // Heavy and medium duty (HD, MD, Super Duty) are exempt from the EPA's
+    // fuel economy tests: none of its models stand for them.
+    if words(base).iter().any(|w| w == "HD" || w == "MD") || base.contains("Super Duty") { return Vec::new() }
+    let ev_plate = words(base).iter().any(|w| w == "EV" || w == "IQ");
+    vehicles().iter().filter(|v| v.year == year && v.maker().map(|m| m.parent) == Some(parent)).filter(|v| {
+        let w = words(v.model);
+        let named = alternatives.iter().any(|a| !a.is_empty() && w.len() >= a.len() && w[..a.len()] == a[..]);
+        named && (ev_plate || !w.iter().any(|x| x == "EV"))
+    }).collect()
+}
+
+/// A maker's sold fleet by its vehicles' physics: units sold by nameplate
+/// weighted by each nameplate's median energy at the wheels a mile at 65
+/// mph (its EPA models), over the units whose nameplate matches models.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fleet {
+    pub units: u64,
+    /// The units whose nameplate found EPA models.
+    pub matched: u64,
+    pub wheel_wh_per_mile_65: Option<f64>,
+    /// The matched units' share that's electric.
+    pub electric_share: Option<f64>,
+    /// Each nameplate: units, its models' median wheel energy, electric.
+    pub nameplates: Vec<(String, u64, Option<f64>, bool)>,
+}
+
+pub fn fleet(parent: &str, year: i32, sold: &[(&str, u64)]) -> Fleet {
+    let mut f = Fleet { units: 0, matched: 0, wheel_wh_per_mile_65: None, electric_share: None, nameplates: Vec::new() };
+    let (mut energy, mut electric) = (0.0, 0u64);
+    for &(name, units) in sold {
+        f.units += units;
+        let models = models_of(parent, name, year);
+        let wh = median(models.iter().filter_map(|v| v.wheel_wh_per_mile(65.0)).collect());
+        let is_ev = !models.is_empty() && models.iter().all(|v| v.electric());
+        if let Some(wh) = wh { f.matched += units; energy += wh * units as f64; if is_ev { electric += units } }
+        f.nameplates.push((name.to_string(), units, wh, is_ev));
+    }
+    if f.matched > 0 { f.wheel_wh_per_mile_65 = Some(energy / f.matched as f64); f.electric_share = Some(electric as f64 / f.matched as f64) }
+    f.nameplates.sort_by(|a, b| b.1.cmp(&a.1));
+    f
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,6 +225,19 @@ mod tests {
         assert!(raptor.fuel_wh_per_mile().unwrap() > 2000.0, "15 mpg is 2.2 kWh of gasoline a mile");
     }
 
+    /// GM's third quarter of 2026 as sold: its trucks outweigh its lineup,
+    /// so the sold fleet needs more at the wheels than the median model.
+    #[test]
+    fn gm_sold_fleet() {
+        let sold: Vec<(&str, u64)> = crate::sources::model_sales::by("GM").into_iter()
+            .filter(|s| (s.year, s.quarter, s.scope) == (2026, 3, "quarter")).map(|s| (s.nameplate, s.units)).collect();
+        let f = fleet("General Motors", 2026, &sold);
+        assert!(f.matched as f64 > 0.8 * f.units as f64, "{f:?}");
+        let lineup = lineups(2026).into_iter().find(|l| l.parent == "General Motors").unwrap();
+        assert!(f.wheel_wh_per_mile_65.unwrap() > lineup.wheel_wh_per_mile_65.unwrap());
+        assert!(models_of("General Motors", "Equinox", 2026).iter().all(|v| !v.electric()));
+        assert!(models_of("General Motors", "Silverado HD", 2026).is_empty());
+    }
     #[test]
     fn lineups_by_parent() {
         let l = lineups(2026);

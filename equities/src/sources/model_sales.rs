@@ -1,7 +1,10 @@
-//! Units by nameplate as the makers' filings state them (Ford's quarterly
-//! US sales releases, Tesla's production and deliveries table), read by
-//! perl/model_sales_rs.pl into model_sales_filed.rs. The nameplates are
-//! src/nameplates.txt's.
+//! Units by nameplate as the makers state them (Ford's quarterly US sales
+//! releases and Tesla's production and deliveries table, filed as 8-Ks;
+//! GM's U.S. deliveries table, a PDF on its newsroom), read by
+//! perl/model_sales_rs.pl into model_sales_filed.rs. Ford's nameplates are
+//! src/nameplates.txt's; GM's and Tesla's as their tables write them. A
+//! GM row's `filed` is the first of the month after its quarter (its
+//! release comes in the first days), its accession the PDF's name.
 
 use chrono::NaiveDate;
 
