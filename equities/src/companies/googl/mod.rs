@@ -6,6 +6,8 @@
 
 /// Who it is with the regulator it files with.
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1652044)];
+/// Its tickers: class A, and class C (the registry's: build/companies.rs).
+pub const TICKERS: &[&str] = &["GOOGL", "GOOG"];
 /// It makes and sells its own products and services.
 pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
