@@ -233,6 +233,81 @@ pub static RECORDED_STRUCTURE: &[RecordedStructure] = &[
     // guarantees $3.3bn of a lessor's borrowing (not a commitment of its
     // own, left out).
     RecordedStructure { ticker: "ORCL", end: d(2026, 5, 31), roundaboutness: 4.0574, rate: 0.0353, roe: 0.5429 },
+    // The chipmakers, each from its 10-K's commitments note.
+    // Broadcom, fiscal 2026: purchase commitments $130.5bn ($96.5bn due in
+    // year two), other contractual commitments $3.7bn; revenue $106.5bn;
+    // interest $3,005m, debt $57.2bn; net income $45.5bn, average equity
+    // $96.9bn.
+    RecordedStructure { ticker: "AVGO", end: d(2026, 11, 1), roundaboutness: 1.2594, rate: 0.0525, roe: 0.4693 },
+    // Micron, fiscal 2026: purchase obligations $10.8bn; revenue $133.2bn;
+    // interest $106m, debt $2.8bn; net income $85.0bn, average equity
+    // $96.3bn.
+    RecordedStructure { ticker: "MU", end: d(2026, 9, 3), roundaboutness: 0.0811, rate: 0.0380, roe: 0.8825 },
+    // AMD, 2025: unconditional purchase obligations $12.2bn, operating
+    // leases not yet commenced $1.3bn; revenue $34.6bn; interest $131m,
+    // debt $3.2bn; net income $4.3bn, average equity $60.3bn.
+    RecordedStructure { ticker: "AMD", end: d(2025, 12, 27), roundaboutness: 0.3887, rate: 0.0403, roe: 0.0718 },
+    // Qualcomm, fiscal 2026: purchase obligations $18.6bn; revenue
+    // $43.1bn; interest $689m, debt $12.6bn; net income $13.6bn, average
+    // equity $25.8bn.
+    RecordedStructure { ticker: "QCOM", end: d(2026, 9, 27), roundaboutness: 0.4314, rate: 0.0546, roe: 0.5282 },
+    // KLA, fiscal 2026: purchase commitments $5.97bn; revenue $13.6bn;
+    // interest $284m, debt $5.9bn; net income $4.8bn, average equity
+    // $5.5bn.
+    RecordedStructure { ticker: "KLAC", end: d(2026, 6, 30), roundaboutness: 0.4396, rate: 0.0482, roe: 0.8750 },
+    // Lam Research, fiscal 2026: purchase commitments $1.48bn; revenue
+    // $23.2bn; interest $157m, debt $3.7bn; net income $7.3bn, average
+    // equity $11.2bn.
+    RecordedStructure { ticker: "LRCX", end: d(2026, 6, 28), roundaboutness: 0.0638, rate: 0.0422, roe: 0.6503 },
+    // Intel, 2025: unconditional purchase obligations $6.7bn, capital
+    // addition (construction) purchase commitments $12.8bn, its
+    // co-investment program's unfunded construction costs $5.2bn; revenue
+    // $52.9bn; interest $1,091m, debt $46.6bn; net loss $0.27bn, average
+    // equity $106.8bn.
+    RecordedStructure { ticker: "INTC", end: d(2025, 12, 27), roundaboutness: 0.4674, rate: 0.0234, roe: -0.0025 },
+    // Texas Instruments, 2025: commitments $1.44bn; revenue $17.7bn;
+    // interest $543m, debt $14.1bn; net income $5.0bn, average equity
+    // $16.6bn.
+    RecordedStructure { ticker: "TXN", end: d(2025, 12, 31), roundaboutness: 0.0816, rate: 0.0386, roe: 0.3015 },
+    // The neoclouds and hosts.
+    // CoreWeave, 2025: leases not yet commenced $38.5bn (16 years) and
+    // $1.1bn (Leases - Narrative; no other commitment schedule in its
+    // notes: R a lower bound); revenue $5.1bn; interest $1,150m, debt
+    // $21.4bn; net loss $1.17bn, average equity $1.46bn (from -$0.41bn).
+    RecordedStructure { ticker: "CRWV", end: d(2025, 12, 31), roundaboutness: 7.719, rate: 0.0538, roe: -0.8014 },
+    // IREN, fiscal 2026: capital expenditure commitments $13.8bn ($13.6bn
+    // within a year); revenue $0.71bn; interest $47m, debt $7.6bn; net loss
+    // $0.70bn, average equity $3.0bn.
+    RecordedStructure { ticker: "IREN", end: d(2026, 6, 30), roundaboutness: 19.45, rate: 0.0062, roe: -0.2329 },
+    // Cipher, 2025: commitments with suppliers $0.71bn (its leases not yet
+    // commenced give terms, no amount: R a lower bound); revenue $0.22bn;
+    // interest $37m, debt $2.7bn; net loss $0.82bn, average equity $0.75bn
+    // (ROE -1.10, capped).
+    RecordedStructure { ticker: "CIFR", end: d(2025, 12, 31), roundaboutness: 3.243, rate: 0.0137, roe: -1.0 },
+    // The data center landlords.
+    // Equinix, 2025: purchase commitments $8.4bn; revenue $9.2bn; interest
+    // $527m, debt $19.1bn; net income $1.35bn, average equity $13.8bn.
+    RecordedStructure { ticker: "EQIX", end: d(2025, 12, 31), roundaboutness: 0.9123, rate: 0.0276, roe: 0.0975 },
+    // Digital Realty, 2025: construction contract commitments $2.6bn;
+    // revenue $6.1bn; interest $438m, debt $18.4bn (senior notes $16.2bn,
+    // line of credit, secured and unsecured); net income $1.31bn, average
+    // equity $22.1bn.
+    RecordedStructure { ticker: "DLR", end: d(2025, 12, 31), roundaboutness: 0.4255, rate: 0.0238, roe: 0.0592 },
+    // The utilities (Exelon's and Constellation's "commercial commitments"
+    // are letters of credit, bonds and guarantees: credit, not production,
+    // left out).
+    // AEP, 2025: contractual commitments $5.6bn; revenue $21.7bn; interest
+    // $2,026m, debt $47.3bn; net income $3.7bn, average equity $29.0bn.
+    RecordedStructure { ticker: "AEP", end: d(2025, 12, 31), roundaboutness: 0.2597, rate: 0.0428, roe: 0.1274 },
+    // Dominion, 2025: long-term purchase commitments $0.88bn; revenue
+    // $16.5bn; interest $2,022m, debt $46.3bn; net income $3.0bn, average
+    // equity $28.2bn.
+    RecordedStructure { ticker: "D", end: d(2025, 12, 31), roundaboutness: 0.0533, rate: 0.0436, roe: 0.1065 },
+    // Southern, 2025: Vogtle capacity payments $34m and a lease not yet
+    // commenced $63m (its construction program isn't in its notes: R a
+    // lower bound); revenue $29.6bn; interest $3,240m, debt $71.9bn; net
+    // income $4.3bn, average equity $34.6bn.
+    RecordedStructure { ticker: "SO", end: d(2025, 12, 31), roundaboutness: 0.0033, rate: 0.0451, roe: 0.1254 },
 ];
 
 /// A scorable company-year under the roundaboutness registration.

@@ -122,9 +122,10 @@ for my $t (@ARGV) {
         leases => most([usd($d, qr/Lease.*(NotYetCommenced|HaveNotYetCommenced|NotCommenced)|(NotYetCommenced|NotCommenced).*Lease/)], $end),
         other => most([usd($d, qr/^OtherCommitment$/)], $end) // buckets($d, qr/^OtherCommitment/, $end),
     );
-    # A REIT's debt: secured and unsecured.
-    $v{debt} //= do { my ($s, $u) = (level([usd($d, qr/^SecuredDebt$/)], $end), level([usd($d, qr/^UnsecuredDebt$/)], $end));
-                      (defined $s || defined $u) ? ($s // 0) + ($u // 0) : undef }
+    # A REIT's debt: its senior notes, secured and unsecured debt and its
+    # line of credit (Digital Realty's, mostly notes).
+    $v{debt} //= do { my @parts = map { level([usd($d, $_)], $end) } (qr/^SeniorNotes$/, qr/^SecuredDebt$/, qr/^UnsecuredDebt$/, qr/^LineOfCredit$/);
+                      (grep { defined } @parts) ? do { my $s = 0; $s += $_ // 0 for @parts; $s } : undef }
               // level([usd($d, qr/^DebtLongtermAndShorttermCombinedAmount$/)], $end);
     # INPUTS=1: each company's inputs, whatever's missing (for a record
     # whose R is read from the notes' pages).
