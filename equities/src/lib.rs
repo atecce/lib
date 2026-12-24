@@ -51,6 +51,8 @@ pub mod lines;
 pub mod focus;
 /// Forecasts registered before their outcomes, and their scoring.
 pub mod forecasts;
+/// Who has committed money to whom for compute, hosting, power and chips.
+pub mod commitments;
 /// The clouds side by side: their segments and capex, a quarter at a time.
 pub mod clouds;
 /// The software-as-a-service companies, a quarter at a time, beside them.

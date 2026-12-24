@@ -993,6 +993,68 @@ impl crate::lines::Lines for RevenuesByOffering {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LeaseCommitments {
+    pub date: NaiveDate,
+    pub lessee_operating_lease_lease_not_yet_commenced_lease_commitments: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_sheet_amount: Option<f64>,
+    pub lessee_operating_lease_lease_guarantee_of_lessor_borrowing: Option<f64>,
+}
+
+crate::impl_reported! {
+    LeaseCommitments,
+    [
+    ]
+}
+
+impl crate::lines::Lines for LeaseCommitments {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { Period::PointInTime }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "orcl:LesseeOperatingLeaseLeaseNotYetCommencedLeaseCommitments", None, "Additional operating lease commitments", Option::<f64>::from(self.lessee_operating_lease_lease_not_yet_commenced_lease_commitments));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount", None, "Unconditional purchase and certain other obligations", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_sheet_amount));
+        crate::lines::push(&mut v, "orcl:LesseeOperatingLeaseLeaseGuaranteeOfLessorBorrowing", None, "Lease guaranteed of lessor's borrowing", Option::<f64>::from(self.lessee_operating_lease_lease_guarantee_of_lessor_borrowing));
+        v
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PurchaseObligations {
+    pub date: NaiveDate,
+    pub unrecorded_unconditional_purchase_obligation_due_in_remainder_of_fiscal_year: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_on_first_anniversary: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_on_second_anniversary: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_on_third_anniversary: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_on_fourth_anniversary: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_on_fifth_anniversary: f64,
+    pub unrecorded_unconditional_purchase_obligation_due_after_five_years: f64,
+    pub unrecorded_unconditional_purchase_obligation_balance_sheet_amount: f64,
+}
+
+crate::impl_reported! {
+    PurchaseObligations,
+    [
+    ]
+}
+
+impl crate::lines::Lines for PurchaseObligations {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { Period::PointInTime }
+    fn lines(&self) -> Vec<crate::lines::Line> {
+        let mut v = Vec::new();
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationDueInRemainderOfFiscalYear", None, "Remainder of fiscal 2027", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_due_in_remainder_of_fiscal_year));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceOnFirstAnniversary", None, "Fiscal 2028", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_on_first_anniversary));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceOnSecondAnniversary", None, "Fiscal 2029", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_on_second_anniversary));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceOnThirdAnniversary", None, "Fiscal 2030", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_on_third_anniversary));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceOnFourthAnniversary", None, "Fiscal 2031", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_on_fourth_anniversary));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceOnFifthAnniversary", None, "Fiscal 2032", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_on_fifth_anniversary));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationDueAfterFiveYears", None, "Thereafter", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_due_after_five_years));
+        crate::lines::push(&mut v, "UnrecordedUnconditionalPurchaseObligationBalanceSheetAmount", None, "Total", Option::<f64>::from(self.unrecorded_unconditional_purchase_obligation_balance_sheet_amount));
+        v
+    }
+}
+
 /// Each filing's IncomeStatement, oldest first, by element (perl/elemental.pl).
 pub fn income_statements() -> &'static [IncomeStatement] {
     static ALL: &[IncomeStatement] = &[
@@ -27533,6 +27595,66 @@ pub fn revenues_by_offering() -> &'static [RevenuesByOffering] {
             revenue_cloud_services_and_license_support: None,
             revenue_cloud_services: None,
             revenue_license_support: None,
+        },
+    ];
+    ALL
+}
+
+/// Each filing's LeaseCommitments, oldest first, by element (perl/elemental.pl).
+pub fn lease_commitments() -> &'static [LeaseCommitments] {
+    static ALL: &[LeaseCommitments] = &[
+        LeaseCommitments {
+            date: chrono::NaiveDate::from_ymd_opt(2025, 11, 30).unwrap(),
+            lessee_operating_lease_lease_not_yet_commenced_lease_commitments: 248_000_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_sheet_amount: Some(10_000_000_000.0),
+            lessee_operating_lease_lease_guarantee_of_lessor_borrowing: None,
+        },
+        LeaseCommitments {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 2, 28).unwrap(),
+            lessee_operating_lease_lease_not_yet_commenced_lease_commitments: 261_000_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_sheet_amount: Some(11_000_000_000.0),
+            lessee_operating_lease_lease_guarantee_of_lessor_borrowing: Some(2_200_000_000.0),
+        },
+        LeaseCommitments {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 8, 31).unwrap(),
+            lessee_operating_lease_lease_not_yet_commenced_lease_commitments: 288_000_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_sheet_amount: Some(34_150_000_000.0),
+            lessee_operating_lease_lease_guarantee_of_lessor_borrowing: None,
+        },
+        LeaseCommitments {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 11, 30).unwrap(),
+            lessee_operating_lease_lease_not_yet_commenced_lease_commitments: 263_000_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_sheet_amount: None,
+            lessee_operating_lease_lease_guarantee_of_lessor_borrowing: None,
+        },
+    ];
+    ALL
+}
+
+/// Each filing's PurchaseObligations, oldest first, by element (perl/elemental.pl).
+pub fn purchase_obligations() -> &'static [PurchaseObligations] {
+    static ALL: &[PurchaseObligations] = &[
+        PurchaseObligations {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 8, 31).unwrap(),
+            unrecorded_unconditional_purchase_obligation_due_in_remainder_of_fiscal_year: 5_449_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_first_anniversary: 6_176_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_second_anniversary: 3_863_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_third_anniversary: 4_318_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_fourth_anniversary: 6_768_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_fifth_anniversary: 954_000_000.0,
+            unrecorded_unconditional_purchase_obligation_due_after_five_years: 6_622_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_sheet_amount: 34_150_000_000.0,
+        },
+        PurchaseObligations {
+            date: chrono::NaiveDate::from_ymd_opt(2026, 11, 30).unwrap(),
+            unrecorded_unconditional_purchase_obligation_due_in_remainder_of_fiscal_year: 9_412_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_first_anniversary: 17_356_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_second_anniversary: 12_785_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_third_anniversary: 7_114_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_fourth_anniversary: 6_661_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_on_fifth_anniversary: 2_242_000_000.0,
+            unrecorded_unconditional_purchase_obligation_due_after_five_years: 6_626_000_000.0,
+            unrecorded_unconditional_purchase_obligation_balance_sheet_amount: 62_196_000_000.0,
         },
     ];
     ALL

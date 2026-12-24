@@ -22,6 +22,9 @@ mod backlog_filed;
 /// What results releases state that XBRL doesn't: power, run-rates, AI revenue.
 pub mod releases;
 mod releases_filed;
+/// The commitments companies announce in their 8-Ks.
+pub mod agreements;
+mod agreements_filed;
 pub mod grid;
 mod grid_years;
 mod grid_sites_eia;

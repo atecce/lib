@@ -25,7 +25,12 @@ my %generated = (
                       ['filed_breakdowns.rs', '', qw(revenue_by_market_platform revenue_by_region revenue_by_segment)],
                       ['dividends.rs', '2012', qw(dividends dividends_in_label)],
                       ['inventories.rs', '', qw(inventories)], ['warranty.rs', '', qw(warranty)], ['stock_compensation.rs', '', qw(stock_compensation)],
-                      ['filed_property.rs', '', qw(property)]],
+                      ['filed_property.rs', '', qw(property)],
+                      # Its commitments note's schedule, by element: supply and
+                      # capacity, cloud service agreements, data center leases
+                      # not yet commenced, equity investments, capex.
+                      ['filed_commitments.rs', '', '!elemental.pl',
+                       'Commitments and Contingencies - Schedule of Future Commitments \(Details\)|FutureCommitments|future_commitments|pit']],
     aapl => [320193,  ['filed.rs', '', qw(balance_sheet income_statement cash_flow_statement)],
                       ['dividends.rs', '2012', qw(dividends)], ['warranty.rs', '', qw(warranty)], ['filed_property.rs', '', qw(property)],
                       ['filed_breakdowns.rs', '2009', qw(net_sales_by_category net_sales_by_segment segment_results segment_results_columns)]],
@@ -89,7 +94,11 @@ my %generated = (
                        '^SEGMENT INFORMATION \(Details\)$|Segments|segments|quarter',
                        # Its cloud's revenue by offering (applications, OCI)
                        # and license support, by ecosystem until fiscal 2026.
-                       'REVENUES BY OFFERINGS|REVENUES BY ECOSYSTEMS?|RevenuesByOffering|revenues_by_offering|quarter']],
+                       'REVENUES BY OFFERINGS|REVENUES BY ECOSYSTEMS?|RevenuesByOffering|revenues_by_offering|quarter',
+                       # Its commitments beyond the balance sheet: leases not
+                       # yet commenced, and unconditional purchase obligations.
+                       '^LEASES AND OTHER COMMITMENTS Narrative \(Details\)$|LeaseCommitments|lease_commitments|pit',
+                       'Unconditional Purchase and Certain Other Obligations \(Details\)|PurchaseObligations|purchase_obligations|pit']],
     msft => [789019,  ['filed.rs', '', '!elemental.pl',
                        '^income statements?$|IncomeStatement|income_statements|quarter',
                        'balance sheets?|BalanceSheet|balance_sheets|pit',

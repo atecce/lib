@@ -23,6 +23,25 @@ pub mod warranty;
 /// as filed (filed_property.rs, from property.spec).
 pub mod property;
 pub mod filed_property;
+/// Its commitments note's schedule, by element (filed_commitments.rs).
+pub mod filed_commitments;
+
+/// Its commitments at its latest filing, as its note states them (US$):
+/// (what, to whom, the total). Supply and capacity (wafers, memory,
+/// packaging), cloud service agreements (compute it buys back from
+/// clouds), data center leases not yet commenced, equity investments it's
+/// committed to, capital expenditure obligations.
+pub fn commitments() -> (Option<chrono::NaiveDate>, Vec<(&'static str, &'static str, f64)>) {
+    let Some(c) = filed_commitments::future_commitments().last() else { return (None, Vec::new()) };
+    let rows = [
+        ("supply and capacity", "NVIDIA's suppliers", c.other_commitment_supply_and_capacity_commitments),
+        ("cloud service agreements", "clouds NVIDIA buys compute from", c.other_commitment_cloud_service_agreement_commitments),
+        ("data center leases not yet commenced", "NVIDIA's landlords", c.other_commitment_data_center_lease_not_yet_commenced),
+        ("equity investments", "companies NVIDIA has committed to invest in", c.other_commitment_equity_investment_commitments),
+        ("capital expenditures", "NVIDIA's equipment makers", c.other_commitment_capital_expenditure_obligations),
+    ];
+    (Some(c.date), rows.into_iter().filter_map(|(what, to, v)| Some((what, to, Option::<f64>::from(v)?))).collect())
+}
 /// Each filing's stock-based compensation by function (stock_compensation.spec).
 pub mod stock_compensation;
 

@@ -16,6 +16,27 @@ pub use statements::{BalanceSheet, CashFlowStatement, IncomeStatement};
 /// Every 10-Q's and 10-K's statements as filed, read by element.
 pub mod filed;
 
+/// Its commitments beyond the balance sheet at its latest filing, as its
+/// leases note states them (US$): (what, to whom, the amount, whether a
+/// guarantee). Leases signed and not yet commenced ($263bn at 30 November
+/// 2026, 15 to 19 years), unconditional purchase obligations, and its
+/// guarantees of its landlords' borrowing where it states them.
+pub fn commitments() -> (Option<chrono::NaiveDate>, Vec<(&'static str, &'static str, f64, bool)>) {
+    let leases = filed::lease_commitments();
+    let Some(l) = leases.last() else { return (None, Vec::new()) };
+    let mut out = vec![("operating leases not yet commenced", "Oracle's landlords", l.lessee_operating_lease_lease_not_yet_commenced_lease_commitments, false)];
+    // The purchase obligations' latest total: the leases note's, or its
+    // schedule's where that's later.
+    let purchases = filed::purchase_obligations().last().map(|p| (p.date, p.unrecorded_unconditional_purchase_obligation_balance_sheet_amount))
+        .filter(|p| p.0 >= l.date).map(|p| p.1)
+        .or(l.unrecorded_unconditional_purchase_obligation_balance_sheet_amount);
+    if let Some(p) = purchases { out.push(("unconditional purchase obligations", "Oracle's suppliers", p, false)) }
+    if let Some(g) = leases.iter().rev().find_map(|x| x.lessee_operating_lease_lease_guarantee_of_lessor_borrowing) {
+        out.push(("guarantees of its landlords' borrowing", "Oracle's landlords' lenders", g, true));
+    }
+    (Some(l.date), out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::filed::{balance_sheets, cash_flow_statements, income_statements};

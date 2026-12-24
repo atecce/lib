@@ -5,7 +5,10 @@
 # specs of "form 8-K" (literals.pl): Tesla's production and deliveries.
 # What's there already kept. The submissions files are the cache's own
 # (edgar-documents fetches them). EDGAR_CONTACT is the User-Agent the SEC
-# asks for ("Name email"). Paced under its ten requests a second.
+# asks for ("Name email"). Paced under its ten requests a second. ITEMS
+# and SINCE pass through to results_8ks.pl (other items: agreements,
+# announcements); PRIMARY=1 fetches each 8-K's own document too (an item
+# 1.01 agreement is described there, not in an exhibit).
 cik=$1
 [[ -n $cik && -n $EDGAR_CONTACT ]] || { echo "usage: EDGAR_CONTACT='Name email' fetch_results_8ks.sh CIK"; exit 1 }
 dest=${EDGAR_CACHE:-$HOME/optimates/data/edgar/cache}/$cik
@@ -15,6 +18,7 @@ perl ${0:A:h}/results_8ks.pl $dest/submissions.json $dest/CIK*-submissions-*.jso
   mkdir -p $dir
   base=https://www.sec.gov/Archives/edgar/data/$cik/${acc//-/}
   [[ -s $dir/index.htm ]] || get "$base/$acc-index.htm" $dir/index.htm || { echo "$acc: no index"; continue }
+  [[ -n ${PRIMARY:-} && -n $primary && ! -s $dir/$primary ]] && { get "$base/$primary" $dir/$primary || echo "$acc: $primary failed" }
   # The index's rows: a document's link, then its type (EX-99.1).
   for doc in $(tr -d '\n' < $dir/index.htm | grep -o -E 'href="[^"]*/[^"/]+\.htm"[^<]*</a></td>[[:space:]]*<td[^>]*>EX-99' \
                | sed -E 's|href="[^"]*/([^"/]+\.htm)".*|\1|' | sort -u); do

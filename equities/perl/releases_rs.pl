@@ -15,6 +15,7 @@ use warnings;
 use FindBin;
 use lib $FindBin::Bin;
 use Patterns;
+use Sentences;
 
 my $cache = $ENV{EDGAR_CACHE} // "$ENV{HOME}/optimates/data/edgar/cache";
 @ARGV or die "usage: releases_rs.pl TICKER=CIK...\n";
@@ -28,39 +29,9 @@ my @measures = (
     [AiRevenue => 'ai_revenue', 'money_scaled'],
 );
 
-# A document's text: tags out, entities decoded, whitespace one space; a
-# block's end (a paragraph, a cell, a list item) a sentence's end.
-sub text_of {
-    my ($html) = @_;
-    $html =~ s{<(script|style)\b.*?</\1>}{}gis;
-    $html =~ s{</?(p|div|tr|li|br|h\d|table)\b[^>]*>}{\n}gi;
-    $html =~ s{</t[dh]>}{ }gi;
-    $html =~ s{<[^>]+>}{}g;
-    $html =~ s/&nbsp;|&#160;|&#xa0;/ /gi;
-    $html =~ s/&amp;/&/g; $html =~ s/&lt;/</g; $html =~ s/&gt;/>/g; $html =~ s/&quot;/"/g;
-    $html =~ s/&rsquo;|&lsquo;/'/g; $html =~ s/&rdquo;|&ldquo;/"/g; $html =~ s/&mdash;/—/g; $html =~ s/&ndash;/–/g;
-    $html =~ s/&#(\d+);/chr($1)/ge;
-    $html =~ s/&#x([0-9a-f]+);/chr(hex $1)/gei;
-    return $html;
-}
-
-# Sentences: split at a block's end, and at a full stop before a capital.
-sub sentences {
-    my ($text) = @_;
-    my @out;
-    for my $block (split /\n+/, $text) {
-        $block =~ s/\s+/ /g;
-        $block =~ s/^\s+|\s+$//g;
-        next if length $block < 20;
-        # At a full stop (or one inside a closing quote) before a capital or
-        # a quote, and at a bullet: a headline and its summary's points
-        # apart, a quote apart from the outlook after it.
-        for my $part (split /\s*[•◦▪]\s*/, $block) {
-            push @out, grep { length > 15 } split /(?<=[.;])["”’]?\s+(?=["“A-Z])|(?<=[.;]["”’])\s+/, $part;
-        }
-    }
-    return @out;
-}
+# Documents as text, text as sentences (Sentences.pm).
+sub text_of { Sentences::text_of(@_) }
+sub sentences { Sentences::sentences(@_) }
 
 # A figure in its unit: megawatts, or dollars.
 sub value_of {
