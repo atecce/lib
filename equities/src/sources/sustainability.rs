@@ -11,6 +11,9 @@
 //! stores, data centers). Amazon gives no consumption at all, only its data
 //! centers' power usage effectiveness (1.15 in 2024, 1.14 in 2025). Tesla's
 //! impact report couldn't be fetched (its site refuses automated requests).
+//! Meta its data centers' electricity and all of it; Equinix its
+//! electricity (one year, rounded); Digital Realty its total energy, from
+//! its 10-K (its report's site refuses automated requests too).
 
 use chrono::NaiveDate;
 
@@ -55,6 +58,7 @@ const fn aapl(fy: i32, mwh: f64) -> Reported {
 
 const G26: &str = "Google 2026 Environmental Report, p. 93";
 const G25: &str = "Google 2025 Environmental Report, p. 107";
+const M26: &str = "2026 Meta Sustainability Report, p. 74 (2.1 Electricity)";
 
 /// Every figure read, by company, oldest first.
 pub static ALL: &[Reported] = &[
@@ -88,6 +92,23 @@ pub static ALL: &[Reported] = &[
     aapl(2023, 3_487_000.0),
     aapl(2024, 3_777_000.0),
     aapl(2025, 3_737_000.0),
+    // Meta: its data centers' electricity, and all of it, 2021 to 2025.
+    cal("META", "data centers", 2021, 9_117_122.0, M26),
+    cal("META", "data centers", 2022, 11_167_416.0, M26),
+    cal("META", "data centers", 2023, 14_975_435.0, M26),
+    cal("META", "data centers", 2024, 18_061_781.0, M26),
+    cal("META", "data centers", 2025, 24_523_035.0, M26),
+    cal("META", "electricity", 2021, 9_420_839.0, M26),
+    cal("META", "electricity", 2022, 11_508_131.0, M26),
+    cal("META", "electricity", 2023, 15_325_314.0, M26),
+    cal("META", "electricity", 2024, 18_423_634.0, M26),
+    cal("META", "electricity", 2025, 24_849_122.0, M26),
+    // Equinix: its electricity, 2025 (8,300 GWh, as rounded there).
+    cal("EQIX", "electricity", 2025, 8_300_000.0, "Equinix 2025 Sustainability Report, p. 15"),
+    // Digital Realty: its portfolio's total energy, 2024, the latest year
+    // it gives (97% of it grid electricity); its own report's site refuses
+    // automated requests, its 10-K states it.
+    cal("DLR", "total energy", 2024, 11_649_837.0, "Digital Realty 10-K for 2025, Energy Management (accession 0001104659-26-015365)"),
 ];
 
 /// A company's figures, oldest first.
