@@ -70,6 +70,49 @@ sub value_of {
     return $n * ($unit =~ /^(b|bn|billion)$/i ? 1e9 : 1e6);
 }
 
+# The figure a mention of a measure (its words at AT to WORDS_END in the
+# sentence S) states, in its unit (KIND's pattern): [number, unit, start,
+# end], or undef. The figure right after the words ("AI revenue of $8.4
+# billion"), unless a change comes "to" the next ("approximately 600 MW to
+# 2.2 GW": 2.2); else the first total a change came to just after them
+# ("added 120 MW, bringing the total to 590 MW": 590); else the nearest,
+# where it's close (a figure further off is another measure's: "record
+# revenue of $18.0 billion ... driven by AI semiconductor revenue").
+sub figure_for {
+    my ($s, $at, $words_end, $kind, $words) = @_;
+    my $p = Patterns::pattern($kind);
+    my $total = Patterns::pattern('to_total');
+    # Another measure's words (a sentence stating active and contracted
+    # power both).
+    my @others = map { Patterns::pattern($_->[1]) } grep { $_->[1] ne $words } @measures;
+    my ($best, $dist, $came_to, $direct, @figures);
+    while ($s =~ /$p/g) {
+        my ($figure, $start) = ([$1, $2, $-[0], $+[0]], $-[0]);
+        push @figures, $figure;
+        my $before = substr($s, $start > 40 ? $start - 40 : 0, $start > 40 ? 40 : $start);
+        # A total this measure came to: after its words, close (a "to" far
+        # down a sentence is another thing's), no other measure's between.
+        my $between = $start > $at ? substr($s, $at, $start - $at) : undef;
+        if (!$came_to && defined $between && length $between <= 100 && $before =~ $total && !grep { $between =~ $_ } @others) { $came_to = $figure }
+        # Inside the words' match ("billing for 485 MW", the pattern taking
+        # the figure's first digit): theirs.
+        $direct //= $figure if $start >= $at && $start < $words_end;
+        if (!$direct && $start >= $words_end
+            && substr($s, $words_end, $start - $words_end) =~ /^\s*(?:of|was|were|is|reached|totaled|at|:|,)?\s*(?:approximately|about|over|more than|nearly|roughly)?\s*$/i) { $direct = $figure }
+        # Close: after the words within 50 characters; before them only as
+        # "1.9 GW of energized capacity" is (15).
+        my ($d, $limit) = $start >= $words_end ? ($start - $words_end, 50) : ($at - $figure->[3], 15);
+        ($best, $dist) = ($figure, $d) if $d >= 0 && $d <= $limit && (!defined $dist || $d < $dist);
+    }
+    if ($direct) {
+        my ($i) = grep { $figures[$_] == $direct } 0 .. $#figures;
+        my $next = $figures[$i + 1];
+        $direct = $next if $next && substr($s, $direct->[3], $next->[2] - $direct->[3])
+            =~ /^\s*(?:of [a-z ]+)?\s*to\s+(?:reach\s+)?(?:(?:over|approximately|about|more than|nearly|roughly)\s+)?$/i;
+    }
+    return $direct // $came_to // $best;
+}
+
 # A string as a Rust literal.
 sub rs { my $s = shift; $s =~ s/(["\\])/\\$1/g; return qq("$s") }
 
@@ -89,45 +132,21 @@ for my $arg (@ARGV) {
         for my $doc (@docs) {
             open my $h, '<:encoding(UTF-8)', "$dir/$folder/$doc" or next;
             my $text = text_of(do { local $/; <$h> });
-            for my $s (sentences($text)) {
+            # Not a slide deck's run of text with no full stop in it (a
+            # site's figures beside the company's, no sentence to say which).
+            for my $s (grep { length $_ <= 500 } sentences($text)) {
                 for my $m (@measures) {
                     my ($measure, $words, $kind) = @$m;
                     my $w = Patterns::pattern($words);
-                    next unless $s =~ $w;
-                    my $at = $-[0];
-                    # The figure right after the measure's words ("AI revenue
-                    # of $8.4 billion"); else the first a change came to
-                    # after them ("added 120 MW, bringing the total to 590
-                    # MW": 590); else the figure nearest the words.
-                    my $p = Patterns::pattern($kind);
-                    my $total = Patterns::pattern('to_total');
-                    my $words_end = $+[0];
-                    my ($best, $dist, $came_to, $direct, @figures);
-                    # Another measure's words (a sentence stating active
-                    # and contracted power both).
-                    my @others = map { Patterns::pattern($_->[1]) } grep { $_->[1] ne $words } @measures;
-                    while ($s =~ /$p/g) {
-                        my ($figure, $start) = ([$1, $2, $-[0], $+[0]], $-[0]);
-                        push @figures, $figure;
-                        my $before = substr($s, $start > 40 ? $start - 40 : 0, $start > 40 ? 40 : $start);
-                        # A total this measure came to: after its words, no
-                        # other measure's between.
-                        my $between = $start > $at ? substr($s, $at, $start - $at) : undef;
-                        if (!$came_to && defined $between && $before =~ $total && !grep { $between =~ $_ } @others) { $came_to = $figure }
-                        if (!$direct && $start >= $words_end
-                            && substr($s, $words_end, $start - $words_end) =~ /^\s*(?:of|was|were|is|reached|totaled|at|:|,)?\s*(?:approximately|about|over|more than|nearly|roughly)?\s*$/i) { $direct = $figure }
-                        my $d = abs($start - $at);
-                        ($best, $dist) = ($figure, $d) if !defined $dist || $d < $dist;
+                    # Each mention of the measure's words in turn, the first
+                    # with a figure of its own ("AI semiconductor revenue
+                    # increasing 74%" has none; "expect AI semiconductor
+                    # revenue ... to $8.2 billion", further on, has).
+                    my ($best, $at);
+                    while ($s =~ /$w/g) {
+                        ($at, my $words_end) = ($-[0], $+[0]);
+                        $best = figure_for($s, $at, $words_end, $kind, $words) and last;
                     }
-                    # The figure right after the words is a change where the
-                    # next comes "to" it ("approximately 600 MW to 2.2 GW").
-                    if ($direct) {
-                        my ($i) = grep { $figures[$_] == $direct } 0 .. $#figures;
-                        my $next = $figures[$i + 1];
-                        $direct = $next if $next && substr($s, $direct->[3], $next->[2] - $direct->[3])
-                            =~ /^\s*(?:of [a-z ]+)?\s*to\s+(?:reach\s+)?(?:(?:over|approximately|about|more than|nearly|roughly)\s+)?$/i;
-                    }
-                    $best = $direct // $came_to // $best;
                     next unless $best;
                     # Of the future where its words are near the figure (a
                     # quote's last clause can expect what its first didn't).

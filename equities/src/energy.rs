@@ -59,16 +59,16 @@ pub struct Site {
     pub status: Option<&'static str>,
 }
 
-/// A company's energy readings (its own modules', then its sustainability
-/// reports' years), oldest first within each scope, and its sites as each
-/// report listed them; None for a company the library hasn't read for
-/// energy.
+/// A company's energy readings (its own modules', or else the active
+/// power its results releases state; then its sustainability reports'
+/// years), oldest first within each scope, and its sites as each report
+/// listed them; None for a company the library hasn't read for energy.
 pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
     let (mut readings, sites) = match ticker.to_uppercase().as_str() {
         "IREN" => (crate::companies::iren::energy::readings(), crate::companies::iren::energy::sites()),
         "TSLA" => (crate::companies::tsla::energy::readings(), Vec::new()),
         "CRWV" => (crate::companies::crwv::energy::readings(), Vec::new()),
-        _ => (Vec::new(), Vec::new()),
+        _ => (from_releases(ticker), Vec::new()),
     };
     readings.extend(crate::sources::sustainability::of(ticker).into_iter().map(|r| {
         let mut x = Reading { from: r.from, to: r.to, scope: r.scope, drawn_mw: None, drawn_mwh: Some(r.mwh), drawn: Basis::Reported,
@@ -77,6 +77,22 @@ pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
         x
     }));
     if readings.is_empty() && sites.is_empty() { None } else { Some((readings, sites)) }
+}
+
+/// The active power a company's results releases state (sources::releases,
+/// each release's total, not what it expects), as capacity readings at the
+/// quarter's end before each release.
+fn from_releases(ticker: &str) -> Vec<Reading> {
+    use chrono::Datelike;
+    use crate::sources::releases::{totals, Measure};
+    totals(ticker, Measure::ActivePower).into_iter().map(|(filed, mw)| {
+        // The quarter's end before the release: the last day of the month
+        // before the calendar quarter it's filed in.
+        let q = (filed.month() - 1) / 3 * 3 + 1;
+        let end = NaiveDate::from_ymd_opt(filed.year(), q, 1).unwrap() - chrono::Duration::days(1);
+        Reading { from: end, to: end, scope: "data centers, active", drawn_mw: None, drawn_mwh: None, drawn: Basis::Reported,
+                  capacity_mw: Some(mw), cost_usd: None, cents_per_kwh: None }
+    }).collect()
 }
 
 /// What a company put on the grid's side in a period (MWh): energy storage

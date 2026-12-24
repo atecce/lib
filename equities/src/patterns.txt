@@ -94,14 +94,24 @@ money_scaled	(?i)\$\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(billion|million|bn|mm|m|b)\b
 - $1,234
 
 # The measures a release states that filings' XBRL doesn't carry, each
-# by its words (perl/releases_rs.pl). Capacity energized and serving:
-active_power	(?i)\b(active|operational|energi[sz]ed) power\b
+# by its words (perl/releases_rs.pl). Capacity energized and serving, as
+# the neoclouds say it ("active power"), and the miners and hosts:
+# billing megawatts, energized capacity, critical IT load in service.
+active_power	(?i)(\b(active|operational|energi[sz]ed) power\b|\benergi[sz]ed capacity\b|\bcurrently energi[sz]ed\b|\bbilling (for )?[0-9]|\bcritical IT load\b.*\bin service\b)
 + approximately 1.7 GW of active power
 + operational power of 590 MW
++ Billing for 485 MW of capacity as of September 30, 2026
++ with 1.9 GW of energized capacity today across nearly 20 sites
++ 86 MW of currently energized, grid-connected power
++ with all 133 MW of critical IT load under the Phase I lease in service by quarter end
 - contracted power
-# Capacity secured, to be delivered:
-contracted_power	(?i)\bcontracted power\b
+- 910 megawatts of critical IT capacity
+# Capacity secured, to be delivered: contracted power, or a host's
+# contracted critical IT and capacity.
+contracted_power	(?i)\bcontracted (power|capacity|critical IT)\b
 + 4.6 GW of contracted power
++ 839 MW CONTRACTED CRITICAL IT
++ bringing total contracted capacity to 50 MW of critical IT
 - active power
 # Annualized run-rate revenue:
 run_rate	(?i)(annuali[sz]ed run[- ]rate( revenue)?|\bARR\b)
@@ -121,8 +131,9 @@ ai_revenue	(?i)\bAI (semiconductor )?revenue\b
 # What a release says of the future, not the quarter: a target, guidance,
 # an expectation (a sentence matching it is forward-looking). A footnote's
 # digit may stick to the word before ("Contract1 Targeting").
-forward	(?i)(\b|\d)(expects?|expected|expecting|guidance|targets?|targeted|targeting|outlook|anticipat[a-z]*|plans? to|by year-end|at year-end|by 20\d\d|well on our way)\b
+forward	(?i)(\b|\d)(expects?|expected|expecting|guidance|targets?|targeted|targeting|outlook|anticipat[a-z]*|plans? to|by year-end|at year-end|by 20\d\d|well on our way|path to|pipeline)\b
 + We continue to expect more than 1.85 gigawatts of active power at year-end.
++ 1.9 GW of energized capacity today, and a clear path to approximately 4.8 GW.
 + Secured for Microsoft Contract1 Targeting $3.4bn ARR
 + well on our way to more than 8 GW by 2030
 + raising our annualized run-rate revenue guidance to $20 billion

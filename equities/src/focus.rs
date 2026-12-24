@@ -41,6 +41,15 @@ pub struct Reading {
 impl Reading {
     /// Net income over equity at the end.
     pub fn return_on_equity(&self) -> Option<f64> { Some(self.net_income? / self.equity.filter(|&e| e > 0.0)?) }
+    /// Revenue per megawatt of active capacity and of average draw, as
+    /// known at the reading's end plus the lags (characteristics'
+    /// power_known_at): where it states its power.
+    pub fn revenue_per_mw(&self) -> (Option<f64>, Option<f64>) {
+        let Some(end) = self.end else { return (None, None) };
+        let c = crate::characteristics::Characteristics::default().with_power(self.ticker, self.revenue, end + chrono::Duration::days(180));
+        (c.revenue_per_mw_capacity, c.revenue_per_mw_drawn)
+    }
+
     /// Buybacks and dividends over net income.
     pub fn paid_out(&self) -> Option<f64> {
         let paid = self.buybacks.unwrap_or(0.0) + self.dividends.unwrap_or(0.0);
