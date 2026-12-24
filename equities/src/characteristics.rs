@@ -4,6 +4,14 @@
 //! Each is a property of one company (n = 1); where a company sits among
 //! all of them that date is a `Distribution`'s question (n ≫ 1, computed in
 //! batch and published as percentile breakpoints, small enough to send).
+//!
+//! A characteristic is any statistic of a company at a date; these are the
+//! ones a sort is tried on. Whether one earns its place is whether it
+//! predicts what the valuation models don't (Ohlson's other information:
+//! abnormal earnings beyond what this year's foretell). Revenue per
+//! megawatt is one to try, for the companies that state their power
+//! (crate::energy): few yet, so optional, and its distribution taken over
+//! them alone.
 
 use chrono::NaiveDate;
 
@@ -23,6 +31,14 @@ pub struct Characteristics {
     pub profitability: Option<f64>,
     /// Total assets' growth over the year: how fast it's investing.
     pub investment: Option<f64>,
+    /// The last year's revenue per megawatt of capacity it has active (a
+    /// neocloud's, a miner's: CoreWeave's active power, IREN's): dollars a
+    /// year per MW. Only where it states its power (`with_power`).
+    pub revenue_per_mw_capacity: Option<f64>,
+    /// The last year's revenue per megawatt it drew on average (a year's
+    /// MWh over its hours, as a sustainability report states them: the
+    /// hyperscalers'). The draw serves all it does, so all its revenue.
+    pub revenue_per_mw_drawn: Option<f64>,
 }
 
 /// One of the characteristics, by name: what a sort is on.
@@ -32,6 +48,8 @@ pub enum Characteristic {
     BookToMarket,
     Profitability,
     Investment,
+    RevenuePerMwCapacity,
+    RevenuePerMwDrawn,
 }
 
 impl Characteristic {
@@ -51,7 +69,43 @@ impl Characteristics {
             Characteristic::BookToMarket => self.book_to_market,
             Characteristic::Profitability => self.profitability,
             Characteristic::Investment => self.investment,
+            Characteristic::RevenuePerMwCapacity => self.revenue_per_mw_capacity,
+            Characteristic::RevenuePerMwDrawn => self.revenue_per_mw_drawn,
         }
+    }
+}
+
+/// How long after a power reading's period it's public: a results
+/// release's capacity some six weeks after its quarter, a sustainability
+/// report's year of draw some six months after it (they don't record when
+/// they were published, so a reading counts as known only this long after).
+const CAPACITY_KNOWN_AFTER_DAYS: i64 = 45;
+const DRAW_KNOWN_AFTER_DAYS: i64 = 180;
+
+/// `ticker`'s power as known on `date` (crate::energy): its latest active
+/// capacity (MW) and its latest year's average draw (MW).
+pub fn power_known_at(ticker: &str, date: NaiveDate) -> (Option<f64>, Option<f64>) {
+    let Some((readings, _)) = crate::energy::of(ticker) else { return (None, None) };
+    let known = |r: &crate::energy::Reading, lag: i64| (date - r.to).num_days() >= lag;
+    let capacity = readings.iter()
+        .filter(|r| r.capacity_mw.is_some() && r.scope.ends_with("active") && known(r, CAPACITY_KNOWN_AFTER_DAYS))
+        .max_by_key(|r| r.to).and_then(|r| r.capacity_mw);
+    // A year's draw: its data centers' where it states them apart, else all.
+    let years: Vec<_> = readings.iter().filter(|r| r.drawn_mw.is_some() && (r.to - r.from).num_days() >= 360 && known(r, DRAW_KNOWN_AFTER_DAYS)).collect();
+    let pick = years.iter().filter(|r| r.scope == "data centers").max_by_key(|r| r.to)
+        .or_else(|| years.iter().max_by_key(|r| r.to));
+    (capacity, pick.and_then(|r| r.drawn_mw))
+}
+
+impl Characteristics {
+    /// With its revenue per megawatt, where it states its power: `revenue`
+    /// the last year's as known on `date`.
+    pub fn with_power(mut self, ticker: &str, revenue: Option<f64>, date: NaiveDate) -> Self {
+        let (capacity, drawn) = power_known_at(ticker, date);
+        let per = |mw: Option<f64>| revenue.zip(mw.filter(|m| *m > 0.0)).map(|(r, m)| r / m);
+        self.revenue_per_mw_capacity = per(capacity);
+        self.revenue_per_mw_drawn = per(drawn);
+        self
     }
 }
 
@@ -89,7 +143,14 @@ pub fn characteristics(reports: &[Report], market_value: Option<f64>, date: Naiv
         book_to_market: book.zip(size).map(|(b, m)| b / m),
         profitability: operating.zip(book).map(|(o, b)| o / b),
         investment,
+        ..Default::default()
     }
+}
+
+/// The last year's revenue known on `date`, from a company's reports (for
+/// `Characteristics::with_power`).
+pub fn revenue_known_at(reports: &[Report], date: NaiveDate) -> Option<f64> {
+    known_at(reports, "Revenue", "12m", date).map(|(_, v)| v)
 }
 
 /// A characteristic across companies at a date: its percentile breakpoints,
@@ -142,6 +203,12 @@ pub struct Breakpoints {
     pub book_to_market: Option<Distribution>,
     pub profitability: Option<Distribution>,
     pub investment: Option<Distribution>,
+    /// Over the companies that state their power alone (absent from a file
+    /// published before them).
+    #[serde(default)]
+    pub revenue_per_mw_capacity: Option<Distribution>,
+    #[serde(default)]
+    pub revenue_per_mw_drawn: Option<Distribution>,
 }
 
 /// Where a company sits among the others on each characteristic: its
@@ -152,6 +219,8 @@ pub struct Placement {
     pub book_to_market: Option<f64>,
     pub profitability: Option<f64>,
     pub investment: Option<f64>,
+    pub revenue_per_mw_capacity: Option<f64>,
+    pub revenue_per_mw_drawn: Option<f64>,
 }
 
 /// `characteristics` among `breakpoints`.
@@ -163,6 +232,8 @@ pub fn place(characteristics: Characteristics, breakpoints: Breakpoints) -> Plac
         book_to_market: at(&breakpoints.book_to_market, characteristics.book_to_market),
         profitability: at(&breakpoints.profitability, characteristics.profitability),
         investment: at(&breakpoints.investment, characteristics.investment),
+        revenue_per_mw_capacity: at(&breakpoints.revenue_per_mw_capacity, characteristics.revenue_per_mw_capacity),
+        revenue_per_mw_drawn: at(&breakpoints.revenue_per_mw_drawn, characteristics.revenue_per_mw_drawn),
     }
 }
 
@@ -201,6 +272,7 @@ pub fn characteristics_from_series(market_value: Vec<crate::measures::Observatio
         book_to_market: book.zip(size).map(|(b, m)| b / m),
         profitability: operating.zip(book).map(|(o, b)| o / b),
         investment,
+        ..Default::default()
     }
 }
 
@@ -213,7 +285,8 @@ mod tests {
     fn publishes_and_places() {
         use crate::measures::Observation;
         let d = |lo: f64| distribution((0..=100).map(|x| lo + x as f64).collect());
-        let b = Breakpoints { date: "2026-11-27".into(), size: d(0.0), book_to_market: d(0.0), profitability: None, investment: d(0.0) };
+        let b = Breakpoints { date: "2026-11-27".into(), size: d(0.0), book_to_market: d(0.0), profitability: None, investment: d(0.0),
+                              revenue_per_mw_capacity: None, revenue_per_mw_drawn: None };
         let back = read_breakpoints(write_breakpoints(&[b.clone()]));
         assert_eq!(back, vec![b.clone()]);
         let day = 86_400.0;
@@ -257,6 +330,24 @@ mod tests {
         // Before the 10-K was filed, nothing of it is known.
         let early = characteristics(&reports, Some(200.0), NaiveDate::from_ymd_opt(2025, 1, 31).unwrap());
         assert_eq!((early.book_to_market, early.profitability), (None, None));
+    }
+
+    /// Revenue per megawatt, as known on the day: CoreWeave's on its active
+    /// capacity (1.7 GW at 30 September 2026, known six weeks on), and
+    /// Alphabet's on its data centers' draw (2025's 4.8 GW, known six months
+    /// on); and not before they're known. A file published before them
+    /// reads back without them.
+    #[test]
+    fn revenue_per_megawatt() {
+        let day = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let c = Characteristics::default().with_power("CRWV", Some(10e9), day(2026, 12, 1));
+        assert!((c.revenue_per_mw_capacity.unwrap() - 10e9 / 1_700.0).abs() < 1.0);
+        assert_eq!(Characteristics::default().with_power("CRWV", Some(10e9), day(2026, 10, 15)).revenue_per_mw_capacity, Some(10e9 / 1_500.0));
+        let g = Characteristics::default().with_power("GOOGL", Some(400e9), day(2026, 7, 1));
+        assert!((g.revenue_per_mw_drawn.unwrap() - 400e9 / (42_415_800.0 / 8_760.0)).abs() < 1e3, "{g:?}");
+        assert_eq!(Characteristics::default().with_power("KO", Some(1.0), day(2026, 7, 1)).revenue_per_mw_drawn, None);
+        let old = r#"[{"date":"2026-01-02","size":null,"book_to_market":null,"profitability":null,"investment":null}]"#;
+        assert_eq!(read_breakpoints(old.into()).len(), 1);
     }
 
     #[test]
