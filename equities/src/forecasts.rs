@@ -150,14 +150,20 @@ pub static ROUNDABOUTNESS: Registration = Registration {
             as the notes state them) over the last four quarters' revenue; r = the last four quarters' interest expense \
             over debt at the end; ROE = net income over average equity, capped at ±1. Each γ at |t| > 3.",
     rules: &[
-        "A company-year: the four quarters to a 10-Q or 10-K whose notes state commitments not yet on the balance sheet.",
-        "Interest, debt, revenue, net income and equity as first filed (EDGAR's company-concept facts, the focus readings).",
-        "ROE on average equity (the start and end of the four quarters), capped at ±1, not dropped.",
+        "A company-year: a fiscal year, at its 10-K; one a company a year (amended the same day, 23 December 2026, before \
+         any outcome or score: the first wording let each 10-Q's four quarters count, overlapping windows that would have \
+         overstated t).",
+        "R from the notes' own schedules as the element reader reads their pages, dimensioned totals included (EDGAR's \
+         company-facts API leaves dimensioned facts out: Oracle's leases not yet commenced, NVIDIA's schedule's categories), \
+         at the fiscal year's end.",
+        "Interest, debt, revenue, net income and equity as first filed in that 10-K.",
+        "ROE on average equity (the year's start and end), capped at ±1, not dropped; average equity positive (amended the \
+         same day: a negative book makes ROE meaningless).",
         "Revenue in US dollars; debt positive.",
-        "Scored only on outcomes (the next four quarters) ending after the registration date.",
+        "Scored only on outcomes (the next fiscal year) ending after the registration date.",
         "Scored once twenty company-years qualify; none before.",
     ],
-    horizon: "Each company's next four quarters as filed, from its 2027 10-Qs on; first scorable when twenty qualify.",
+    horizon: "Each company's next fiscal year as filed, from the 10-Ks of 2027 on; first scorable when twenty qualify.",
 };
 
 /// A company recorded at the roundaboutness registration: its four
@@ -174,17 +180,16 @@ pub struct RecordedStructure {
     pub roe: f64,
 }
 
-/// Recorded at registration, 23 December 2026, from the notes and the
-/// concept facts: NVIDIA (commitments $518bn over revenue $361.8bn;
-/// interest $801m over debt $32.4bn; net income $226.3bn over average
-/// equity $192.8bn, capped) and Oracle ($263bn of leases not yet
-/// commenced and $62.2bn of purchase obligations over revenue $77.8bn;
-/// interest $5,578m over debt $134.9bn; $17.6bn over average equity
-/// $55.6bn).
-pub static RECORDED_STRUCTURE: &[RecordedStructure] = &[
-    RecordedStructure { ticker: "NVDA", end: d(2026, 10, 25), roundaboutness: 1.432, rate: 0.0247, roe: 1.0 },
-    RecordedStructure { ticker: "ORCL", end: d(2026, 11, 30), roundaboutness: 4.180, rate: 0.0413, roe: 0.317 },
-];
+/// Recorded under the rules: each company's latest fiscal year (ending
+/// after 23 December 2025), at its 10-K, its notes' schedules read in full.
+/// Empty until they are: the first records (NVIDIA's and Oracle's four
+/// quarters to their autumn 2026 10-Qs: R 1.43 and 4.18) were taken under
+/// the first wording, quarterly, and cleared by the same-day amendment.
+/// A record taken later is no less clean: its year is past, its outcome
+/// not yet come. (perl/roundabout_rs.pl screens the concept facts for a
+/// lower bound of R; it misses dimensioned commitments, so it isn't the
+/// record.)
+pub static RECORDED_STRUCTURE: &[RecordedStructure] = &[];
 
 /// A scorable company-year under the roundaboutness registration.
 #[derive(Clone, Debug, PartialEq)]
