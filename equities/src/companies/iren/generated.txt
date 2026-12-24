@@ -1,0 +1,9 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# IREN (Iris Energy, of Sydney, until November 2024) filed as a foreign
+# issuer to fiscal 2024: 20-Fs in IFRS ("profit or loss", "financial
+# position"), then the 20-F/A restating 2024 in US GAAP, then 10-Ks. Its
+# costs by nature: cost of revenue as electricity, employee benefits and
+# other, each segment's; and its overhead's (wages, payroll taxes, stock
+# pay).
+cik	1878848
+file	filed.rs	-	!elemental.pl	statements? of operations|profit or loss|IncomeStatement|income_statements|quarter	balance sheets?|financial position|BalanceSheet|balance_sheets|pit	cash flows?|CashFlowStatement|cash_flow_statements|ytd	^Cost of revenue \(Details\)|CostOfRevenueByNature|cost_of_revenue_by_nature|quarter	^Selling, general,? and administrative expenses \(Details\)|SgaByNature|sga_by_nature|quarter

@@ -1,0 +1,4 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element (elemental.pl): no specs, only which reports.
+cik	1660134
+file	filed.rs	-	!elemental.pl	@statements

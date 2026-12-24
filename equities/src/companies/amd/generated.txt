@@ -1,0 +1,4 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A cloud supplier: the three statements, and its Data Center segment.
+cik	2488
+file	filed.rs	-	!elemental.pl	@statements	^Segment Reporting( - Summary of Operations by Segment)? \(Details\)$|Segments|segments|quarter

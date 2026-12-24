@@ -1,0 +1,6 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# SpaceX: its three statements and its revenue by segment and line (Space,
+# Connectivity, SI; launch, Starlink's consumers and enterprises,
+# advertising, AI solutions and infrastructure).
+cik	1181412
+file	filed.rs	-	!elemental.pl	@statements	Schedule of Disaggregation of Revenue|RevenueBySegment|revenue_by_segment|quarter

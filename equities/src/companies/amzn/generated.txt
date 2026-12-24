@@ -1,0 +1,5 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A cloud provider: North America, International, AWS: net sales,
+# expenses, income; property additions by segment.
+cik	1018724
+file	filed.rs	-	!elemental.pl	@statements	Reportable Segments and Reconciliation|Segments|segments|quarter	Property and Equipment Additions from Segments|PropertyAdditionsBySegment|property_additions_by_segment|ytd

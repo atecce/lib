@@ -1,0 +1,7 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+cik	320193
+file	filed.rs	-	balance_sheet	income_statement	cash_flow_statement
+file	dividends.rs	2012	dividends
+file	warranty.rs	-	warranty
+file	filed_property.rs	-	property
+file	filed_breakdowns.rs	2009	net_sales_by_category	net_sales_by_segment	segment_results	segment_results_columns

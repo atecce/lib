@@ -1,0 +1,5 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A cloud supplier: the three statements, and its semiconductor solutions
+# segment.
+cik	1730168
+file	filed.rs	-	!elemental.pl	@statements	^Segment Information \(Details\)$|Segments|segments|quarter

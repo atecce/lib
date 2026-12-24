@@ -1,0 +1,6 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A cloud provider. Alphabet titles its income statement "STATEMENTS OF
+# INCOME" (never the comprehensive one). Google Services, Google Cloud,
+# Other Bets; since its 2025 10-K, revenue and income on one page.
+cik	1652044
+file	filed.rs	-	!elemental.pl	statements? of income$|IncomeStatement|income_statements|quarter	balance sheets?|BalanceSheet|balance_sheets|pit	cash flows?|CashFlowStatement|cash_flow_statements|ytd	Revenue by Segment|Revenue and Operating Income/Loss by Segment|SegmentRevenue|segment_revenue|quarter	Operating Income \(Loss\) by Segment|Operating Income/Loss by Segment|SegmentOperatingIncome|segment_operating_income|quarter	Capital Expenditures by Segment|CapexBySegment|capex_by_segment|ytd
