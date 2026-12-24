@@ -14,9 +14,11 @@
 //! Meta its data centers' electricity and all of it; Equinix its
 //! electricity (one year, rounded); Digital Realty its total energy, from
 //! its 10-K (its report's site refuses automated requests too). The
-//! chipmakers' total energy: Micron's, Texas Instruments', GlobalFoundries'.
-//! TSMC's and Intel's report sites refuse automated requests; TSMC's 20-F
-//! states only its renewable energy (5,780 GWh in 2025), not its total.
+//! chipmakers' total energy: Micron's, Texas Instruments', GlobalFoundries',
+//! and TSMC's, whose report is filed with the Taiwan Stock Exchange (as the
+//! exchange requires of it) and read from the exchange's copy, its own site
+//! refusing automated requests. Intel's site refuses them too, and it isn't
+//! required to publish one.
 
 use chrono::NaiveDate;
 
@@ -127,6 +129,10 @@ pub static ALL: &[Reported] = &[
     cal("TXN", "total energy", 2023, 3_892_188.0, TI25),
     cal("TXN", "total energy", 2024, 4_042_565.0, TI25),
     cal("TXN", "total energy", 2025, 4_291_895.0, TI25),
+    // TSMC: its total energy, 2025 (92.8% purchased electricity), from its
+    // report as filed with the Taiwan Stock Exchange (ESG GenPlus, where
+    // MOPS sends a sustainability report query: the exchange's copy).
+    cal("TSM", "total energy", 2025, 30_990_000.0, "TSMC 2025 Sustainability Report, p. 101, as filed with TWSE (ESG GenPlus MopsSustainReport, file 1cfb24a6-f0b0-4f5d-8bb1-d86c3d5c1204)"),
     // GlobalFoundries: its total energy, 13,864,993 GJ in 2025 (3.6 GJ a MWh).
     cal("GFS", "total energy", 2025, 13_864_993.0 / 3.6, "GlobalFoundries 2026 Sustainability Report, GRI index (302-1), p. 65"),
 ];
