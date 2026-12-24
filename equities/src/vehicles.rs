@@ -1,0 +1,176 @@
+//! The vehicles that draw on fuel and electricity, make by make and model
+//! by model: each one's physical shape as the EPA's certification tests
+//! record it (vehicles.tsv, perl/epa_vehicles.pl: weight, horsepower, the
+//! road-load force, fuel economy, CO2), and who makes it (automakers.tsv).
+//! The automakers' counterpart to equities::hardware: what a vehicle needs
+//! of energy, at the wheels, whatever its powertrain.
+//!
+//! The road load is the physics: the force to hold a speed v (mph) on the
+//! flat is a + b·v + c·v² pounds-force, rolling resistance mostly in a and
+//! air in c. Times a mile, it's the energy the wheels deliver, the same
+//! measure for a gasoline car and an electric one.
+
+use std::sync::OnceLock;
+
+/// Watt-hours in a pound-force over a mile (4.44822 N × 1,609.344 m ÷
+/// 3,600 J/Wh).
+pub const WH_PER_LBF_MILE: f64 = 4.448_222 * 1_609.344 / 3_600.0;
+/// A gallon of gasoline's energy, the EPA's MPGe basis, watt-hours.
+pub const WH_PER_GALLON: f64 = 33_705.0;
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Vehicle {
+    pub year: i32,
+    pub make: &'static str,
+    pub model: &'static str,
+    /// electric, plug-in, gasoline, diesel, hydrogen, e85.
+    pub powertrain: &'static str,
+    /// The EPA test vehicles behind it.
+    pub tests: u32,
+    pub hp: Option<f64>,
+    /// Equivalent test weight, pounds.
+    pub lbs: Option<f64>,
+    /// Road-load coefficients: lbf, lbf/mph, lbf/mph².
+    pub a: Option<f64>,
+    pub b: Option<f64>,
+    pub c: Option<f64>,
+    /// Combined city and highway, unadjusted (above the window sticker's);
+    /// for hydrogen, miles a kilogram (a kilogram's ~33.3 kWh, near a
+    /// gallon's).
+    pub mpg: Option<f64>,
+    /// Grams of CO2 a mile, combined.
+    pub co2: Option<f64>,
+    pub drive: &'static str,
+}
+
+impl Vehicle {
+    /// The road-load force at `mph`, pounds-force.
+    pub fn force(&self, mph: f64) -> Option<f64> { Some(self.a? + self.b? * mph + self.c? * mph * mph) }
+    /// The energy at the wheels a mile at a steady `mph`, watt-hours.
+    pub fn wheel_wh_per_mile(&self, mph: f64) -> Option<f64> { Some(self.force(mph)? * WH_PER_LBF_MILE) }
+    /// The share of the road load that's air at `mph` (c·v² of it).
+    pub fn drag_share(&self, mph: f64) -> Option<f64> { Some(self.c? * mph * mph / self.force(mph)?) }
+    /// Horsepower a ton (2,000 lbs).
+    pub fn hp_per_ton(&self) -> Option<f64> { Some(self.hp? / self.lbs? * 2000.0) }
+    /// Fuel's energy a mile on the combined cycle, watt-hours (for the
+    /// fuels; an electric vehicle's is the window sticker's, not here).
+    pub fn fuel_wh_per_mile(&self) -> Option<f64> { Some(WH_PER_GALLON / self.mpg?) }
+    pub fn electric(&self) -> bool { self.powertrain == "electric" }
+    /// Who makes it.
+    pub fn maker(&self) -> Option<&'static Automaker> { automakers().iter().find(|m| m.make == self.make) }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Automaker {
+    pub make: &'static str,
+    pub parent: &'static str,
+    /// A US ticker where there's one, its home exchange's otherwise.
+    pub listing: Option<&'static str>,
+    pub home: &'static str,
+}
+
+fn num(s: &str) -> Option<f64> { s.parse().ok() }
+
+/// Every row of vehicles.tsv.
+pub fn vehicles() -> &'static [Vehicle] {
+    static V: OnceLock<Vec<Vehicle>> = OnceLock::new();
+    V.get_or_init(|| include_str!("vehicles.tsv").lines().skip(1).filter(|l| !l.trim().is_empty()).map(|l| {
+        let f: Vec<&'static str> = l.split('\t').collect();
+        let g = |i: usize| f.get(i).copied().unwrap_or("");
+        Vehicle {
+            year: g(0).parse().expect("year"), make: g(1), model: g(2), powertrain: g(3), tests: g(4).parse().unwrap_or(1),
+            hp: num(g(5)), lbs: num(g(6)), a: num(g(7)), b: num(g(8)), c: num(g(9)), mpg: num(g(10)), co2: num(g(11)), drive: g(12),
+        }
+    }).collect())
+}
+
+/// Every make and its parent.
+pub fn automakers() -> &'static [Automaker] {
+    static M: OnceLock<Vec<Automaker>> = OnceLock::new();
+    M.get_or_init(|| include_str!("automakers.tsv").lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()).map(|l| {
+        let f: Vec<&'static str> = l.split('\t').collect();
+        Automaker { make: f[0], parent: f[1], listing: f.get(2).copied().filter(|s| !s.is_empty()), home: f.get(3).copied().unwrap_or("") }
+    }).collect())
+}
+
+/// A parent's lineup in a model year, summed up.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Lineup {
+    pub parent: &'static str,
+    pub listing: Option<&'static str>,
+    pub home: &'static str,
+    pub makes: Vec<&'static str>,
+    pub models: usize,
+    /// Models by powertrain: electric, plug-in, the fuels.
+    pub electric: usize,
+    pub plug_in: usize,
+    /// Medians over its models.
+    pub lbs: Option<f64>,
+    pub hp: Option<f64>,
+    pub wheel_wh_per_mile_65: Option<f64>,
+    pub electric_wheel_wh_per_mile_65: Option<f64>,
+    pub mpg: Option<f64>,
+}
+
+fn median(mut v: Vec<f64>) -> Option<f64> {
+    if v.is_empty() { return None }
+    v.sort_by(f64::total_cmp);
+    let n = v.len();
+    Some(if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 })
+}
+
+/// Each parent's lineup in `year`, the most models first.
+pub fn lineups(year: i32) -> Vec<Lineup> {
+    let mut parents: Vec<&Automaker> = Vec::new();
+    for m in automakers() { if !parents.iter().any(|p| p.parent == m.parent) { parents.push(m) } }
+    let mut out: Vec<Lineup> = parents.into_iter().filter_map(|p| {
+        let makes: Vec<&'static str> = automakers().iter().filter(|m| m.parent == p.parent).map(|m| m.make).collect();
+        let v: Vec<&Vehicle> = vehicles().iter().filter(|v| v.year == year && makes.contains(&v.make)).collect();
+        if v.is_empty() { return None }
+        Some(Lineup {
+            parent: p.parent, listing: p.listing, home: p.home, makes, models: v.len(),
+            electric: v.iter().filter(|v| v.electric()).count(), plug_in: v.iter().filter(|v| v.powertrain == "plug-in").count(),
+            lbs: median(v.iter().filter_map(|v| v.lbs).collect()), hp: median(v.iter().filter_map(|v| v.hp).collect()),
+            wheel_wh_per_mile_65: median(v.iter().filter_map(|v| v.wheel_wh_per_mile(65.0)).collect()),
+            electric_wheel_wh_per_mile_65: median(v.iter().filter(|v| v.electric()).filter_map(|v| v.wheel_wh_per_mile(65.0)).collect()),
+            mpg: median(v.iter().filter(|v| v.powertrain == "gasoline").filter_map(|v| v.mpg).collect()),
+        })
+    }).collect();
+    out.sort_by(|a, b| b.models.cmp(&a.models));
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_make_has_a_parent() {
+        assert!(vehicles().len() > 1000);
+        let orphans: Vec<&str> = vehicles().iter().filter(|v| v.maker().is_none()).map(|v| v.make).collect();
+        assert!(orphans.is_empty(), "makes with no parent in automakers.tsv: {orphans:?}");
+    }
+
+    /// The physics: a Model Y holding 65 mph needs about 140 lbf, ~280 Wh
+    /// a mile at the wheels, over half of it air; a Raptor R needs twice
+    /// the wheel energy.
+    #[test]
+    fn road_load() {
+        let find = |make: &str, model: &str| vehicles().iter().find(|v| v.year == 2026 && v.make == make && v.model == model).unwrap();
+        let y = find("Tesla", "Model Y Long Range AWD");
+        let wh = y.wheel_wh_per_mile(65.0).unwrap();
+        assert!((200.0..350.0).contains(&wh), "{wh}");
+        assert!(y.drag_share(65.0).unwrap() > 0.5);
+        let raptor = find("Ford", "F150 Raptor R");
+        assert!(raptor.wheel_wh_per_mile(65.0).unwrap() > 1.8 * wh);
+        assert!(raptor.fuel_wh_per_mile().unwrap() > 2000.0, "15 mpg is 2.2 kWh of gasoline a mile");
+    }
+
+    #[test]
+    fn lineups_by_parent() {
+        let l = lineups(2026);
+        let gm = l.iter().find(|x| x.parent == "General Motors").unwrap();
+        assert!(gm.makes.contains(&"Chevrolet") && gm.models > 50);
+        assert!(l.iter().any(|x| x.parent == "Toyota" && x.listing == Some("TM")));
+    }
+}
