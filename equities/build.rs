@@ -20,6 +20,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
+#[path = "build/characteristics.rs"]
+mod characteristics;
 #[path = "build/companies.rs"]
 mod companies;
 #[path = "build/patterns.rs"]
@@ -71,6 +73,7 @@ fn main() {
         blob.extend_from_slice(&v.to_le_bytes());
     }
     let out_dir = std::env::var("OUT_DIR").unwrap();
+    characteristics::generate(&out_dir);
     companies::generate(&out_dir);
     std::fs::write(Path::new(&out_dir).join("prices.bin"), &blob).unwrap();
 
