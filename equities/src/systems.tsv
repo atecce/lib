@@ -5,10 +5,11 @@
 # power conversion with the chips. Empty kW: unpublished. Columns,
 # tab-separated:
 # maker	system	chip	chips	year	kw	source	note
-NVIDIA	DGX H100	H100 SXM	8	2022	10.2	NVIDIA DGX H100 datasheet (~10.2 kW max)	
+#! columns=8 key=1,2 sorted
+AMD	Instinct MI355X platform	Instinct MI355X	8	2025		AMD MI355X platform page (no system power)	The Register estimates 14-18 kW; the GPUs alone 11.2 kW
+AWS	Trn3 UltraServer	Trainium3	144	2025		AWS Trn3 UltraServers (144 chips; 4x Trn2's performance a watt, no absolute power)	
+Google	TPU v7 Ironwood pod	TPU v7 Ironwood	9216	2025	10000	Google, Ironwood announcement (a 9,216-chip pod, nearly 10 MW; 42.5 exaflops)	"nearly 10 MW": an upper bound on its power
 NVIDIA	DGX B200	B200 HGX	8	2024	14.3	NVIDIA DGX B200 page and datasheet (~14.3 kW max)	
+NVIDIA	DGX H100	H100 SXM	8	2022	10.2	NVIDIA DGX H100 datasheet (~10.2 kW max)	
 NVIDIA	GB200 NVL72	GB200 NVL72	72	2025	125	NVIDIA developer blog on GB200 NVL72 power (125 kW provisioned)	Supermicro lists 125-135 kW operating; The Register 120 kW
 NVIDIA	GB300 NVL72	GB300 NVL72	72	2025	135	Lenovo GB300 NVL72 product guide (135 kW TDP, up to 155 kW peak)	NVIDIA's DGX head told DCD no more than GB200's
-AMD	Instinct MI355X platform	Instinct MI355X	8	2025		AMD MI355X platform page (no system power)	The Register estimates 14-18 kW; the GPUs alone 11.2 kW
-Google	TPU v7 Ironwood pod	TPU v7 Ironwood	9216	2025	10000	Google, Ironwood announcement (a 9,216-chip pod, nearly 10 MW; 42.5 exaflops)	"nearly 10 MW": an upper bound on its power
-AWS	Trn3 UltraServer	Trainium3	144	2025		AWS Trn3 UltraServers (144 chips; 4x Trn2's performance a watt, no absolute power)	

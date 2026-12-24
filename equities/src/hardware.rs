@@ -80,7 +80,9 @@ pub fn chips() -> &'static [Chip] {
                 scale_up: g(13).parse().expect("scale_up"), source: g(14), note: g(15),
             }
         }).collect();
-        v.sort_by_key(|c| c.year);
+        // Oldest first, then by maker and model: not the file's order (sorted by
+        // maker and model, datafiles-check.pl).
+        v.sort_by(|a, b| (a.year, a.maker, a.model).cmp(&(b.year, b.maker, b.model)));
         v
     })
 }
@@ -131,7 +133,7 @@ pub fn systems() -> &'static [System] {
             System { maker: g(0), name: g(1), chip_model: g(2), chips: g(3).parse().expect("chips"), year: g(4).parse().expect("year"),
                      kw: num(g(5)), source: g(6), note: g(7) }
         }).collect();
-        v.sort_by_key(|s| s.year);
+        v.sort_by(|a, b| (a.year, a.maker, a.name).cmp(&(b.year, b.maker, b.name)));
         v
     })
 }

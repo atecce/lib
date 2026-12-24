@@ -2,6 +2,7 @@
 # parent, its listing (a US ticker where there's one, its home exchange's
 # otherwise) and its home. Columns, tab-separated:
 # make	parent	listing	home
+#! columns=4 key=1 sorted
 Acura	Honda	HMC	Japan
 Alfa Romeo	Stellantis	STLA	Netherlands
 Aston Martin	Aston Martin Lagonda	AML.L	UK

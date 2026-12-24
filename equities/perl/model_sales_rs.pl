@@ -28,6 +28,9 @@ my $cache = $ENV{EDGAR_CACHE} // "$ENV{HOME}/optimates/data/edgar/cache";
 my %names;   # ticker => [[name, qr]]
 open my $np, '<:utf8', dirname(__FILE__) . '/../src/nameplates.txt' or die $!;
 while (<$np>) { chomp; next if /^#/ || !/\S/; my ($t, $n, $re) = split /\t/; push @{ $names{$t} }, [$n, qr/\b(?:$re)\b/] }
+# The file is sorted by name; tried the longer first ("F-150 Lightning"
+# before "F-Series"), so its order doesn't matter.
+@$_ = sort { length($b->[0]) <=> length($a->[0]) || $a->[0] cmp $b->[0] } @$_ for values %names;
 
 sub text_of {
     my ($file) = @_;

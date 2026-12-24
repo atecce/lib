@@ -5,7 +5,9 @@
 # (powered shells and data halls), chips, power, landlord. Read by
 # perl/agreements_rs.pl, which reads 8-Ks for sentences naming one with an
 # amount, and by equities::commitments.
-
+# Not sorted: a name in a filing is the first party whose aliases match
+# (equities::commitments, perl/agreements_rs.pl), so the order is precedence.
+#! columns=3 key=1
 OpenAI	lab	OpenAI|Open AI
 Anthropic	lab	Anthropic
 xAI	lab	xAI|X\.AI|SpaceXAI|SpaceX\.AI
