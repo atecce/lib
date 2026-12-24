@@ -1,0 +1,20 @@
+# The accelerators that draw a data center's electricity, chip by chip, as
+# their makers publish them (equities::hardware). Compute is dense (no
+# structured sparsity), in TFLOPS, per chip (a GB200 or GB300 per GPU, its
+# Grace CPU apart). Empty: unpublished, never guessed (Google and AWS don't
+# state their chips' power). Columns, tab-separated:
+# maker	model	kind	year	process	transistors_bn	memory	memory_gb	bandwidth_tbs	bf16_tflops	fp8_tflops	fp4_tflops	watts	scale_up	source	note
+NVIDIA	H100 SXM	gpu	2022	TSMC 4N	80	HBM3	80	3.35	989	1979		700	8	NVIDIA H100 datasheet
+NVIDIA	H200 SXM	gpu	2024	TSMC 4N	80	HBM3e	141	4.8	989	1979		700	8	NVIDIA H200 datasheet	H100's chip, more and faster memory
+NVIDIA	B200 HGX	gpu	2025	TSMC 4NP	208	HBM3e	180	8.0	2250	4500	9000	1000	8	NVIDIA DGX B200 (72 PFLOPS FP8 sparse for 8 GPUs)	two dies
+NVIDIA	GB200 NVL72	gpu	2025	TSMC 4NP	208	HBM3e	186	8.0	2500	5000	10000	1200	72	NVIDIA GB200 NVL72 (13.4 TB HBM, 720 PFLOPS FP8 sparse for 72)	per GPU; a rack ~120 kW
+NVIDIA	GB300 NVL72	gpu	2025	TSMC 4NP	208	HBM3e	288	8.0	2500	5000	15000	1400	72	NVIDIA GB300 NVL72; Tom's Hardware (15 PFLOPS dense FP4, 1,400 W)	per GPU; SemiAnalysis gives 1,200 W, 13.5 PFLOPS FP4
+AMD	Instinct MI300X	gpu	2023	TSMC N5 + N6	153	HBM3	192	5.3	1307	2615		750	8	AMD MI300X datasheet
+AMD	Instinct MI325X	gpu	2024	TSMC N5 + N6	153	HBM3e	256	6.0	1307	2615		1000	8	AMD MI325X datasheet	MI300X's chip, more memory
+AMD	Instinct MI355X	gpu	2025	TSMC N3P + N6	185	HBM3e	288	8.0	2516	5033	10066	1400	8	AMD MI355X product page (288 GB, 8 TB/s); SemiAnalysis (dense TFLOPS, 1,400 W)
+Google	TPU v5p	tpu	2023			HBM2e	95	2.765	459				8960	Google Cloud TPU v5p documentation	918 TOPS int8
+Google	TPU v6e Trillium	tpu	2024			HBM	32	1.64	918				256	Google Cloud TPU v6e documentation	1,836 TOPS int8
+Google	TPU v7 Ironwood	tpu	2025			HBM3e	192	7.37		4614			9216	Google, Ironwood: The first Google TPU for the age of inference (April 2025)	twice Trillium's performance a watt, Google says
+AWS	Trainium2	asic	2024			HBM3	96	2.9	667	1299			64	AWS Trainium page
+AWS	Trainium3	asic	2025	TSMC N3		HBM3e	144	4.9		2520			144	AWS, Trn3 UltraServers (December 2025)
+Intel	Gaudi 3	asic	2024	TSMC N5		HBM2e	128	3.7	1835	1835		900	8	Intel, Hot Chips 2024 (1,835 TFLOPS; 900 W air-cooled)	Intel's white paper gives 1,678 TFLOPS
