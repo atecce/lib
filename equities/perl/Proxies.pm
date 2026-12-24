@@ -53,9 +53,11 @@ sub fetch {
             sleep 0.15;
             my $r = $http->get("https://www.sec.gov/Archives/edgar/data/$cik/$acc/$doc");
             unless ($r->{success}) { warn "$accession: $doc, HTTP $r->{status}\n"; next }
-            open my $o, '>', $path or die "$path: $!\n";
+            # Whole or not at all: another reader of the cache never sees half.
+            open my $o, '>', "$path.tmp.$$" or die "$path: $!\n";
             print $o $r->{content};
-            close $o;
+            close $o or die "$path: $!\n";
+            rename "$path.tmp.$$", $path or die "$path: $!\n";
         }
         push @paths, $path;
     }

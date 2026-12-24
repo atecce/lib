@@ -10,7 +10,9 @@
 cik=$1; shift
 [[ -n $cik && $# -gt 0 && -n $EDGAR_CONTACT ]] || { echo "usage: EDGAR_CONTACT='Name email' fetch_filing.sh CIK ACCESSION..."; exit 1 }
 cik=$((10#$cik))
-get() { [[ -s $2 ]] && return 0; sleep 0.15; curl -s -f -H "User-Agent: $EDGAR_CONTACT" -o "$2" "$1" }
+# A file whole or not at all (fetched beside it, then moved over it):
+# another reader of the cache never sees half.
+get() { [[ -s $2 ]] && return 0; sleep 0.15; curl -s -f -H "User-Agent: $EDGAR_CONTACT" -o "$2.tmp.$$" "$1" && mv -f "$2.tmp.$$" "$2" || { rm -f "$2.tmp.$$"; false } }
 for acc in "$@"; do
   acc=${acc//-/}
   dashed=${acc[1,10]}-${acc[11,12]}-${acc[13,18]}

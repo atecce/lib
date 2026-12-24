@@ -22,8 +22,10 @@ for my $e (@elements) {
     my $r = $http->get($url);
     if ($r->{status} == 404) { print "$cik $e: none filed\n"; next }
     $r->{success} or do { warn "$cik $e: HTTP $r->{status}\n"; next };
-    open my $o, '>', "$dir/concept-$e.json" or die "$dir/concept-$e.json: $!\n";
+    # Whole or not at all: another reader of the cache never sees half.
+    open my $o, '>', "$dir/concept-$e.json.tmp.$$" or die "$dir/concept-$e.json: $!\n";
     print $o $r->{content};
-    close $o;
+    close $o or die "$dir/concept-$e.json: $!\n";
+    rename "$dir/concept-$e.json.tmp.$$", "$dir/concept-$e.json" or die "$dir/concept-$e.json: $!\n";
     print "$cik $e: ", length($r->{content}), " bytes\n";
 }

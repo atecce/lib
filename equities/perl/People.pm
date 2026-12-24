@@ -12,6 +12,16 @@ use warnings;
 use JSON::PP;
 use Time::HiRes qw(sleep);
 
+# CONTENT into PATH whole or not at all (a temporary file renamed over
+# it): another reader of the cache never sees half a file.
+sub spew {
+    my ($path, $content) = @_;
+    open my $o, '>', "$path.tmp.$$" or die "$path: $!\n";
+    print $o $content;
+    close $o or die "$path: $!\n";
+    rename "$path.tmp.$$", $path or die "$path: $!\n";
+}
+
 # The XML of each Form 4 in the company's submissions.json (the recent
 # page), into CACHE/CIK/form4/ACCESSION.xml, those not there yet; paced
 # under the SEC's rate, with its contact header. Returns how many fetched.
@@ -21,7 +31,7 @@ sub fetch {
     my $http = HTTP::Tiny->new(agent => $contact, timeout => 30);
     my $sub = "$dir/submissions.json";
     my $r = $http->get(sprintf("https://data.sec.gov/submissions/CIK%010d.json", $cik));
-    if ($r->{success}) { open my $o, '>', $sub or die "$sub: $!\n"; print $o $r->{content}; close $o }
+    spew($sub, $r->{content}) if $r->{success};
     open my $f, '<', $sub or die "$sub: $!\n";
     my $recent = decode_json(do { local $/; <$f> })->{filings}{recent};
     close $f;
@@ -36,9 +46,7 @@ sub fetch {
         sleep 0.15;
         my $x = $http->get("https://www.sec.gov/Archives/edgar/data/$cik/$acc/$doc");
         next unless $x->{success};
-        open my $o, '>', $path or die "$path: $!\n";
-        print $o $x->{content};
-        close $o;
+        spew($path, $x->{content});
         $n++;
     }
     return $n;
@@ -186,7 +194,7 @@ sub career {
         sleep 0.15;
         my $r = HTTP::Tiny->new(agent => $contact, timeout => 30)
             ->get(sprintf "https://www.sec.gov/cgi-bin/own-disp?action=getowner&CIK=%010d", $who);
-        if ($r->{success}) { open my $o, '>', $path or die "$path: $!\n"; print $o $r->{content}; close $o }
+        spew($path, $r->{content}) if $r->{success};
     }
     open my $f, '<', $path or return ();
     my $html = do { local $/; <$f> };

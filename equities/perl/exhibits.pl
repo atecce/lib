@@ -33,9 +33,11 @@ while (my $line = <$list>) {
         sleep 0.15;
         my $r = $http->get("https://www.sec.gov/Archives/edgar/data/$cik/$acc/$accession-index.htm");
         unless ($r->{success}) { warn "$accession: index, HTTP $r->{status}\n"; next }
-        open my $o, '>', $index or die "$index: $!\n";
+        # Whole or not at all: another reader of the cache never sees half.
+        open my $o, '>', "$index.tmp.$$" or die "$index: $!\n";
         print $o $r->{content};
-        close $o;
+        close $o or die "$index: $!\n";
+        rename "$index.tmp.$$", $index or die "$index: $!\n";
     }
     open my $i, '<', $index or next;
     my $html = do { local $/; <$i> };
@@ -51,9 +53,10 @@ while (my $line = <$list>) {
             sleep 0.15;
             my $r = $http->get("https://www.sec.gov/Archives/edgar/data/$cik/$acc/$doc");
             unless ($r->{success}) { warn "$accession: $doc, HTTP $r->{status}\n"; next }
-            open my $o, '>', "$path/$doc" or die "$path/$doc: $!\n";
+            open my $o, '>', "$path/$doc.tmp.$$" or die "$path/$doc: $!\n";
             print $o $r->{content};
-            close $o;
+            close $o or die "$path/$doc: $!\n";
+            rename "$path/$doc.tmp.$$", "$path/$doc" or die "$path/$doc: $!\n";
             $fetched++;
         }
         print "$acc $doc\n";

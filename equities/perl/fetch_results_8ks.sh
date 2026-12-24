@@ -12,7 +12,9 @@
 cik=$1
 [[ -n $cik && -n $EDGAR_CONTACT ]] || { echo "usage: EDGAR_CONTACT='Name email' fetch_results_8ks.sh CIK"; exit 1 }
 dest=${EDGAR_CACHE:-$HOME/optimates/data/edgar/cache}/$cik
-get() { sleep 0.15; curl -s -f -H "User-Agent: $EDGAR_CONTACT" -o "$2" "$1" }
+# A file whole or not at all (fetched beside it, then moved over it):
+# another reader of the cache never sees half.
+get() { sleep 0.15; curl -s -f -H "User-Agent: $EDGAR_CONTACT" -o "$2.tmp.$$" "$1" && mv -f "$2.tmp.$$" "$2" || { rm -f "$2.tmp.$$"; false } }
 perl ${0:A:h}/results_8ks.pl $dest/submissions.json $dest/CIK*-submissions-*.json(N) | while read filed acc primary; do
   dir=$dest/${acc//-/}
   mkdir -p $dir

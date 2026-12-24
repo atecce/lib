@@ -29,9 +29,11 @@ for my $acc (sort glob "$dir/*") {
         sleep 0.15;
         my $r = $http->get("https://www.sec.gov/Archives/edgar/data/$cik/$a/$file");
         next unless $r->{success};
-        open my $o, '>', "$acc/$file" or die "$acc/$file: $!\n";
+        # Whole or not at all: another reader of the cache never sees half.
+        open my $o, '>', "$acc/$file.tmp.$$" or die "$acc/$file: $!\n";
         print $o $r->{content};
-        close $o;
+        close $o or die "$acc/$file: $!\n";
+        rename "$acc/$file.tmp.$$", "$acc/$file" or die "$acc/$file: $!\n";
         $fetched++;
         last;
     }

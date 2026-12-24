@@ -342,7 +342,8 @@ my $gm = $ENV{GM_CACHE} // "$ENV{HOME}/optimates/data/gm/cache";
 for my $pdf (sort glob "$gm/GM-Deliveries-Q*.pdf") {
     my ($q, $y) = $pdf =~ /Q([1-4])-(\d{4})\.pdf$/ or next;
     (my $txt = $pdf) =~ s/\.pdf$/.txt/;
-    unless (-s $txt) { my $t = `swift @{[dirname(__FILE__)]}/pdftext.swift '$pdf' 2>/dev/null`; open my $o, '>:utf8', $txt or die; print $o $t; close $o }
+    # The text kept beside the PDF, whole or not at all (renamed into place).
+    unless (-s $txt) { my $t = `swift @{[dirname(__FILE__)]}/pdftext.swift '$pdf' 2>/dev/null`; open my $o, '>:utf8', "$txt.tmp.$$" or die; print $o $t; close $o or die; rename "$txt.tmp.$$", $txt or die }
     open my $fh, '<:utf8', $txt or die; my @lines = <$fh>; close $fh;
     my $n = qr/(-|[\d,]+)/; my $p = qr/(?:-?[\d.]+|\*+\.\*|-)/;
     for (@lines) {

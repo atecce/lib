@@ -46,7 +46,10 @@ sub facts_of {
     if (!-s $f || time - (stat $f)[9] > 86400) {
         mkdir "$cache/$cik";
         select undef, undef, undef, 0.2;
-        system('curl', '-s', '-f', '-H', "User-Agent: $contact", '-o', $f, sprintf('https://data.sec.gov/api/xbrl/companyfacts/CIK%010d.json', $cik)) == 0 or return;
+        # Whole or not at all: another reader of the cache never sees half.
+        system('curl', '-s', '-f', '-H', "User-Agent: $contact", '-o', "$f.tmp.$$", sprintf('https://data.sec.gov/api/xbrl/companyfacts/CIK%010d.json', $cik)) == 0
+            or do { unlink "$f.tmp.$$"; return };
+        rename "$f.tmp.$$", $f or return;
     }
     open my $h, '<', $f or return;
     return eval { decode_json(do { local $/; <$h> }) };
