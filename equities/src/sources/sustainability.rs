@@ -18,7 +18,10 @@
 //! and TSMC's, whose report is filed with the Taiwan Stock Exchange (as the
 //! exchange requires of it) and read from the exchange's copy, its own site
 //! refusing automated requests. Intel's site refuses them too, and it isn't
-//! required to publish one.
+//! required to publish one. The fabless designers: NVIDIA's total energy,
+//! AMD's, Broadcom's; Qualcomm's electricity (its fuels in other units);
+//! KLA's purchased electricity. Lam Research's site sends automated
+//! requests round in redirects, so it isn't read.
 
 use chrono::NaiveDate;
 
@@ -66,6 +69,10 @@ const G25: &str = "Google 2025 Environmental Report, p. 107";
 const M26: &str = "2026 Meta Sustainability Report, p. 74 (2.1 Electricity)";
 const MU26: &str = "Micron Technology 2026 Sustainability Report, Performance at a glance: Energy";
 const TI25: &str = "Texas Instruments 2025 Corporate Citizenship Report, p. 43 (Energy use by type)";
+const NV26: &str = "NVIDIA Sustainability Report Fiscal Year 2026, p. 31 (Sustainability Indicators, energy consumption)";
+const AMD26: &str = "AMD Corporate Responsibility data tables (amd.com, cr-data-tables), Energy: Total Absolute Energy Use";
+const QC25: &str = "Qualcomm 2025 Corporate Responsibility Report, pp. 47-48 (Performance Summary: energy by primary source)";
+const KLA25: &str = "KLA 2025 Global Impact Report, p. 46 (KLA Purchased Electricity), as posted on its SPTS subsidiary's site";
 
 /// Every figure read, by company, oldest first.
 pub static ALL: &[Reported] = &[
@@ -135,6 +142,32 @@ pub static ALL: &[Reported] = &[
     cal("TSM", "total energy", 2025, 30_990_000.0, "TSMC 2025 Sustainability Report, p. 101, as filed with TWSE (ESG GenPlus MopsSustainReport, file 1cfb24a6-f0b0-4f5d-8bb1-d86c3d5c1204)"),
     // GlobalFoundries: its total energy, 13,864,993 GJ in 2025 (3.6 GJ a MWh).
     cal("GFS", "total energy", 2025, 13_864_993.0 / 3.6, "GlobalFoundries 2026 Sustainability Report, GRI index (302-1), p. 65"),
+    // The designers, fabless: their offices, labs and data centers.
+    // NVIDIA: its energy consumption by fiscal year (to late January), all
+    // of it renewable electricity but its fuel; each year's rows add to it.
+    Reported { ticker: "NVDA", scope: "total energy", from: d(2023, 1, 30), to: d(2024, 1, 28), mwh: 593_953.0, source: NV26 },
+    Reported { ticker: "NVDA", scope: "total energy", from: d(2024, 1, 29), to: d(2025, 1, 26), mwh: 815_864.0, source: NV26 },
+    Reported { ticker: "NVDA", scope: "total energy", from: d(2025, 1, 27), to: d(2026, 1, 25), mwh: 1_053_479.0, source: NV26 },
+    // AMD: its total absolute energy use, in GWh as its data tables give it
+    // (its fiscal year ends in the last days of December).
+    cal("AMD", "total energy", 2022, 208_000.0, AMD26),
+    cal("AMD", "total energy", 2023, 233_000.0, AMD26),
+    cal("AMD", "total energy", 2024, 264_000.0, AMD26),
+    cal("AMD", "total energy", 2025, 299_000.0, AMD26),
+    // Broadcom: its total energy, fiscal 2025 (to November 2), 640,515,091
+    // kWh: electricity 507.8 GWh, natural gas 120.2, other fuels 12.5.
+    Reported { ticker: "AVGO", scope: "total energy", from: d(2024, 11, 4), to: d(2025, 11, 2), mwh: 640_515.091,
+               source: "Broadcom 2025 Corporate Responsibility Report, p. 18 (Fuel and Energy Consumption)" },
+    // Qualcomm: its electricity by fiscal year (to late September): what it
+    // bought (non-renewable, under PPAs, with certificates) and generated
+    // on site; its fuels are in other units (MMBtu, gallons), not summed.
+    Reported { ticker: "QCOM", scope: "electricity", from: d(2022, 9, 26), to: d(2023, 9, 24), mwh: 252_727.0 + 226_681.0 + 84_860.0 + 572.0, source: QC25 },
+    Reported { ticker: "QCOM", scope: "electricity", from: d(2023, 9, 25), to: d(2024, 9, 29), mwh: 227_623.0 + 282_361.0 + 192_818.0 + 1_766.0, source: QC25 },
+    Reported { ticker: "QCOM", scope: "electricity", from: d(2024, 9, 30), to: d(2025, 9, 28), mwh: 224_178.0 + 321_572.0 + 225_941.0 + 2_513.0, source: QC25 },
+    // KLA: its purchased grid electricity, calendar years.
+    cal("KLAC", "purchased electricity", 2023, 228_402.0, KLA25),
+    cal("KLAC", "purchased electricity", 2024, 244_472.0, KLA25),
+    cal("KLAC", "purchased electricity", 2025, 277_346.0, KLA25),
 ];
 
 /// A company's figures, oldest first.
@@ -176,6 +209,26 @@ mod tests {
             assert!(dc.mwh < all.mwh && dc.mwh > 0.9 * all.mwh, "{y}");
         }
         assert!(of("AMZN").is_empty());
+    }
+
+    /// The designers' reports, as read: NVIDIA's fiscal 2026 energy (its
+    /// rows add up: 1,004,842 renewable electricity, 622 solar, 46,258
+    /// fuel, 862 heating, 895 cooling), Broadcom's fiscal 2025, AMD's 2025,
+    /// Qualcomm's fiscal 2025 electricity, KLA's 2025 grid electricity; and
+    /// the power each draws on average, a few tens to a hundred megawatts.
+    #[test]
+    fn chip_designers() {
+        let last = |t: &str| of(t).last().copied().unwrap();
+        assert_eq!(last("NVDA").mwh, 1_004_842.0 + 622.0 + 46_258.0 + 862.0 + 895.0);
+        assert_eq!(last("AVGO").mwh, 640_515.091);
+        assert_eq!(last("AMD").mwh, 299_000.0);
+        assert_eq!(last("QCOM").mwh, 774_204.0);
+        assert_eq!(last("KLAC").mwh, 277_346.0);
+        for t in ["NVDA", "AVGO", "AMD", "QCOM", "KLAC"] {
+            let r = last(t);
+            let mw = r.mwh / ((r.to - r.from).num_days() + 1) as f64 / 24.0;
+            assert!((20.0..200.0).contains(&mw), "{t} {mw}");
+        }
     }
     use chrono::Datelike;
 }

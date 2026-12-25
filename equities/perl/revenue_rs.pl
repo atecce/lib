@@ -43,8 +43,11 @@ for my $arg (@ARGV) {
             $got{"$f->{start} $f->{end}"}{"$ns:$e"} = { %$f, months => $months, element => "$ns:$e" };
         }
     }
+    # The largest; an equal figure under two elements, the element listed
+    # first (so a regeneration doesn't flip between them by hash order).
+    my %rank; @rank{map { "$_->[0]:$_->[1]" } @elements} = 0 .. $#elements;
     for my $k (sort keys %got) {
-        my ($f) = sort { $b->{val} <=> $a->{val} } values %{ $got{$k} };
+        my ($f) = sort { $b->{val} <=> $a->{val} || $rank{$a->{element}} <=> $rank{$b->{element}} } values %{ $got{$k} };
         push @out, [$ticker, $f->{start}, $f->{end}, $f->{months}, $f->{val}, $f->{element}, $f->{accn}, $f->{filed}];
     }
 }
