@@ -21,6 +21,9 @@ pub mod filed;
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
+/// Each filing's gross margin and its percentage, from the management's
+/// discussion, to fiscal 2018 (gross_margin.spec): generated.
+pub mod gross_margin;
 /// Each filing's cash, cash equivalents and marketable securities by type
 /// (securities.spec): generated.
 pub mod securities;

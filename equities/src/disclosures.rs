@@ -368,6 +368,28 @@ impl SecuritiesByType {
     }
 }
 
+/// Gross margin over a period as a management's discussion prints it (a
+/// 10-Q's quarter, a 10-K's year): net sales, cost of sales, gross margin
+/// (dollars) and the gross margin percentage (as printed: 38.0 is 38.0%).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GrossMargin {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub net_sales: f64,
+    pub cost_of_sales: f64,
+    pub gross_margin: f64,
+    pub percent: f64,
+}
+
+impl GrossMargin {
+    /// Whether net sales less cost of sales is the gross margin, and the
+    /// percentage its share of net sales (to the tenth printed).
+    pub fn adds_up(&self) -> bool {
+        (self.net_sales - self.cost_of_sales - self.gross_margin).abs() <= 1.5e6
+            && (100.0 * self.gross_margin / self.net_sales - self.percent).abs() <= 0.06
+    }
+}
+
 /// Property, plant and equipment at a day, as a company's note breaks it
 /// down: its categories are its own (each company's
 /// companies::<ticker>::property), its totals us-gaap's.
@@ -547,6 +569,24 @@ mod tests {
         assert_eq!((s.cash, s.total_adjusted_cost, s.total_fair_value), (32_686e6, 140_970e6, 136_935e6));
         assert_eq!((s.total_cash_and_cash_equivalents, s.total_current, s.total_non_current), (36_305e6, 20_417e6, 80_213e6));
         assert_eq!(s.fair_value.iter().find(|x| x.0 == "U.S. Treasury securities").map(|x| x.1), Some(18_907e6));
+    }
+
+    /// Apple's gross margin tables: net sales less cost of sales is the
+    /// margin and the percentage its share, in nearly every filing; the
+    /// third quarter of fiscal 2016's ($42,358m, $26,252m, $16,106m, 38.0%)
+    /// and fiscal 2018's ($265,595m, $163,756m, $101,839m, 38.3%) as filed.
+    #[test]
+    fn apples_gross_margin() {
+        use crate::companies::aapl;
+        let all = aapl::gross_margin::gross_margin();
+        assert!(all.len() >= 60, "{}", all.len());
+        let ok = all.iter().filter(|g| g.adds_up()).count();
+        assert!(ok * 100 >= all.len() * 95, "{ok} of {}: {:?}", all.len(), all.iter().filter(|g| !g.adds_up()).map(|g| g.date).collect::<Vec<_>>());
+        let at = |y, m, d| all.iter().find(|g| g.date == NaiveDate::from_ymd_opt(y, m, d).unwrap()).unwrap();
+        let q = at(2016, 6, 25);
+        assert_eq!((q.period, q.net_sales, q.cost_of_sales, q.gross_margin, q.percent), (crate::Period::ThreeMonths, 42_358e6, 26_252e6, 16_106e6, 38.0));
+        let y = at(2018, 9, 29);
+        assert_eq!((y.period, y.net_sales, y.gross_margin, y.percent), (crate::Period::TwelveMonths, 265_595e6, 101_839e6, 38.3));
     }
 
     /// Apple's and Tesla's ladders add up, a lease's total less its

@@ -85,8 +85,11 @@ sub spec {
         # "!column 3"). Either order with "!scale".
         my ($own_scale, $own_column);
         while ($rest =~ s/\s+!(scale|column)\s+(-?\d+)$//) { $1 eq 'scale' ? ($own_scale = $2) : ($own_column = $2) }
+        # "!percent": a figure printed with its percent sign ("39.9%"), the
+        # sign dropped (without it, such a cell reads as nothing).
+        my $percent = $rest =~ s/\s+!percent$//;
         my $negative = $rest =~ s/\s+!negative$//;
-        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative, $own_scale, $own_column];
+        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative, $own_scale, $own_column, $percent];
     }
     return { %set, fields => \@fields, consts => \@consts };
 }
@@ -263,10 +266,15 @@ sub literal {
     # year end's: -2 both).
     my $column = $spec->{column} // 1;
     for my $f (@{$spec->{fields}}) {
-        my ($name, $res, $negative, $own_scale, $own_column) = @$f;
+        my ($name, $res, $negative, $own_scale, $own_column, $percent) = @$f;
         my $scale = $own_scale // $scale;
         my $col = $own_column // $column;
-        my $cell = sub { my ($r) = @_; $col < 0 ? $r->[@$r + $col - $c] : $r->[$col + $c] };
+        my $cell = sub {
+            my ($r) = @_;
+            my $v = $col < 0 ? $r->[@$r + $col - $c] : $r->[$col + $c];
+            $v =~ s/\s*%$// if $percent && defined $v;
+            return $v;
+        };
         # "field*": a list, every row its regexes match, each as a label and
         # its figure: &[("3.20% Notes Due 2026", 1_000_000_000.0), ...] (a
         # table whose rows come and go: a company's notes outstanding).
