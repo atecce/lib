@@ -76,6 +76,8 @@ pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
         // <ticker>::power), then what their releases add.
         "APLD" => with_releases(ticker, crate::companies::apld::power::readings(), crate::companies::apld::power::sites()),
         "CIFR" => with_releases(ticker, crate::companies::cifr::power::readings(), crate::companies::cifr::power::sites()),
+        // Its releases state a site's power as if the whole's: its own alone.
+        "CLSK" => (crate::companies::clsk::power::readings(), crate::companies::clsk::power::sites()),
         "DLR" => with_releases(ticker, crate::companies::dlr::power::readings(), crate::companies::dlr::power::sites()),
         "IRM" => with_releases(ticker, crate::companies::irm::power::readings(), Vec::new()),
         "WULF" => with_releases(ticker, crate::companies::wulf::power::readings(), crate::companies::wulf::power::sites()),

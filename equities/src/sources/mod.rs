@@ -30,6 +30,9 @@ mod agreements_filed;
 /// Gross interest expense as filed in the companies' XBRL facts.
 pub mod interest;
 mod interest_filed;
+/// Total revenue as filed in the companies' XBRL facts.
+pub mod revenue;
+mod revenue_filed;
 pub mod grid;
 mod grid_years;
 mod grid_sites_eia;

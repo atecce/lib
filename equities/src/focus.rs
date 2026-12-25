@@ -43,18 +43,13 @@ impl Reading {
     pub fn return_on_equity(&self) -> Option<f64> { Some(self.net_income? / self.equity.filter(|&e| e > 0.0)?) }
     /// Revenue per megawatt of active capacity and of average draw, where
     /// it states its power, as known now: each over the revenue of the four
-    /// quarters to the power's own day (characteristics' with_power).
+    /// quarters to the power's own day, or the fiscal year ending within
+    /// six weeks of it (characteristics' with_power), revenue as
+    /// companies::revenue has it (statements, corrections, XBRL facts).
     pub fn revenue_per_mw(&self) -> (Option<f64>, Option<f64>) {
-        let rows = crate::companies::filed_reported(self.ticker).unwrap_or_default();
-        let quarters = quarters_of(&rows, Item::Revenue);
-        let year_to = |end: NaiveDate| {
-            // The four quarters ending about `end` (the first some 270
-            // days before it; not the same quarter a year before, 365).
-            let q: Vec<f64> = quarters.range(end - chrono::Duration::days(320)..=end + chrono::Duration::days(10)).map(|x| *x.1).collect();
-            (q.len() == 4).then(|| q.iter().sum())
-        };
         let today = chrono::Local::now().date_naive();
-        let c = crate::characteristics::Characteristics::default().with_power(self.ticker, today, year_to);
+        let c = crate::characteristics::Characteristics::default()
+            .with_power(self.ticker, today, year_to(crate::companies::revenue(self.ticker)));
         (c.revenue_per_mw_capacity, c.revenue_per_mw_drawn)
     }
 
@@ -64,20 +59,10 @@ impl Reading {
     /// revenue of the four quarters to the power's own day, or the fiscal
     /// year ending within six weeks of it where quarters aren't filed.
     pub fn interest_per_mwh(&self) -> (Option<f64>, Option<f64>, Option<f64>) {
-        let rows = crate::companies::filed_reported(self.ticker).unwrap_or_default();
-        let year_to = |figures: Vec<(NaiveDate, Period, f64)>| {
-            let quarters = crate::saas::quarters_from(figures.iter().copied());
-            let years: Vec<(NaiveDate, f64)> = figures.iter().filter(|r| r.1 == Period::TwelveMonths).map(|r| (r.0, r.2)).collect();
-            move |end: NaiveDate| {
-                let q: Vec<f64> = quarters.range(end - chrono::Duration::days(320)..=end + chrono::Duration::days(10)).map(|x| *x.1).collect();
-                if q.len() == 4 { return Some(q.iter().sum::<f64>()) }
-                years.iter().filter(|(d, _)| (*d - end).num_days().abs() <= 45).min_by_key(|(d, _)| (*d - end).num_days().abs()).map(|x| x.1)
-            }
-        };
-        let revenue = rows.iter().filter(|r| r.item == Item::Revenue).map(|r| (r.date, r.p, r.val)).collect();
         let today = chrono::Local::now().date_naive();
         let c = crate::characteristics::Characteristics::default()
-            .with_interest(self.ticker, today, year_to(revenue), year_to(crate::companies::interest_expense(self.ticker)));
+            .with_interest(self.ticker, today, year_to(crate::companies::revenue(self.ticker)),
+                           year_to(crate::companies::interest_expense(self.ticker)));
         (c.interest_per_mwh_drawn, c.interest_per_mwh_capacity, c.interest_share_of_revenue)
     }
 
@@ -85,6 +70,20 @@ impl Reading {
     pub fn paid_out(&self) -> Option<f64> {
         let paid = self.buybacks.unwrap_or(0.0) + self.dividends.unwrap_or(0.0);
         Some(paid / self.net_income.filter(|&n| n > 0.0)?)
+    }
+}
+
+/// A figure's twelve months to about a day, from (end, period, value)
+/// rows: the four quarters ending about then (the first some 270 days
+/// before it; not the same quarter a year before), else the fiscal year
+/// ending within six weeks of it.
+fn year_to(figures: Vec<(NaiveDate, Period, f64)>) -> impl Fn(NaiveDate) -> Option<f64> {
+    let quarters = crate::saas::quarters_from(figures.iter().copied());
+    let years: Vec<(NaiveDate, f64)> = figures.iter().filter(|r| r.1 == Period::TwelveMonths).map(|r| (r.0, r.2)).collect();
+    move |end: NaiveDate| {
+        let q: Vec<f64> = quarters.range(end - chrono::Duration::days(320)..=end + chrono::Duration::days(10)).map(|x| *x.1).collect();
+        if q.len() == 4 { return Some(q.iter().sum::<f64>()) }
+        years.iter().filter(|(d, _)| (*d - end).num_days().abs() <= 45).min_by_key(|(d, _)| (*d - end).num_days().abs()).map(|x| x.1)
     }
 }
 

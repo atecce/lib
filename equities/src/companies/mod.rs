@@ -43,3 +43,27 @@ pub fn interest_expense(ticker: &str) -> Vec<(chrono::NaiveDate, crate::Period, 
         .map(|r| (r.end, if r.months == 12 { crate::Period::TwelveMonths } else { crate::Period::ThreeMonths }, r.usd))
         .collect()
 }
+
+/// A company's revenue as (period end, period, dollars), each period from
+/// the first that has it: its statements in lib (filed_reported), then its
+/// own module's corrections where the XBRL facts lag or err (Digital
+/// Realty's 2026 quarters, CleanSpark's fiscal 2026), then its XBRL facts
+/// (sources::revenue: fiscal years and quarters). A zero is no figure.
+pub fn revenue(ticker: &str) -> Vec<(chrono::NaiveDate, crate::Period, f64)> {
+    use crate::Period;
+    let mut out: Vec<(chrono::NaiveDate, Period, f64)> = filed_reported(ticker).unwrap_or_default().into_iter()
+        .filter(|r| r.item == crate::item::Item::Revenue && r.val != 0.0).map(|r| (r.date, r.p, r.val)).collect();
+    let own = match ticker.to_uppercase().as_str() {
+        "DLR" => dlr::revenue::rows(),
+        "CLSK" => clsk::revenue::rows(),
+        _ => Vec::new(),
+    };
+    let facts = crate::sources::revenue::by(ticker).into_iter().filter(|r| r.usd != 0.0)
+        .map(|r| (r.end, if r.months == 12 { Period::TwelveMonths } else { Period::ThreeMonths }, r.usd));
+    for row in own.into_iter().chain(facts) {
+        // The same period: an end within a fortnight, the same length.
+        if !out.iter().any(|o| o.1 == row.1 && (o.0 - row.0).num_days().abs() <= 14) { out.push(row) }
+    }
+    out.sort_by_key(|r| r.0);
+    out
+}

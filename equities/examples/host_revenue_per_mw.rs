@@ -40,7 +40,16 @@ fn main() {
         let (t, cik) = arg.split_once('=').unwrap_or((&arg, ""));
         let p = equities::characteristics::power_known_at(t, date);
         let Some((on, mw)) = p.capacity else { println!("{t:<6} no capacity known"); continue };
-        let rev = facts(cik).iter().filter_map(|f| ttm(f, on)).fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.max(x))));
+        // companies::revenue first (statements, the company's corrections:
+        // Digital Realty's 2026 quarters, CleanSpark's fiscal 2026), four
+        // quarters to the capacity's day or the fiscal year ending there;
+        // else the facts' year to date.
+        let rows = equities::companies::revenue(t);
+        let q: Vec<f64> = rows.iter().filter(|r| r.1 == equities::Period::ThreeMonths
+                && r.0 > on - chrono::Duration::days(320) && r.0 <= on + chrono::Duration::days(10)).map(|r| r.2).collect();
+        let fy = rows.iter().filter(|r| r.1 == equities::Period::TwelveMonths && (r.0 - on).num_days().abs() <= 45).map(|r| r.2).next();
+        let rev = (q.len() == 4).then(|| q.iter().sum()).or(fy)
+            .or_else(|| facts(cik).iter().filter_map(|f| ttm(f, on)).fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.max(x)))));
         println!("{t:<6} {on} {mw:>8.0} {:>14} {:>12}", rev.map(|r| format!("{:.0}m", r / 1e6)).unwrap_or("—".into()),
                  rev.map(|r| format!("{:.2}", r / 1e6 / mw)).unwrap_or("—".into()));
     }
