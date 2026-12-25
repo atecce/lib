@@ -46,6 +46,10 @@ pub struct Stated {
     /// Said of the future (a target, guidance, an expectation: src/patterns/releases.txt's
     /// forward), not the quarter.
     pub forward: bool,
+    /// A site's figure, not the company's: the site as named in the
+    /// sentence or the heading it sits under (src/patterns/releases.txt's
+    /// site, site_heading). Kept, and left out of `totals`.
+    pub site: Option<&'static str>,
     pub said: &'static str,
 }
 
@@ -57,12 +61,14 @@ pub fn of(ticker: &str, measure: Measure) -> Vec<Stated> {
 }
 
 /// Each release's largest statement of a measure, of the quarter (not
-/// what it expects): a release states the company's total and its parts
-/// (a site's megawatts, a region's), and the total is the largest. (date
+/// what it expects) and the company's, not a site's (a site can state more
+/// than the company's total of a measure: TeraWulf's Muskie site's
+/// contracted gigawatt beside its 839 MW): a release states the company's
+/// total and its parts (a region's), and the total is the largest. (date
 /// filed, value.)
 pub fn totals(ticker: &str, measure: Measure) -> Vec<(NaiveDate, f64)> {
     let mut out: Vec<(NaiveDate, f64)> = Vec::new();
-    for s in of(ticker, measure).into_iter().filter(|s| !s.forward) {
+    for s in of(ticker, measure).into_iter().filter(|s| !s.forward && s.site.is_none()) {
         match out.last_mut() {
             Some(last) if last.0 == s.filed => last.1 = last.1.max(s.value),
             _ => out.push((s.filed, s.value)),
@@ -102,5 +108,23 @@ mod tests {
         let at = |y, m, d| t.iter().find(|x| x.0 == NaiveDate::from_ymd_opt(y, m, d).unwrap()).map(|x| x.1);
         assert_eq!((at(2026, 9, 2), at(2026, 12, 9)), (Some(16.7e9), Some(22.3e9)));
         assert!(of("AVGO", Measure::AiRevenue).iter().any(|s| s.forward && s.value == 8.2e9));
+    }
+
+    /// A site's figure is the site's: CleanSpark's 86 MW under its
+    /// "Washington, GA" heading, TeraWulf's Muskie gigawatt and Lake
+    /// Mariner's 438 MW beside its 839 MW contracted, Riot's Rockdale
+    /// Facility; kept, marked, and out of the totals.
+    #[test]
+    fn sites_are_not_totals() {
+        let day = |y, m, d| NaiveDate::from_ymd_opt(y, m, d).unwrap();
+        let clsk = of("CLSK", Measure::ActivePower);
+        assert!(clsk.iter().any(|s| s.value == 86.0 && s.site == Some("Washington, GA")), "{clsk:?}");
+        assert!(totals("CLSK", Measure::ActivePower).iter().all(|x| x.1 != 86.0));
+        let wulf = totals("WULF", Measure::ContractedPower);
+        assert_eq!(wulf.iter().find(|x| x.0 == day(2026, 11, 6)).map(|x| x.1), Some(839.0));
+        assert!(of("WULF", Measure::ContractedPower).iter().any(|s| s.site == Some("Muskie") && s.value == 1000.0));
+        assert!(totals("RIOT", Measure::ContractedPower).iter().all(|x| x.1 != 125.0));
+        // The company's own stay: CoreWeave's active power has no site.
+        assert!(of("CRWV", Measure::ActivePower).iter().all(|s| s.site.is_none()));
     }
 }

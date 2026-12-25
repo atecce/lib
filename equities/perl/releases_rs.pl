@@ -85,6 +85,24 @@ sub figure_for {
 }
 
 # A string as a Rust literal.
+# The site a sentence's figure belongs to, if it's a site's and not the
+# company's (src/patterns/releases.txt's site, site_heading): named in the
+# sentence (a facility, a site code, a phase, a capitalized heading run
+# in, a place's own power), else the heading it sits under where that
+# names a place or a facility; undef for the company's own.
+my %not_a_site = map { $_ => 1 } qw(Total Our We The Contracted Active Added Expanded Grew Billing Surpassed Broadened Continued With As
+                                    Approximately Over More Company Current Currently Operational Energized Gross Net Combined Aggregate);
+sub site_of {
+    my ($s, $heading) = @_;
+    if ($s =~ Patterns::pattern('site')) {
+        (my $name = $1) =~ s/\s*:$//;
+        $name =~ s/\s+(?:contracted|active|energi[sz]ed|operational)\s+(?:power|capacity)$//;
+        return $name unless $not_a_site{$name};
+    }
+    return $heading if $heading ne '' && $heading =~ Patterns::pattern('site_heading');
+    return undef;
+}
+
 sub rs { my $s = shift; $s =~ s/(["\\])/\\$1/g; return qq("$s") }
 
 my @out;
@@ -105,7 +123,9 @@ for my $arg (@ARGV) {
             my $text = text_of(do { local $/; <$h> });
             # Not a slide deck's run of text with no full stop in it (a
             # site's figures beside the company's, no sentence to say which).
-            for my $s (grep { length $_ <= 500 } sentences($text)) {
+            for my $pair (grep { length $_->[0] <= 500 } Sentences::sentences_with_headings($text)) {
+                my ($s, $heading) = @$pair;
+                my $site = site_of($s, $heading);
                 for my $m (@measures) {
                     my ($measure, $words, $kind) = @$m;
                     my $w = Patterns::pattern($words);
@@ -128,7 +148,9 @@ for my $arg (@ARGV) {
                     next if $seen{"$acc $measure $v"}++;
                     (my $said = $s) =~ s/\s+/ /g;
                     $said = substr($said, 0, 297) . '...' if length $said > 300;
-                    push @out, [$ticker, $filed, $acc, $doc, $measure, $kind eq 'power' ? 'Mw' : 'Usd', $v, $said, $forward];
+                    # A site's figure only for power: a site's megawatts
+                    # beside the company's; money stated by site isn't read.
+                    push @out, [$ticker, $filed, $acc, $doc, $measure, $kind eq 'power' ? 'Mw' : 'Usd', $v, $said, $forward, $kind eq 'power' ? $site : undef];
                 }
             }
         }
@@ -152,9 +174,10 @@ pub static STATED: &[Stated] = &[
 HEAD
 binmode STDOUT, ':encoding(UTF-8)';
 for my $r (sort { $a->[0] cmp $b->[0] || $a->[1] cmp $b->[1] } @out) {
-    my ($t, $filed, $acc, $doc, $measure, $unit, $v, $said, $forward) = @$r;
+    my ($t, $filed, $acc, $doc, $measure, $unit, $v, $said, $forward, $site) = @$r;
     my ($y, $mo, $dd) = split /-/, $filed;
-    printf "    Stated { ticker: %s, filed: d(%d, %d, %d), accession: %s, document: %s, measure: Measure::%s, unit: Unit::%s, value: %s, forward: %s, said: %s },\n",
-           rs($t), $y, $mo, $dd, rs($acc), rs($doc), $measure, $unit, sprintf('%.1f', $v), ($forward ? 'true' : 'false'), rs($said);
+    printf "    Stated { ticker: %s, filed: d(%d, %d, %d), accession: %s, document: %s, measure: Measure::%s, unit: Unit::%s, value: %s, forward: %s, site: %s, said: %s },\n",
+           rs($t), $y, $mo, $dd, rs($acc), rs($doc), $measure, $unit, sprintf('%.1f', $v), ($forward ? 'true' : 'false'),
+           (defined $site ? 'Some(' . rs($site) . ')' : 'None'), rs($said);
 }
 print "];\n";

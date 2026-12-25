@@ -80,3 +80,29 @@ to_total	(?i)\b(to|total(s|ing|ed)?|reach(es|ing|ed)?)\s+(reach\s+)?((over|appro
 + to reach over 
 + increased total contracted power approximately 600 MW to 
 - Added approximately 
+
+# A site's figure, not the company's (perl/releases_rs.pl: kept, marked
+# with the site, left out of totals). In the sentence: a named facility,
+# campus or site, a site code ("COT1"), a phase, a capitalized heading run
+# into the sentence ("LAKE MARINER:"), or a place's own power ("Muskie
+# contracted power"). Its first group, or the whole match, names the site.
+site	(\b[A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*){0,3}\s+(?:Facility|Campus|Site|Data Center|Cryptomine|Building)\b|\bCOT\d+\b|\bPhase\s+(?:I{1,3}|IV|V|VI|\d+)\b|^[A-Z][A-Z' ]{3,}:|^[A-Z][a-z]+\s+(?:contracted|active|energi[sz]ed|operational)\s+(?:power|capacity))
++ Rhodium's 125 MW of previously contracted power capacity at our Rockdale Facility has now been repurposed
++ COT1 - (1) Operational Building totaling 50MW of energized capacity
++ Phase II Contracted Critical IT Load 260 MW
++ LAKE MARINER: CONTRACTED CAPACITY CONVERTING TO REVENUE Barker, NY | 438 MW contracted critical IT
++ Muskie contracted power expands to 1 GW;
+- Grew total contracted power more than 900 MW to over 4.6 GW
+- We ended the quarter with approximately 470 MW of active power
+- Added more than 200 MWs of active power to reach over 1.7 GW
+- Broadened our international footprint to more than 1.3 GW of contracted power
+
+# A heading that names a site: a place ("Washington, Georgia", "Barker,
+# NY") or a facility (perl/releases_rs.pl: a figure under it is the site's).
+site_heading	(?i:^[A-Z][A-Za-z.'’ -]+,\s+(?:[A-Z]{2}|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Quebec|Ontario|Alberta|Manitoba|British Columbia|Paraguay|Norway|Sweden|Finland|Iceland)\s*$)|\b(?:Facility|Campus|Site|Data Center)\s*$
++ Washington, Georgia
++ Barker, NY
++ Rockdale Facility
+- Third Quarter 2026 Highlights
+- Business Update
+- Financial Results

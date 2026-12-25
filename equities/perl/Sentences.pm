@@ -40,4 +40,31 @@ sub sentences {
     return @out;
 }
 
+# The same sentences, each with the heading it sits under: the latest
+# short block (under 60 characters, no full stop at its end: "Washington,
+# Georgia", "LAKE MARINER", "Highlights") before it, or '' (a site's
+# figures under a site's heading read as the company's otherwise). Pairs
+# [sentence, heading]; sentences() is these without their headings.
+sub sentences_with_headings {
+    my ($text) = @_;
+    my (@out, $heading);
+    $heading = '';
+    for my $block (split /\n+/, $text) {
+        $block =~ s/\s+/ /g;
+        $block =~ s/^\s+|\s+$//g;
+        next if $block eq '';
+        # A heading states no figure ("86 MW of energized power" is a
+        # point, not a heading).
+        if (length $block < 60 && $block !~ /[.;:]["”’]?$/ && $block =~ /[A-Za-z]/
+            && $block !~ /\d[\d,.]*\s*(?:MWs?|GW|megawatts?|gigawatts?|%|million|billion)\b|\$\s*\d/i) {
+            $heading = $block;
+        }
+        next if length $block < 20;
+        for my $part (split /\s*[•◦▪●]\s*/, $block) {
+            push @out, map { [$_, $heading] } grep { length > 15 } split /(?<=[.;])["”’]?\s+(?=["“A-Z])|(?<=[.;]["”’])\s+/, $part;
+        }
+    }
+    return @out;
+}
+
 1;
