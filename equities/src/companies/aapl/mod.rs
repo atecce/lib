@@ -21,6 +21,9 @@ pub mod filed;
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
+/// Each filing's share-based compensation and its tax benefit
+/// (share_based_compensation.spec): generated.
+pub mod share_based_compensation;
 
 /// Net sales by product and by region, and the segments' results, each
 /// filing's, typed (crate::breakdown::Breakdown).

@@ -136,6 +136,23 @@ impl DeferredRevenue {
     }
 }
 
+/// Share-based compensation over a period and the income tax benefit it
+/// brings, as filed (dollars): us-gaap's ShareBasedCompensation and
+/// EmployeeServiceShareBasedCompensationTaxBenefitFromCompensationExpense,
+/// the benefit negative (it reduces the tax).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ShareBasedCompensationTax {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub expense: f64,
+    pub income_tax_benefit: f64,
+}
+
+impl ShareBasedCompensationTax {
+    /// The expense after its tax benefit.
+    pub fn after_tax(&self) -> f64 { self.expense + self.income_tax_benefit }
+}
+
 /// Earnings per share over a period and the weighted shares behind them,
 /// as the income statement's last lines print them (a 10-Q's quarter, a
 /// 10-K's year): us-gaap's EarningsPerShareBasic and ...Diluted (dollars,
@@ -242,6 +259,26 @@ mod tests {
             }
             assert!(compared >= 20 && tied as f64 >= 0.9 * compared as f64, "{ticker}: {tied} of {compared} tie");
         }
+    }
+
+    /// Apple's share-based compensation as its note states it: fiscal
+    /// 2026's $13,789 million and its $3,917 million tax benefit; and each
+    /// year's the same figure the cash flow statement adds back.
+    #[test]
+    fn apples_share_based_compensation() {
+        use crate::companies::aapl;
+        let all = aapl::share_based_compensation::share_based_compensation();
+        assert!(all.len() >= 30);
+        let y = all.iter().find(|s| s.date == NaiveDate::from_ymd_opt(2026, 9, 26).unwrap() && s.period == crate::Period::TwelveMonths).unwrap();
+        assert_eq!((y.expense, y.income_tax_benefit, y.after_tax()), (13_789e6, -3_917e6, 9_872e6));
+        assert!(all.iter().all(|s| s.income_tax_benefit < 0.0 && s.income_tax_benefit.abs() < s.expense));
+        let mut years = 0;
+        for s in all.iter().filter(|s| s.period == crate::Period::TwelveMonths) {
+            let Some(c) = aapl::filed::cash_flow_statements().iter().find(|c| c.date == s.date && c.p == s.period) else { continue };
+            assert_eq!(c.share_based_compensation_expense, Some(s.expense), "{}", s.date);
+            years += 1;
+        }
+        assert!(years >= 5, "{years} years compared");
     }
 
     /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306
