@@ -16,6 +16,9 @@ pub mod filed;
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
+/// Each balance sheet day's cash and marketable securities, from the
+/// liquidity table (liquidity.spec): generated.
+pub mod liquidity;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;

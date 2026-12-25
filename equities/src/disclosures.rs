@@ -165,6 +165,18 @@ pub struct EffectiveTaxRate {
     pub rate_percent: f64,
 }
 
+/// Cash, cash equivalents and marketable securities at a day, as a
+/// liquidity table prints them (dollars): us-gaap's
+/// CashAndCashEquivalentsAtCarryingValue, MarketableSecuritiesCurrent and
+/// their sum.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CashAndMarketableSecurities {
+    pub date: NaiveDate,
+    pub cash_and_cash_equivalents: f64,
+    pub marketable_securities: f64,
+    pub total: f64,
+}
+
 /// Earnings per share over a period and the weighted shares behind them,
 /// as the income statement's last lines print them (a 10-Q's quarter, a
 /// 10-K's year): us-gaap's EarningsPerShareBasic and ...Diluted (dollars,
@@ -309,6 +321,26 @@ mod tests {
             if let Some(p) = i.provision_for_income_taxes { assert_eq!(p, r.provision, "{}", r.date); compared += 1 }
         }
         assert!(compared >= 20, "{compared} compared");
+    }
+
+    /// NVIDIA's liquidity table: its lines add to its total every day, its
+    /// cash and securities are the balance sheet's own, and fiscal 2026's
+    /// end as filed ($10,605 + $51,951 = $62,556 million).
+    #[test]
+    fn nvidias_liquidity() {
+        use crate::companies::nvda;
+        let all = nvda::liquidity::liquidity();
+        assert!(all.len() >= 40);
+        for l in all { assert!((l.cash_and_cash_equivalents + l.marketable_securities - l.total).abs() < 1.5e6, "{}", l.date) }
+        let y = all.iter().find(|l| l.date == NaiveDate::from_ymd_opt(2026, 1, 25).unwrap()).unwrap();
+        assert_eq!((y.cash_and_cash_equivalents, y.marketable_securities, y.total), (10_605e6, 51_951e6, 62_556e6));
+        let (mut same, mut compared) = (0, 0);
+        for l in all {
+            let Some(b) = nvda::filed::balance_sheets().iter().find(|b| b.date == l.date) else { continue };
+            compared += 1;
+            if b.cash_and_cash_equivalents == l.cash_and_cash_equivalents && b.marketable_securities == l.marketable_securities { same += 1 }
+        }
+        assert!(compared >= 30 && same == compared, "{same} of {compared}");
     }
 
     /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306
