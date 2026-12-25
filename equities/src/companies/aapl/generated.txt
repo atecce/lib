@@ -10,3 +10,5 @@ file	share_based_compensation.rs	-	share_based_compensation
 file	maturities.rs	-	lease_maturities	debt_maturities
 file	securities.rs	-	securities
 file	gross_margin.rs	-	gross_margin
+file	gross_margin_by_kind.rs	-	gross_margin_by_kind	gross_margin_percent_by_kind
+file	awards.rs	-	awards

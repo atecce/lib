@@ -381,6 +381,77 @@ pub struct GrossMargin {
     pub percent: f64,
 }
 
+/// Gross margin by kind as a management's discussion prints it since
+/// products and services are apart (Apple from fiscal 2019): each kind's
+/// dollars and the total.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GrossMarginByKind {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub products: f64,
+    pub services: f64,
+    pub total: f64,
+}
+
+impl GrossMarginByKind {
+    /// Whether the kinds add to the total.
+    pub fn adds_up(&self) -> bool { (self.products + self.services - self.total).abs() <= 1.5e6 }
+}
+
+/// The same discussion's percentages: each kind's gross margin over its own
+/// net sales, and the total's (as printed: 39.3 is 39.3%).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GrossMarginPercentByKind {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub products: f64,
+    pub services: f64,
+    pub total: f64,
+}
+
+impl GrossMarginPercentByKind {
+    /// Whether the total lies between the kinds, as a weighted mean must.
+    pub fn plausible(&self) -> bool {
+        let (lo, hi) = (self.products.min(self.services), self.products.max(self.services));
+        self.total >= lo - 0.05 && self.total <= hi + 0.05
+    }
+}
+
+/// Stock awards over a period (restricted stock units, a note's roll
+/// forward): the units outstanding at its start, granted, vested and
+/// forfeited (negative, as filed), outstanding at its end, each with its
+/// weighted-average grant-date fair value per unit (dollars).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AwardRollForward {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub beginning: f64,
+    pub granted: f64,
+    pub vested: f64,
+    pub forfeited: f64,
+    pub ending: f64,
+    pub beginning_fair_value: f64,
+    pub granted_fair_value: f64,
+    pub vested_fair_value: f64,
+    pub forfeited_fair_value: f64,
+    pub ending_fair_value: f64,
+}
+
+impl AwardRollForward {
+    /// Whether the start, the grants, the vested and the forfeited (as filed,
+    /// negative) come to the end, within a thousand units' rounding.
+    pub fn adds_up(&self) -> bool { (self.beginning + self.granted + self.vested + self.forfeited - self.ending).abs() <= 1.5e3 }
+    /// Whether the values do too: units times fair value, a thousand dollars'
+    /// rounding a unit's cent across millions of units allowed (0.5%).
+    pub fn values_add_up(&self) -> bool {
+        let v = |n: f64, p: f64| n * p;
+        let end = v(self.ending, self.ending_fair_value);
+        let sum = v(self.beginning, self.beginning_fair_value) + v(self.granted, self.granted_fair_value)
+            + v(self.vested, self.vested_fair_value) + v(self.forfeited, self.forfeited_fair_value);
+        end.abs() > 0.0 && ((sum - end) / end).abs() <= 0.005
+    }
+}
+
 impl GrossMargin {
     /// Whether net sales less cost of sales is the gross margin, and the
     /// percentage its share of net sales (to the tenth printed).
@@ -587,6 +658,43 @@ mod tests {
         assert_eq!((q.period, q.net_sales, q.cost_of_sales, q.gross_margin, q.percent), (crate::Period::ThreeMonths, 42_358e6, 26_252e6, 16_106e6, 38.0));
         let y = at(2018, 9, 29);
         assert_eq!((y.period, y.net_sales, y.gross_margin, y.percent), (crate::Period::TwelveMonths, 265_595e6, 101_839e6, 38.3));
+    }
+
+    /// Apple's gross margin by kind from fiscal 2019: the kinds add to the
+    /// total, the total percentage lies between the kinds', and fiscal 2026
+    /// is as filed: products $139,659m (39.3%), services $93,943m (76.2%),
+    /// total $233,602m (48.8%).
+    #[test]
+    fn apples_gross_margin_by_kind() {
+        use crate::companies::aapl::gross_margin_by_kind as g;
+        let dollars = g::gross_margin_by_kind();
+        let percents = g::gross_margin_percent_by_kind();
+        assert!(dollars.len() >= 30 && percents.len() >= 25, "{} {}", dollars.len(), percents.len());
+        assert!(dollars.iter().all(|d| d.adds_up()), "{:?}", dollars.iter().filter(|d| !d.adds_up()).collect::<Vec<_>>());
+        assert!(percents.iter().all(|p| p.plausible()), "{:?}", percents.iter().filter(|p| !p.plausible()).collect::<Vec<_>>());
+        let day = NaiveDate::from_ymd_opt(2026, 9, 26).unwrap();
+        let d = dollars.iter().find(|d| d.date == day).unwrap();
+        assert_eq!((d.period, d.products, d.services, d.total), (crate::Period::TwelveMonths, 139_659e6, 93_943e6, 233_602e6));
+        let p = percents.iter().find(|p| p.date == day).unwrap();
+        assert_eq!((p.products, p.services, p.total), (39.3, 76.2, 48.8));
+    }
+
+    /// Apple's restricted stock units roll forward: start, grants, vested and
+    /// forfeited come to the end (units and, within rounding, values), and
+    /// fiscal 2026 is as filed: 151,574 thousand at $189.75, 75,538 granted
+    /// at $260.81, (73,529) vested at $185.44, (11,178) forfeited at $215.25,
+    /// 142,405 at $227.67.
+    #[test]
+    fn apples_awards() {
+        let all = crate::companies::aapl::awards::awards();
+        assert!(all.len() >= 55, "{}", all.len());
+        let units = all.iter().filter(|a| a.adds_up()).count();
+        assert!(units * 100 >= all.len() * 95, "{units} of {}: {:?}", all.len(), all.iter().filter(|a| !a.adds_up()).map(|a| a.date).collect::<Vec<_>>());
+        let values = all.iter().filter(|a| a.values_add_up()).count();
+        assert!(values * 100 >= all.len() * 90, "{values} of {}: {:?}", all.len(), all.iter().filter(|a| !a.values_add_up()).map(|a| a.date).collect::<Vec<_>>());
+        let y = all.iter().find(|a| a.date == NaiveDate::from_ymd_opt(2026, 9, 26).unwrap()).unwrap();
+        assert_eq!((y.period, y.beginning, y.granted, y.vested, y.forfeited, y.ending), (crate::Period::TwelveMonths, 151_574e3, 75_538e3, -73_529e3, -11_178e3, 142_405e3));
+        assert_eq!((y.beginning_fair_value, y.granted_fair_value, y.vested_fair_value, y.forfeited_fair_value, y.ending_fair_value), (189.75, 260.81, 185.44, 215.25, 227.67));
     }
 
     /// Apple's and Tesla's ladders add up, a lease's total less its
