@@ -8,3 +8,4 @@ file	filed_breakdowns.rs	2009	net_sales_by_category	net_sales_by_segment	segment
 file	earnings_per_share.rs	-	earnings_per_share
 file	share_based_compensation.rs	-	share_based_compensation
 file	maturities.rs	-	lease_maturities	debt_maturities
+file	securities.rs	-	securities

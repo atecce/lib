@@ -21,6 +21,9 @@ pub mod filed;
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
+/// Each filing's cash, cash equivalents and marketable securities by type
+/// (securities.spec): generated.
+pub mod securities;
 /// What comes due year by year: lease payments (lease_maturities.spec) and
 /// term debt principal (debt_maturities.spec): generated.
 pub mod maturities;

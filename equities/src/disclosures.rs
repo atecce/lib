@@ -323,6 +323,51 @@ impl Intangibles {
     }
 }
 
+/// Cash, cash equivalents and marketable securities by type at a day, as a
+/// fair value note prints them (Apple's): cash, then each security's
+/// adjusted cost, unrealized gains and losses (negative), fair value, and
+/// where the fair value sits (cash equivalents, current and non-current
+/// marketable securities), each a list by the security's label as filed,
+/// in the table's order; then the table's totals, cash included.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SecuritiesByType {
+    pub date: NaiveDate,
+    pub cash: f64,
+    pub adjusted_cost: &'static [(&'static str, f64)],
+    pub unrealized_gains: &'static [(&'static str, f64)],
+    pub unrealized_losses: &'static [(&'static str, f64)],
+    pub fair_value: &'static [(&'static str, f64)],
+    pub in_cash_equivalents: &'static [(&'static str, f64)],
+    pub in_current: &'static [(&'static str, f64)],
+    pub in_non_current: &'static [(&'static str, f64)],
+    pub total_adjusted_cost: f64,
+    pub total_fair_value: f64,
+    pub total_cash_and_cash_equivalents: f64,
+    pub total_current: f64,
+    pub total_non_current: f64,
+}
+
+impl SecuritiesByType {
+    /// Whether it holds together: each security's cost and gains and losses
+    /// come to its fair value, and its fair value to where it sits; cash and
+    /// the securities to the totals (to a table's rounding, a million a row).
+    pub fn adds_up(&self) -> bool {
+        let n = self.fair_value.len();
+        let near = |a: f64, b: f64| (a - b).abs() <= 1e6 * (n as f64 + 1.0);
+        let col = |l: &[(&str, f64)], i: usize| l.get(i).map(|x| x.1).unwrap_or(0.0);
+        let rows_ok = (0..n).all(|i| {
+            (col(self.adjusted_cost, i) + col(self.unrealized_gains, i) + col(self.unrealized_losses, i) - col(self.fair_value, i)).abs() <= 1e6
+                && (col(self.in_cash_equivalents, i) + col(self.in_current, i) + col(self.in_non_current, i) - col(self.fair_value, i)).abs() <= 1e6
+        });
+        let sum = |l: &[(&str, f64)]| l.iter().map(|x| x.1).sum::<f64>();
+        rows_ok && [self.adjusted_cost, self.unrealized_gains, self.unrealized_losses, self.fair_value, self.in_cash_equivalents, self.in_current, self.in_non_current]
+            .iter().all(|l| l.len() == n)
+            && near(self.cash + sum(self.adjusted_cost), self.total_adjusted_cost)
+            && near(self.cash + sum(self.fair_value), self.total_fair_value)
+            && near(self.total_cash_and_cash_equivalents + self.total_current + self.total_non_current, self.total_fair_value)
+    }
+}
+
 /// Property, plant and equipment at a day, as a company's note breaks it
 /// down: its categories are its own (each company's
 /// companies::<ticker>::property), its totals us-gaap's.
@@ -483,6 +528,25 @@ mod tests {
             assert!((i.net - l.total).abs() <= 2e6, "{}: {} vs {}", l.date, i.net, l.total);
         }
         assert!(compared >= 10, "{compared}");
+    }
+
+    /// Apple's cash and securities by type hold together in nearly every
+    /// filing (each security's cost, gains and losses to its fair value,
+    /// its fair value to where it sits, the totals), and fiscal 2026's are
+    /// as filed: cash $32,686m, cost $140,970m, fair value $136,935m, of
+    /// which $36,305m cash and equivalents, $20,417m current, $80,213m
+    /// non-current; Treasuries $18,907m at fair value.
+    #[test]
+    fn apples_securities_by_type() {
+        use crate::companies::aapl;
+        let all = aapl::securities::securities();
+        assert!(all.len() >= 50, "{}", all.len());
+        let ok = all.iter().filter(|s| s.adds_up()).count();
+        assert!(ok * 100 >= all.len() * 95, "{ok} of {}: {:?}", all.len(), all.iter().filter(|s| !s.adds_up()).map(|s| s.date).collect::<Vec<_>>());
+        let s = all.iter().find(|s| s.date == NaiveDate::from_ymd_opt(2026, 9, 26).unwrap()).unwrap();
+        assert_eq!((s.cash, s.total_adjusted_cost, s.total_fair_value), (32_686e6, 140_970e6, 136_935e6));
+        assert_eq!((s.total_cash_and_cash_equivalents, s.total_current, s.total_non_current), (36_305e6, 20_417e6, 80_213e6));
+        assert_eq!(s.fair_value.iter().find(|x| x.0 == "U.S. Treasury securities").map(|x| x.1), Some(18_907e6));
     }
 
     /// Apple's and Tesla's ladders add up, a lease's total less its
