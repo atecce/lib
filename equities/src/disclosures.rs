@@ -153,6 +153,18 @@ impl ShareBasedCompensationTax {
     pub fn after_tax(&self) -> f64 { self.expense + self.income_tax_benefit }
 }
 
+/// The provision for income taxes over a period and the effective rate it
+/// makes, as filed: us-gaap's IncomeTaxExpenseBenefit (dollars) and
+/// EffectiveIncomeTaxRateContinuingOperations, here in percent as printed
+/// (16 is 16%).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EffectiveTaxRate {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub provision: f64,
+    pub rate_percent: f64,
+}
+
 /// Earnings per share over a period and the weighted shares behind them,
 /// as the income statement's last lines print them (a 10-Q's quarter, a
 /// 10-K's year): us-gaap's EarningsPerShareBasic and ...Diluted (dollars,
@@ -279,6 +291,24 @@ mod tests {
             years += 1;
         }
         assert!(years >= 5, "{years} years compared");
+    }
+
+    /// Tesla's provision and effective rate as its results of operations
+    /// state them: the third quarter of 2026's $152 million at 16%; each
+    /// filing's provision the income statement's own.
+    #[test]
+    fn teslas_effective_tax_rate() {
+        use crate::companies::tsla;
+        let all = tsla::effective_tax_rate::effective_tax_rate();
+        assert!(all.len() >= 25);
+        let q = all.iter().find(|r| r.date == NaiveDate::from_ymd_opt(2026, 9, 30).unwrap() && r.period == crate::Period::ThreeMonths).unwrap();
+        assert_eq!((q.provision, q.rate_percent), (152e6, 16.0));
+        let mut compared = 0;
+        for r in all {
+            let Some(i) = tsla::filed::income_statements().iter().find(|i| i.date == r.date && i.period == r.period) else { continue };
+            if let Some(p) = i.provision_for_income_taxes { assert_eq!(p, r.provision, "{}", r.date); compared += 1 }
+        }
+        assert!(compared >= 20, "{compared} compared");
     }
 
     /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306

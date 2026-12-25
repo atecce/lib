@@ -9,3 +9,4 @@ file	filed_property.rs	-	property
 file	filed_vehicles.rs	-	production	deliveries	production.letter	deliveries.letter
 file	filed_vehicles_in_prose.rs	-	!vehicles_in_prose.pl
 file	earnings_per_share.rs	-	earnings_per_share
+file	effective_tax_rate.rs	-	effective_tax_rate

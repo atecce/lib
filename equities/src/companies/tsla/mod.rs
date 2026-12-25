@@ -16,6 +16,9 @@ pub mod filed;
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
+/// Each filing's provision for income taxes and effective rate
+/// (effective_tax_rate.spec): generated.
+pub mod effective_tax_rate;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;
