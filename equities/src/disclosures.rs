@@ -238,6 +238,58 @@ impl DebtNotes {
     }
 }
 
+/// What comes due, year by year, at a day, as a maturity table prints it:
+/// a lease's payments (us-gaap's LesseeOperatingLeaseLiabilityPaymentsDue
+/// ...), a debt's principal, an intangible's amortization to come. Each
+/// row's label as filed ("Remainder of 2027", "2028", "2032 and
+/// thereafter") and amount, then their total; a lease's table goes on to
+/// the interest its payments include and their present value (the
+/// liability the balance sheet carries).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MaturityLadder {
+    pub date: NaiveDate,
+    pub years: &'static [(&'static str, f64)],
+    pub total: f64,
+    /// The interest in the payments ("Less imputed interest"), positive.
+    pub imputed_interest: Option<f64>,
+    /// Their present value ("Present value of net future minimum lease
+    /// payments").
+    pub present_value: Option<f64>,
+}
+
+/// A row of a ladder, its label read: the fiscal year it's in, whether
+/// it's a part year ("Remainder of 2027") or the rest ("2032 and
+/// thereafter", "Thereafter").
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rung {
+    pub year: Option<i32>,
+    pub remainder: bool,
+    pub thereafter: bool,
+    pub amount: f64,
+}
+
+impl MaturityLadder {
+    /// Its rows' sum, as they add to its total.
+    pub fn sum(&self) -> f64 { self.years.iter().map(|(_, v)| v).sum() }
+    /// Whether its rows add to its total, to the rounding of a table
+    /// printed in millions (a million a row).
+    pub fn adds_up(&self) -> bool { (self.sum() - self.total).abs() <= 1e6 * self.years.len().max(1) as f64 }
+    /// Each row, its label read.
+    pub fn rungs(&self) -> Vec<Rung> {
+        self.years.iter().map(|&(label, amount)| {
+            let l = label.to_lowercase();
+            let year = l.split(|c: char| !c.is_ascii_digit()).find(|w| w.len() == 4).and_then(|w| w.parse().ok());
+            // A part year: "Remainder of 2027", "2020 (excluding first half
+            // of fiscal year 2020)", "2027 (the second half of fiscal year
+            // 2027)".
+            Rung { year, remainder: l.contains("remainder") || l.contains('('), thereafter: l.contains("thereafter"), amount }
+        }).collect()
+    }
+    /// The total less its imputed interest: what the present value should
+    /// be, where both are printed.
+    pub fn discounted(&self) -> Option<f64> { Some(self.total - self.imputed_interest?) }
+}
+
 /// Property, plant and equipment at a day, as a company's note breaks it
 /// down: its categories are its own (each company's
 /// companies::<ticker>::property), its totals us-gaap's.
@@ -341,6 +393,39 @@ mod tests {
             if b.cash_and_cash_equivalents == l.cash_and_cash_equivalents && b.marketable_securities == l.marketable_securities { same += 1 }
         }
         assert!(compared >= 30 && same == compared, "{same} of {compared}");
+    }
+
+    /// NVIDIA's maturity ladders: every one adds to its total; a lease's
+    /// total less its imputed interest is its present value; the third
+    /// quarter of fiscal 2027's as filed (leases $8,433m, $2,091m interest,
+    /// $6,342m present value; amortization $4,056m, $249m from 2032).
+    #[test]
+    fn nvidias_maturity_ladders() {
+        use crate::companies::nvda::maturities::{amortization, lease_maturities};
+        let (leases, amort) = (lease_maturities(), amortization());
+        // Leases from fiscal 2008's 10-K (the old standard's "Future Minimum
+        // Lease Obligations" to fiscal 2019, the total alone); amortization
+        // from fiscal 2024 (before, stated in prose).
+        assert!(leases.len() >= 40 && amort.len() >= 12, "{} {}", leases.len(), amort.len());
+        for l in leases.iter().chain(amort) {
+            assert!(l.adds_up(), "{}: {} vs {}", l.date, l.sum(), l.total);
+            assert!(l.rungs().iter().all(|r| r.year.is_some() || r.thereafter), "{}", l.date);
+        }
+        // Since ASC 842 (fiscal 2020): the imputed interest and present
+        // value, the total less the one the other.
+        let since_842: Vec<_> = leases.iter().filter(|l| l.date >= NaiveDate::from_ymd_opt(2019, 4, 1).unwrap()).collect();
+        assert!(since_842.len() >= 25);
+        for l in since_842 {
+            let (Some(pv), Some(d)) = (l.present_value, l.discounted()) else { panic!("{}", l.date) };
+            assert!((pv - d).abs() < 1.5e6, "{}", l.date);
+        }
+        let day = NaiveDate::from_ymd_opt(2026, 10, 25).unwrap();
+        let l = leases.iter().find(|l| l.date == day).unwrap();
+        assert_eq!((l.total, l.imputed_interest, l.present_value), (8_433e6, Some(2_091e6), Some(6_342e6)));
+        assert!(l.rungs()[0].remainder && l.rungs()[0].year == Some(2027));
+        let a = amort.iter().find(|l| l.date == day).unwrap();
+        assert_eq!(a.total, 4_056e6);
+        assert_eq!(a.rungs().last().map(|r| (r.year, r.thereafter, r.amount)), Some((Some(2032), true, 249e6)));
     }
 
     /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306

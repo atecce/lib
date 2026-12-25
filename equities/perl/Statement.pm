@@ -32,6 +32,11 @@ package Statement;
 #                                             -2 the second from the end
 #     notes*  ^\d.*Notes Due \d{4}$           a list: each row matched, its label
 #                                             and figure
+#     header  [Ll]ease                        a table is it only with a row
+#                                             above its first that matches
+#     yearrows yes                            a bare year ("2028") is a row's
+#                                             label (a maturity table), not an
+#                                             unlabeled total
 #     cash_and_cash_equivalents   ^Cash and cash equivalents$
 #     restricted_cash?            ^Restricted cash$
 #
@@ -62,10 +67,11 @@ sub spec {
         # (Apple's "iPhone®") is in its regex.
         s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
-        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form|carry)$/) { $set{$key} = $rest; next }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form|carry|yearrows)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         if ($key eq 'noheader') { push @{$set{noheader}}, $rest; next }
+        if ($key eq 'header') { push @{$set{header}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
         # rows it adds ("+").
         # "!negative" after the rows: an expense the struct keeps negative,
@@ -108,7 +114,11 @@ sub rows {
         my @rows = map { [split /\t/] } split /\n/, $table;
         # A total printed without a label (Berkshire's before 2021: a bare
         # "788,482  707,794") is labeled "Total".
+        # "yearrows yes": a bare year ("2028") heads its row, a maturity
+        # table's ("2028  810"), not an unlabeled total.
+        my $years = ($spec->{yearrows} // '') eq 'yes';
         for my $r (@rows) {
+            next if $years && ($r->[0] // '') =~ /^(19|20)\d\d$/;
             unshift @$r, 'Total' if ($r->[0] // '') =~ Patterns::pattern('figure');
         }
         my ($in, @run) = (@carried ? 1 : 0, @carried);
@@ -139,6 +149,15 @@ sub rows {
             my @header;
             for my $r (@rows) { last if $r->[0] =~ /$spec->{from}/; push @header, join("\t", @$r) }
             for my $no (@{$spec->{noheader}}) { @statement = () if grep { /$no/ } @header }
+        }
+        # "header REGEX": a table is it only with a row above its first that
+        # matches (two maturity tables of the same years: "Future Minimum
+        # Lease Obligations" over one, "Future Amortization Expense" over the
+        # other).
+        if (@statement && $spec->{header}) {
+            my @header;
+            for my $r (@rows) { last if $r->[0] =~ /$spec->{from}/; push @header, join("\t", @$r) }
+            for my $yes (@{$spec->{header}}) { @statement = () unless grep { /$yes/ } @header }
         }
         # A table that hasn't each row the spec says the statement has isn't it.
         for my $has (@{$spec->{has} // []}) {
