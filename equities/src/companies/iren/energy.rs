@@ -44,6 +44,18 @@ pub fn readings() -> Vec<Reading> {
     }).collect()
 }
 
+/// Its data center capacity operating, AI cloud and mining together, as
+/// its 10-Q states it ("data centers, active", for revenue a megawatt): for
+/// the quarter ended 30 September 2026 (0001878848-26-000066, filed 5
+/// November 2026), "our operating AI Cloud capacity represented approximately
+/// 93MW" and "our installed Bitcoin mining capacity was approximately 7.9
+/// EH/s, representing approximately 180MW of data center capacity": 273 MW.
+pub fn active() -> Vec<Reading> {
+    let on = NaiveDate::from_ymd_opt(2026, 9, 30).unwrap();
+    vec![Reading { from: on, to: on, scope: "data centers, active", drawn_mw: None, drawn_mwh: None, drawn: Basis::Reported,
+                   capacity_mw: Some(93.0 + 180.0), cost_usd: None, cents_per_kwh: None }]
+}
+
 /// Its data centers as each monthly update listed them.
 pub fn sites() -> Vec<Site> {
     monthly::sites().iter().map(|s| Site {

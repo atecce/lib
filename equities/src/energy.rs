@@ -65,9 +65,20 @@ pub struct Site {
 /// listed them; None for a company the library hasn't read for energy.
 pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
     let (mut readings, sites) = match ticker.to_uppercase().as_str() {
-        "IREN" => (crate::companies::iren::energy::readings(), crate::companies::iren::energy::sites()),
+        "IREN" => {
+            let mut r = crate::companies::iren::energy::readings();
+            r.extend(crate::companies::iren::energy::active());
+            (r, crate::companies::iren::energy::sites())
+        }
         "TSLA" => (crate::companies::tsla::energy::readings(), Vec::new()),
         "CRWV" => (crate::companies::crwv::energy::readings(), Vec::new()),
+        // Hosts whose filings state their capacity operating (companies::
+        // <ticker>::power), then what their releases add.
+        "APLD" => with_releases(ticker, crate::companies::apld::power::readings(), crate::companies::apld::power::sites()),
+        "CIFR" => with_releases(ticker, crate::companies::cifr::power::readings(), crate::companies::cifr::power::sites()),
+        "DLR" => with_releases(ticker, crate::companies::dlr::power::readings(), crate::companies::dlr::power::sites()),
+        "IRM" => with_releases(ticker, crate::companies::irm::power::readings(), Vec::new()),
+        "WULF" => with_releases(ticker, crate::companies::wulf::power::readings(), crate::companies::wulf::power::sites()),
         _ => (from_releases(ticker), Vec::new()),
     };
     readings.extend(crate::sources::sustainability::of(ticker).into_iter().map(|r| {
@@ -77,6 +88,12 @@ pub fn of(ticker: &str) -> Option<(Vec<Reading>, Vec<Site>)> {
         x
     }));
     if readings.is_empty() && sites.is_empty() { None } else { Some((readings, sites)) }
+}
+
+/// A company's own readings and sites, and its releases' after them.
+fn with_releases(ticker: &str, mut readings: Vec<Reading>, sites: Vec<Site>) -> (Vec<Reading>, Vec<Site>) {
+    readings.extend(from_releases(ticker));
+    (readings, sites)
 }
 
 /// The active power a company's results releases state (sources::releases,
@@ -125,5 +142,24 @@ mod tests {
         let fy25 = r.iter().find(|x| x.to == chrono::NaiveDate::from_ymd_opt(2025, 6, 30).unwrap()).unwrap();
         assert!((fy25.drawn_mw.unwrap() - 4226.8).abs() < 1.0);
         assert!(super::of("amzn").is_none());
+    }
+
+    /// The hosts' capacity operating, as their 10-Qs state it, reaches the
+    /// characteristic (power_known_at reads "data centers, active"), known
+    /// 45 days after the quarter; Iron Mountain's data center segment
+    /// doesn't (its revenue is mostly storage).
+    #[test]
+    fn hosts_capacity() {
+        let date = chrono::NaiveDate::from_ymd_opt(2026, 12, 24).unwrap();
+        let cap = |t: &str| crate::characteristics::power_known_at(t, date).capacity.map(|x| x.1);
+        assert_eq!(cap("DLR"), Some(2_555.0));
+        assert_eq!(cap("IREN"), Some(273.0));
+        assert_eq!(cap("CIFR"), Some(207.0));
+        assert_eq!(cap("WULF"), Some(247.0));
+        assert_eq!(cap("APLD"), Some(386.0));
+        assert_eq!(cap("IRM"), None);
+        assert!(super::of("irm").unwrap().0.iter().any(|r| r.capacity_mw == Some(488.0)));
+        // Before the 10-Q's quarter was 45 days old, DLR's last known was the year-end's.
+        assert_eq!(crate::characteristics::power_known_at("DLR", chrono::NaiveDate::from_ymd_opt(2026, 10, 15).unwrap()).capacity.map(|x| x.1), Some(2_363.0));
     }
 }
