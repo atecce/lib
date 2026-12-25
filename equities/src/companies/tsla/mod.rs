@@ -19,6 +19,11 @@ pub mod earnings_per_share;
 /// Each filing's provision for income taxes and effective rate
 /// (effective_tax_rate.spec): generated.
 pub mod effective_tax_rate;
+/// Long-lived assets by region (long_lived_assets.rs; its literals
+/// generated, filed_long_lived_assets.rs).
+pub mod long_lived_assets;
+pub mod filed_long_lived_assets;
+pub use long_lived_assets::LongLivedAssetsByRegion;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;
