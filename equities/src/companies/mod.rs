@@ -30,15 +30,16 @@ mod filed_reported_tests {
 
 /// A company's interest expense as (period end, period, dollars, positive):
 /// its statements' InterestExpense where they carry one (filed_reported),
-/// else its interest note where lib reads one apart (CoreWeave's). Empty
-/// where neither: many net interest into other income on the face and
-/// lib hasn't read their notes.
+/// else its interest note where lib reads one apart (CoreWeave's), else
+/// the gross figure in its XBRL facts (sources::interest: fiscal years and
+/// quarters). Empty where none: a net interest line only (Core
+/// Scientific), a non-USD filer (Taiwan Semiconductor).
 pub fn interest_expense(ticker: &str) -> Vec<(chrono::NaiveDate, crate::Period, f64)> {
     let rows: Vec<_> = filed_reported(ticker).unwrap_or_default().into_iter()
         .filter(|r| r.item == crate::item::Item::InterestExpense).map(|r| (r.date, r.p, r.val.abs())).collect();
     if !rows.is_empty() { return rows }
-    match ticker.to_uppercase().as_str() {
-        "CRWV" => crwv::statements::interest_expense_rows(),
-        _ => Vec::new(),
-    }
+    if ticker.eq_ignore_ascii_case("CRWV") { return crwv::statements::interest_expense_rows() }
+    crate::sources::interest::by(ticker).into_iter()
+        .map(|r| (r.end, if r.months == 12 { crate::Period::TwelveMonths } else { crate::Period::ThreeMonths }, r.usd))
+        .collect()
 }

@@ -27,6 +27,9 @@ pub mod agreements;
 pub mod model_sales;
 mod model_sales_filed;
 mod agreements_filed;
+/// Gross interest expense as filed in the companies' XBRL facts.
+pub mod interest;
+mod interest_filed;
 pub mod grid;
 mod grid_years;
 mod grid_sites_eia;
