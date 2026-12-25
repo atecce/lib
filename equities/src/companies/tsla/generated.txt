@@ -11,3 +11,4 @@ file	filed_vehicles_in_prose.rs	-	!vehicles_in_prose.pl
 file	earnings_per_share.rs	-	earnings_per_share
 file	effective_tax_rate.rs	-	effective_tax_rate
 file	filed_long_lived_assets.rs	-	long_lived_assets
+file	maturities.rs	-	debt_maturities	operating_lease_maturities	finance_lease_maturities

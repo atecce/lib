@@ -16,6 +16,10 @@ pub mod filed;
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
+/// What comes due year by year: debt principal (debt_maturities.spec),
+/// operating and finance lease payments (operating_lease_maturities.spec,
+/// finance_lease_maturities.spec): generated.
+pub mod maturities;
 /// Each filing's provision for income taxes and effective rate
 /// (effective_tax_rate.spec): generated.
 pub mod effective_tax_rate;

@@ -250,7 +250,8 @@ pub struct MaturityLadder {
     pub date: NaiveDate,
     pub years: &'static [(&'static str, f64)],
     pub total: f64,
-    /// The interest in the payments ("Less imputed interest"), positive.
+    /// The interest in the payments ("Less imputed interest"), as printed:
+    /// positive, or negative where in parentheses (Apple's).
     pub imputed_interest: Option<f64>,
     /// Their present value ("Present value of net future minimum lease
     /// payments").
@@ -282,12 +283,13 @@ impl MaturityLadder {
             // A part year: "Remainder of 2027", "2020 (excluding first half
             // of fiscal year 2020)", "2027 (the second half of fiscal year
             // 2027)".
-            Rung { year, remainder: l.contains("remainder") || l.contains('('), thereafter: l.contains("thereafter"), amount }
+            // "Nine months ending December 31, 2019" (Tesla's).
+            Rung { year, remainder: l.contains("remainder") || l.contains('(') || l.contains("months end"), thereafter: l.contains("thereafter"), amount }
         }).collect()
     }
     /// The total less its imputed interest: what the present value should
     /// be, where both are printed.
-    pub fn discounted(&self) -> Option<f64> { Some(self.total - self.imputed_interest?) }
+    pub fn discounted(&self) -> Option<f64> { Some(self.total - self.imputed_interest?.abs()) }
 }
 
 /// Property, plant and equipment at a day, as a company's note breaks it
@@ -426,6 +428,36 @@ mod tests {
         let a = amort.iter().find(|l| l.date == day).unwrap();
         assert_eq!(a.total, 4_056e6);
         assert_eq!(a.rungs().last().map(|r| (r.year, r.thereafter, r.amount)), Some((Some(2032), true, 249e6)));
+    }
+
+    /// Apple's and Tesla's ladders add up, a lease's total less its
+    /// interest is its present value, and the latest 10-Ks' are as filed:
+    /// Apple's fiscal 2026 leases $17,129m (interest ($2,761m), liabilities
+    /// $14,368m) and term debt principal $78,678m; Tesla's 2025 debt
+    /// $8,177m, operating leases $7,714m ($1,371m, $6,343m), finance
+    /// leases $246m ($23m, $223m).
+    #[test]
+    fn apple_and_tesla_maturity_ladders() {
+        use crate::companies::{aapl, tsla};
+        let sets = [("aapl leases", aapl::maturities::lease_maturities(), 8), ("aapl debt", aapl::maturities::debt_maturities(), 10),
+                    ("tsla debt", tsla::maturities::debt_maturities(), 6), ("tsla operating", tsla::maturities::operating_lease_maturities(), 8),
+                    ("tsla finance", tsla::maturities::finance_lease_maturities(), 8)];
+        for (name, ladders, least) in sets {
+            assert!(ladders.len() >= least, "{name}: {}", ladders.len());
+            for l in ladders {
+                assert!(l.adds_up(), "{name} {}: {} vs {}", l.date, l.sum(), l.total);
+                if let (Some(pv), Some(d)) = (l.present_value, l.discounted()) { assert!((pv - d).abs() < 1.5e6, "{name} {}", l.date) }
+            }
+        }
+        let at = |ls: &'static [MaturityLadder], y, m, d| ls.iter().find(|l| l.date == NaiveDate::from_ymd_opt(y, m, d).unwrap()).unwrap();
+        let l = at(aapl::maturities::lease_maturities(), 2026, 9, 26);
+        assert_eq!((l.total, l.imputed_interest, l.present_value), (17_129e6, Some(-2_761e6), Some(14_368e6)));
+        assert_eq!(at(aapl::maturities::debt_maturities(), 2026, 9, 26).total, 78_678e6);
+        assert_eq!(at(tsla::maturities::debt_maturities(), 2025, 12, 31).total, 8_177e6);
+        let o = at(tsla::maturities::operating_lease_maturities(), 2025, 12, 31);
+        assert_eq!((o.total, o.imputed_interest, o.present_value), (7_714e6, Some(1_371e6), Some(6_343e6)));
+        let f = at(tsla::maturities::finance_lease_maturities(), 2025, 12, 31);
+        assert_eq!((f.total, f.imputed_interest, f.present_value), (246e6, Some(23e6), Some(223e6)));
     }
 
     /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306

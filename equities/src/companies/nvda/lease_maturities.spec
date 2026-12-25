@@ -7,7 +7,7 @@
 # heading with a lease's words.
 struct  crate::disclosures::MaturityLadder
 fn      lease_maturities
-from    ^(Remainder of )?(fiscal )?\d{4}( and thereafter| \([^)]*\))?$
+from    ^(Remainder of |\w+ months end(ing|ed) \w+ \d{1,2}, )?(fiscal )?\d{4}( and thereafter| \([^)]*\))?$
 to      ^(Total|Present value of net future minimum lease payments)$
 has     ^\d{4}$
 has     (?i:thereafter)$
@@ -15,7 +15,7 @@ header  (?i:lease)
 yearrows yes
 scale   auto
 
-years*              ^(Remainder of )?(fiscal )?\d{4}( and thereafter| \([^)]*\))?$ || ^Thereafter$
+years*              ^(Remainder of |\w+ months end(ing|ed) \w+ \d{1,2}, )?(fiscal )?\d{4}( and thereafter| \([^)]*\))?$ || ^Thereafter$
 total               ^Total$
 imputed_interest?   ^Less imputed interest$
 present_value?      ^Present value of net future minimum lease payments$
