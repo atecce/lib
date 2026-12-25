@@ -22,6 +22,29 @@ pub mod liquidity;
 /// Each filing's intangible assets, gross, amortized and net by class
 /// (intangibles.spec): generated.
 pub mod intangibles;
+/// Each filing's restricted stock units rolled forward: from fiscal 2016
+/// (awards.spec) and before (awards_combined.spec), generated; rsus()
+/// joins them.
+pub mod awards;
+pub mod awards_combined;
+
+/// Its restricted stock units rolled forward, every filing, oldest first:
+/// the combined table's (units beside options) before fiscal 2016, the
+/// units' own after. The fiscal 2011–2014 tables count whole shares in
+/// filings otherwise in thousands, so a count above five billion (more
+/// units than NVIDIA had shares) is that table's, scaled back.
+pub fn rsus() -> Vec<crate::disclosures::AwardRollForward> {
+    let cut = NaiveDate::from_ymd_opt(2015, 4, 1).unwrap();
+    let mut out: Vec<_> = awards_combined::awards_combined().iter().filter(|a| a.date < cut).copied().map(|mut a| {
+        if a.beginning.abs() > 5e9 || a.ending.abs() > 5e9 {
+            for c in [&mut a.beginning, &mut a.granted, &mut a.vested, &mut a.forfeited, &mut a.ending] { *c /= 1000.0 }
+        }
+        a
+    }).collect();
+    out.extend(awards::awards().iter().copied());
+    out.sort_by_key(|a| a.date);
+    out
+}
 /// What comes due year by year: operating lease payments
 /// (lease_maturities.spec) and the intangibles' amortization to come
 /// (amortization.spec): generated.

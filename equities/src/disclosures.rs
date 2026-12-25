@@ -438,17 +438,26 @@ pub struct AwardRollForward {
 }
 
 impl AwardRollForward {
+    /// The unit the table rounds its counts to: a million where every count
+    /// is whole millions (NVIDIA's), a thousand where whole thousands
+    /// (Apple's), else one.
+    pub fn unit(&self) -> f64 {
+        let counts = [self.beginning, self.granted, self.vested, self.forfeited, self.ending];
+        if counts.iter().all(|c| c % 1e6 == 0.0) { 1e6 } else if counts.iter().all(|c| c % 1e3 == 0.0) { 1e3 } else { 1.0 }
+    }
     /// Whether the start, the grants, the vested and the forfeited (as filed,
-    /// negative) come to the end, within a thousand units' rounding.
-    pub fn adds_up(&self) -> bool { (self.beginning + self.granted + self.vested + self.forfeited - self.ending).abs() <= 1.5e3 }
-    /// Whether the values do too: units times fair value, a thousand dollars'
-    /// rounding a unit's cent across millions of units allowed (0.5%).
+    /// negative) come to the end, within two of the table's units (each
+    /// figure rounded on its own).
+    pub fn adds_up(&self) -> bool { (self.beginning + self.granted + self.vested + self.forfeited - self.ending).abs() <= 2.0 * self.unit() + 1.0 }
+    /// Whether the values do too, units times fair value: within 0.5%, plus
+    /// what two units' rounding of the counts can move it.
     pub fn values_add_up(&self) -> bool {
         let v = |n: f64, p: f64| n * p;
         let end = v(self.ending, self.ending_fair_value);
         let sum = v(self.beginning, self.beginning_fair_value) + v(self.granted, self.granted_fair_value)
             + v(self.vested, self.vested_fair_value) + v(self.forfeited, self.forfeited_fair_value);
-        end.abs() > 0.0 && ((sum - end) / end).abs() <= 0.005
+        let rounding = 2.0 * self.unit() * [self.beginning_fair_value, self.granted_fair_value, self.vested_fair_value, self.forfeited_fair_value].iter().fold(0.0_f64, |a, b| a.max(*b));
+        end.abs() > 0.0 && (sum - end).abs() <= 0.005 * end.abs() + rounding
     }
 }
 
@@ -695,6 +704,28 @@ mod tests {
         let y = all.iter().find(|a| a.date == NaiveDate::from_ymd_opt(2026, 9, 26).unwrap()).unwrap();
         assert_eq!((y.period, y.beginning, y.granted, y.vested, y.forfeited, y.ending), (crate::Period::TwelveMonths, 151_574e3, 75_538e3, -73_529e3, -11_178e3, 142_405e3));
         assert_eq!((y.beginning_fair_value, y.granted_fair_value, y.vested_fair_value, y.forfeited_fair_value, y.ending_fair_value), (189.75, 260.81, 185.44, 215.25, 227.67));
+    }
+
+    /// NVIDIA's restricted stock units roll forward in every filing (in
+    /// whole millions of shares since fiscal 2017, so within its rounding),
+    /// across its three layouts; fiscal 2026 is as filed: 274 million at
+    /// $44.75, 70 granted at $133.97, (146) vested at $39.14, (9) canceled
+    /// and forfeited at $59.29, 189 at $81.51; and fiscal 2013, from the
+    /// table beside the options in whole shares: 13,637,803 at $15.10,
+    /// 8,135,658 granted, (5,691,623) vested, (922,611) canceled and
+    /// forfeited, 15,159,227 at $14.46.
+    #[test]
+    fn nvidias_awards() {
+        let all = crate::companies::nvda::rsus();
+        assert!(all.len() >= 60, "{}", all.len());
+        let fy13 = all.iter().find(|a| a.date == NaiveDate::from_ymd_opt(2013, 1, 27).unwrap()).unwrap();
+        assert_eq!((fy13.beginning, fy13.granted, fy13.vested, fy13.forfeited, fy13.ending), (13_637_803.0, 8_135_658.0, -5_691_623.0, -922_611.0, 15_159_227.0));
+        assert_eq!((fy13.beginning_fair_value, fy13.ending_fair_value), (15.10, 14.46));
+        let bad: Vec<_> = all.iter().filter(|a| !a.adds_up()).map(|a| (a.date, a.beginning, a.granted, a.vested, a.forfeited, a.ending)).collect();
+        assert!(bad.is_empty(), "{} of {}: {bad:?}", bad.len(), all.len());
+        let y = all.iter().find(|a| a.date == NaiveDate::from_ymd_opt(2026, 1, 25).unwrap()).unwrap();
+        assert_eq!((y.period, y.beginning, y.granted, y.vested, y.forfeited, y.ending), (crate::Period::TwelveMonths, 274e6, 70e6, -146e6, -9e6, 189e6));
+        assert_eq!((y.beginning_fair_value, y.granted_fair_value, y.vested_fair_value, y.forfeited_fair_value, y.ending_fair_value), (44.75, 133.97, 39.14, 59.29, 81.51));
     }
 
     /// Apple's and Tesla's ladders add up, a lease's total less its

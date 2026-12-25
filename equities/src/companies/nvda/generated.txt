@@ -15,3 +15,5 @@ file	earnings_per_share.rs	-	earnings_per_share
 file	liquidity.rs	2015-04-01	liquidity
 file	maturities.rs	-	lease_maturities	amortization
 file	intangibles.rs	-	intangibles
+file	awards.rs	2015-04-01	awards
+file	awards_combined.rs	-	awards_combined
