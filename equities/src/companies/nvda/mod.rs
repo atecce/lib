@@ -13,6 +13,9 @@ use chrono::NaiveDate;
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
+/// Each filing's earnings per share and the shares behind them
+/// (earnings_per_share.spec): generated.
+pub mod earnings_per_share;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;

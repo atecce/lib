@@ -136,6 +136,28 @@ impl DeferredRevenue {
     }
 }
 
+/// Earnings per share over a period and the weighted shares behind them,
+/// as the income statement's last lines print them (a 10-Q's quarter, a
+/// 10-K's year): us-gaap's EarningsPerShareBasic and ...Diluted (dollars,
+/// per share as the shares were then, before any later split) and
+/// WeightedAverageNumberOfSharesOutstandingBasic and
+/// WeightedAverageNumberOfDilutedSharesOutstanding (shares).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EarningsPerShare {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub basic: f64,
+    pub diluted: f64,
+    pub basic_shares: f64,
+    pub diluted_shares: f64,
+}
+
+impl EarningsPerShare {
+    /// The dilution: diluted shares over basic, at least 1 where earnings
+    /// are positive (a loss isn't diluted).
+    pub fn dilution(&self) -> f64 { self.diluted_shares / self.basic_shares }
+}
+
 /// A company's notes outstanding at a day, as filed: each note's label
 /// ("3.20% Notes Due 2026") and carrying amount, and their net carrying
 /// amount (the debt the balance sheet carries, its discounts and issuance
@@ -194,6 +216,50 @@ pub trait PropertyAndEquipment {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Each filing's earnings per share against its own net income: the
+    /// diluted figure times the diluted shares is the net income, to the
+    /// cent's rounding (Tesla's to the income attributable to common
+    /// stockholders: the noncontrolling interests' share apart). A share
+    /// count read a thousand times off would miss by far more.
+    #[test]
+    fn earnings_per_share_tie_to_net_income() {
+        use crate::companies::{aapl, nvda, tsla};
+        type Eps = &'static [EarningsPerShare];
+        let all: [(&str, Eps, Vec<crate::item::Reported>); 3] = [
+            ("AAPL", aapl::earnings_per_share::earnings_per_share(), aapl::filed_reported()),
+            ("NVDA", nvda::earnings_per_share::earnings_per_share(), nvda::filed_reported()),
+            ("TSLA", tsla::earnings_per_share::earnings_per_share(), tsla::filed_reported()),
+        ];
+        for (ticker, eps, reported) in all {
+            assert!(eps.len() >= 25, "{ticker}: {} filings", eps.len());
+            let (mut tied, mut compared) = (0, 0);
+            for e in eps {
+                let Some(ni) = reported.iter().find(|r| r.item == crate::item::Item::NetIncome && r.date == e.date && r.p == e.period) else { continue };
+                compared += 1;
+                let implied = ni.val / e.diluted_shares;
+                if (implied - e.diluted).abs() <= 0.011_f64.max(0.03 * e.diluted.abs()) { tied += 1 }
+            }
+            assert!(compared >= 20 && tied as f64 >= 0.9 * compared as f64, "{ticker}: {tied} of {compared} tie");
+        }
+    }
+
+    /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306
+    /// thousand shares), NVIDIA's third quarter of fiscal 2027 ($2.70 on
+    /// 24,186 million), Tesla's third quarter of 2026 ($0.22 on 3,541
+    /// million).
+    #[test]
+    fn earnings_per_share_as_filed() {
+        use crate::companies::{aapl, nvda, tsla};
+        let find = |eps: &'static [EarningsPerShare], y, m, d, p| *eps.iter().find(|e| e.date == NaiveDate::from_ymd_opt(y, m, d).unwrap() && e.period == p).unwrap();
+        let a = find(aapl::earnings_per_share::earnings_per_share(), 2026, 9, 26, crate::Period::TwelveMonths);
+        assert_eq!((a.basic, a.diluted, a.diluted_shares), (9.01, 8.98, 14_720_306_000.0));
+        let n = find(nvda::earnings_per_share::earnings_per_share(), 2026, 10, 25, crate::Period::ThreeMonths);
+        assert_eq!((n.basic, n.diluted, n.diluted_shares), (2.71, 2.70, 24_186_000_000.0));
+        let t = find(tsla::earnings_per_share::earnings_per_share(), 2026, 9, 30, crate::Period::ThreeMonths);
+        assert_eq!((t.basic, t.diluted, t.basic_shares, t.diluted_shares), (0.24, 0.22, 3_240_000_000.0, 3_541_000_000.0));
+        assert!(t.dilution() > 1.09);
+    }
 
     #[test]
     fn a_notes_label_read() {

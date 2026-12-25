@@ -11,3 +11,4 @@ file	warranty.rs	-	warranty
 file	stock_compensation.rs	-	stock_compensation
 file	filed_property.rs	-	property
 file	filed_commitments.rs	-	!elemental.pl	Commitments and Contingencies - Schedule of Future Commitments \(Details\)|FutureCommitments|future_commitments|pit
+file	earnings_per_share.rs	-	earnings_per_share

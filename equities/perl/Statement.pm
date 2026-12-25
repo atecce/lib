@@ -70,8 +70,12 @@ sub spec {
         # rows it adds ("+").
         # "!negative" after the rows: an expense the struct keeps negative,
         # whether the filing prints it in parentheses or not.
+        # "!scale N" after the rows: this field's own unit, where a table
+        # mixes them (an earnings-per-share table: dollars in millions,
+        # shares in thousands, per-share figures as written: "!scale 1").
+        my $own_scale = $rest =~ s/\s+!scale\s+(\d+)$// ? $1 : undef;
         my $negative = $rest =~ s/\s+!negative$//;
-        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative];
+        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative, $own_scale];
     }
     return { %set, fields => \@fields, consts => \@consts };
 }
@@ -236,7 +240,8 @@ sub literal {
     my $column = $spec->{column} // 1;
     my $cell = sub { my ($r) = @_; $column < 0 ? $r->[@$r + $column - $c] : $r->[$column + $c] };
     for my $f (@{$spec->{fields}}) {
-        my ($name, $res, $negative) = @$f;
+        my ($name, $res, $negative, $own_scale) = @$f;
+        my $scale = $own_scale // $scale;
         # "field*": a list, every row its regexes match, each as a label and
         # its figure: &[("3.20% Notes Due 2026", 1_000_000_000.0), ...] (a
         # table whose rows come and go: a company's notes outstanding).

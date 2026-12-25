@@ -5,3 +5,4 @@ file	dividends.rs	2012	dividends
 file	warranty.rs	-	warranty
 file	filed_property.rs	-	property
 file	filed_breakdowns.rs	2009	net_sales_by_category	net_sales_by_segment	segment_results	segment_results_columns
+file	earnings_per_share.rs	-	earnings_per_share
