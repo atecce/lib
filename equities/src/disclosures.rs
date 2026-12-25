@@ -292,6 +292,37 @@ impl MaturityLadder {
     pub fn discounted(&self) -> Option<f64> { Some(self.total - self.imputed_interest?.abs()) }
 }
 
+/// Intangible assets at a day, as an intangibles note prints them: each
+/// class's gross carrying amount, accumulated amortization (negative, as
+/// printed in parentheses) and net carrying amount (us-gaap's
+/// FiniteLivedIntangibleAssetsGross, ...AccumulatedAmortization, ...Net),
+/// and their totals.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Intangibles {
+    pub date: NaiveDate,
+    pub acquisition_related_gross: f64,
+    pub acquisition_related_amortization: f64,
+    pub acquisition_related_net: f64,
+    pub patents_and_licensed_technology_gross: f64,
+    pub patents_and_licensed_technology_amortization: f64,
+    pub patents_and_licensed_technology_net: f64,
+    pub gross: f64,
+    pub amortization: f64,
+    pub net: f64,
+}
+
+impl Intangibles {
+    /// Whether each class's gross less its amortization is its net, and the
+    /// classes add to the totals (to a table's rounding).
+    pub fn adds_up(&self) -> bool {
+        let near = |a: f64, b: f64| (a - b).abs() <= 2e6;
+        near(self.acquisition_related_gross + self.acquisition_related_amortization, self.acquisition_related_net)
+            && near(self.patents_and_licensed_technology_gross + self.patents_and_licensed_technology_amortization, self.patents_and_licensed_technology_net)
+            && near(self.acquisition_related_net + self.patents_and_licensed_technology_net, self.net)
+            && near(self.gross + self.amortization, self.net)
+    }
+}
+
 /// Property, plant and equipment at a day, as a company's note breaks it
 /// down: its categories are its own (each company's
 /// companies::<ticker>::property), its totals us-gaap's.
@@ -428,6 +459,30 @@ mod tests {
         let a = amort.iter().find(|l| l.date == day).unwrap();
         assert_eq!(a.total, 4_056e6);
         assert_eq!(a.rungs().last().map(|r| (r.year, r.thereafter, r.amount)), Some((Some(2032), true, 249e6)));
+    }
+
+    /// NVIDIA's intangibles: each class's gross less amortization is its
+    /// net, the classes add to the totals, in every filing; the third
+    /// quarter of fiscal 2027's as filed ($7,607m gross, ($3,551m), $4,056m
+    /// net); and since fiscal 2024 the net is what the amortization ladder
+    /// says is left to amortize.
+    #[test]
+    fn nvidias_intangibles() {
+        use crate::companies::nvda;
+        let all = nvda::intangibles::intangibles();
+        assert!(all.len() >= 50, "{}", all.len());
+        for i in all { assert!(i.adds_up(), "{}", i.date) }
+        let day = NaiveDate::from_ymd_opt(2026, 10, 25).unwrap();
+        let i = all.iter().find(|i| i.date == day).unwrap();
+        assert_eq!((i.gross, i.amortization, i.net), (7_607e6, -3_551e6, 4_056e6));
+        let ladders = nvda::maturities::amortization();
+        let mut compared = 0;
+        for l in ladders {
+            let Some(i) = all.iter().find(|i| i.date == l.date) else { continue };
+            compared += 1;
+            assert!((i.net - l.total).abs() <= 2e6, "{}: {} vs {}", l.date, i.net, l.total);
+        }
+        assert!(compared >= 10, "{compared}");
     }
 
     /// Apple's and Tesla's ladders add up, a lease's total less its

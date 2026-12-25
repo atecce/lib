@@ -19,6 +19,9 @@ pub mod earnings_per_share;
 /// Each balance sheet day's cash and marketable securities, from the
 /// liquidity table (liquidity.spec): generated.
 pub mod liquidity;
+/// Each filing's intangible assets, gross, amortized and net by class
+/// (intangibles.spec): generated.
+pub mod intangibles;
 /// What comes due year by year: operating lease payments
 /// (lease_maturities.spec) and the intangibles' amortization to come
 /// (amortization.spec): generated.

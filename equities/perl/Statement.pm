@@ -79,9 +79,14 @@ sub spec {
         # "!scale N" after the rows: this field's own unit, where a table
         # mixes them (an earnings-per-share table: dollars in millions,
         # shares in thousands, per-share figures as written: "!scale 1").
-        my $own_scale = $rest =~ s/\s+!scale\s+(\d+)$// ? $1 : undef;
+        # "!column N" after the rows: this field's own cell, where a row
+        # carries several figures of a period (an intangibles table's gross,
+        # accumulated amortization and net: "!column 1", "!column 2",
+        # "!column 3"). Either order with "!scale".
+        my ($own_scale, $own_column);
+        while ($rest =~ s/\s+!(scale|column)\s+(-?\d+)$//) { $1 eq 'scale' ? ($own_scale = $2) : ($own_column = $2) }
         my $negative = $rest =~ s/\s+!negative$//;
-        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative, $own_scale];
+        push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative, $own_scale, $own_column];
     }
     return { %set, fields => \@fields, consts => \@consts };
 }
@@ -257,10 +262,11 @@ sub literal {
     # and rate, its total's alone, each this period's and then the last
     # year end's: -2 both).
     my $column = $spec->{column} // 1;
-    my $cell = sub { my ($r) = @_; $column < 0 ? $r->[@$r + $column - $c] : $r->[$column + $c] };
     for my $f (@{$spec->{fields}}) {
-        my ($name, $res, $negative, $own_scale) = @$f;
+        my ($name, $res, $negative, $own_scale, $own_column) = @$f;
         my $scale = $own_scale // $scale;
+        my $col = $own_column // $column;
+        my $cell = sub { my ($r) = @_; $col < 0 ? $r->[@$r + $col - $c] : $r->[$col + $c] };
         # "field*": a list, every row its regexes match, each as a label and
         # its figure: &[("3.20% Notes Due 2026", 1_000_000_000.0), ...] (a
         # table whose rows come and go: a company's notes outstanding).

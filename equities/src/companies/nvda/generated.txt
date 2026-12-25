@@ -14,3 +14,4 @@ file	filed_commitments.rs	-	!elemental.pl	Commitments and Contingencies - Schedu
 file	earnings_per_share.rs	-	earnings_per_share
 file	liquidity.rs	2015-04-01	liquidity
 file	maturities.rs	-	lease_maturities	amortization
+file	intangibles.rs	-	intangibles
