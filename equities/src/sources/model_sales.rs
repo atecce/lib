@@ -100,6 +100,18 @@ mod tests {
         assert!(last.2 > 10 * o.2);
     }
 
+    /// GM's tables, quarter by quarter: the Equinox's 54,185 in the first
+    /// quarter of 2024 and 71,002 in 2025's (each table restating the year
+    /// before's); the light-duty Silverado's 84,586 and 78,199.
+    #[test]
+    fn gm_quarters() {
+        let eq = quarterly("GM", "Equinox", "delivered");
+        assert!(eq.contains(&(2024, 1, 54_185)) && eq.contains(&(2025, 1, 71_002)), "{eq:?}");
+        let ld = quarterly("GM", "Silverado LD", "delivered");
+        assert!(ld.contains(&(2024, 1, 84_586)) && ld.contains(&(2025, 1, 78_199)), "{ld:?}");
+        assert!(eq.len() >= 8, "a quarter a table and the year before's: {eq:?}");
+    }
+
     /// Ford's releases: a nameplate and its count, the scope read.
     #[test]
     fn ford_by_nameplate() {

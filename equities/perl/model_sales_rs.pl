@@ -319,6 +319,18 @@ for my $arg (@ARGV) {
                               : $s =~ /\bin 20\d\d\b/ ? 'year'
                               : $s =~ /\b(January|February|March|April|May|June|July|August|September|October|November|December)\b(?! \d)/ ? 'month'
                               : 'unstated';
+                    # Its total's scope is the heading above it ("By the
+                    # Numbers (Q2 2025)", "(2025)", "(Q2 / First Half 2026)"),
+                    # which the sentences split off.
+                    if ($named[0][0] eq 'Total') {
+                        my $at = index($t, $s);
+                        my ($head) = $at > 0 ? (substr($t, 0, $at) =~ /.*By the Numbers \(([^)]*)\)/s) : ();
+                        $scope = !defined $head ? $scope
+                               : $head =~ /half|nine months/i ? 'year to date'
+                               : $head =~ /\bQ[1-4]\b|quarter/i ? 'quarter'
+                               : $head =~ /^\s*20\d\d\s*$/ ? 'year'
+                               : $scope;
+                    }
                     my $what = $s =~ /\bproduc(?:ed|tion)\b/i ? 'produced' : 'sold';
                     push @out, [$ticker, $filed, $acc, $y, $q, $named[0][0], $what, $scope, $units, $s];
                 }

@@ -162,7 +162,11 @@ pub fn models_of(parent: &str, nameplate: &str, year: i32) -> Vec<&'static Vehic
     if words(base).iter().any(|w| w == "HD" || w == "MD") || base.contains("Super Duty") { return Vec::new() }
     let ev_plate = words(base).iter().any(|w| w == "EV" || w == "IQ");
     vehicles().iter().filter(|v| v.year == year && v.maker().map(|m| m.parent) == Some(parent)).filter(|v| {
-        let w = words(v.model);
+        // The EPA's file writes some models with their make first ("FORD
+        // MAVERICK AWD") and spells one as it likes ("Maverik FWD").
+        let mut w = words(v.model);
+        if w.first().is_some_and(|x| *x == v.make.to_uppercase()) { w.remove(0); }
+        for x in w.iter_mut() { if x == "MAVERIK" { *x = "MAVERICK".into() } }
         let named = alternatives.iter().any(|a| !a.is_empty() && w.len() >= a.len() && w[..a.len()] == a[..]);
         named && (ev_plate || !w.iter().any(|x| x == "EV"))
     }).collect()

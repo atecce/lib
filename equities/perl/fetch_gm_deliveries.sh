@@ -1,40 +1,42 @@
 #!/bin/zsh
-# fetch_gm_deliveries.sh: GM's U.S. deliveries by model, each quarter's PDF
-# ("GM-Deliveries-Q3-2026.pdf", the table its sales release links) into
-# GM_CACHE (by default ~/optimates/data/gm/cache), found from its
-# newsroom's feed (news.json) through each sales newsletter to the release.
-# What's there kept. Paced at the newsroom's robots.txt crawl-delay, ten
-# seconds. The PDFs are served from pressroom.gm.com (news.gm.com's own
-# download path answers 404 to a script).
+# fetch_gm_deliveries.sh [SINCE_YEAR]: GM's U.S. deliveries by model, each
+# quarter's table (a PDF its quarterly sales release links, "GM-Deliveries-
+# Q3-2026.pdf" or the like) into GM_CACHE (by default
+# ~/optimates/data/gm/cache), named GM-Deliveries-Q<q>-<yyyy>.pdf by the
+# quarter its first line states ("GM U.S. DELIVERIES FOR QUARTER 3 2026").
+# The releases are found from the newsroom's sitemap (robots.txt names it):
+# every Pages/news/us/en/<year>/ page with "sales" in its name, from
+# SINCE_YEAR (2024 by default); each page's PDF links with "Deliver" in
+# their names. What's there kept. Paced at the newsroom's robots.txt
+# crawl-delay, ten seconds. The PDFs are served from pressroom.gm.com
+# (news.gm.com's own download path answers 404 to a script). A refusal
+# (403) stops it: no way around a refusal is tried.
 dest=${GM_CACHE:-$HOME/optimates/data/gm/cache}
+since=${1:-2024}
 mkdir -p $dest
-get() { sleep 10; curl -sL -f -A 'Mozilla/5.0' "$1" }
-for page in $(get https://news.gm.com/news.json | perl -0ne 'while (/\{[^{}]*"title":"[^"]*(?:[Ss]ales|[Dd]eliver)[^"]*"[^{}]*\}/g) { my $o = $&; print "$1\n" if $o =~ /"link":"([^"]+newsletter-archive[^"]+)"/ }' | sort -u); do
-  for release in $(get "https://news.gm.com$page" | grep -oE 'href="[^"]*/[0-9]{4}-gmsales[^"]*\.html"' | sed -E 's/href="//; s/"$//' | sort -u); do
-    [[ $release == http* ]] || release=https://news.gm.com$release
-    for pdf in $(get "$release" | grep -oE 'href="[^"]*/GM-Deliveries-Q[1-4]-[0-9]{4}\.pdf"' | sed -E 's/href="//; s/"$//; s|^https://[^/]*||' | sort -u); do
-      name=${pdf:t}
-      [[ -s $dest/$name ]] && continue
-      get "https://pressroom.gm.com$pdf" > $dest/$name.part && mv $dest/$name.part $dest/$name && echo "$name" || { rm -f $dest/$name.part; echo "$name failed" }
-    done
-  done
-done
-# The quarters the feed doesn't reach: the release page by its pattern,
-# <year>/<month>/<MMDD>-gmsales.html, the first five days after the
-# quarter (a wrong day is a 404). From 2024's second quarter.
-for y in 2024 2025 2026; do
-  for q in 1 2 3 4; do
-    (( y == 2024 && q < 2 )) && continue
+tmp=$(mktemp -d)
+trap 'rm -rf $tmp' EXIT
+get() {
+  sleep 10
+  local code
+  code=$(curl -sL -A 'Mozilla/5.0' -o "$2" -w '%{http_code}' "$1")
+  [[ $code == 403 ]] && { echo "refused (403): $1" >&2; exit 1 }
+  [[ $code == 200 ]]
+}
+get https://news.gm.com/sitemap-gmnews.xml $tmp/sitemap.xml || { echo "no sitemap" >&2; exit 1 }
+for page in $(grep -oE '<loc>[^<]*/Pages/news/us/en/[0-9]{4}/[a-z]{3}/[^<]*[Ss]ales[^<]*\.html</loc>' $tmp/sitemap.xml \
+              | sed -E 's#</?loc>##g' | sort -u); do
+  year=$(print -r -- $page | sed -E 's#.*/Pages/news/us/en/([0-9]{4})/.*#\1#')
+  (( year < since )) && continue
+  get "$page" $tmp/page.html || { echo "$page: no page" >&2; continue }
+  for pdf in $(grep -oE 'href="[^"]*[Dd]eliver[^"]*\.pdf"' $tmp/page.html | sed -E 's/href="//; s/"$//; s|^https://[^/]*||' | sort -u); do
+    get "https://pressroom.gm.com$pdf" $tmp/table.pdf || { echo "${pdf:t}: failed" >&2; continue }
+    # Its quarter from its own first line, not its file name.
+    head=$(swift ${0:A:h}/pdftext.swift $tmp/table.pdf 2>/dev/null | grep -m1 -oE 'QUARTER [1-4] [0-9]{4}')
+    [[ -n $head ]] || { echo "${pdf:t}: no quarter in its heading" >&2; continue }
+    q=${head#QUARTER }; q=${q%% *}; y=${head##* }
     name=GM-Deliveries-Q$q-$y.pdf
     [[ -s $dest/$name ]] && continue
-    (( q == 4 )) && { ry=$((y + 1)); mon=jan; mm=01 } || { ry=$y; mm=$(printf %02d $((3 * q + 1))); mon=$(case $q in 1) echo apr;; 2) echo jul;; 3) echo oct;; esac) }
-    (( ry * 100 + 10#$mm > $(date +%Y%m) )) && continue
-    for d in 01 02 03 04 05; do
-      page=$(get "https://news.gm.com/home.detail.html/Pages/news/us/en/$ry/$mon/$mm$d-gmsales.html") || continue
-      pdf=$(print -r -- $page | grep -oE 'href="[^"]*/GM-Deliveries-Q[1-4]-[0-9]{4}\.pdf"' | head -1 | sed -E 's/href="//; s/"$//; s|^https://[^/]*||')
-      [[ -n $pdf ]] || continue
-      get "https://pressroom.gm.com$pdf" > $dest/${pdf:t}.part && mv $dest/${pdf:t}.part $dest/${pdf:t} && echo "${pdf:t}"
-      break
-    done
+    mv $tmp/table.pdf $dest/$name.part && mv $dest/$name.part $dest/$name && echo "$name (from ${pdf:t})"
   done
 done

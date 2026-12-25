@@ -25,6 +25,7 @@ F	Nautilus	Nautilus
 F	Navigator	Navigator
 F	Ranger	Ranger
 F	Super Duty	Super Duty
+F	Total	Total sales(?=:)
 F	Transit	(?<!E-)Transit(?! Connect)
 TSLA	Model 3/Y	Model 3/Y
 TSLA	Other models	Other models
