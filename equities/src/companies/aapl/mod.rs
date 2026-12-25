@@ -44,11 +44,14 @@ pub mod share_based_compensation;
 /// Net sales by product and by region, and the segments' results, each
 /// filing's, typed (crate::breakdown::Breakdown).
 pub mod breakdowns;
-pub use breakdowns::{NetSalesByCategory, NetSalesBySegment, SegmentResults};
+pub use breakdowns::{NetSalesByCategory, NetSalesBySegment, NetSalesBySegmentEarly, SegmentResults};
 
 /// Each filing's breakdowns as filed, synthesized from the filings' text
 /// (perl/literals.pl and this module's breakdown specs).
 pub mod filed_breakdowns;
+/// Net sales by segment before Greater China was one, to fiscal 2012
+/// (net_sales_by_segment_early.spec): generated.
+pub mod filed_breakdowns_early;
 
 /// Each filing's dividends per share, as filed (dividends.spec).
 pub mod dividends;

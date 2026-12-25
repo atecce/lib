@@ -87,6 +87,42 @@ impl Breakdown for NetSalesBySegment {
     }
 }
 
+/// Net sales by reportable segment before Greater China was one (to fiscal
+/// 2012), as filed: the Americas, Europe, Japan, Asia-Pacific (a segment
+/// from fiscal 2009; before, in "other segments"), retail, and the other
+/// segments (Asia-Pacific and FileMaker, to fiscal 2008).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NetSalesBySegmentEarly {
+    pub date: NaiveDate,
+    pub p: Period,
+    pub americas: f64,
+    pub europe: f64,
+    pub japan: f64,
+    pub asia_pacific: Option<f64>,
+    pub retail: Option<f64>,
+    pub other_segments: Option<f64>,
+    pub total_net_sales: f64,
+}
+
+impl Breakdown for NetSalesBySegmentEarly {
+    fn date(&self) -> NaiveDate { self.date }
+    fn period(&self) -> Period { self.p }
+    fn lines(&self) -> Vec<Line> {
+        let line = |name, v: Option<f64>| v.map(|v| Line::new(Measure::Revenue, Axis::Geography, name, v));
+        [
+            line("Americas", Some(self.americas)),
+            line("Europe", Some(self.europe)),
+            line("Japan", Some(self.japan)),
+            line("Asia-Pacific", self.asia_pacific),
+            line("Retail", self.retail),
+            line("Other segments", self.other_segments),
+        ].into_iter().flatten().collect()
+    }
+    fn total(&self, measure: Measure, axis: Axis) -> Option<f64> {
+        (measure == Measure::Revenue && axis == Axis::Geography).then_some(self.total_net_sales)
+    }
+}
+
 /// Each segment's net sales and operating income, as filed. From its 2025
 /// 10-K the table also gives the costs no segment bears (research and
 /// development, general and administrative: "Corporate") and the totals.
@@ -203,5 +239,24 @@ mod tests {
             let s = by_segment.iter().find(|s| s.date == c.date && s.p == c.p).expect("net sales by segment");
             assert_eq!(c.total_net_sales, s.total_net_sales, "{}", c.date);
         }
+    }
+
+    /// The segments before Greater China add to the total net sales in
+    /// every filing, and fiscal 2008 and 2012 are as filed.
+    #[test]
+    fn segments_before_greater_china() {
+        let all = super::super::filed_breakdowns_early::net_sales_by_segment_early();
+        assert!(all.len() >= 38, "{}", all.len());
+        for s in all {
+            let sum: f64 = s.lines().iter().map(|l| l.value).sum();
+            assert!((sum - s.total_net_sales).abs() <= 2.5e6, "{}: {sum} vs {}", s.date, s.total_net_sales);
+        }
+        let at = |y, m, d| all.iter().find(|s| s.date == NaiveDate::from_ymd_opt(y, m, d).unwrap()).unwrap();
+        let fy08 = at(2008, 9, 27);
+        assert_eq!((fy08.americas, fy08.europe, fy08.japan, fy08.asia_pacific, fy08.retail, fy08.other_segments, fy08.total_net_sales),
+                   (14_573e6, 7_622e6, 1_509e6, None, Some(6_315e6), Some(2_460e6), 32_479e6));
+        let fy12 = at(2012, 9, 29);
+        assert_eq!((fy12.americas, fy12.europe, fy12.japan, fy12.asia_pacific, fy12.retail, fy12.other_segments, fy12.total_net_sales),
+                   (57_512e6, 36_323e6, 10_571e6, Some(33_274e6), Some(18_828e6), None, 156_508e6));
     }
 }
