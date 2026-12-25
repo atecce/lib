@@ -6,13 +6,10 @@
 //! `companies::interest_expense` where a company's statements in lib carry
 //! no interest line.
 //!
-//! Regenerated with the companies whose power lib knows:
+//! Regenerated for every company lib knows:
 //!
 //! ```text
-//! perl perl/interest_rs.pl GOOGL=1652044 MSFT=789019 AMZN=1018724 META=1326801 \
-//!   EQIX=1101239 DLR=1297996 TXN=97476 GFS=1709048 INTC=50863 NVDA=1045810 \
-//!   IREN=1878848 CIFR=1819989 WULF=1083301 APLD=1144879 HUT=1964789 \
-//!   MARA=1507605 CLSK=827876 > src/sources/interest_filed.rs
+//! EDGAR_CONTACT='Name email' perl/facts_universe.sh   # every company in src/universe.txt
 //! ```
 //!
 //! Left out, and why (no gross figure lib can read):
@@ -75,6 +72,11 @@ mod tests {
     #[test]
     fn elements() {
         assert!(INTEREST.iter().all(|r| !r.element.contains("Paid") && !r.element.contains("Incurred")));
-        assert!(by("CORZ").is_empty() && by("TSM").is_empty());
+        // Taiwan Semiconductor files in TWD; its 20-Fs tag a USD convenience
+        // translation for some years (finance costs). Core Scientific's net line is
+        // never read; since its 2026 10-Qs it also tags gross
+        // InterestExpenseDebt, which is.
+        assert!(by("TSM").iter().all(|r| r.element == "ifrs-full:FinanceCosts"));
+        assert!(by("CORZ").iter().all(|r| r.element == "us-gaap:InterestExpenseDebt"));
     }
 }

@@ -8,11 +8,7 @@
 //! Regenerated with the companies whose power lib knows:
 //!
 //! ```text
-//! perl perl/revenue_rs.pl GOOGL=1652044 MSFT=789019 AMZN=1018724 META=1326801 \
-//!   EQIX=1101239 DLR=1297996 TXN=97476 GFS=1709048 INTC=50863 NVDA=1045810 \
-//!   IREN=1878848 CIFR=1819989 WULF=1083301 APLD=1144879 HUT=1964789 \
-//!   MARA=1507605 CLSK=827876 CORZ=1839341 QCOM=804328 KLAC=319201 \
-//!   > src/sources/revenue_filed.rs
+//! EDGAR_CONTACT='Name email' perl/facts_universe.sh   # every company in src/universe.txt
 //! ```
 //!
 //! Where the company facts lag a filing, the company's module adds what

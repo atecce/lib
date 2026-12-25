@@ -8,9 +8,7 @@
 //! Regenerated with:
 //!
 //! ```text
-//! perl perl/maturities_rs.pl ORCL=1341439 CRWV=1769628 MSFT=789019 META=1326801 \
-//!   GOOGL=1652044 AMZN=1018724 EQIX=1101239 DLR=1297996 IREN=1878848 \
-//!   CIFR=1819989 > src/sources/maturities_filed.rs
+//! EDGAR_CONTACT='Name email' perl/facts_universe.sh   # every company in src/universe.txt
 //! ```
 //!
 //! Gaps, as tagged:
@@ -79,11 +77,17 @@ mod tests {
         assert!(complete.len() >= 20, "{}", complete.len());
         let bad: Vec<_> = complete.iter().filter(|s| !s.ladder.adds_up()).map(|s| (s.ticker, s.kind, s.ladder.date)).collect();
         assert!(bad.len() * 20 <= complete.len(), "most complete lease ladders add up: {bad:?}");
-        for s in &complete {
-            if let (Some(pv), Some(disc)) = (s.ladder.present_value, s.ladder.discounted()) {
-                assert!((pv - disc).abs() <= 0.02 * pv.max(1.0), "{} {} {}: {pv} vs {disc}", s.ticker, s.kind, s.ladder.date);
-            }
-        }
+        // Total less imputed interest is the present value, but for the odd
+        // filer's tagging (CleanSpark's 2021 operating leases: an imputed
+        // interest larger than the payments): most, not every one; the
+        // large filers every one.
+        let off_at = |s: &&Stated| match (s.ladder.present_value, s.ladder.discounted()) {
+            (Some(pv), Some(disc)) => (pv - disc).abs() > 0.02 * pv.max(1.0),
+            _ => false,
+        };
+        let off: Vec<_> = complete.iter().filter(|s| off_at(s)).map(|s| (s.ticker, s.kind, s.ladder.date)).collect();
+        assert!(off.len() * 20 <= complete.len(), "present values: {off:?}");
+        assert!(complete.iter().filter(|s| ["ORCL", "MSFT", "META", "GOOGL", "AMZN"].contains(&s.ticker)).all(|s| !off_at(s)));
     }
 
     /// Every company has a complete ladder of some kind; ORCL, CRWV, MSFT,

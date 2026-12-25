@@ -32,6 +32,8 @@ mod agreements_filed;
 /// Gross interest expense as filed in the companies' XBRL facts.
 pub mod interest;
 mod interest_filed;
+/// Every company lib knows, and its CIK (src/universe.txt).
+pub mod universe;
 /// Total revenue as filed in the companies' XBRL facts.
 pub mod revenue;
 mod revenue_filed;
