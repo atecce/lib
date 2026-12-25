@@ -79,6 +79,10 @@ sub matches {
     for my $no (@{$spec->{noheader} // []}) {
         return 0 if grep { join("\t", @$_) =~ /$no/ } @$rows[0 .. $from - 1];
     }
+    # "header": a row above the first must match, each (Statement::rows').
+    for my $yes (@{$spec->{header} // []}) {
+        return 0 unless grep { join("\t", @$_) =~ /$yes/ } @$rows[0 .. $from - 1];
+    }
     return 1;
 }
 
@@ -87,12 +91,17 @@ for my $day (sort keys %by_day) {
     for my $table (split /\n\n/, Tables::file($by_day{$day})) {
         my @rows = map { [split /\t/] } split /\n/, $table;
         $_->[0] //= '' for @rows;
+        # As Statement::rows reads them for a "yearrows yes" spec: a bare
+        # year ("2028  810", a maturity ladder's) heads its row rather than
+        # being taken for an unlabeled total.
+        my @by_year = map { [@$_] } @rows;
+        for my $r (@by_year) { unshift @$r, 'Total' if $r->[0] =~ $figure && $r->[0] !~ /^(19|20)\d\d$/ }
         for my $r (@rows) { unshift @$r, 'Total' if $r->[0] =~ $figure }
         # Tables of figures: two rows with one at least (not a layout's,
         # a cover page's, an exhibit index's).
         next unless 2 <= grep { my $r = $_; grep { defined && /$figure/ } @$r[1 .. $#$r] } @rows;
         $tables++;
-        if (grep { matches($_, \@rows) } @read) { $read++; next }
+        if (grep { matches($_, ($_->{yearrows} // '') eq 'yes' ? \@by_year : \@rows) } @read) { $read++; next }
         my $f = family(@rows);
         unless (length $f) { $layout++; next }
         my $e = $families{$f} //= { filings => {}, first => $day, last => $day };
