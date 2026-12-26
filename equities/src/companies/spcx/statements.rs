@@ -28,11 +28,18 @@ impl crate::Statement for RevenueBySegment {
     fn period(&self) -> Period { self.p }
 }
 
-impl RevenueBySegment {
+/// Its third segment's revenue under either of the names it has filed it
+/// under.
+pub trait ThirdSegment {
     /// Its third segment, "AI" in its first 10-Q and "SI" since (the same
     /// lines: advertising, and AI solutions and infrastructure).
-    pub fn si(&self) -> f64 { self.revenue_si.or(self.revenue_ai).unwrap_or(0.0) }
-    pub fn si_solutions_and_infrastructure(&self) -> f64 {
+    fn si(&self) -> f64;
+    fn si_solutions_and_infrastructure(&self) -> f64;
+}
+
+impl ThirdSegment for RevenueBySegment {
+    fn si(&self) -> f64 { self.revenue_si.or(self.revenue_ai).unwrap_or(0.0) }
+    fn si_solutions_and_infrastructure(&self) -> f64 {
         self.revenue_si_solutions_and_infrastructure.or(self.revenue_ai_solutions_and_infrastructure).unwrap_or(0.0)
     }
 }
