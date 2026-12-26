@@ -27,6 +27,12 @@ pub mod intangibles;
 /// joins them.
 pub mod awards;
 pub mod awards_combined;
+/// Segment results with depreciation to fiscal 2020: the GPU segment and
+/// the whole (segments.rs; filed_segment_depreciation.rs, generated from
+/// segment_depreciation.spec).
+pub mod segments;
+pub use segments::SegmentDepreciation;
+pub mod filed_segment_depreciation;
 
 /// Its restricted stock units rolled forward, every filing, oldest first:
 /// the combined table's (units beside options) before fiscal 2016, the
