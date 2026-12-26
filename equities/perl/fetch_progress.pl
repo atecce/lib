@@ -1,6 +1,7 @@
 #!/usr/bin/perl
 # fetch_progress.pl [CIK...]: how far fetch_periodic.pl has got, a bar per
-# company in the EDGAR cache (EDGAR_CACHE, by default ~/optimates's): its
+# company in the EDGAR cache (EDGAR_CACHE, else ~/optimates's or
+# ~/.cache/edgar, whichever is there): its
 # periodic reports with XBRL since 2009 (submissions.json's recent page)
 # against the filings begun in the cache, and the report pages so far.
 # Every company in the cache without CIKs. Read-only; run it under
@@ -9,7 +10,9 @@ use strict;
 use warnings;
 use JSON::PP;
 
-my $cache = $ENV{EDGAR_CACHE} // "$ENV{HOME}/optimates/data/edgar/cache";
+# EDGAR_CACHE, else the old Mac's place if it's here, else this Mac's.
+my $cache = $ENV{EDGAR_CACHE} // (grep { -d } "$ENV{HOME}/optimates/data/edgar/cache", "$ENV{HOME}/.cache/edgar")[0]
+    // "$ENV{HOME}/.cache/edgar";
 my @dirs = @ARGV ? map { "$cache/$_" } @ARGV : grep { -s "$_/submissions.json" } glob "$cache/[0-9]*";
 @dirs or die "no company's filings in $cache (EDGAR_CACHE)\n";
 my $width = 30;
