@@ -38,7 +38,7 @@ sub figure {
 }
 
 # A page: { scale => dollars per unit printed, columns => [[months or 0, "YYYY-MM-DD"]...],
-#           rows => [[element, label, [figure...]]...] }.
+#           rows => [[element, label, [figure...], member, header]...], title }.
 sub page {
     my ($file) = @_;
     open my $f, '<', $file or die "$file: $!\n";
@@ -65,11 +65,17 @@ sub page {
     # A header row ("rh") naming an axis's member ("ProductOrServiceAxis=
     # us-gaap_SubscriptionAndCirculationMember"): the rows under it, to the
     # next, are that member's; before any, the whole's.
-    my $member;
+    # The header itself, as Facts.pm reads it: its link's "axis=member"
+    # (the first of its axes; the page links no other) and its label, the
+    # members' wordings joined by " | ".
+    my ($member, $header);
     while ($html =~ m{<tr class="(r[a-z]*)"[^>]*>(.*?)</tr>}gs) {
         my ($class, $tr) = ($1, $2);
         if ($class eq 'rh') {
             ($member) = $tr =~ m{defref_[A-Za-z0-9_-]+Axis=[A-Za-z0-9-]+_([A-Za-z0-9]+?)(?:Member)?'};
+            my ($link) = $tr =~ m{defref_([A-Za-z0-9_=-]+)'};
+            my ($wording) = $tr =~ m{<a\b[^>]*>(.*?)</a>}s;
+            $header = { link => $link // '', label => text($wording // '') };
             # Members of two axes, the first the consolidation's ("Operating
             # segments | CMBU", Micron's since fiscal 2026): the link names
             # that generic one alone, the label the segment too, last. And
@@ -87,9 +93,9 @@ sub page {
         my ($prefix, $name, $label) = $tr =~ m{<td class="pl[^"]*"[^>]*>\s*<a\b[^>]*defref_([A-Za-z0-9-]+)_([A-Za-z0-9]+)'[^>]*>(.*?)</a>}s or next;
         next if $name =~ /Abstract$/;
         my @cells = $tr =~ m{<td class="(?:nump|num|text)[^"]*"[^>]*>(.*?)</td>}gs;
-        push @rows, [$prefix eq 'us-gaap' ? $name : "$prefix:$name", text($label), [map { figure($_) } @cells], $member];
+        push @rows, [$prefix eq 'us-gaap' ? $name : "$prefix:$name", text($label), [map { figure($_) } @cells], $member, $header];
     }
-    return { scale => $scale, columns => \@columns, rows => \@rows };
+    return { title => $title, scale => $scale, columns => \@columns, rows => \@rows };
 }
 
 # "SellingAndMarketingExpense" as "selling_and_marketing_expense".

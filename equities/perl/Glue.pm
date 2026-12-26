@@ -34,6 +34,16 @@ package Glue;
 #   labels DIR REGEX         one statement's line labels over a company's
 #                            filings (ReportLabels.pm): "filings<TAB>N",
 #                            then "count<TAB>first<TAB>last<TAB>label"
+#   facts DIR [ACCESSION]    every figure on a filing's report pages, or on
+#                            each cached filing's of a company (DIR its
+#                            CACHE/CIK), as a fact (Facts.pm): "accession<TAB>
+#                            form<TAB>period end<TAB>element<TAB>axis<TAB>member
+#                            <TAB>start<TAB>end<TAB>months<TAB>value<TAB>unit<TAB>
+#                            label<TAB>report<TAB>consolidation<TAB>filed<TAB>cik
+#                            <TAB>ticker"; several axes joined by "|", the
+#                            consolidation's member apart; then "#filings",
+#                            "#pages read", "#pages skipped", "#cells
+#                            unplaced" and "#facts", each "<TAB>N"
 #   candidates               spec patterns written alike in two or more
 #                            companies' specs: "regex<TAB>names"
 #   stats                    the filings parsed, cache hits and misses
@@ -49,6 +59,7 @@ use ReportLabels;
 use Forms;
 use Elements;
 use Mentions;
+use Facts;
 
 # The companies' specs, beside this module's directory.
 my $companies = dirname(abs_path(__FILE__)) . "/../src/companies";
@@ -135,6 +146,11 @@ my %ops = (
         die "labels DIR REGEX\n" unless defined $want;
         my ($filings, @rows) = ReportLabels::labels($dir, $want);
         return ("filings\t$filings", map { join "\t", @$_ } @rows);
+    },
+    facts => sub {
+        my ($dir, $acc) = @_;
+        die "facts DIR [ACCESSION]\n" unless defined $dir;
+        return Facts::lines($dir, $acc);
     },
     stats => sub {
         ("filings\t" . Tables::files(), "hits\t$Tables::hits", "misses\t$Tables::misses", "specs\t" . scalar(keys %specs));
