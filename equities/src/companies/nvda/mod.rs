@@ -19,6 +19,28 @@ pub mod earnings_per_share;
 /// Each balance sheet day's cash and marketable securities, from the
 /// liquidity table (liquidity.spec): generated.
 pub mod liquidity;
+/// The same before fiscal 2016, read in millions (liquidity_early.spec):
+/// generated; cash_and_marketable_securities() joins the two.
+pub mod liquidity_early;
+
+/// Its cash, cash equivalents and marketable securities on every day its
+/// liquidity table states, oldest first: liquidity.spec's from fiscal 2016,
+/// liquidity_early.spec's before. The early table printed millions to a
+/// decimal in filings otherwise in thousands, so it's read in millions;
+/// the decision each filing's: a total above a trillion dollars (a table
+/// in thousands read as millions, more cash than NVIDIA ever held) is
+/// scaled back by a thousand. A test holds every day to the balance sheet.
+pub fn cash_and_marketable_securities() -> Vec<crate::disclosures::CashAndMarketableSecurities> {
+    let cut = NaiveDate::from_ymd_opt(2015, 4, 1).unwrap();
+    let early = liquidity_early::liquidity_early().iter().filter(|c| c.date < cut).copied().map(|mut c| {
+        if c.total.abs() > 1e12 { for x in [&mut c.cash_and_cash_equivalents, &mut c.marketable_securities, &mut c.total] { *x /= 1000.0 } }
+        c
+    });
+    let mut out: Vec<_> = early.chain(liquidity::liquidity().iter().copied()).collect();
+    out.sort_by_key(|c| c.date);
+    out.dedup_by_key(|c| c.date);
+    out
+}
 /// Each filing's intangible assets, gross, amortized and net by class
 /// (intangibles.spec): generated.
 pub mod intangibles;
@@ -762,5 +784,33 @@ mod option_tests {
         assert_eq!(q.granted_price, 16.22);
         let k = at(2011, 1, 30);
         assert_eq!((k.ending, k.ending_price), (44_001_458.0, 12.88));
+    }
+}
+
+#[cfg(test)]
+mod liquidity_tests {
+    use super::*;
+
+    /// Every liquidity day before fiscal 2016 that the balance sheet also
+    /// states agrees with it, to the early table's rounding (a tenth of a
+    /// million): cash and equivalents, marketable securities, their sum the
+    /// total; fiscal 2010's year end as filed ($447.2m, $1,281.0m, $1,728.2m).
+    #[test]
+    fn early_liquidity_against_the_balance_sheet() {
+        let all = cash_and_marketable_securities();
+        let early: Vec<_> = all.iter().filter(|c| c.date < NaiveDate::from_ymd_opt(2015, 4, 1).unwrap()).collect();
+        assert!(early.len() >= 30, "{}", early.len());
+        let mut checked = 0;
+        for c in &early {
+            assert!((c.cash_and_cash_equivalents + c.marketable_securities - c.total).abs() <= 0.2e6, "{}", c.date);
+            if let Some(b) = filed::balance_sheets().iter().find(|b| b.date == c.date) {
+                checked += 1;
+                assert!((b.cash_and_cash_equivalents - c.cash_and_cash_equivalents).abs() <= 0.1e6, "{}: {} vs {}", c.date, b.cash_and_cash_equivalents, c.cash_and_cash_equivalents);
+                assert!((b.marketable_securities - c.marketable_securities).abs() <= 0.1e6, "{}", c.date);
+            }
+        }
+        assert!(checked >= 25, "{checked}");
+        let y = early.iter().find(|c| c.date == NaiveDate::from_ymd_opt(2010, 1, 31).unwrap()).unwrap();
+        assert_eq!((y.cash_and_cash_equivalents, y.marketable_securities, y.total), (447.2e6, 1_281.0e6, 1_728.2e6));
     }
 }
