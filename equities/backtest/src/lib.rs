@@ -12,6 +12,7 @@
 
 use chrono::NaiveDate;
 
+pub mod bootstrap;
 pub mod factors;
 pub mod ipca;
 pub mod newey_west;
