@@ -1,0 +1,25 @@
+# Heaviside's condensation, as printed, beside Maxwell's (1865) and never in
+# its place: "Electromagnetic Induction and its Propagation" (The
+# Electrician, 1885 onward) as reprinted in his Electrical Papers, vol. 1
+# (1892), §§ IV-V and XII (documents.tsv: heaviside-1892-ep1), with the
+# reprint's page and the printed line, transcribed from the page images.
+# The 1885-86 issues of The Electrician themselves were not fetched: these
+# are the reprint's words. His letters stay his: E, H the electric and
+# magnetic force, e, h the impressed forces, Γ the true current (Maxwell's,
+# he says), G the magnetic current, B = μH the induction, D the
+# displacement, k, c, g, μ the conductivity, capacity, magnetic
+# conductivity and permeability, ρ the density of electrification; a dot
+# over a letter its rate of change in time (written here after it, Ė).
+# Units as Maxwell's (the 4π's are his).
+# Columns, tab-separated:
+# series	figure	value	document	page	quote	note
+#! columns=7 key=1,2
+def	Γ	By Γ must be understood Maxwell's true current	heaviside-1892-ep1	447	By Γ must be understood Maxwell's true current—that is, the sum of the conduction current and the displacement current if the body considered be both a dielectric and a conductor,	
+def	e, h	let e be the impressed electric force, and h the impressed magnetic force.	heaviside-1892-ep1	449	let e be the impressed electric force, and h the impressed magnetic force. Our two connections between E and H are then	
+def	g	the coefficient g of magnetic conductivity	heaviside-1892-ep1	449	where the coefficient g of magnetic conductivity is introduced to show the symmetry, and may be put =0. We have now a dynamically complete system.	
+eq	15	curl H=4πΓ	heaviside-1892-ep1	447	The equation (15), curl H=4πΓ, expressing a relation, independent of physical constants, between the magnetic force and the electric current, is an extension of Ampère's results for linear circuits.	Equation (15) itself is on p. 443; quoted here as he restates it.
+eq	20	curl E=−Ḃ=−μḢ,	heaviside-1892-ep1	447	we may at once apply the Version Theorem before referred to [p. 443] and deduce curl E=−Ḃ=−μḢ, . . . (20)	His Version Theorem: the line integral round a circuit as the surface integral of the curl, cited by Heaviside, not by Maxwell.
+eq	22	curl (H−h)=4πΓ=4πkE+cĖ,	heaviside-1892-ep1	449	Our two connections between E and H are then curl (H−h)=4πΓ=4πkE+cĖ, . . . (22)	
+eq	23	curl (e−E)=4πG=4πgH+μḢ,	heaviside-1892-ep1	449	curl (e−E)=4πG=4πgH+μḢ, . . . (23)	
+eq	36	div B=0, as well as div G=0.	heaviside-1892-ep1	452	This being contradicted by universal experience, we must conclude that div B=0, as well as div G=0. . . . (36)	
+eq	div D	div D=ρ,	heaviside-1892-ep1	489	the displacement D and actual electric force E are determinable fully by the conditions D=cE/4π, div D=ρ, curl (e−E)=0;	Unnumbered; stated for an electrized body without conductivity, ρ "the volume-density of electrification, if there be any".

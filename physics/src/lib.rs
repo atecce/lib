@@ -9,8 +9,15 @@
 //! old paths: vectors (`Vec3`), the calculus of fields (`calculus`), and
 //! fields sampled on a lattice and traced along their streamlines
 //! (`grid`).
+//!
+//! Maxwell's own equations (`maxwell_1865`), in his notation and units, as
+//! printed in 1865, with Heaviside's later condensation beside them
+//! (`heaviside`); their printed lines are in data/, each source in
+//! data/documents.tsv.
 
 pub mod em;
+pub mod heaviside;
+pub mod maxwell_1865;
 
 pub use math::calculus;
 pub use math::vector::Vec3;

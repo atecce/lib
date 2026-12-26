@@ -1,0 +1,6 @@
+# Documents physics' data files quote, each archived once by its sha256 (its
+# bytes at ~/optimates/data/documents/<sha256>.<ext>). retrieved: the day it
+# was fetched. Columns, tab-separated:
+# id	url	retrieved	sha256	ext	publisher	title
+maxwell-1865	https://archive.org/download/jstor-108892/108892.pdf	2026-12-26	333b2bcc6e8c988fa0070d8904ff46c92d78dc7928f1c1b0c3fdeef8fc5001da	pdf	Royal Society (Internet Archive scan, JSTOR Early Journal Content)	J. Clerk Maxwell, A Dynamical Theory of the Electromagnetic Field, Phil. Trans. R. Soc. Lond. 155 (1865) 459-512, doi 10.1098/rstl.1865.0008
+heaviside-1892-ep1	https://archive.org/download/electricalpapers01heavuoft/electricalpapers01heavuoft.pdf	2026-12-26	8316ab0b496c87752c5d2dd0963192b52e2d99a2ea70fa9ac077a772ec95fb93	pdf	Macmillan (Internet Archive scan, University of Toronto)	Oliver Heaviside, Electrical Papers, vol. 1, London: Macmillan, 1892 (reprints Electromagnetic Induction and its Propagation, The Electrician, 1885-)
