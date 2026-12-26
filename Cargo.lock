@@ -2324,6 +2324,8 @@ name = "series"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "math",
+ "stats",
 ]
 
 [[package]]

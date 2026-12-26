@@ -1,0 +1,5 @@
+# Documents series' data files quote, each archived once by its sha256 (its
+# bytes at ~/optimates/data/documents/<sha256>.<ext>). retrieved: the day it
+# was fetched. Columns, tab-separated:
+# id	url	retrieved	sha256	ext	publisher	title
+yule-1926	https://archive.org/download/dli.ernet.27454/27454-Journal%20Of%20The%20Royal%20Statistical%20Society%20Vol-lxxxix.pdf	2026-12-26	9c42d246ab8adcb826358025035938cb0fd58e1a2dfed6d0a6338467dcba2375	pdf	Royal Statistical Society (Internet Archive scan, Digital Library of India)	G. Udny Yule, Why do we Sometimes get Nonsense-Correlations between Time-Series? A Study in Sampling and the Nature of Time-Series, J. Roy. Statist. Soc. 89 (1926) 1-63, doi 10.2307/2341482 (pp. 1-63 of the scan of vol. LXXXIX, PDF pages 11-73)

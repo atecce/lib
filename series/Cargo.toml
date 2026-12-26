@@ -11,3 +11,10 @@ edition = "2024"
 [dependencies]
 # Calendar days.
 chrono = "0.4.44"
+# Special functions: the beta function and the χ² tail (nonsense).
+math = { path = "../math" }
+
+[dev-dependencies]
+# Order-free inference: Pearson's r, for the simulations of Yule's
+# experiments (nonsense's tests).
+stats = { path = "../math/stats" }

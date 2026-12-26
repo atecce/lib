@@ -1,0 +1,559 @@
+# Yule (1926), as printed: every figure series::nonsense's tests use from
+# the paper (documents.tsv: yule-1926), with the page it's on and the
+# printed line it's in, transcribed from the page images of the scan (its
+# OCR is too broken to quote). Decimal points are printed as raised dots
+# (0·9512) and value writes them as points; quotes write a sign against
+# its number (−0·988) where the print leaves a space. A table row's quote
+# is the printed row; "(coefficients)" stands for the row's coefficients
+# in Tables II and V, which the tests recompute rather than quote. note: a
+# misprint, a mismatch in the paper or a doubtful reading of the scan, said
+# where the figure is, never corrected in value.
+# Series: section-i, the Church of England marriages and standardized
+# mortality, England and Wales, 1866–1911 (pp. 2–4; Fig. 1 is a graph, the
+# annual figures are not printed); section-ii, two sine curves 60° apart,
+# samples one-fifth of the period (pp. 12–13); section-iii, the serial
+# correlations of a sine of period 360 years (p. 14); table-ii to table-vii,
+# deviations from a sample's mean in samples of 10 terms from a series
+# with random differences (II–IV) and with random second differences
+# (V–VII): Table II's and V's coefficients of s.d. (sdk), Table III's
+# first two rows and Table VI's upper triangle (ri,j; text:ri,j the figures
+# p. 20 quotes from it), Tables IV and VII by column (expectation, first,
+# last; ab, cd, together his experiments, keyed by the term in their
+# column); section-iv, his card pack (p. 30); table-viii, table-ix,
+# table-xi, frequencies of correlations between samples of 10 from random
+# series, series with random differences and series with correlated
+# differences (figure col:lo, lo the class's lower limit: abc his series
+# A, B, C, def D, E, F, x1 his independently drawn Series X1); table-x, the
+# serial correlations of his random series A0 to F0 (figure series:k);
+# table-xii, the correlations beyond ±0·9 of Table XI by hundredths.
+# Columns, tab-separated:
+# series	figure	value	document	page	quote	note
+#! columns=7 key=1,2
+section-i	r	0.9512	yule-1926	2	the correlation coefficient actually works out at +0·9512.	
+section-i	fig1_r	0.9512	yule-1926	3	Fig. 1.—Correlation between standardized mortality per 1,000 persons in England and Wales (circles), and the proportion of Church of England marriages per 1,000 of all marriages (line), 1866–1911. r = +0·9512.	The annual figures are printed only as this graph, not as a table.
+section-i	n	46	yule-1926	4	For the assigned value of r, viz., 0·9512... and 46 observations, the standard error so calculated is only 0·0140	
+section-i	se_r	0.0140	yule-1926	4	For the assigned value of r, viz., 0·9512... and 46 observations, the standard error so calculated is only 0·0140	
+section-i	se_zero	0.1474	yule-1926	4	In this case the standard error would be 1/√46, or 0·1474: the observed correlation is 6·45 times this	
+section-i	times	6.45	yule-1926	4	In this case the standard error would be 1/√46, or 0·1474: the observed correlation is 6·45 times this	
+section-ii	lower	-0.85055	yule-1926	12	The limits are −0·85055 and +0·98221, and frequencies are much higher near the positive limit.	
+section-ii	upper	0.98221	yule-1926	12	The limits are −0·85055 and +0·98221, and frequencies are much higher near the positive limit.	
+section-ii	positive	68	yule-1926	13	68 per cent. of the correlations are positive, 32 per cent. are negative, nearly 48 per cent. exceed +0·9, only some 13 per cent. are less than −0·8.	
+section-ii	negative	32	yule-1926	13	68 per cent. of the correlations are positive, 32 per cent. are negative, nearly 48 per cent. exceed +0·9, only some 13 per cent. are less than −0·8.	
+section-ii	above_0.9	48	yule-1926	13	68 per cent. of the correlations are positive, 32 per cent. are negative, nearly 48 per cent. exceed +0·9, only some 13 per cent. are less than −0·8.	
+section-ii	below_-0.8	13	yule-1926	13	68 per cent. of the correlations are positive, 32 per cent. are negative, nearly 48 per cent. exceed +0·9, only some 13 per cent. are less than −0·8.	
+section-ii	one_in	8	yule-1926	13	at about one trial in eight, a single sample might entirely mislead us by giving a high negative correlation exceeding 0·8.	
+section-ii	rho_whole	0.5	yule-1926	13	Fig. 10.—Frequency-distribution of correlations between two simultaneous elements of harmonic curves differing by 60° in phase (correlation over a whole period +0·5) when the length of element is 0·2 of the period.	
+section-ii	length	0.2	yule-1926	13	Fig. 10.—Frequency-distribution of correlations between two simultaneous elements of harmonic curves differing by 60° in phase (correlation over a whole period +0·5) when the length of element is 0·2 of the period.	
+section-iii	r1	0.99985	yule-1926	14	the correlation between the value of the variable in one year and the value in the next is cos 1°, or 0·99985; between the value in one year and that in the next but one, cos 2°, or 0·99939	
+section-iii	r2	0.99939	yule-1926	14	r2 ... ... 0·99939	
+section-iii	r3	0.99863	yule-1926	14	r3 ... ... 0·99863	
+section-iii	r4	0.99756	yule-1926	14	r4 ... ... 0·99756	
+section-iii	r5	0.99169	yule-1926	14	r5 ... ... 0·99169	A misprint: cos 5° is 0.99619, which he means (r_k = cos k°, p. 14); the printed figure transposes its 2nd and 3rd decimals, and breaks the descent from r4 0·99756 to r6 0·99452.
+section-iii	r6	0.99452	yule-1926	14	r6 ... ... 0·99452	
+section-iii	r7	0.99255	yule-1926	14	r7 ... ... 0·99255	
+section-iii	r8	0.99027	yule-1926	14	r8 ... ... 0·99027	
+section-iii	r9	0.98769	yule-1926	14	r9 ... ... 0·98769	
+section-iii	r10	0.98481	yule-1926	14	r10 ... ... 0·98481	
+table-vi	text:r1,2	0.992	yule-1926	20	Between terms 1 and 2 there is a correlation of 0·992, and between terms 9 and 10 a correlation of 0·991.	
+table-vi	text:r9,10	0.991	yule-1926	20	Between terms 1 and 2 there is a correlation of 0·992, and between terms 9 and 10 a correlation of 0·991.	
+table-vi	text:r2,8	-0.988	yule-1926	20	The maximum negative correlation is that between terms 2 and 8 or 3 and 9, and is −0·988.	His own Table VI (p. 21) prints r3,8 = −0·990, below both; the recomputed lowest is r3,8 too, −0.98944.
+table-vi	text:r3,9	-0.988	yule-1926	20	The maximum negative correlation is that between terms 2 and 8 or 3 and 9, and is −0·988.	His own Table VI (p. 21) prints r3,8 = −0·990, below both; the recomputed lowest is r3,8 too, −0.98944.
+section-iv	pack_variance	28.5	yule-1926	30	The mean of this distribution is zero, and the standard deviation is √28·5, or 5·3385.	
+section-iv	pack_sd	5.3385	yule-1926	30	The mean of this distribution is zero, and the standard deviation is √28·5, or 5·3385.	
+section-iv	sets	30	yule-1926	31	I thus obtained 300 correlations each based on 10 observations, but only 30 completely independent sets of 10 observations were used in the whole set.	
+section-iv	correlations	300	yule-1926	31	I thus obtained 300 correlations each based on 10 observations, but only 30 completely independent sets of 10 observations were used in the whole set.	
+section-iv	sd_r	0.3162	yule-1926	31	the standard deviation should be 1/√10, or 0·3162.	
+table-viii	mean:abc	-0.019	yule-1926	32	A0, B0, C0 ... M = −0·019. σ = 0·3191.	
+table-viii	sd:abc	0.3191	yule-1926	32	A0, B0, C0 ... M = −0·019. σ = 0·3191.	
+table-viii	mean:def	-0.0075	yule-1926	32	D0, E0, F0 ... M = −0·0075. σ = 0·3263.	
+table-viii	sd:def	0.3263	yule-1926	32	D0, E0, F0 ... M = −0·0075. σ = 0·3263.	
+table-viii	mean:total	-0.013	yule-1926	32	Together ... M = −0·013. σ = 0·3227.	
+table-viii	sd:total	0.3227	yule-1926	32	Together ... M = −0·013. σ = 0·3227.	
+table-viii	se_mean:300	0.0183	yule-1926	32	The standard error of the mean with 300 observations is 0·0183, with 600 observations, 0·0129	
+table-viii	se_mean:600	0.0129	yule-1926	32	The standard error of the mean with 300 observations is 0·0183, with 600 observations, 0·0129	
+table-viii	se_sd:300	0.0129	yule-1926	32	The standard error of the standard deviation is 0·0129 for 300 observations, 0·0091 for 600 observations	
+table-viii	se_sd:600	0.0091	yule-1926	32	The standard error of the standard deviation is 0·0129 for 300 observations, 0·0091 for 600 observations	
+table-viii	curve_y0	69.846	yule-1926	32	y = 69·846 (1 − x²)^3·5.	
+table-viii	curve_m	3.5	yule-1926	32	y = 69·846 (1 − x²)^3·5.	
+table-viii	chi2	29.36	yule-1926	33	Grouping the frequencies below −0·7 and above +0·7, χ² comes to 29·36 and n′ is 16, so that P is 0·015, a low though not impossible value.	
+table-viii	n_prime	16	yule-1926	33	Grouping the frequencies below −0·7 and above +0·7, χ² comes to 29·36 and n′ is 16, so that P is 0·015, a low though not impossible value.	
+table-viii	P	0.015	yule-1926	33	Grouping the frequencies below −0·7 and above +0·7, χ² comes to 29·36 and n′ is 16, so that P is 0·015, a low though not impossible value.	
+table-viii	chi2_two_row	6.40	yule-1926	33	If the two distributions are treated as forming a two-row contingency table, with the same grouping χ² comes to 6·40 only and n′ is 16, which gives P = 0·97	Not reproduced: the printed frequencies of Table VIII, pooled as he says (below −0·7, above +0·7; 16 classes), give 8.39; pooling one more class at each end (14 classes) gives 6.53. The paper doesn't show the arithmetic.
+table-viii	P_two_row	0.97	yule-1926	33	If the two distributions are treated as forming a two-row contingency table, with the same grouping χ² comes to 6·40 only and n′ is 16, which gives P = 0·97	Not reproduced, as χ² isn't: his printed χ² 6·40 with 15 degrees of freedom gives 0.972, his 0·97; the recomputed 8.39 gives 0.91.
+table-x	se:100	0.1	yule-1926	33	The number of observations on which they are based range from 100 down to 90, so that the standard errors range from 0·1 to 0·105.	
+table-x	se:90	0.105	yule-1926	33	The number of observations on which they are based range from 100 down to 90, so that the standard errors range from 0·1 to 0·105.	
+table-x	within_se	47	yule-1926	33	there are 47 of the correlations less than the standard error, 13 between once and twice the standard error, and none greater. Expectation, assuming normal distribution, would be 41 : 16 : 3.	
+table-x	once_to_twice	13	yule-1926	33	there are 47 of the correlations less than the standard error, 13 between once and twice the standard error, and none greater. Expectation, assuming normal distribution, would be 41 : 16 : 3.	
+table-x	expected:within	41	yule-1926	33	there are 47 of the correlations less than the standard error, 13 between once and twice the standard error, and none greater. Expectation, assuming normal distribution, would be 41 : 16 : 3.	
+table-x	expected:once_to_twice	16	yule-1926	33	there are 47 of the correlations less than the standard error, 13 between once and twice the standard error, and none greater. Expectation, assuming normal distribution, would be 41 : 16 : 3.	
+table-x	expected:beyond	3	yule-1926	33	there are 47 of the correlations less than the standard error, 13 between once and twice the standard error, and none greater. Expectation, assuming normal distribution, would be 41 : 16 : 3.	
+table-x	negative:abc	16	yule-1926	36	there are, in fact, 16 negatives out of the 27 correlations in A0, B0, and C0, 16 positive out of the 27 in D0, E0, and F0.	r1 to r9 only: "we are not really concerned with r10".
+table-x	positive:def	16	yule-1926	36	there are, in fact, 16 negatives out of the 27 correlations in A0, B0, and C0, 16 positive out of the 27 in D0, E0, and F0.	r1 to r9 only.
+table-ix	sd:abc	0.500	yule-1926	33	A1, B1, C1 ... ... ... ... 0·500	
+table-ix	sd:def	0.601	yule-1926	33	D1, E1, F1 ... ... ... ... 0·601	
+table-ix	sd:combined	0.553	yule-1926	33	Combined series ... ... ... 0·553	The decimal point and last digit are faint in the scan; read 0·553.
+table-ix	mean:x1	0.0093	yule-1926	35	M = +0·0093 σ = 0·513.	
+table-ix	sd:x1	0.513	yule-1926	35	M = +0·0093 σ = 0·513.	
+table-ix	curve_y0	36.717	yule-1926	35	y = 36·717 (1 − x²)^0·40152,	
+table-ix	curve_m	0.40152	yule-1926	35	y = 36·717 (1 − x²)^0·40152,	From the printed σ = 0·513, m = (1/σ² − 3)/2 = 0.39992; Table IX's frequencies give σ = 0.512783 and m = 0.40153, his 0·40152 to within 0.00001: he worked from σ to more places than he printed.
+table-ix	chi2	21.69	yule-1926	35	on testing the distribution by the χ² method, I find χ² = 21·69, n′ = 20, which gives P = 0·30, indicating quite a passable fit.	Recomputed against his curve (y0 36·717, m 0·40152) over the 20 classes, each class its area under the curve: 21.72. His expected frequencies aren't printed; the difference, 0.03, is of the size another quadrature would make.
+table-ix	n_prime	20	yule-1926	35	on testing the distribution by the χ² method, I find χ² = 21·69, n′ = 20, which gives P = 0·30, indicating quite a passable fit.	
+table-ix	P	0.30	yule-1926	35	on testing the distribution by the χ² method, I find χ² = 21·69, n′ = 20, which gives P = 0·30, indicating quite a passable fit.	
+table-ix	sd:x1_last_hundred	0.553	yule-1926	35	the last hundred was the most widely dispersed (s.d. 0·553), and as clearly bimodal as D1, E1, F1.	
+table-ix	chi2_two_row	38.57	yule-1926	36	Treating these as a two-row contingency table, I make χ² = 38·57, n′ = 20, P = 0·01 roughly.	The decimal point of 38·57 is faint in the scan.
+table-ix	P_two_row	0.01	yule-1926	36	Treating these as a two-row contingency table, I make χ² = 38·57, n′ = 20, P = 0·01 roughly.	
+table-xi	beyond_0.8_percent	58	yule-1926	36	a little over one-third of the correlations from the samples exceeding ±0·9 and about 58 per cent. exceeding ±0·8.	
+table-xii	beyond_0.99	24	yule-1926	37	Of the 24 coefficients numerically exceeding 0·99, 11 numerically exceed 0·995.	
+table-xii	beyond_0.995	11	yule-1926	37	Of the 24 coefficients numerically exceeding 0·99, 11 numerically exceed 0·995.	
+table-ii	sd1	1.688	yule-1926	17	1 .... (coefficients) .... 1·688	
+table-ii	sd2	1.432	yule-1926	17	2 .... (coefficients) .... 1·432	
+table-ii	sd3	1.204	yule-1926	17	3 .... (coefficients) .... 1·204	
+table-ii	sd4	1.025	yule-1926	17	4 .... (coefficients) .... 1·025	
+table-ii	sd5	0.922	yule-1926	17	5 .... (coefficients) .... 0·922	
+table-ii	sd6	0.922	yule-1926	17	6 .... (coefficients) .... 0·922	
+table-ii	sd7	1.025	yule-1926	17	7 .... (coefficients) .... 1·025	
+table-ii	sd8	1.204	yule-1926	17	8 .... (coefficients) .... 1·204	
+table-ii	sd9	1.432	yule-1926	17	9 .... (coefficients) .... 1·432	
+table-ii	sd10	1.688	yule-1926	17	10 .... (coefficients) .... 1·688	
+table-v	sd1	2.635	yule-1926	20	1 .... (coefficients) .... 2·635	
+table-v	sd2	2.311	yule-1926	20	2 .... (coefficients) .... 2·311	
+table-v	sd3	1.877	yule-1926	20	3 .... (coefficients) .... 1·877	
+table-v	sd4	1.357	yule-1926	20	4 .... (coefficients) .... 1·357	
+table-v	sd5	0.801	yule-1926	20	5 .... (coefficients) .... 0·801	
+table-v	sd6	0.492	yule-1926	20	6 .... (coefficients) .... 0·492	
+table-v	sd7	0.971	yule-1926	20	7 .... (coefficients) .... 0·971	
+table-v	sd8	1.738	yule-1926	20	8 .... (coefficients) .... 1·738	
+table-v	sd9	2.597	yule-1926	20	9 .... (coefficients) .... 2·597	
+table-v	sd10	3.513	yule-1926	20	10 .... (coefficients) .... 3·513	
+table-iii	r1,2	0.81	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,3	0.57	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,4	0.26	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,5	-0.10	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,6	-0.42	yule-1926	17	6 .... −0·42 −0·42 ·0·32 −0·05 +0·41 +1· +0·48 +0·14 0·01 −0·10	The sign of row 1's and row 2's column (6) is not printed in the scan; row 6's columns (1) and (2), the same correlations, print −0·42.
+table-iii	r1,7	-0.61	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,8	-0.66	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,9	-0.64	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r1,10	-0.58	yule-1926	17	1 .... +1· +0·81 +0·57 +0·26 −0·10 0·42 −0·61 −0·66 −0·64 −0·58	
+table-iii	r2,3	0.73	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	
+table-iii	r2,4	0.37	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	
+table-iii	r2,5	-0.01	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	Printed −0·01 in row 2, but 0·04 (sign not printed) in row 5's copy of the same correlation; the recomputed −0.0379 agrees with row 5.
+table-iii	r2,6	-0.42	yule-1926	17	6 .... −0·42 −0·42 ·0·32 −0·05 +0·41 +1· +0·48 +0·14 0·01 −0·10	The sign of row 1's and row 2's column (6) is not printed in the scan; row 6's columns (1) and (2), the same correlations, print −0·42.
+table-iii	r2,7	-0.65	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	
+table-iii	r2,8	-0.73	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	
+table-iii	r2,9	-0.71	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	
+table-iii	r2,10	-0.64	yule-1926	17	2 .... +0·81 +1· +0·73 +0·37 −0·01 0·42 −0·65 −0·73 −0·71 −0·64	
+table-iv	expectation:1	1000	yule-1926	18	1 .... +1000 +1000 10 .... +1000 +1000	
+table-iv	ab:1	1000	yule-1926	18	1 .... +1000 +1000 10 .... +1000 +1000	
+table-iv	cd:10	1000	yule-1926	18	1 .... +1000 +1000 10 .... +1000 +1000	
+table-iv	together:10	1000	yule-1926	18	1 .... +1000 +1000 10 .... +1000 +1000	
+table-iv	expectation:2	684	yule-1926	18	2 .... +684 +681 9 .... +636 +658	
+table-iv	ab:2	681	yule-1926	18	2 .... +684 +681 9 .... +636 +658	
+table-iv	cd:9	636	yule-1926	18	2 .... +684 +681 9 .... +636 +658	
+table-iv	together:9	658	yule-1926	18	2 .... +684 +681 9 .... +636 +658	
+table-iv	expectation:3	404	yule-1926	18	3 .... +404 +367 8 .... +398 +383	
+table-iv	ab:3	367	yule-1926	18	3 .... +404 +367 8 .... +398 +383	
+table-iv	cd:8	398	yule-1926	18	3 .... +404 +367 8 .... +398 +383	
+table-iv	together:8	383	yule-1926	18	3 .... +404 +367 8 .... +398 +383	
+table-iv	expectation:4	158	yule-1926	18	4 .... +158 +144 7 .... +169 +157	
+table-iv	ab:4	144	yule-1926	18	4 .... +158 +144 7 .... +169 +157	
+table-iv	cd:7	169	yule-1926	18	4 .... +158 +144 7 .... +169 +157	
+table-iv	together:7	157	yule-1926	18	4 .... +158 +144 7 .... +169 +157	
+table-iv	expectation:5	-53	yule-1926	18	5 .... −53 −98 6 .... −56 −76	
+table-iv	ab:5	-98	yule-1926	18	5 .... −53 −98 6 .... −56 −76	
+table-iv	cd:6	-56	yule-1926	18	5 .... −53 −98 6 .... −56 −76	
+table-iv	together:6	-76	yule-1926	18	5 .... −53 −98 6 .... −56 −76	
+table-iv	expectation:6	-228	yule-1926	18	6 .... −228 −300 5 .... −217 −257	
+table-iv	ab:6	-300	yule-1926	18	6 .... −228 −300 5 .... −217 −257	
+table-iv	cd:5	-217	yule-1926	18	6 .... −228 −300 5 .... −217 −257	
+table-iv	together:5	-257	yule-1926	18	6 .... −228 −300 5 .... −217 −257	
+table-iv	expectation:7	-368	yule-1926	18	7 .... −368 −361 4 .... −459 −411	
+table-iv	ab:7	-361	yule-1926	18	7 .... −368 −361 4 .... −459 −411	
+table-iv	cd:4	-459	yule-1926	18	7 .... −368 −361 4 .... −459 −411	
+table-iv	together:4	-411	yule-1926	18	7 .... −368 −361 4 .... −459 −411	
+table-iv	expectation:8	-474	yule-1926	18	8 .... −474 −286 3 .... −516 −404	
+table-iv	ab:8	-286	yule-1926	18	8 .... −474 −286 3 .... −516 −404	
+table-iv	cd:3	-516	yule-1926	18	8 .... −474 −286 3 .... −516 −404	
+table-iv	together:3	-404	yule-1926	18	8 .... −474 −286 3 .... −516 −404	
+table-iv	expectation:9	-544	yule-1926	18	9 .... −544 −528 2 .... −545 −537	
+table-iv	ab:9	-528	yule-1926	18	9 .... −544 −528 2 .... −545 −537	
+table-iv	cd:2	-545	yule-1926	18	9 .... −544 −528 2 .... −545 −537	
+table-iv	together:2	-537	yule-1926	18	9 .... −544 −528 2 .... −545 −537	
+table-iv	expectation:10	-579	yule-1926	18	10 .... −579 −619 1 .... −411 −512	
+table-iv	ab:10	-619	yule-1926	18	10 .... −579 −619 1 .... −411 −512	
+table-iv	cd:1	-411	yule-1926	18	10 .... −579 −619 1 .... −411 −512	
+table-iv	together:1	-512	yule-1926	18	10 .... −579 −619 1 .... −411 −512	
+table-vii	first:1	1000	yule-1926	22	1 .... +1000 +1000 10 .... +1000 +1000	
+table-vii	ab:1	1000	yule-1926	22	1 .... +1000 +1000 10 .... +1000 +1000	
+table-vii	last:10	1000	yule-1926	22	1 .... +1000 +1000 10 .... +1000 +1000	
+table-vii	cd:10	1000	yule-1926	22	1 .... +1000 +1000 10 .... +1000 +1000	
+table-vii	first:2	870	yule-1926	22	2 .... +870 +811 9 .... +733 +763	
+table-vii	ab:2	811	yule-1926	22	2 .... +870 +811 9 .... +733 +763	
+table-vii	last:9	733	yule-1926	22	2 .... +870 +811 9 .... +733 +763	
+table-vii	cd:9	763	yule-1926	22	2 .... +870 +811 9 .... +733 +763	
+table-vii	first:3	689	yule-1926	22	3 .... +689 +597 8 .... +473 +528	
+table-vii	ab:3	597	yule-1926	22	3 .... +689 +597 8 .... +473 +528	
+table-vii	last:8	473	yule-1926	22	3 .... +689 +597 8 .... +473 +528	
+table-vii	cd:8	528	yule-1926	22	3 .... +689 +597 8 .... +473 +528	
+table-vii	first:4	467	yule-1926	22	4 .... +467 +391 7 .... +226 +289	
+table-vii	ab:4	391	yule-1926	22	4 .... +467 +391 7 .... +226 +289	
+table-vii	last:7	226	yule-1926	22	4 .... +467 +391 7 .... +226 +289	
+table-vii	cd:7	289	yule-1926	22	4 .... +467 +391 7 .... +226 +289	
+table-vii	first:5	215	yule-1926	22	5 .... +215 +144 6 .... −1 +49	
+table-vii	ab:5	144	yule-1926	22	5 .... +215 +144 6 .... −1 +49	
+table-vii	last:6	-1	yule-1926	22	5 .... +215 +144 6 .... −1 +49	
+table-vii	cd:6	49	yule-1926	22	5 .... +215 +144 6 .... −1 +49	
+table-vii	first:6	-59	yule-1926	22	6 .... −59 −107 5 .... −203 −173	
+table-vii	ab:6	-107	yule-1926	22	6 .... −59 −107 5 .... −203 −173	
+table-vii	last:5	-203	yule-1926	22	6 .... −59 −107 5 .... −203 −173	
+table-vii	cd:5	-173	yule-1926	22	6 .... −59 −107 5 .... −203 −173	
+table-vii	first:7	-347	yule-1926	22	7 .... −347 −360 4 .... −377 −376	
+table-vii	ab:7	-360	yule-1926	22	7 .... −347 −360 4 .... −377 −376	
+table-vii	last:4	-377	yule-1926	22	7 .... −347 −360 4 .... −377 −376	
+table-vii	cd:4	-376	yule-1926	22	7 .... −347 −360 4 .... −377 −376	
+table-vii	first:8	-644	yule-1926	22	8 .... −644 −607 3 .... −520 −542	
+table-vii	ab:8	-607	yule-1926	22	8 .... −644 −607 3 .... −520 −542	
+table-vii	last:3	-520	yule-1926	22	8 .... −644 −607 3 .... −520 −542	
+table-vii	cd:3	-542	yule-1926	22	8 .... −644 −607 3 .... −520 −542	
+table-vii	first:9	-945	yule-1926	22	9 .... −945 −829 2 .... −629 −697	
+table-vii	ab:9	-829	yule-1926	22	9 .... −945 −829 2 .... −629 −697	
+table-vii	last:2	-629	yule-1926	22	9 .... −945 −829 2 .... −629 −697	
+table-vii	cd:2	-697	yule-1926	22	9 .... −945 −829 2 .... −629 −697	
+table-vii	first:10	-1247	yule-1926	22	10 .... −1247 −1040 1 .... −702 −841	
+table-vii	ab:10	-1040	yule-1926	22	10 .... −1247 −1040 1 .... −702 −841	
+table-vii	last:1	-702	yule-1926	22	10 .... −1247 −1040 1 .... −702 −841	
+table-vii	cd:1	-841	yule-1926	22	10 .... −1247 −1040 1 .... −702 −841	
+table-x	A0:1	-0.130	yule-1926	36	1 .... −0·130 −0·089 +0·080 +0·007 +0·014 +0·071	
+table-x	B0:1	-0.089	yule-1926	36	1 .... −0·130 −0·089 +0·080 +0·007 +0·014 +0·071	
+table-x	C0:1	0.080	yule-1926	36	1 .... −0·130 −0·089 +0·080 +0·007 +0·014 +0·071	
+table-x	D0:1	0.007	yule-1926	36	1 .... −0·130 −0·089 +0·080 +0·007 +0·014 +0·071	
+table-x	E0:1	0.014	yule-1926	36	1 .... −0·130 −0·089 +0·080 +0·007 +0·014 +0·071	
+table-x	F0:1	0.071	yule-1926	36	1 .... −0·130 −0·089 +0·080 +0·007 +0·014 +0·071	
+table-x	A0:2	-0.075	yule-1926	36	2 .... −0·075 −0·005 +0·010 +0·133 +0·014 −0·191	
+table-x	B0:2	-0.005	yule-1926	36	2 .... −0·075 −0·005 +0·010 +0·133 +0·014 −0·191	
+table-x	C0:2	0.010	yule-1926	36	2 .... −0·075 −0·005 +0·010 +0·133 +0·014 −0·191	
+table-x	D0:2	0.133	yule-1926	36	2 .... −0·075 −0·005 +0·010 +0·133 +0·014 −0·191	
+table-x	E0:2	0.014	yule-1926	36	2 .... −0·075 −0·005 +0·010 +0·133 +0·014 −0·191	
+table-x	F0:2	-0.191	yule-1926	36	2 .... −0·075 −0·005 +0·010 +0·133 +0·014 −0·191	
+table-x	A0:3	-0.009	yule-1926	36	3 .... −0·009 −0·068 −0·001 +0·094 +0·085 +0·010	
+table-x	B0:3	-0.068	yule-1926	36	3 .... −0·009 −0·068 −0·001 +0·094 +0·085 +0·010	
+table-x	C0:3	-0.001	yule-1926	36	3 .... −0·009 −0·068 −0·001 +0·094 +0·085 +0·010	
+table-x	D0:3	0.094	yule-1926	36	3 .... −0·009 −0·068 −0·001 +0·094 +0·085 +0·010	
+table-x	E0:3	0.085	yule-1926	36	3 .... −0·009 −0·068 −0·001 +0·094 +0·085 +0·010	
+table-x	F0:3	0.010	yule-1926	36	3 .... −0·009 −0·068 −0·001 +0·094 +0·085 +0·010	
+table-x	A0:4	-0.167	yule-1926	36	4 .... −0·167 −0·147 −0·059 −0·098 −0·028 +0·071	
+table-x	B0:4	-0.147	yule-1926	36	4 .... −0·167 −0·147 −0·059 −0·098 −0·028 +0·071	
+table-x	C0:4	-0.059	yule-1926	36	4 .... −0·167 −0·147 −0·059 −0·098 −0·028 +0·071	
+table-x	D0:4	-0.098	yule-1926	36	4 .... −0·167 −0·147 −0·059 −0·098 −0·028 +0·071	
+table-x	E0:4	-0.028	yule-1926	36	4 .... −0·167 −0·147 −0·059 −0·098 −0·028 +0·071	
+table-x	F0:4	0.071	yule-1926	36	4 .... −0·167 −0·147 −0·059 −0·098 −0·028 +0·071	
+table-x	A0:5	0.116	yule-1926	36	5 .... +0·116 +0·087 −0·083 +0·035 +0·037 −0·020	
+table-x	B0:5	0.087	yule-1926	36	5 .... +0·116 +0·087 −0·083 +0·035 +0·037 −0·020	
+table-x	C0:5	-0.083	yule-1926	36	5 .... +0·116 +0·087 −0·083 +0·035 +0·037 −0·020	
+table-x	D0:5	0.035	yule-1926	36	5 .... +0·116 +0·087 −0·083 +0·035 +0·037 −0·020	
+table-x	E0:5	0.037	yule-1926	36	5 .... +0·116 +0·087 −0·083 +0·035 +0·037 −0·020	
+table-x	F0:5	-0.020	yule-1926	36	5 .... +0·116 +0·087 −0·083 +0·035 +0·037 −0·020	
+table-x	A0:6	0.047	yule-1926	36	6 .... +0·047 −0·141 −0·043 −0·027 −0·127 +0·006	
+table-x	B0:6	-0.141	yule-1926	36	6 .... +0·047 −0·141 −0·043 −0·027 −0·127 +0·006	
+table-x	C0:6	-0.043	yule-1926	36	6 .... +0·047 −0·141 −0·043 −0·027 −0·127 +0·006	
+table-x	D0:6	-0.027	yule-1926	36	6 .... +0·047 −0·141 −0·043 −0·027 −0·127 +0·006	
+table-x	E0:6	-0.127	yule-1926	36	6 .... +0·047 −0·141 −0·043 −0·027 −0·127 +0·006	
+table-x	F0:6	0.006	yule-1926	36	6 .... +0·047 −0·141 −0·043 −0·027 −0·127 +0·006	
+table-x	A0:7	-0.090	yule-1926	36	7 .... −0·090 +0·141 +0·056 −0·005 +0·040 −0·016	
+table-x	B0:7	0.141	yule-1926	36	7 .... −0·090 +0·141 +0·056 −0·005 +0·040 −0·016	
+table-x	C0:7	0.056	yule-1926	36	7 .... −0·090 +0·141 +0·056 −0·005 +0·040 −0·016	
+table-x	D0:7	-0.005	yule-1926	36	7 .... −0·090 +0·141 +0·056 −0·005 +0·040 −0·016	
+table-x	E0:7	0.040	yule-1926	36	7 .... −0·090 +0·141 +0·056 −0·005 +0·040 −0·016	
+table-x	F0:7	-0.016	yule-1926	36	7 .... −0·090 +0·141 +0·056 −0·005 +0·040 −0·016	
+table-x	A0:8	0.024	yule-1926	36	8 .... +0·024 +0·184 +0·093 +0·073 +0·061 −0·055	The sign is broken in the scan; read + because the text counts 16 negatives among r1 to r9 of A0, B0, C0 (p. 36), which needs it.
+table-x	B0:8	0.184	yule-1926	36	8 .... +0·024 +0·184 +0·093 +0·073 +0·061 −0·055	
+table-x	C0:8	0.093	yule-1926	36	8 .... +0·024 +0·184 +0·093 +0·073 +0·061 −0·055	
+table-x	D0:8	0.073	yule-1926	36	8 .... +0·024 +0·184 +0·093 +0·073 +0·061 −0·055	
+table-x	E0:8	0.061	yule-1926	36	8 .... +0·024 +0·184 +0·093 +0·073 +0·061 −0·055	
+table-x	F0:8	-0.055	yule-1926	36	8 .... +0·024 +0·184 +0·093 +0·073 +0·061 −0·055	
+table-x	A0:9	0.037	yule-1926	36	9 .... +0·037 −0·015 −0·035 +0·006 −0·170 −0·044	The sign is broken in the scan; read + because the text counts 16 negatives among r1 to r9 of A0, B0, C0 (p. 36), which needs it.
+table-x	B0:9	-0.015	yule-1926	36	9 .... +0·037 −0·015 −0·035 +0·006 −0·170 −0·044	
+table-x	C0:9	-0.035	yule-1926	36	9 .... +0·037 −0·015 −0·035 +0·006 −0·170 −0·044	
+table-x	D0:9	0.006	yule-1926	36	9 .... +0·037 −0·015 −0·035 +0·006 −0·170 −0·044	
+table-x	E0:9	-0.170	yule-1926	36	9 .... +0·037 −0·015 −0·035 +0·006 −0·170 −0·044	
+table-x	F0:9	-0.044	yule-1926	36	9 .... +0·037 −0·015 −0·035 +0·006 −0·170 −0·044	
+table-x	A0:10	-0.128	yule-1926	36	10 .... −0·128 −0·020 −0·026 −0·059 −0·047 −0·117	
+table-x	B0:10	-0.020	yule-1926	36	10 .... −0·128 −0·020 −0·026 −0·059 −0·047 −0·117	
+table-x	C0:10	-0.026	yule-1926	36	10 .... −0·128 −0·020 −0·026 −0·059 −0·047 −0·117	
+table-x	D0:10	-0.059	yule-1926	36	10 .... −0·128 −0·020 −0·026 −0·059 −0·047 −0·117	
+table-x	E0:10	-0.047	yule-1926	36	10 .... −0·128 −0·020 −0·026 −0·059 −0·047 −0·117	
+table-x	F0:10	-0.117	yule-1926	36	10 .... −0·128 −0·020 −0·026 −0·059 −0·047 −0·117	
+table-vi	r1,2	0.992	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,3	0.967	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,4	0.907	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,5	0.707	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,6	-0.315	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,7	-0.941	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,8	-0.976	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,9	-0.958	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r1,10	-0.935	yule-1926	21	1 .... +1· +0·992 +0·967 +0·907 +0·707 −0·315 −0·941 −0·976 −0·958 −0·935	
+table-vi	r2,3	0.987	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,4	0.938	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,5	0.752	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,6	-0.271	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,7	-0.940	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,8	-0.988	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,9	-0.976	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r2,10	-0.956	yule-1926	21	2 .... +0·992 +1· +0·987 +0·938 +0·752 −0·271 −0·940 −0·988 −0·976 −0·956	
+table-vi	r3,4	0.974	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r3,5	0.819	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r3,6	-0.182	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r3,7	-0.915	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r3,8	-0.990	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r3,9	-0.988	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r3,10	-0.973	yule-1926	21	3 .... +0·967 +0·987 +1· +0·974 +0·819 −0·182 −0·915 −0·990 −0·988 −0·973	
+table-vi	r4,5	0.913	yule-1926	21	4 .... +0·907 +0·938 +0·974 +1· +0·913 +0·012 −0·841 −0·962 −0·981 −0·977	0.91222 rounds to 0·912: his last digit one unit high; both copies (rows 4 and 5) print 0·913.
+table-vi	r4,6	0.012	yule-1926	21	4 .... +0·907 +0·938 +0·974 +1· +0·913 +0·012 −0·841 −0·962 −0·981 −0·977	The sign: both copies (rows 4 and 6) print +0·012; recomputed −0.01198, the same size with the other sign.
+table-vi	r4,7	-0.841	yule-1926	21	4 .... +0·907 +0·938 +0·974 +1· +0·913 +0·012 −0·841 −0·962 −0·981 −0·977	
+table-vi	r4,8	-0.962	yule-1926	21	4 .... +0·907 +0·938 +0·974 +1· +0·913 +0·012 −0·841 −0·962 −0·981 −0·977	
+table-vi	r4,9	-0.981	yule-1926	21	4 .... +0·907 +0·938 +0·974 +1· +0·913 +0·012 −0·841 −0·962 −0·981 −0·977	
+table-vi	r4,10	-0.977	yule-1926	21	4 .... +0·907 +0·938 +0·974 +1· +0·913 +0·012 −0·841 −0·962 −0·981 −0·977	
+table-vi	r5,6	0.360	yule-1926	21	5 .... +0·707 +0·752 +0·819 +0·913 +1· +0·360 −0·589 −0·803 −0·869 −0·891	
+table-vi	r5,7	-0.589	yule-1926	21	5 .... +0·707 +0·752 +0·819 +0·913 +1· +0·360 −0·589 −0·803 −0·869 −0·891	
+table-vi	r5,8	-0.803	yule-1926	21	5 .... +0·707 +0·752 +0·819 +0·913 +1· +0·360 −0·589 −0·803 −0·869 −0·891	
+table-vi	r5,9	-0.869	yule-1926	21	5 .... +0·707 +0·752 +0·819 +0·913 +1· +0·360 −0·589 −0·803 −0·869 −0·891	
+table-vi	r5,10	-0.891	yule-1926	21	5 .... +0·707 +0·752 +0·819 +0·913 +1· +0·360 −0·589 −0·803 −0·869 −0·891	
+table-vi	r6,7	0.507	yule-1926	21	6 .... −0·315 −0·271 −0·182 +0·012 +0·360 +1· +0·507 +0·213 +0·072 −0·005	
+table-vi	r6,8	0.213	yule-1926	21	6 .... −0·315 −0·271 −0·182 +0·012 +0·360 +1· +0·507 +0·213 +0·072 −0·005	
+table-vi	r6,9	0.072	yule-1926	21	6 .... −0·315 −0·271 −0·182 +0·012 +0·360 +1· +0·507 +0·213 +0·072 −0·005	
+table-vi	r6,10	-0.005	yule-1926	21	6 .... −0·315 −0·271 −0·182 +0·012 +0·360 +1· +0·507 +0·213 +0·072 −0·005	
+table-vi	r7,8	0.938	yule-1926	21	7 .... −0·941 −0·940 −0·915 −0·841 −0·589 +0·507 +1· +0·938 +0·869 +0·819	
+table-vi	r7,9	0.869	yule-1926	21	7 .... −0·941 −0·940 −0·915 −0·841 −0·589 +0·507 +1· +0·938 +0·869 +0·819	0.86980 rounds to 0·870: his last digit one unit low; both copies (rows 7 and 9) print 0·869.
+table-vi	r7,10	0.819	yule-1926	21	7 .... −0·941 −0·940 −0·915 −0·841 −0·589 +0·507 +1· +0·938 +0·869 +0·819	
+table-vi	r8,9	0.982	yule-1926	21	8 .... −0·976 −0·988 −0·990 −0·962 −0·803 +0·213 +0·938 +1· +0·982 +0·955	
+table-vi	r8,10	0.955	yule-1926	21	8 .... −0·976 −0·988 −0·990 −0·962 −0·803 +0·213 +0·938 +1· +0·982 +0·955	
+table-vi	r9,10	0.991	yule-1926	21	9 .... −0·958 −0·976 −0·988 −0·981 −0·869 +0·072 +0·869 +0·982 +1· +0·991	
+table-viii	abc:-1.0	0	yule-1926	31	− 0·9 — − 1·0 .... — — —	printed —, none
+table-viii	def:-1.0	0	yule-1926	31	− 0·9 — − 1·0 .... — — —	printed —, none
+table-viii	total:-1.0	0	yule-1926	31	− 0·9 — − 1·0 .... — — —	printed —, none
+table-viii	abc:-0.9	1	yule-1926	31	− 0·8 — − 0·9 .... 1 — 1	
+table-viii	def:-0.9	0	yule-1926	31	− 0·8 — − 0·9 .... 1 — 1	printed —, none
+table-viii	total:-0.9	1	yule-1926	31	− 0·8 — − 0·9 .... 1 — 1	
+table-viii	abc:-0.8	1	yule-1926	31	− 0·7 — − 0·8 .... 1 2 3	
+table-viii	def:-0.8	2	yule-1926	31	− 0·7 — − 0·8 .... 1 2 3	
+table-viii	total:-0.8	3	yule-1926	31	− 0·7 — − 0·8 .... 1 2 3	
+table-viii	abc:-0.7	4	yule-1926	31	− 0·6 — − 0·7 .... 4 8 12	
+table-viii	def:-0.7	8	yule-1926	31	− 0·6 — − 0·7 .... 4 8 12	
+table-viii	total:-0.7	12	yule-1926	31	− 0·6 — − 0·7 .... 4 8 12	
+table-viii	abc:-0.6	9	yule-1926	31	− 0·5 — − 0·6 .... 9 8 17	
+table-viii	def:-0.6	8	yule-1926	31	− 0·5 — − 0·6 .... 9 8 17	
+table-viii	total:-0.6	17	yule-1926	31	− 0·5 — − 0·6 .... 9 8 17	
+table-viii	abc:-0.5	18	yule-1926	31	− 0·4 — − 0·5 .... 18 13 31	
+table-viii	def:-0.5	13	yule-1926	31	− 0·4 — − 0·5 .... 18 13 31	
+table-viii	total:-0.5	31	yule-1926	31	− 0·4 — − 0·5 .... 18 13 31	
+table-viii	abc:-0.4	37	yule-1926	31	− 0·3 — − 0·4 .... 37 31 68	
+table-viii	def:-0.4	31	yule-1926	31	− 0·3 — − 0·4 .... 37 31 68	
+table-viii	total:-0.4	68	yule-1926	31	− 0·3 — − 0·4 .... 37 31 68	
+table-viii	abc:-0.3	30	yule-1926	31	− 0·2 — − 0·3 .... 30 37 67	
+table-viii	def:-0.3	37	yule-1926	31	− 0·2 — − 0·3 .... 30 37 67	
+table-viii	total:-0.3	67	yule-1926	31	− 0·2 — − 0·3 .... 30 37 67	
+table-viii	abc:-0.2	24	yule-1926	31	− 0·1 — − 0·2 .... 24 20 44	
+table-viii	def:-0.2	20	yule-1926	31	− 0·1 — − 0·2 .... 24 20 44	
+table-viii	total:-0.2	44	yule-1926	31	− 0·1 — − 0·2 .... 24 20 44	
+table-viii	abc:-0.1	32	yule-1926	31	0 — − 0·1 .... 32 33·5 65·5	
+table-viii	def:-0.1	33.5	yule-1926	31	0 — − 0·1 .... 32 33·5 65·5	
+table-viii	total:-0.1	65.5	yule-1926	31	0 — − 0·1 .... 32 33·5 65·5	
+table-viii	abc:0.0	27	yule-1926	31	0 — + 0·1 .... 27 30·5 57·5	
+table-viii	def:0.0	30.5	yule-1926	31	0 — + 0·1 .... 27 30·5 57·5	
+table-viii	total:0.0	57.5	yule-1926	31	0 — + 0·1 .... 27 30·5 57·5	
+table-viii	abc:0.1	38	yule-1926	31	+ 0·1 — + 0·2 .... 38 37 75	
+table-viii	def:0.1	37	yule-1926	31	+ 0·1 — + 0·2 .... 38 37 75	
+table-viii	total:0.1	75	yule-1926	31	+ 0·1 — + 0·2 .... 38 37 75	
+table-viii	abc:0.2	28	yule-1926	31	+ 0·2 — + 0·3 .... 28 25 53	
+table-viii	def:0.2	25	yule-1926	31	+ 0·2 — + 0·3 .... 28 25 53	
+table-viii	total:0.2	53	yule-1926	31	+ 0·2 — + 0·3 .... 28 25 53	
+table-viii	abc:0.3	26	yule-1926	31	+ 0·3 — + 0·4 .... 26 20 46	
+table-viii	def:0.3	20	yule-1926	31	+ 0·3 — + 0·4 .... 26 20 46	
+table-viii	total:0.3	46	yule-1926	31	+ 0·3 — + 0·4 .... 26 20 46	
+table-viii	abc:0.4	12	yule-1926	31	+ 0·4 — + 0·5 .... 12 15 27	
+table-viii	def:0.4	15	yule-1926	31	+ 0·4 — + 0·5 .... 12 15 27	
+table-viii	total:0.4	27	yule-1926	31	+ 0·4 — + 0·5 .... 12 15 27	
+table-viii	abc:0.5	6	yule-1926	31	+ 0·5 — + 0·6 .... 6 9 15	
+table-viii	def:0.5	9	yule-1926	31	+ 0·5 — + 0·6 .... 6 9 15	
+table-viii	total:0.5	15	yule-1926	31	+ 0·5 — + 0·6 .... 6 9 15	
+table-viii	abc:0.6	3	yule-1926	31	+ 0·6 — + 0·7 .... 3 8 11	
+table-viii	def:0.6	8	yule-1926	31	+ 0·6 — + 0·7 .... 3 8 11	
+table-viii	total:0.6	11	yule-1926	31	+ 0·6 — + 0·7 .... 3 8 11	
+table-viii	abc:0.7	1	yule-1926	31	+ 0·7 — + 0·8 .... 1 3 4	
+table-viii	def:0.7	3	yule-1926	31	+ 0·7 — + 0·8 .... 1 3 4	
+table-viii	total:0.7	4	yule-1926	31	+ 0·7 — + 0·8 .... 1 3 4	
+table-viii	abc:0.8	2	yule-1926	31	+ 0·8 — + 0·9 .... 2 — 2	
+table-viii	def:0.8	0	yule-1926	31	+ 0·8 — + 0·9 .... 2 — 2	printed —, none
+table-viii	total:0.8	2	yule-1926	31	+ 0·8 — + 0·9 .... 2 — 2	
+table-viii	abc:0.9	1	yule-1926	31	+ 0·9 — + 1·0 .... 1 — 1	
+table-viii	def:0.9	0	yule-1926	31	+ 0·9 — + 1·0 .... 1 — 1	printed —, none
+table-viii	total:0.9	1	yule-1926	31	+ 0·9 — + 1·0 .... 1 — 1	
+table-ix	abc:-1.0	2	yule-1926	34	− 0·9 — − 1·0 .... 2 7 9 8	
+table-ix	def:-1.0	7	yule-1926	34	− 0·9 — − 1·0 .... 2 7 9 8	
+table-ix	total:-1.0	9	yule-1926	34	− 0·9 — − 1·0 .... 2 7 9 8	
+table-ix	x1:-1.0	8	yule-1926	34	− 0·9 — − 1·0 .... 2 7 9 8	
+table-ix	abc:-0.9	11	yule-1926	34	− 0·8 — − 0·9 .... 11 17 28 21	
+table-ix	def:-0.9	17	yule-1926	34	− 0·8 — − 0·9 .... 11 17 28 21	
+table-ix	total:-0.9	28	yule-1926	34	− 0·8 — − 0·9 .... 11 17 28 21	
+table-ix	x1:-0.9	21	yule-1926	34	− 0·8 — − 0·9 .... 11 17 28 21	
+table-ix	abc:-0.8	14	yule-1926	34	− 0·7 — − 0·8 .... 14 29 43 24	
+table-ix	def:-0.8	29	yule-1926	34	− 0·7 — − 0·8 .... 14 29 43 24	
+table-ix	total:-0.8	43	yule-1926	34	− 0·7 — − 0·8 .... 14 29 43 24	
+table-ix	x1:-0.8	24	yule-1926	34	− 0·7 — − 0·8 .... 14 29 43 24	
+table-ix	abc:-0.7	18	yule-1926	34	− 0·6 — − 0·7 .... 18 19 37 34	
+table-ix	def:-0.7	19	yule-1926	34	− 0·6 — − 0·7 .... 18 19 37 34	
+table-ix	total:-0.7	37	yule-1926	34	− 0·6 — − 0·7 .... 18 19 37 34	
+table-ix	x1:-0.7	34	yule-1926	34	− 0·6 — − 0·7 .... 18 19 37 34	
+table-ix	abc:-0.6	21	yule-1926	34	− 0·5 — − 0·6 .... 21 22 43 27	
+table-ix	def:-0.6	22	yule-1926	34	− 0·5 — − 0·6 .... 21 22 43 27	
+table-ix	total:-0.6	43	yule-1926	34	− 0·5 — − 0·6 .... 21 22 43 27	
+table-ix	x1:-0.6	27	yule-1926	34	− 0·5 — − 0·6 .... 21 22 43 27	
+table-ix	abc:-0.5	17	yule-1926	34	− 0·4 — − 0·5 .... 17 13 30 38	
+table-ix	def:-0.5	13	yule-1926	34	− 0·4 — − 0·5 .... 17 13 30 38	
+table-ix	total:-0.5	30	yule-1926	34	− 0·4 — − 0·5 .... 17 13 30 38	
+table-ix	x1:-0.5	38	yule-1926	34	− 0·4 — − 0·5 .... 17 13 30 38	
+table-ix	abc:-0.4	20	yule-1926	34	− 0·3 — − 0·4 .... 20 11 31 42	
+table-ix	def:-0.4	11	yule-1926	34	− 0·3 — − 0·4 .... 20 11 31 42	
+table-ix	total:-0.4	31	yule-1926	34	− 0·3 — − 0·4 .... 20 11 31 42	
+table-ix	x1:-0.4	42	yule-1926	34	− 0·3 — − 0·4 .... 20 11 31 42	
+table-ix	abc:-0.3	12	yule-1926	34	− 0·2 — − 0·3 .... 12 14 26 41	
+table-ix	def:-0.3	14	yule-1926	34	− 0·2 — − 0·3 .... 12 14 26 41	
+table-ix	total:-0.3	26	yule-1926	34	− 0·2 — − 0·3 .... 12 14 26 41	
+table-ix	x1:-0.3	41	yule-1926	34	− 0·2 — − 0·3 .... 12 14 26 41	
+table-ix	abc:-0.2	22	yule-1926	34	− 0·1 — − 0·2 .... 22 13 35 33	
+table-ix	def:-0.2	13	yule-1926	34	− 0·1 — − 0·2 .... 22 13 35 33	
+table-ix	total:-0.2	35	yule-1926	34	− 0·1 — − 0·2 .... 22 13 35 33	
+table-ix	x1:-0.2	33	yule-1926	34	− 0·1 — − 0·2 .... 22 13 35 33	
+table-ix	abc:-0.1	21	yule-1926	34	0 — − 0·1 .... 21 8 29 31	
+table-ix	def:-0.1	8	yule-1926	34	0 — − 0·1 .... 21 8 29 31	
+table-ix	total:-0.1	29	yule-1926	34	0 — − 0·1 .... 21 8 29 31	
+table-ix	x1:-0.1	31	yule-1926	34	0 — − 0·1 .... 21 8 29 31	
+table-ix	abc:0.0	10	yule-1926	34	0 — + 0·1 .... 10 7 17 43	
+table-ix	def:0.0	7	yule-1926	34	0 — + 0·1 .... 10 7 17 43	
+table-ix	total:0.0	17	yule-1926	34	0 — + 0·1 .... 10 7 17 43	
+table-ix	x1:0.0	43	yule-1926	34	0 — + 0·1 .... 10 7 17 43	
+table-ix	abc:0.1	18	yule-1926	34	+ 0·1 — + 0·2 .... 18 11 29 34	
+table-ix	def:0.1	11	yule-1926	34	+ 0·1 — + 0·2 .... 18 11 29 34	
+table-ix	total:0.1	29	yule-1926	34	+ 0·1 — + 0·2 .... 18 11 29 34	
+table-ix	x1:0.1	34	yule-1926	34	+ 0·1 — + 0·2 .... 18 11 29 34	
+table-ix	abc:0.2	13	yule-1926	34	+ 0·2 — + 0·3 .... 13 10 23 28	
+table-ix	def:0.2	10	yule-1926	34	+ 0·2 — + 0·3 .... 13 10 23 28	
+table-ix	total:0.2	23	yule-1926	34	+ 0·2 — + 0·3 .... 13 10 23 28	
+table-ix	x1:0.2	28	yule-1926	34	+ 0·2 — + 0·3 .... 13 10 23 28	
+table-ix	abc:0.3	18	yule-1926	34	+ 0·3 — + 0·4 .... 18 12 30 33	
+table-ix	def:0.3	12	yule-1926	34	+ 0·3 — + 0·4 .... 18 12 30 33	
+table-ix	total:0.3	30	yule-1926	34	+ 0·3 — + 0·4 .... 18 12 30 33	
+table-ix	x1:0.3	33	yule-1926	34	+ 0·3 — + 0·4 .... 18 12 30 33	
+table-ix	abc:0.4	20	yule-1926	34	+ 0·4 — + 0·5 .... 20 18 38 34	
+table-ix	def:0.4	18	yule-1926	34	+ 0·4 — + 0·5 .... 20 18 38 34	
+table-ix	total:0.4	38	yule-1926	34	+ 0·4 — + 0·5 .... 20 18 38 34	
+table-ix	x1:0.4	34	yule-1926	34	+ 0·4 — + 0·5 .... 20 18 38 34	
+table-ix	abc:0.5	18	yule-1926	34	+ 0·5 — + 0·6 .... 18 18 36 26	
+table-ix	def:0.5	18	yule-1926	34	+ 0·5 — + 0·6 .... 18 18 36 26	
+table-ix	total:0.5	36	yule-1926	34	+ 0·5 — + 0·6 .... 18 18 36 26	
+table-ix	x1:0.5	26	yule-1926	34	+ 0·5 — + 0·6 .... 18 18 36 26	
+table-ix	abc:0.6	24	yule-1926	34	+ 0·6 — + 0·7 .... 24 20 44 31	
+table-ix	def:0.6	20	yule-1926	34	+ 0·6 — + 0·7 .... 24 20 44 31	
+table-ix	total:0.6	44	yule-1926	34	+ 0·6 — + 0·7 .... 24 20 44 31	
+table-ix	x1:0.6	31	yule-1926	34	+ 0·6 — + 0·7 .... 24 20 44 31	
+table-ix	abc:0.7	13	yule-1926	34	+ 0·7 — + 0·8 .... 13 28 41 30	
+table-ix	def:0.7	28	yule-1926	34	+ 0·7 — + 0·8 .... 13 28 41 30	
+table-ix	total:0.7	41	yule-1926	34	+ 0·7 — + 0·8 .... 13 28 41 30	
+table-ix	x1:0.7	30	yule-1926	34	+ 0·7 — + 0·8 .... 13 28 41 30	
+table-ix	abc:0.8	7	yule-1926	34	+ 0·8 — + 0·9 .... 7 16 23 34	
+table-ix	def:0.8	16	yule-1926	34	+ 0·8 — + 0·9 .... 7 16 23 34	
+table-ix	total:0.8	23	yule-1926	34	+ 0·8 — + 0·9 .... 7 16 23 34	
+table-ix	x1:0.8	34	yule-1926	34	+ 0·8 — + 0·9 .... 7 16 23 34	
+table-ix	abc:0.9	1	yule-1926	34	+ 0·9 — + 1·0 .... 1 7 8 8	
+table-ix	def:0.9	7	yule-1926	34	+ 0·9 — + 1·0 .... 1 7 8 8	
+table-ix	total:0.9	8	yule-1926	34	+ 0·9 — + 1·0 .... 1 7 8 8	
+table-ix	x1:0.9	8	yule-1926	34	+ 0·9 — + 1·0 .... 1 7 8 8	
+table-xi	abc:-1.0	51	yule-1926	37	− 0·9 — − 1·0 .... 51 61 112	
+table-xi	def:-1.0	61	yule-1926	37	− 0·9 — − 1·0 .... 51 61 112	
+table-xi	total:-1.0	112	yule-1926	37	− 0·9 — − 1·0 .... 51 61 112	
+table-xi	abc:-0.9	30	yule-1926	37	− 0·8 — − 0·9 .... 30 36 66	
+table-xi	def:-0.9	36	yule-1926	37	− 0·8 — − 0·9 .... 30 36 66	
+table-xi	total:-0.9	66	yule-1926	37	− 0·8 — − 0·9 .... 30 36 66	
+table-xi	abc:-0.8	20	yule-1926	37	− 0·7 — − 0·8 .... 20 17 37	
+table-xi	def:-0.8	17	yule-1926	37	− 0·7 — − 0·8 .... 20 17 37	
+table-xi	total:-0.8	37	yule-1926	37	− 0·7 — − 0·8 .... 20 17 37	
+table-xi	abc:-0.7	11	yule-1926	37	− 0·6 — − 0·7 .... 11 12 23	
+table-xi	def:-0.7	12	yule-1926	37	− 0·6 — − 0·7 .... 11 12 23	
+table-xi	total:-0.7	23	yule-1926	37	− 0·6 — − 0·7 .... 11 12 23	
+table-xi	abc:-0.6	11	yule-1926	37	− 0·5 — − 0·6 .... 11 9 20	
+table-xi	def:-0.6	9	yule-1926	37	− 0·5 — − 0·6 .... 11 9 20	
+table-xi	total:-0.6	20	yule-1926	37	− 0·5 — − 0·6 .... 11 9 20	
+table-xi	abc:-0.5	10	yule-1926	37	− 0·4 — − 0·5 .... 10 8 18	
+table-xi	def:-0.5	8	yule-1926	37	− 0·4 — − 0·5 .... 10 8 18	
+table-xi	total:-0.5	18	yule-1926	37	− 0·4 — − 0·5 .... 10 8 18	
+table-xi	abc:-0.4	7	yule-1926	37	− 0·3 — − 0·4 .... 7 4 11	
+table-xi	def:-0.4	4	yule-1926	37	− 0·3 — − 0·4 .... 7 4 11	
+table-xi	total:-0.4	11	yule-1926	37	− 0·3 — − 0·4 .... 7 4 11	
+table-xi	abc:-0.3	5	yule-1926	37	− 0·2 — − 0·3 .... 5 6 11	
+table-xi	def:-0.3	6	yule-1926	37	− 0·2 — − 0·3 .... 5 6 11	
+table-xi	total:-0.3	11	yule-1926	37	− 0·2 — − 0·3 .... 5 6 11	
+table-xi	abc:-0.2	4	yule-1926	37	− 0·1 — − 0·2 .... 4 1 5	
+table-xi	def:-0.2	1	yule-1926	37	− 0·1 — − 0·2 .... 4 1 5	
+table-xi	total:-0.2	5	yule-1926	37	− 0·1 — − 0·2 .... 4 1 5	
+table-xi	abc:-0.1	6	yule-1926	37	0 — − 0·1 .... 6 1 7	
+table-xi	def:-0.1	1	yule-1926	37	0 — − 0·1 .... 6 1 7	
+table-xi	total:-0.1	7	yule-1926	37	0 — − 0·1 .... 6 1 7	
+table-xi	abc:0.0	8	yule-1926	37	0 — + 0·1 .... 8 2 10	
+table-xi	def:0.0	2	yule-1926	37	0 — + 0·1 .... 8 2 10	
+table-xi	total:0.0	10	yule-1926	37	0 — + 0·1 .... 8 2 10	
+table-xi	abc:0.1	7	yule-1926	37	+ 0·1 — + 0·2 .... 7 3 10	
+table-xi	def:0.1	3	yule-1926	37	+ 0·1 — + 0·2 .... 7 3 10	
+table-xi	total:0.1	10	yule-1926	37	+ 0·1 — + 0·2 .... 7 3 10	
+table-xi	abc:0.2	4	yule-1926	37	+ 0·2 — + 0·3 .... 4 1 5	
+table-xi	def:0.2	1	yule-1926	37	+ 0·2 — + 0·3 .... 4 1 5	
+table-xi	total:0.2	5	yule-1926	37	+ 0·2 — + 0·3 .... 4 1 5	
+table-xi	abc:0.3	2	yule-1926	37	+ 0·3 — + 0·4 .... 2 10 12	
+table-xi	def:0.3	10	yule-1926	37	+ 0·3 — + 0·4 .... 2 10 12	
+table-xi	total:0.3	12	yule-1926	37	+ 0·3 — + 0·4 .... 2 10 12	
+table-xi	abc:0.4	5	yule-1926	37	+ 0·4 — + 0·5 .... 5 4 9	
+table-xi	def:0.4	4	yule-1926	37	+ 0·4 — + 0·5 .... 5 4 9	
+table-xi	total:0.4	9	yule-1926	37	+ 0·4 — + 0·5 .... 5 4 9	
+table-xi	abc:0.5	6	yule-1926	37	+ 0·5 — + 0·6 .... 6 6 12	
+table-xi	def:0.5	6	yule-1926	37	+ 0·5 — + 0·6 .... 6 6 12	
+table-xi	total:0.5	12	yule-1926	37	+ 0·5 — + 0·6 .... 6 6 12	
+table-xi	abc:0.6	12	yule-1926	37	+ 0·6 — + 0·7 .... 12 14 26	
+table-xi	def:0.6	14	yule-1926	37	+ 0·6 — + 0·7 .... 12 14 26	
+table-xi	total:0.6	26	yule-1926	37	+ 0·6 — + 0·7 .... 12 14 26	
+table-xi	abc:0.7	20	yule-1926	37	+ 0·7 — + 0·8 .... 20 15 35	
+table-xi	def:0.7	15	yule-1926	37	+ 0·7 — + 0·8 .... 20 15 35	
+table-xi	total:0.7	35	yule-1926	37	+ 0·7 — + 0·8 .... 20 15 35	
+table-xi	abc:0.8	32	yule-1926	37	+ 0·8 — + 0·9 .... 32 31 63	
+table-xi	def:0.8	31	yule-1926	37	+ 0·8 — + 0·9 .... 32 31 63	
+table-xi	total:0.8	63	yule-1926	37	+ 0·8 — + 0·9 .... 32 31 63	
+table-xi	abc:0.9	49	yule-1926	37	+ 0·9 — + 1·0 .... 49 59 108	
+table-xi	def:0.9	59	yule-1926	37	+ 0·9 — + 1·0 .... 49 59 108	
+table-xi	total:0.9	108	yule-1926	37	+ 0·9 — + 1·0 .... 49 59 108	
+table-xii	positive:0.99	10	yule-1926	39	0·99 — 1·00 .... 10 14 24	
+table-xii	negative:0.99	14	yule-1926	39	0·99 — 1·00 .... 10 14 24	
+table-xii	together:0.99	24	yule-1926	39	0·99 — 1·00 .... 10 14 24	
+table-xii	positive:0.98	16	yule-1926	39	0·98 — 0·99 .... 16 19 35	
+table-xii	negative:0.98	19	yule-1926	39	0·98 — 0·99 .... 16 19 35	
+table-xii	together:0.98	35	yule-1926	39	0·98 — 0·99 .... 16 19 35	
+table-xii	positive:0.97	17	yule-1926	39	0·97 — 0·98 .... 17 7 24	
+table-xii	negative:0.97	7	yule-1926	39	0·97 — 0·98 .... 17 7 24	
+table-xii	together:0.97	24	yule-1926	39	0·97 — 0·98 .... 17 7 24	
+table-xii	positive:0.96	14	yule-1926	39	0·96 — 0·97 .... 14 13 27	
+table-xii	negative:0.96	13	yule-1926	39	0·96 — 0·97 .... 14 13 27	
+table-xii	together:0.96	27	yule-1926	39	0·96 — 0·97 .... 14 13 27	
+table-xii	positive:0.95	4	yule-1926	39	0·95 — 0·96 .... 4 17 21	
+table-xii	negative:0.95	17	yule-1926	39	0·95 — 0·96 .... 4 17 21	
+table-xii	together:0.95	21	yule-1926	39	0·95 — 0·96 .... 4 17 21	
+table-xii	positive:0.94	7	yule-1926	39	0·94 — 0·95 .... 7 7 14	
+table-xii	negative:0.94	7	yule-1926	39	0·94 — 0·95 .... 7 7 14	
+table-xii	together:0.94	14	yule-1926	39	0·94 — 0·95 .... 7 7 14	
+table-xii	positive:0.93	13	yule-1926	39	0·93 — 0·94 .... 13 11 24	
+table-xii	negative:0.93	11	yule-1926	39	0·93 — 0·94 .... 13 11 24	
+table-xii	together:0.93	24	yule-1926	39	0·93 — 0·94 .... 13 11 24	
+table-xii	positive:0.92	12	yule-1926	39	0·92 — 0·93 .... 12 8 20	
+table-xii	negative:0.92	8	yule-1926	39	0·92 — 0·93 .... 12 8 20	
+table-xii	together:0.92	20	yule-1926	39	0·92 — 0·93 .... 12 8 20	
+table-xii	positive:0.91	7	yule-1926	39	0·91 — 0·92 .... 7 6 13	
+table-xii	negative:0.91	6	yule-1926	39	0·91 — 0·92 .... 7 6 13	
+table-xii	together:0.91	13	yule-1926	39	0·91 — 0·92 .... 7 6 13	
+table-xii	positive:0.90	8	yule-1926	39	0·90 — 0·91 .... 8 10 18	
+table-xii	negative:0.90	10	yule-1926	39	0·90 — 0·91 .... 8 10 18	
+table-xii	together:0.90	18	yule-1926	39	0·90 — 0·91 .... 8 10 18	

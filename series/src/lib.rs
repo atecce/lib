@@ -3,8 +3,13 @@
 //! where they were read from belong to the caller. Order-free inference
 //! (correlation, least squares) is `stats`', below it. It names no domain
 //! it may be used in: particulars depend on it, never it on them.
+//!
+//! `nonsense`: why short samples of two time-series correlate near ±1
+//! (Yule 1926), with his paper's figures reproduced from `data/`.
 
 use chrono::{Datelike, NaiveDate};
+
+pub mod nonsense;
 
 /// Values by day, oldest first, one a day.
 #[derive(Clone, Debug, Default, PartialEq)]
