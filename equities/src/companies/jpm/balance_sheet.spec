@@ -7,7 +7,14 @@
 # footnote marks, alone or before them ("Other assets(a) (included
 # ...)"). Investment securities are one line to 2019; from 2020,
 # available-for-sale and held-to-maturity, and their subtotal.
+/// Its consolidated balance sheet at a day. Investment securities are one
+/// line to 2019; from 2020, available-for-sale and held-to-maturity, and
+/// `investment_securities` their subtotal. What reduces a total (the
+/// allowance for loan losses, treasury stock, the RSU trust's shares), as
+/// filed, negative.
 struct  BalanceSheet
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      balance_sheets
 from    ^Cash and due from banks$
 to      ^Total liabilities and stockholders' equity$

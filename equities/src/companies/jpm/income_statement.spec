@@ -2,7 +2,12 @@
 # companies::jpm::IncomeStatement, each line as filed: the quarter's (a
 # 10-K's year). Its revenue is noninterest revenue (fees, trading, card
 # income) and net interest income; footnote marks ("(a)") come and go.
+/// Its consolidated statement of income over a period (a 10-Q's quarter,
+/// a 10-K's year). Asset management fees were one line with commissions
+/// to 2022, two since.
 struct  IncomeStatement
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      income_statements
 period  p
 flow    quarter
@@ -20,6 +25,7 @@ lending_and_deposit_related_fees         ^Lending- and deposit-related fees(\([a
 asset_management_administration_and_commissions?  ^Asset management, administration and commissions(\([a-z]\))?$
 asset_management_fees?                   ^Asset management fees$
 commissions_and_other_fees?              ^Commissions and other fees$
+/// Gains, or losses (negative), on its investment securities.
 investment_securities_gains              ^Investment securities (gains|losses|gains/\(losses\))$ || ^Securities (gains|losses|gains/\(losses\))(\([a-z]\))?$
 mortgage_fees_and_related_income         ^Mortgage fees and related income$
 card_income                              ^Card income(\([a-z]\))?$

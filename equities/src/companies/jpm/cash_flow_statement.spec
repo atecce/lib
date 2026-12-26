@@ -5,7 +5,14 @@
 # ("@1", "@-1"); the subtotals' labels change with their sign; First
 # Republic's acquisition (2023-24), the Visa share exchange (from 2024) and
 # the Fed's money market facility (2020) have lines of their own.
+/// Its consolidated statement of cash flows over the year to date, each
+/// line as filed: what uses cash negative. Held-to-maturity and
+/// available-for-sale securities apart; First Republic's acquisition
+/// (2023-24), the Visa share exchange (from 2024) and the Fed's money
+/// market facility (2020), where filed.
 struct  CashFlowStatement
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      cash_flow_statements
 period  p
 flow    ytd

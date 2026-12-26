@@ -6,7 +6,10 @@
 # section, each with its unlabelled "Total"; deferred taxes; its equity.
 # The labels both sections share by place ("@1", "@-1"); redeemable
 # noncontrolling interests (2023) stand between the liabilities and equity.
+/// Its balance sheet's liabilities and equity at a day, as filed.
 struct  LiabilitiesAsFiled
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      liabilities_and_equity
 from    ^Unpaid losses and loss adjustment expenses$
 to      ^(Total liabilities(, redeemable noncontrolling interests)? and shareholders' equity|Total)$

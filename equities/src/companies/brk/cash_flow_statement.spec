@@ -7,7 +7,10 @@
 # the investing section's is the first plain one where the operating
 # section's is renamed, else the second. Its cash at the period's end is
 # "at the end of the year", "of the first quarter" and so on.
+/// Its statement of cash flows over the year to date, as filed.
 struct  CashFlowsAsFiled
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      cash_flow_statements
 period  p
 flow    ytd

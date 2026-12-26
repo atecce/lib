@@ -5,7 +5,10 @@
 # each with its unlabelled "Total"; then all of them ("Total assets" from
 # late 2024, unlabelled before). The labels both sections share by place
 # ("@1", "@-1").
+/// Its balance sheet's assets at a day, as filed.
 struct  AssetsAsFiled
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      assets
 from    ^Cash and cash equivalents\*?$
 to      ^(Total assets|Total)$

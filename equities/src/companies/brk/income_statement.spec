@@ -6,7 +6,11 @@
 # between them, where the 2020 10-K totals its gains). Its labels' "(loss)"
 # comes and goes with the sign; "Freight rail" became "Railroad", "Energy"
 # "Utility and energy", then "Utilities and energy".
+/// Its statement of earnings over a period (a 10-Q's quarter, a 10-K's
+/// year), each line as filed, its segments' totals among them.
 struct  IncomeStatementAsFiled
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      income_statements
 period  p
 flow    quarter
@@ -26,6 +30,7 @@ service_revenues_and_other_income        ^Service revenues and other income$
 railroad_utilities_and_energy_revenues   ^Total$@2
 total_revenues                           ^Total revenues$
 investment_gains                         ^Investment gains \(losses\)$ || ^Investment and derivative contract gains( \(losses\)|/losses)?:?$
+/// Apart to 2019; investment gains' since.
 derivative_gains?                        ^Derivative contract gains \(losses\)$
 insurance_losses                         ^Insurance losses and loss adjustment expenses$
 life_annuity_and_health_benefits         ^Life, annuity and health (insurance )?benefits$

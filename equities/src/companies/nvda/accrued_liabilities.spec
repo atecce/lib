@@ -2,7 +2,12 @@
 # companies::nvda::AccruedAndOtherCurrentLiabilities), at each 10-Q's and
 # 10-K's day from fiscal 2019, as filed: the kinds named changed over the
 # years, so each is an Option but the four always shown.
+/// Accrued and other current liabilities by kind, at a day, as filed from
+/// fiscal 2019: the kinds named changed over the years, so each is an
+/// Option but the four always shown.
 struct  AccruedAndOtherCurrentLiabilities
+define  yes
+derive  Clone, Copy, Debug, PartialEq
 fn      accrued_and_other_current_liabilities
 from    ^(Taxes payable|Customer program accruals)$
 to      ^Total accrued and other current liabilities$
