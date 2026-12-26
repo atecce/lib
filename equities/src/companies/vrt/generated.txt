@@ -1,0 +1,11 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element from 2020: the filings before are GS Acquisition Holdings
+# Corp's, the blank-check company Vertiv merged into in February 2020 (its
+# 10-K for 2019, filed after the merger, still the shell's). Its own titles:
+# "statements of earnings (loss)"; the cash flows' anchored, since where a
+# filing's statement page is missing a lease note's "cash flow information"
+# page would match. Its revenue by region (Americas, Asia Pacific, Europe,
+# Middle East & Africa), by product line and by timing, from the revenue
+# note's page.
+cik	1674101
+file	filed.rs	2020	!elemental.pl	statements? of earnings|IncomeStatement|income_statements|quarter	balance sheets?|BalanceSheet|balance_sheets|pit	statements? of cash flows?$|CashFlowStatement|cash_flow_statements|ytd	Disaggregation of Revenue \(Details\)$|RevenueDisaggregation|revenue_disaggregation|quarter
