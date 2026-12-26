@@ -1,0 +1,6 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element; its own statements' titles ("statement of income (loss)",
+# "statement of financial position"), and its revenue by segment (Power,
+# Wind, Electrification) and business unit, from the segment note's page.
+cik	1996810
+file	filed.rs	-	!elemental.pl	statements? of income|IncomeStatement|income_statements|quarter	financial position|BalanceSheet|balance_sheets|pit	cash flows?|CashFlowStatement|cash_flow_statements|ytd	Segment Revenue by Business Unit \(Details\)$|SegmentRevenue|segment_revenue|quarter
