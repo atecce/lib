@@ -1,0 +1,279 @@
+# Fisher (1921), as printed: every figure stats::fisher's tests use from
+# "On the 'Probable Error' of a Coefficient of Correlation Deduced from a
+# Small Sample", Metron 1 (1921) 3-32 (documents.tsv: fisher-1921), with
+# the page it's on and the printed line it's in, transcribed from the scan
+# (it has no text layer). The copy is the reprint in Fisher's Contributions
+# to Mathematical Statistics (1950), paper 14, with his author's note; page
+# is Metron's own page number, printed at the head of each page. Metron
+# prints decimal points as points and groups the decimals of Table I and
+# p. 25 by commas (.010,000,3; 0.796,542); value writes them plain. A
+# vinculum over n-1 or s-1 is written here as parentheses: "1/(2(n-1))".
+# Negative signs are printed as dashes (—0.2062). note: a misprint or a
+# mismatch in the paper itself, said where the figure is, never corrected
+# in value. Series: section-2 (p. 12), ex-i to ex-viii (his Examples I-VIII:
+# I-II and V-VIII correlations within classes, III-IV the ordinary,
+# interclass, correlation), likelihood (p. 25), table-i (Table I, p. 26:
+# z = tanh⁻¹ r for r = .00 to .99; quote gives the r and z cells of the
+# printed line, not its second difference).
+# Columns, tab-separated:
+# series	figure	value	document	page	quote	note
+#! columns=7 key=1,2
+section-2	beta2-n13	3.17	fisher-1921	12	the true curve in z is slightly leptokurtic (β2 = 3.17) and extreme	
+ex-i	n	13	fisher-1921	11	Ex. I. — A correlation 0.6000 is derived from 13 « fraternal » pairs of observations, find the population value with its probable error.	
+ex-i	r	0.6000	fisher-1921	11	Calculated value . . . . + 0.6000 + 0.6930	
+ex-i	z	0.6930	fisher-1921	11	Calculated value . . . . + 0.6000 + 0.6930	tanh⁻¹ 0.6 is 0.693147; his own Table I (p. 26) prints .693,147,2. 0.6930 is one unit low in the fourth place.
+ex-i	correction	0.0417	fisher-1921	11	Correction 1/(2(n−1)) . . . . . . . + 0.0417	
+ex-i	population-r	0.6259	fisher-1921	11	Population value . . . . + 0.6259 + 0.7347	
+ex-i	population-z	0.7347	fisher-1921	11	Population value . . . . + 0.6259 + 0.7347	
+ex-i	probable-error	0.1989	fisher-1921	11	Probable error of z for given ζ. . ± 0.1989	
+ex-i	lower-r	0.4898	fisher-1921	11	Lower quartile . . . . . + 0.4898 + 0.5358	
+ex-i	lower-z	0.5358	fisher-1921	11	Lower quartile . . . . . + 0.4898 + 0.5358	
+ex-i	higher-r	0.7323	fisher-1921	11	Higher quartile . . . . . + 0.7323 + 0.9336	
+ex-i	higher-z	0.9336	fisher-1921	11	Higher quartile . . . . . + 0.7323 + 0.9336	
+ex-i	distance-lower	0.1361	fisher-1921	11	The quartile distances are 0.1361 and 0.1064; their mean 0.1213 is	
+ex-i	distance-higher	0.1064	fisher-1921	11	The quartile distances are 0.1361 and 0.1064; their mean 0.1213 is	
+ex-i	distance-mean	0.1213	fisher-1921	11	The quartile distances are 0.1361 and 0.1064; their mean 0.1213 is	
+ex-i	formula	0.1238	fisher-1921	11	in fair agreement with 0.1238 derived from the formula 0.67449 (1 − r²)/√(n−1).	0.67449 (1 − r²)/√(n−1) gives 0.1246 with r = 0.6000 and 0.1184 with the population value 0.6259; neither is 0.1238.
+ex-i	formula-constant	0.67449	fisher-1921	11	in fair agreement with 0.1238 derived from the formula 0.67449 (1 − r²)/√(n−1).	
+ex-ii	hypothesis-1-r	0.3000	fisher-1921	11	Hypothesis I. 0.3000 0.3095 0.4252 0.2887 1.47 0.142	
+ex-ii	hypothesis-1-z	0.3095	fisher-1921	11	Hypothesis I. 0.3000 0.3095 0.4252 0.2887 1.47 0.142	
+ex-ii	difference-1	0.4252	fisher-1921	11	Hypothesis I. 0.3000 0.3095 0.4252 0.2887 1.47 0.142	
+ex-ii	standard-error	0.2887	fisher-1921	11	Hypothesis I. 0.3000 0.3095 0.4252 0.2887 1.47 0.142	1/√(n−1) = 1/√12 = 0.2887, not the 1/√(n−3/2) = 0.2949 of section 2 whose 0.67449 multiple is Ex. I's probable error 0.1989.
+ex-ii	ratio-1	1.47	fisher-1921	11	Hypothesis I. 0.3000 0.3095 0.4252 0.2887 1.47 0.142	
+ex-ii	p-1	0.142	fisher-1921	11	Hypothesis I. 0.3000 0.3095 0.4252 0.2887 1.47 0.142	
+ex-ii	sample-r	0.6259	fisher-1921	11	Sample 0.6259 0.7347	
+ex-ii	sample-z	0.7347	fisher-1921	11	Sample 0.6259 0.7347	
+ex-ii	hypothesis-2-r	0.9500	fisher-1921	11	Hypothesis II. 0.9500 1.8318 1.0971 0.2887 3.80 0.00014	
+ex-ii	hypothesis-2-z	1.8318	fisher-1921	11	Hypothesis II. 0.9500 1.8318 1.0971 0.2887 3.80 0.00014	
+ex-ii	difference-2	1.0971	fisher-1921	11	Hypothesis II. 0.9500 1.8318 1.0971 0.2887 3.80 0.00014	
+ex-ii	ratio-2	3.80	fisher-1921	11	Hypothesis II. 0.9500 1.8318 1.0971 0.2887 3.80 0.00014	
+ex-ii	p-2	0.00014	fisher-1921	11	Hypothesis II. 0.9500 1.8318 1.0971 0.2887 3.80 0.00014	
+ex-iii	n	25	fisher-1921	15	Ex. III. — In a sample of 25 pairs only of parent and child the correlation for a certain character was found to be 0.6000.	
+ex-iii	r	0.6000	fisher-1921	15	Calculated value . . . . . 0.6000 0.6930	
+ex-iii	z	0.6930	fisher-1921	15	Calculated value . . . . . 0.6000 0.6930	tanh⁻¹ 0.6 is 0.693147 (Table I, p. 26: .693,147,2): one unit low in the fourth place, as in Ex. I.
+ex-iii	correction	-0.0125	fisher-1921	15	Correction. . . . . . . . . . . —0.0125	
+ex-iii	population-r	0.5918	fisher-1921	15	Population value . . . . . 0.5918 0.6805	
+ex-iii	population-z	0.6805	fisher-1921	15	Population value . . . . . 0.5918 0.6805	
+ex-iii	probable-error	0.1438	fisher-1921	15	Probable error . . . . . . . . . ±0.1438	
+ex-iii	lower-r	0.4905	fisher-1921	15	Lower quartile. . . . . . 0.4905 0.5367	
+ex-iii	lower-z	0.5367	fisher-1921	15	Lower quartile. . . . . . 0.4905 0.5367	
+ex-iii	higher-r	0.6774	fisher-1921	15	Higher quartile. . . . . . 0.6774 0.8243	
+ex-iii	higher-z	0.8243	fisher-1921	15	Higher quartile. . . . . . 0.6774 0.8243	
+ex-iii	cooperative-study	0.59194	fisher-1921	15	« If we distributed our ignorance equally the result would be that stated on p. 357, i. e. 0.59194	
+ex-iii	cooperative-study-final	0.46225	fisher-1921	16	Applying some formulae the value 0.46225 is finally obtained	Rests on the Cooperative Study's a priori distribution of ρ, which this paper quotes but does not give: not recomputed.
+ex-iv	second-n	13	fisher-1921	17	Ex. IV. — A second sample of 13 from a similar population gives a correlation 0.7, what is the weighted mean of these two values?	
+ex-iv	first-z	0.6930	fisher-1921	17	First sample . 0.6000 0.6930	
+ex-iv	first-correction	-0.0125	fisher-1921	17	Correction . . — 0.0125	
+ex-iv	first-corrected	0.6805	fisher-1921	17	0.6805 22 14.971	
+ex-iv	first-weight	22	fisher-1921	17	0.6805 22 14.971	
+ex-iv	first-product	14.971	fisher-1921	17	0.6805 22 14.971	
+ex-iv	second-r	0.7000	fisher-1921	17	Second sample 0.7000 0.8673	
+ex-iv	second-z	0.8673	fisher-1921	17	Second sample 0.7000 0.8673	
+ex-iv	second-correction	-0.0292	fisher-1921	17	— 0.0292	
+ex-iv	second-corrected	0.8381	fisher-1921	17	0.8381 10 8.381	
+ex-iv	second-weight	10	fisher-1921	17	0.8381 10 8.381	
+ex-iv	second-product	8.381	fisher-1921	17	0.8381 10 8.381	
+ex-iv	mean-r	0.6229	fisher-1921	17	Mean . . . . 0.6229 0.7297 32 23.352	
+ex-iv	mean-z	0.7297	fisher-1921	17	Mean . . . . 0.6229 0.7297 32 23.352	
+ex-iv	weight	32	fisher-1921	17	Mean . . . . 0.6229 0.7297 32 23.352	
+ex-iv	product	23.352	fisher-1921	17	Mean . . . . 0.6229 0.7297 32 23.352	
+ex-v	s	100	fisher-1921	21	s = 100	
+ex-v	tanh-phi	0.98	fisher-1921	21	tanh φ = (s − 2)/s = 0.98	
+ex-v	phi	2.2975	fisher-1921	21	φ = 2.2975.	
+ex-v	meramec-n	60	fisher-1921	21	Meramec Highlands, 60 trees 0.0684 [0.0087]	
+ex-v	meramec-r	0.0684	fisher-1921	21	Meramec Highlands, 60 trees 0.0684 [0.0087]	
+ex-v	meramec-harris	0.0087	fisher-1921	21	Meramec Highlands, 60 trees 0.0684 [0.0087]	
+ex-v	meramec-1-r	0.9316	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	meramec-tanh	-0.8446	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	meramec-z-phi	-1.2370	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	meramec-z	1.0605	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	meramec-weight	118.8	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	meramec-probable-error	0.06188	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	meramec-ratio	17.14	fisher-1921	21	0.0684 0.9316 —0.8446 — 1.2370 1.0605 118.8 0.06188 17.14	
+ex-v	lawrence-n	22	fisher-1921	21	Lawrence, Kansas, 22 trees 0.0858 [0.0143]	
+ex-v	lawrence-r	0.0858	fisher-1921	21	Lawrence, Kansas, 22 trees 0.0858 [0.0143]	
+ex-v	lawrence-harris	0.0143	fisher-1921	21	Lawrence, Kansas, 22 trees 0.0858 [0.0143]	
+ex-v	lawrence-1-r	0.9142	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	
+ex-v	lawrence-tanh	-0.8101	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	
+ex-v	lawrence-z-phi	-1.1273	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	
+ex-v	lawrence-z	1.1702	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	
+ex-v	lawrence-weight	43.56	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	
+ex-v	lawrence-probable-error	0.10221	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	0.67449/√43.56 = 0.10220.
+ex-v	lawrence-ratio	11.45	fisher-1921	21	0.0858 0.9142 —0.8101 — 1.1273 1.1702 43.56 0.10221 11.45	
+ex-v	harris-ratio-meramec	7.86	fisher-1921	21	The values of r are 7.86 and 6.00 times the probable errors given by Harris; the true ratios are 17.14 and 11.45.	
+ex-v	harris-ratio-lawrence	6.00	fisher-1921	21	The values of r are 7.86 and 6.00 times the probable errors given by Harris; the true ratios are 17.14 and 11.45.	
+ex-vi	meramec-r	0.3527	fisher-1921	21	Meramec Highlands 60 trees + 0.3527 [0.0076]	
+ex-vi	meramec-harris	0.0076	fisher-1921	21	Meramec Highlands 60 trees + 0.3527 [0.0076]	
+ex-vi	lawrence-r	0.3999	fisher-1921	21	Lawrence, Kansas 22 trees + 0.3999 [0.0121]	
+ex-vi	lawrence-harris	0.0121	fisher-1921	21	Lawrence, Kansas 22 trees + 0.3999 [0.0121]	
+ex-vi	harris-difference	0.0472	fisher-1921	22	0.0472 ± [0.0142]	
+ex-vi	harris-difference-probable-error	0.0142	fisher-1921	22	0.0472 ± [0.0142]	√(0.0076² + 0.0121²) = 0.0143.
+ex-vi	meramec-1-r	0.6473	fisher-1921	22	0.6473 —0.2817 —0.2896 +0.0083 —0.2813	
+ex-vi	meramec-tanh	-0.2817	fisher-1921	22	0.6473 —0.2817 —0.2896 +0.0083 —0.2813	
+ex-vi	meramec-z-phi	-0.2896	fisher-1921	22	0.6473 —0.2817 —0.2896 +0.0083 —0.2813	
+ex-vi	meramec-correction	0.0083	fisher-1921	22	0.6473 —0.2817 —0.2896 +0.0083 —0.2813	
+ex-vi	meramec-optimum	-0.2813	fisher-1921	22	0.6473 —0.2817 —0.2896 +0.0083 —0.2813	
+ex-vi	lawrence-1-r	0.6001	fisher-1921	22	0.6001 —0.1882 —0.1905 +0.0227 —0.1678	
+ex-vi	lawrence-tanh	-0.1882	fisher-1921	22	0.6001 —0.1882 —0.1905 +0.0227 —0.1678	
+ex-vi	lawrence-z-phi	-0.1905	fisher-1921	22	0.6001 —0.1882 —0.1905 +0.0227 —0.1678	
+ex-vi	lawrence-correction	0.0227	fisher-1921	22	0.6001 —0.1882 —0.1905 +0.0227 —0.1678	
+ex-vi	lawrence-optimum	-0.1678	fisher-1921	22	0.6001 —0.1882 —0.1905 +0.0227 —0.1678	
+ex-vi	difference	0.1135	fisher-1921	22	0.1135 ±0.1195	
+ex-vi	difference-probable-error	0.1195	fisher-1921	22	0.1135 ±0.1195	
+ex-vii	s	26	fisher-1921	22	s = 26 φ = .9231	
+ex-vii	phi	0.9231	fisher-1921	22	s = 26 φ = .9231	.9231 is tanh φ = (s − 2)/s = 24/26; φ itself is 1.6094 (Table II, p. 28, prints 1.609,437,9 for s = 26).
+ex-vii	buckinghamshire-n	108	fisher-1921	22	Buckinghamshire n = 108	
+ex-vii	dorsetshire-n	120	fisher-1921	22	Dorsetshire n = 120	
+ex-vii	monmouthshire-n	100	fisher-1921	22	Monmouthshire n = 100	
+ex-vii	buckinghamshire-r	0.3743	fisher-1921	22	Correlations +0.3743 —0.2062 +0.3964 —0.1622 +0.4047 —0.1458	
+ex-vii	buckinghamshire-z-phi	-0.2062	fisher-1921	22	Correlations +0.3743 —0.2062 +0.3964 —0.1622 +0.4047 —0.1458	
+ex-vii	dorsetshire-r	0.3964	fisher-1921	22	Correlations +0.3743 —0.2062 +0.3964 —0.1622 +0.4047 —0.1458	
+ex-vii	dorsetshire-z-phi	-0.1622	fisher-1921	22	Correlations +0.3743 —0.2062 +0.3964 —0.1622 +0.4047 —0.1458	
+ex-vii	monmouthshire-r	0.4047	fisher-1921	22	Correlations +0.3743 —0.2062 +0.3964 —0.1622 +0.4047 —0.1458	
+ex-vii	monmouthshire-z-phi	-0.1458	fisher-1921	22	Correlations +0.3743 —0.2062 +0.3964 —0.1622 +0.4047 —0.1458	
+ex-vii	buckinghamshire-probable-error	0.0466	fisher-1921	22	Probable error ±0.0466 ±0.0444 ±0.0486	0.67449/√(2(s − 1)n/s) with s = 26, n = 108 gives 0.0468; the quartiles in the column below are 0.0466 either side.
+ex-vii	dorsetshire-probable-error	0.0444	fisher-1921	22	Probable error ±0.0466 ±0.0444 ±0.0486	
+ex-vii	monmouthshire-probable-error	0.0486	fisher-1921	22	Probable error ±0.0466 ±0.0444 ±0.0486	
+ex-vii	buckinghamshire-lower-r	0.3513	fisher-1921	22	Lower quartile +0.3513 —0.2528 +0.3740 —0.2066 +0.3802 —0.1944	
+ex-vii	buckinghamshire-lower-z	-0.2528	fisher-1921	22	Lower quartile +0.3513 —0.2528 +0.3740 —0.2066 +0.3802 —0.1944	
+ex-vii	dorsetshire-lower-r	0.3740	fisher-1921	22	Lower quartile +0.3513 —0.2528 +0.3740 —0.2066 +0.3802 —0.1944	
+ex-vii	dorsetshire-lower-z	-0.2066	fisher-1921	22	Lower quartile +0.3513 —0.2528 +0.3740 —0.2066 +0.3802 —0.1944	
+ex-vii	monmouthshire-lower-r	0.3802	fisher-1921	22	Lower quartile +0.3513 —0.2528 +0.3740 —0.2066 +0.3802 —0.1944	
+ex-vii	monmouthshire-lower-z	-0.1944	fisher-1921	22	Lower quartile +0.3513 —0.2528 +0.3740 —0.2066 +0.3802 —0.1944	
+ex-vii	buckinghamshire-upper-r	0.3977	fisher-1921	22	Upper quartile +0.3977 —0.1596 +0.4191 —0.1178 +0.4296 —0.0972	
+ex-vii	buckinghamshire-upper-z	-0.1596	fisher-1921	22	Upper quartile +0.3977 —0.1596 +0.4191 —0.1178 +0.4296 —0.0972	
+ex-vii	dorsetshire-upper-r	0.4191	fisher-1921	22	Upper quartile +0.3977 —0.1596 +0.4191 —0.1178 +0.4296 —0.0972	
+ex-vii	dorsetshire-upper-z	-0.1178	fisher-1921	22	Upper quartile +0.3977 —0.1596 +0.4191 —0.1178 +0.4296 —0.0972	
+ex-vii	monmouthshire-upper-r	0.4296	fisher-1921	22	Upper quartile +0.3977 —0.1596 +0.4191 —0.1178 +0.4296 —0.0972	
+ex-vii	monmouthshire-upper-z	-0.0972	fisher-1921	22	Upper quartile +0.3977 —0.1596 +0.4191 —0.1178 +0.4296 —0.0972	
+ex-vii	buckinghamshire-quartile-distance	0.0232	fisher-1921	22	Mean quartile distance 0.0232 0.0225 +0.0247	
+ex-vii	dorsetshire-quartile-distance	0.0225	fisher-1921	22	Mean quartile distance 0.0232 0.0225 +0.0247	
+ex-vii	monmouthshire-quartile-distance	0.0247	fisher-1921	22	Mean quartile distance 0.0232 0.0225 +0.0247	
+ex-vii	buckinghamshire-given	0.0109	fisher-1921	22	Probable error given [0.0109] [0.0102] [0.0111]	
+ex-vii	dorsetshire-given	0.0102	fisher-1921	22	Probable error given [0.0109] [0.0102] [0.0111]	
+ex-vii	monmouthshire-given	0.0111	fisher-1921	22	Probable error given [0.0109] [0.0102] [0.0111]	
+ex-vii	buckinghamshire-8n	0.0228	fisher-1921	22	0.67449/√(8n) 0.0228 0.0218 0.0238	0.67449/√(8·108) = 0.0229.
+ex-vii	dorsetshire-8n	0.0218	fisher-1921	22	0.67449/√(8n) 0.0228 0.0218 0.0238	
+ex-vii	monmouthshire-8n	0.0238	fisher-1921	22	0.67449/√(8n) 0.0228 0.0218 0.0238	
+ex-viii	s	6	fisher-1921	23	The value found from 39 pairs of twins each measured in 6 traits	
+ex-viii	n	39	fisher-1921	23	The value found from 39 pairs of twins each measured in 6 traits	
+ex-viii	phi	0.8047	fisher-1921	23	φ = .8047	
+ex-viii	r	-0.016	fisher-1921	23	Observation — 0.016 — 0.0497 65 0.0837	
+ex-viii	z	-0.0497	fisher-1921	23	Observation — 0.016 — 0.0497 65 0.0837	
+ex-viii	weight	65	fisher-1921	23	Observation — 0.016 — 0.0497 65 0.0837	
+ex-viii	probable-error	0.0837	fisher-1921	23	Observation — 0.016 — 0.0497 65 0.0837	
+ex-viii	hypothesis-r	0.18	fisher-1921	23	Hypothesis 0.18 + 0.4201	
+ex-viii	hypothesis-z	0.4201	fisher-1921	23	Hypothesis 0.18 + 0.4201	
+ex-viii	original-probable-error	0.048	fisher-1921	23	was — 0.016 ± [0.048] the probable error having been calculated on a basis of 195 independent pairs.	
+ex-viii	original-pairs	195	fisher-1921	23	was — 0.016 ± [0.048] the probable error having been calculated on a basis of 195 independent pairs.	
+ex-viii	original-ratio	4.1	fisher-1921	23	estimate, this difference is only 4.1 times its probable error, for which P = 0.0051, while correctly measured it is 5.6 times its probable	
+ex-viii	original-p	0.0051	fisher-1921	23	estimate, this difference is only 4.1 times its probable error, for which P = 0.0051, while correctly measured it is 5.6 times its probable	The two-sided normal P for 4.1 probable errors (2.765 standard deviations) is 0.0057; for 4.083 (0.196/0.048), 0.0059. Neither is 0.0051.
+ex-viii	ratio	5.6	fisher-1921	23	estimate, this difference is only 4.1 times its probable error, for which P = 0.0051, while correctly measured it is 5.6 times its probable	
+ex-viii	p	0.00014	fisher-1921	23	error, for which P = 0.000,14.	The two-sided normal P for 5.6 probable errors is 0.000159; for 5.613 (0.4698/0.0837), 0.000153. Neither rounds to 0.00014.
+likelihood	probable-error-1	0.796542	fisher-1921	25	limits within which the likelihood exceeds 0.796,542, within twice,	e^(−x²/2) at x = 0.67449 is 0.796548.
+likelihood	probable-error-2	0.402577	fisher-1921	25	exceed 0.402,577, 0.129,098, and 0.026.267; within once, twice and thrice	e^(−x²/2) at twice 0.67449 is 0.402575.
+likelihood	probable-error-3	0.129098	fisher-1921	25	exceed 0.402,577, 0.129,098, and 0.026.267; within once, twice and thrice	e^(−x²/2) at three times 0.67449 is 0.129094.
+likelihood	probable-error-4	0.026267	fisher-1921	25	exceed 0.402,577, 0.129,098, and 0.026.267; within once, twice and thrice	e^(−x²/2) at four times 0.67449 is 0.026266.
+likelihood	standard-error-1	0.606051	fisher-1921	25	the standard error, they exceed 0.606,051, 0.135,335 and 0.011,109.	e^(−1/2) is 0.606531: 0.606,051 has two digits transposed or mistaken.
+likelihood	standard-error-2	0.135335	fisher-1921	25	the standard error, they exceed 0.606,051, 0.135,335 and 0.011,109.	
+likelihood	standard-error-3	0.011109	fisher-1921	25	the standard error, they exceed 0.606,051, 0.135,335 and 0.011,109.	
+table-i	z r=0.00	0	fisher-1921	26	.00 0	
+table-i	z r=0.01	0.0100003	fisher-1921	26	.01 .010,000,3	
+table-i	z r=0.02	0.0200027	fisher-1921	26	.02 .020,002,7	
+table-i	z r=0.03	0.0300090	fisher-1921	26	.03 .030,009,0	
+table-i	z r=0.04	0.0400214	fisher-1921	26	.04 .040,021,4	
+table-i	z r=0.05	0.0500417	fisher-1921	26	.05 .050,041,7	
+table-i	z r=0.06	0.0600722	fisher-1921	26	.06 .060,072,2	
+table-i	z r=0.07	0.0701147	fisher-1921	26	.07 .070,114,7	
+table-i	z r=0.08	0.0801713	fisher-1921	26	.08 .080,171,3	
+table-i	z r=0.09	0.0902442	fisher-1921	26	.09 .090,244,2	
+table-i	z r=0.10	0.1003353	fisher-1921	26	.10 .100,335,3	
+table-i	z r=0.11	0.1104469	fisher-1921	26	.11 .110,446,9	
+table-i	z r=0.12	0.1205810	fisher-1921	26	.12 .120,581,0	
+table-i	z r=0.13	0.1307399	fisher-1921	26	.13 .130,739,9	
+table-i	z r=0.14	0.1409256	fisher-1921	26	.14 .140,925,6	
+table-i	z r=0.15	0.1511404	fisher-1921	26	.15 .151,140,4	
+table-i	z r=0.16	0.1613867	fisher-1921	26	.16 .161,386,7	
+table-i	z r=0.17	0.1716667	fisher-1921	26	.17 .171,666,7	
+table-i	z r=0.18	0.1819827	fisher-1921	26	.18 .181,982,7	
+table-i	z r=0.19	0.1923372	fisher-1921	26	.19 .192,337,2	
+table-i	z r=0.20	0.2027326	fisher-1921	26	.20 .202,732,6	
+table-i	z r=0.21	0.2131713	fisher-1921	26	.21 .213,171,3	
+table-i	z r=0.22	0.2236561	fisher-1921	26	.22 .223,656,1	
+table-i	z r=0.23	0.2341895	fisher-1921	26	.23 .234,189,5	
+table-i	z r=0.24	0.2447741	fisher-1921	26	.24 .244,774,1	
+table-i	z r=0.25	0.2554128	fisher-1921	26	.25 .255,412,8	
+table-i	z r=0.26	0.2661084	fisher-1921	26	.26 .266,108,4	
+table-i	z r=0.27	0.2768638	fisher-1921	26	.27 .276,863,8	
+table-i	z r=0.28	0.2876821	fisher-1921	26	.28 .287,682,1	
+table-i	z r=0.29	0.2985663	fisher-1921	26	.29 .298,566,3	
+table-i	z r=0.30	0.3095196	fisher-1921	26	.30 .309,519,6	
+table-i	z r=0.31	0.3205454	fisher-1921	26	.31 .320,545,4	
+table-i	z r=0.32	0.3316471	fisher-1921	26	.32 .331,647,1	
+table-i	z r=0.33	0.3428283	fisher-1921	26	.33 .342,828,3	
+table-i	z r=0.34	0.3540925	fisher-1921	26	.34 .354,092,5	
+table-i	z r=0.35	0.3654438	fisher-1921	26	.35 .365,443,8	
+table-i	z r=0.36	0.3768859	fisher-1921	26	.36 .376,885,9	
+table-i	z r=0.37	0.3884231	fisher-1921	26	.37 .388,423,1	
+table-i	z r=0.38	0.4000597	fisher-1921	26	.38 .400,059,7	
+table-i	z r=0.39	0.4118000	fisher-1921	26	.39 .411,800,0	
+table-i	z r=0.40	0.4236489	fisher-1921	26	.40 .423,648,9	
+table-i	z r=0.41	0.4356112	fisher-1921	26	.41 .435,611,2	
+table-i	z r=0.42	0.4476920	fisher-1921	26	.42 .447,692,0	
+table-i	z r=0.43	0.4598967	fisher-1921	26	.43 .459,896,7	
+table-i	z r=0.44	0.4722308	fisher-1921	26	.44 .472,230,8	
+table-i	z r=0.45	0.4847003	fisher-1921	26	.45 .484,700,3	
+table-i	z r=0.46	0.4973113	fisher-1921	26	.46 .497,311,3	
+table-i	z r=0.47	0.5100703	fisher-1921	26	.47 .510,070,3	
+table-i	z r=0.48	0.5229843	fisher-1921	26	.48 .522,984,3	
+table-i	z r=0.49	0.5360603	fisher-1921	26	.49 .536,060,3	
+table-i	z r=0.50	0.5493061	fisher-1921	26	.50 .549,306,1	
+table-i	z r=0.51	0.5627298	fisher-1921	26	.51 .562,729,8	
+table-i	z r=0.52	0.5763398	fisher-1921	26	.52 .576,339,8	
+table-i	z r=0.53	0.5901452	fisher-1921	26	.53 .590,145,2	
+table-i	z r=0.54	0.6041556	fisher-1921	26	.54 .604,155,6	
+table-i	z r=0.55	0.6183813	fisher-1921	26	.55 .618,381,3	
+table-i	z r=0.56	0.6328332	fisher-1921	26	.56 .632,833,2	
+table-i	z r=0.57	0.6475228	fisher-1921	26	.57 .647,522,8	
+table-i	z r=0.58	0.6624627	fisher-1921	26	.58 .662,462,7	
+table-i	z r=0.59	0.6776661	fisher-1921	26	.59 .677,666,1	
+table-i	z r=0.60	0.6931472	fisher-1921	26	.60 .693,147,2	
+table-i	z r=0.61	0.7089214	fisher-1921	26	.61 .708,921,4	
+table-i	z r=0.62	0.7250051	fisher-1921	26	.62 .725,005,1	
+table-i	z r=0.63	0.7414161	fisher-1921	26	.63 .741,416,1	
+table-i	z r=0.64	0.7581737	fisher-1921	26	.64 .758,173,7	
+table-i	z r=0.65	0.7752987	fisher-1921	26	.65 .775,298,7	
+table-i	z r=0.66	0.7928136	fisher-1921	26	.66 .792,813,6	
+table-i	z r=0.67	0.8107431	fisher-1921	26	.67 .810,743,1	
+table-i	z r=0.68	0.8291140	fisher-1921	26	.68 .829,114,0	
+table-i	z r=0.69	0.8479558	fisher-1921	26	.69 .847,955,8	
+table-i	z r=0.70	0.8673005	fisher-1921	26	.70 .867,300,5	
+table-i	z r=0.71	0.8871839	fisher-1921	26	.71 .887,183,9	
+table-i	z r=0.72	0.9076450	fisher-1921	26	.72 .907,645,0	
+table-i	z r=0.73	0.9287274	fisher-1921	26	.73 .928,727,4	
+table-i	z r=0.74	0.9504794	fisher-1921	26	.74 .950,479,4	
+table-i	z r=0.75	0.9729551	fisher-1921	26	.75 .972,955,1	
+table-i	z r=0.76	0.9962151	fisher-1921	26	.76 .996,215,1	
+table-i	z r=0.77	1.0203278	fisher-1921	26	.77 1.020,327,8	
+table-i	z r=0.78	1.0453705	fisher-1921	26	.78 1.045,370,5	
+table-i	z r=0.79	1.0714317	fisher-1921	26	.79 1.071,431,7	
+table-i	z r=0.80	1.0986123	fisher-1921	26	.80 1.098,612,3	
+table-i	z r=0.81	1.1270290	fisher-1921	26	.81 1.127,029,0	
+table-i	z r=0.82	1.1568175	fisher-1921	26	.82 1.156,817,5	
+table-i	z r=0.83	1.1881364	fisher-1921	26	.83 1.188,136,4	
+table-i	z r=0.84	1.2211735	fisher-1921	26	.84 1.221,173,5	
+table-i	z r=0.85	1.2561528	fisher-1921	26	.85 1.256,152,8	
+table-i	z r=0.86	1.2933447	fisher-1921	26	.86 1.293,344,7	
+table-i	z r=0.87	1.3330796	fisher-1921	26	.87 1.333,079,6	
+table-i	z r=0.88	1.3757677	fisher-1921	26	.88 1.375,767,7	
+table-i	z r=0.89	1.4219259	fisher-1921	26	.89 1.421,925,9	
+table-i	z r=0.90	1.4722195	fisher-1921	26	.90 1.472,219,5	
+table-i	z r=0.91	1.5275244	fisher-1921	26	.91 1.527,524,4	
+table-i	z r=0.92	1.5890269	fisher-1921	26	.92 1.589,026,9	
+table-i	z r=0.93	1.6583900	fisher-1921	26	.93 1.658,390,0	
+table-i	z r=0.94	1.7380493	fisher-1921	26	.94 1.738,049,3	
+table-i	z r=0.95	1.8317808	fisher-1921	26	.95 1.831,780,8	
+table-i	z r=0.96	1.9459101	fisher-1921	26	.96 1.945,910,1	
+table-i	z r=0.97	2.0922957	fisher-1921	26	.97 2.092,295,7	
+table-i	z r=0.98	2.2975599	fisher-1921	26	.98 2.297,559,9	
+table-i	z r=0.99	2.6466524	fisher-1921	26	.99 2.646,652,4	

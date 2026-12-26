@@ -3,7 +3,9 @@
 Statistics, pure and general, order-free: least squares
 (`regression::least_squares`), correlation and variance inflation
 (`correlation`), and the spurious correlation of indices (`ratios`,
-Pearson 1897, with his paper's figures reproduced from `data/`). It names
+Pearson 1897, with his paper's figures reproduced from `data/`), and the
+correlation coefficient in small samples (`fisher`, Fisher 1915 and 1921,
+likewise). It names
 no domain it may be used in: particulars depend on it, never it on them.
 
 ## Least squares, by hand
@@ -430,3 +432,128 @@ z table. Anderson, "The irises of the Gaspé Peninsula", *Bull. Amer. Iris
 Soc.* 59 (1935), 2–5. Bezdek, Keller, Krishnapuram, Kuncheva and Pal,
 "Will the Real Iris Data Please Stand Up?", *IEEE Trans. Fuzzy Systems*
 7(3) (1999).
+## The correlation coefficient in small samples: Fisher (1915, 1921)
+
+R. A. Fisher, "Frequency Distribution of the Values of the Correlation
+Coefficient in Samples from an Indefinitely Large Population",
+*Biometrika* 10 (1915), 507–521, found the exact distribution of r; "On
+the 'Probable Error' of a Coefficient of Correlation Deduced from a Small
+Sample", *Metron* 1 (1921), 3–32, made it usable with the transformation
+r = tanh z. In `fisher`; the papers first, as printed, then ours.
+
+### The papers, as printed
+
+The copies: Fisher's collected papers at the University of Adelaide
+(papers 4 and 14, archived by sha256 in `data/documents.tsv`). Neither
+scan has a text layer; every figure used is transcribed by hand with its
+page and printed line in `data/fisher_1915.tsv` and `data/fisher_1921.tsv`
+(Biometrika's and Metron's own page numbers), and the `canon` tests check
+each against its quote and recompute it from his printed inputs. He
+writes a vinculum where we write parentheses: "2n−1" with a bar over n−1
+is 2(n − 1).
+
+1915: for n pairs from a normal population with correlation ρ, with
+cos θ = −ρr, the frequency of r is (p. 516)
+
+    (1 − ρ²)^((n−1)/2) / (π (n−3)!) · (1 − r²)^((n−4)/2) (∂/(sin θ ∂θ))^(n−2) (θ/sin θ) dr
+
+which 1921 (p. 12) writes as `density`:
+
+    df = (n − 2)/π (1 − ρ²)^((n−1)/2) (1 − r²)^((n−4)/2) ∫₀^∞ dt/(cosh t − ρr)^(n−1) dr
+
+For n = 4 the mean is exactly r̄ = (2/π)(α + cot α − α cot² α), ρ = sin α
+(III, p. 517, `mean_four`), against Soper's approximations I and II.
+With t = r/√(1 − r²), τ = ρ/√(1 − ρ²), he gives t̄ = (n − 2)τ/(n − 3), σ²,
+√β1 σ³ and β2 σ⁴ (pp. 518–519, `t_*`) and tables of them. He ends
+(p. 521) on "log tan ½(α + π/2) that is, tanh⁻¹ ρ", which "is not a little
+attractive, but so far as I have examined it, it does not tend to
+simplify the analysis".
+
+1921 takes it up: (V) ρ = tanh ζ, r = tanh z, `z` and `r`. Within classes
+of 2 the curve of z is "absolutely constant in form" with standard
+deviation 1/√(n − 3/2) and correction +1/(2(n − 1)) (§2); for the ordinary
+(interclass) correlation, nearly so, with the correction −r/(2(n − 1))
+(`correction`) and the probable error read "entered with the value n − 3"
+(§3, `standard_error` = 1/√(n − 3)); within classes of s, (VII) with
+tanh φ = (s − 2)/s (§4, `phi`, `intraclass_*`). Table I (p. 26) gives z
+for r = .00 to .99 to seven places.
+
+His dialogue with the probable error of r. Ex. I (p. 11): from 13
+fraternal pairs, r = 0.6000, the quartiles on the z scale come back as
+r = 0.4898 and 0.7323, "The quartile distances are 0.1361 and 0.1064; their
+mean 0.1213 is in fair agreement with 0.1238 derived from the formula
+0.67449 (1 − r²)/√(n−1). The difference between them reveals the skewness
+of the curve and the impossibility of judging accurately, from the values
+of r alone, the probability of a difference of observations of two of
+three times the probable error." In Ex. V (p. 21) Harris's correlations
+of 0.0684 and 0.0858 "are 7.86 and 6.00 times the probable errors given by
+Harris; the true ratios are 17.14 and 11.45"; in Ex. VII (p. 22) the
+probable errors given in Pearson's *Homotyposis* (1900) "are less than
+half their true values"; in Ex. VIII (p. 23) "The probable error was
+therefore greatly exaggerated". Ex. III (pp. 15–17) answers the
+Cooperative Study (Soper, Young, Cave, Lee and Pearson, 1916), whose
+treatment takes 0.6000 to 0.46225: "its value depends almost wholly upon
+the preconcieved opinions of the computer and scarcely at all upon the
+actual data supplied to him."
+
+Printed against recomputed (from his own printed inputs):
+
+| | printed | recomputed | |
+|---|---|---|---|
+| Table I, z for r = .00 … .99 (p. 26) | 100 values | all 100 to 7 places | agree |
+| tanh⁻¹ 0.6 in Ex. I and III | 0.6930 | 0.6931 | his Table I has .693,147,2 |
+| Ex. I correction, population, p.e., quartiles | 0.0417, 0.6259, 0.1989, … | agree | |
+| Ex. I formula 0.67449(1 − r²)/√(n−1) | 0.1238 | 0.1246 (r = 0.6), 0.1184 (0.6259) | neither |
+| Ex. II standard error | 0.2887 | 1/√(n−3/2) = 0.2949 | his is 1/√(n−1) |
+| Ex. II ratios, P | 1.47, 3.80; 0.142, 0.00014 | agree | |
+| Ex. III, IV (interclass, weights n − 3) | 0.5918, 0.1438, 0.6229, … | agree | |
+| Ex. III Cooperative Study optimum | 0.59194 | 0.59193 | agrees |
+| Ex. V–VI (Harris, s = 100) | | agree but two | 0.10221 is 0.10220; Harris's 0.0142 is 0.0143 |
+| Ex. VII φ for s = 26 | .9231 | 1.6094 | .9231 is tanh φ |
+| Ex. VII probable error, n = 108 | 0.0466 | 0.0468 | |
+| Ex. VIII P at 4.1 and 5.6 p.e. | 0.0051, 0.00014 | 0.0057, 0.00016 | |
+| p. 25 likelihood at 1 standard error | 0.606,051 | 0.606531 | digits mistaken |
+| 1915 III, n = 4 means (p. 517) | 10 values | 7 agree; 0.3451, 0.5301, 0.6290 | 0.3453, 0.5302, 0.6293 |
+| 1915 σ² of t (p. 519) | 63 values | 61 agree | ·7015 for ·07015; 1·140 for 1·180 |
+| 1915 β1 of t | 70 values | 17 to the last digit | most within 0.2%, his arithmetic |
+| 1915 β2 of t | 77 values | from his formula without its last term's 6: 66 agree | the printed formula's 6 is wrong |
+| 1915 calculated frequencies, n = 4, ρ = ·6608 (p. 512) | 202·1, 124·9, … | 187.0, 131.1, … | no ρ gives his column |
+
+Each difference is a note on its row of the table; no figure is changed.
+Two need a word. The β2 table: as printed, the last term of β2σ⁴ is
+6(n − 2)(3n² − 11n + 12)τ⁴/((n − 3)⁴(n − 5)); the table, and the exact
+density's fourth moment, both follow the term without the 6, so the table
+was computed right and the formula misprinted. The n = 4 frequencies: the
+exact density, which integrates to 1 and whose mean is his formula III to
+10⁻⁸, gives at ρ = ·6608 (the value he names on p. 517) 187.0 in the top
+range against his 202·1 and 131.1 in the next against 124·9; ρ = ·70 gives
+211.4 at the top but 138.6 next. His χ² arithmetic (23·61, 84·17) is right
+from his own columns.
+
+### Ours: the formulae against the exact density, and by simulation
+
+`density` by quadrature (u = e^(−t) maps Fisher's integral to [0, 1];
+16-point Gauss–Legendre panels, narrow at the peak) integrates to 1 within
+10⁻⁸ for n from 4 to 53, reduces at ρ = 0 to "Student's" form, and for
+n = 4 has formula III as its mean. Against it:
+
+- t̄, σ² and √β1σ³ of 1915 hold exactly; β2σ⁴ holds without the 6.
+- 1921's moments of z: the mean is ζ + ρ/(2(n − 1)) to 1/(n − 1)², and
+  the variance his series to 1/(n − 1)³. His second term of the mean,
+  ρ(1 + ρ²)/(16(n − 1)²), does not hold: the exact one is near
+  ρ(5 + ρ²)/(8(n − 1)²); and his third term of the variance leaves a
+  residual of order ρ²/(n − 1)³. 1/(n − 3), his working variance, is
+  within 5% at n = 10 (1% at ρ = 0, 4% at ρ = 0.8), within 1% at n = 53.
+
+A seeded simulation (SplitMix64, 20,000 samples each, n = 10, 15, 27;
+ρ = 0, 0.4, 0.8): r's skewness runs to −1.75 (n = 10, ρ = 0.8) and its β2
+to 8.0, while z's skewness stays within ±0.06 and its β2 near
+3 + 2/(n − 1), "slightly leptokurtic" (1921, p. 14). The interval
+tanh(z ∓ 1.96/√(n − 3)) (`interval`, ours) covers ρ 94.7% to 95.2% of the
+time; z's mean matches the exact density's.
+
+References: the two papers above (doi 10.1093/biomet/10.4.507 for 1915).
+H. E. Soper, A. W. Young, B. M. Cave, A. Lee and K. Pearson, "On the
+distribution of the correlation coefficient in small samples", *Biometrika*
+XI, 328–413 ("Cooperative Study (1916)" in Fisher's references), is quoted
+from Fisher only.
