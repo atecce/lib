@@ -26,6 +26,9 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     "stats",
     # Perl's interpreter in a Rust process: lib's Perl modules called by name.
     "perl",
+    # The glue's server: Rust's operations, and lib's Perl in the same
+    # process for the rest (equities/perl/Glue.pm).
+    "glue",
     # Physics, general: vector calculus and electromagnetism (Feynman's
     # fields first).
     "physics"]
