@@ -37,23 +37,6 @@ pub fn least_squares(x: &[Vec<f64>], y: &[f64], lambda: f64) -> Option<Fit> {
     Some(Fit { coefficients, t_stats })
 }
 
-/// Pearson's correlation of paired values: the least-squares slope of one
-/// on the other, each standardized. None with fewer than three pairs, or
-/// where either side doesn't vary.
-pub fn correlation(x: &[f64], y: &[f64]) -> Option<f64> {
-    let n = x.len().min(y.len());
-    if n < 3 { return None }
-    let (mx, my) = (x[..n].iter().sum::<f64>() / n as f64, y[..n].iter().sum::<f64>() / n as f64);
-    let (mut sxy, mut sxx, mut syy) = (0.0, 0.0, 0.0);
-    for (a, b) in x[..n].iter().zip(&y[..n]) {
-        sxy += (a - mx) * (b - my);
-        sxx += (a - mx).powi(2);
-        syy += (b - my).powi(2);
-    }
-    if sxx == 0.0 || syy == 0.0 { return None }
-    Some(sxy / (sxx * syy).sqrt())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,14 +53,5 @@ mod tests {
         let r = least_squares(&x, &y, 1000.0).unwrap();
         assert!(r.coefficients[1].abs() < f.coefficients[1].abs() + 1e-9);
         assert!(least_squares(&x[..1], &y[..1], 0.0).is_none());
-    }
-
-    #[test]
-    fn correlation_of_lines() {
-        let x = [1.0, 2.0, 3.0, 4.0];
-        assert!((correlation(&x, &[3.0, 5.0, 7.0, 9.0]).unwrap() - 1.0).abs() < 1e-12);
-        assert!((correlation(&x, &[4.0, 3.0, 2.0, 1.0]).unwrap() + 1.0).abs() < 1e-12);
-        assert!(correlation(&x, &[1.0, 1.0, 1.0, 1.0]).is_none());
-        assert!(correlation(&x[..2], &x[..2]).is_none());
     }
 }
