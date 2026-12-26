@@ -1,0 +1,66 @@
+# Hamilton (1834), as printed: the opening of his first Essay on a General
+# Method in Dynamics (§§ 1-3, pp. 249-252), the equations of motion, the
+# law of living force, his characteristic function V and its law of
+# varying action (A.), and the close (§§ 23-24, p. 307), where he puts V =
+# tH + S and gives the principal function S its own law of variation
+# (documents.tsv: hamilton-1834), with the page each is on and the printed
+# line it's in, transcribed from the page images (the scan's text layer
+# scrambles the mathematics). page: the volume's pagination, 247-308.
+# A fraction is written on one line, numerator/denominator (δV/δx₁ for the
+# printed δV over δx₁); where a fraction multiplies what stands before it,
+# it is bracketed, ours. His δ is both the variation and the partial
+# differential coefficient, as he prints it; d the total; ′ and ″ his
+# accents for the first and second differential coefficients in time; Σ.
+# his sum, with his point; ∫ his integral; ... his row of dots inside an
+# equation; m, his m with a subscript comma, the other point of a pair.
+# Subscripts are written as Unicode subscripts, and his numbered labels
+# (U⁷.) etc. as he prints them. His letters stay his: x, y, z the final
+# coordinates, a, b, c the initial, of a point of mass m; T half the living
+# force; U the force-function (today's potential energy with its sign
+# reversed: U = −potential); H the constant of living force (today's total
+# energy); V the characteristic function, the action; S the auxiliary
+# (later principal) function; t the time. note: a misprint or a reading,
+# said where it is, never corrected in value.
+# series: an equation's label as printed, without its point ((1.) as 1,
+# (U⁷.) as U7); def, name and count: his definitions, the names he gives,
+# and his counts. figure: the row of a set (1 x, 2 y, 3 z), or 1, or the
+# quantity defined. value: the equation or words as printed, contained in
+# quote.
+# Columns, tab-separated:
+# series	figure	value	document	page	quote	note
+#! columns=7 key=1,2
+1	1	Σ.m(x″δx+y″δy+z″δz)=δU.	hamilton-1834	249	The known differential equations of motion of a system of free points, repelling or attracting one another according to any functions of their distances, and not disturbed by any foreign force, may be comprised in the following formula: Σ.m(x″δx+y″δy+z″δz)=δU. . . . (1.)	
+2	1	U=Σ.mm,f(r),	hamilton-1834	249	U=Σ.mm,f(r), . . . (2.) r being the distance between any two points m, m,, and the function f(r) being such that its derivative or differential coefficient f′(r) expresses the law of their repulsion, being negative in the case of attraction.	
+def	U	force-function	hamilton-1834	249	The function which has been here called U, may be named the force-function of a system: it is of great utility in theoretical mechanics, into which it was introduced by LAGRANGE,	
+3	1	m₁x″₁=δU/δx₁;	hamilton-1834	249	m₁x″₁=δU/δx₁; m₂x″₂=δU/δx₂; ...mₙx″ₙ=δU/δxₙ; . . . (3.)	
+3	2	m₁y″₁=δU/δy₁;	hamilton-1834	249	m₁y″₁=δU/δy₁; m₂y″₂=δU/δy₂; ...mₙy″ₙ=δU/δyₙ; . . . (3.)	
+3	3	m₁z″₁=δU/δz₁;	hamilton-1834	249	m₁z″₁=δU/δz₁; m₂z″₂=δU/δz₂; ...mₙz″ₙ=δU/δzₙ; . . . (3.)	
+4	1	T=½Σ.m(x′²+y′²+z′²),	hamilton-1834	250	If we put for abridgement T=½Σ.m(x′²+y′²+z′²), . . . (4.)	
+def	T	2T	hamilton-1834	250	so that 2T denotes, as in the Mécanique Analytique, the whole living force of the system;	
+5	1	dT=dU,	hamilton-1834	250	dT=dU, . . . (5.)	
+6	1	T=U+H.	hamilton-1834	250	and gives, by integration, the celebrated law of living force, under the form T=U+H. . . . (6.)	
+def	H	H	hamilton-1834	250	In this expression, which is one of the seven known integrals already mentioned, the quantity H is independent of the time, and does not alter in the passage of the points of the system from one set of positions to another.	
+7	1	T₀=U₀+H	hamilton-1834	250	T₀=U₀+H . . . (7.)	
+8	1	ΔT=ΔU+ΔH,	hamilton-1834	251	ΔT=ΔU+ΔH, . . . (8.)	
+9	1	δT=δU+δH;	hamilton-1834	251	δT=δU+δH; . . . (9.)	
+A	1	δV=Σ.m(x′δx+y′δy+z′δz)−Σ.m(a′δa+b′δb+c′δc)+tδH,	hamilton-1834	251	that is, by the principles of the calculus of variations, δV=Σ.m(x′δx+y′δy+z′δz)−Σ.m(a′δa+b′δb+c′δc)+tδH,. . (A.)	
+B	1	V=∫Σ.m(x′dx+y′dy+z′dz)=∫₀ᵗ2Tdt,	hamilton-1834	251	if we denote by V the integral V=∫Σ.m(x′dx+y′dy+z′dz)=∫₀ᵗ2Tdt, . . . (B.)	
+def	V	the action of the system	hamilton-1834	251	namely, the accumulated living force, called often the action of the system, from its initial to its final position.	
+C	1	δV/δx₁=m₁x′₁;	hamilton-1834	251	δV/δx₁=m₁x′₁; δV/δx₂=m₂x′₂; ...δV/δxₙ=mₙx′ₙ; . . . (C.)	
+C	2	δV/δy₁=m₁y′₁;	hamilton-1834	251	δV/δy₁=m₁y′₁; δV/δy₂=m₂y′₂; ...δV/δyₙ=mₙy′ₙ; . . . (C.)	
+C	3	δV/δz₁=m₁z′₁;	hamilton-1834	251	δV/δz₁=m₁z′₁; δV/δz₂=m₂z′₂; ...δV/δzₙ=mₙz′ₙ; . . . (C.)	
+D	1	δV/δa₁=−m₁a′₁;	hamilton-1834	251	δV/δa₁=−m₁a′₁; δV/δa₂=−m₂a′₂; ...δV/δaₙ=−mₙa′ₙ; . . . (D.)	
+D	2	δV/δb₁=−m₁b′₁;	hamilton-1834	251	δV/δb₁=−m₁b′₁; δV/δb₂=−m₂b′₂; ...δV/δbₙ=−mₙb′ₙ; . . . (D.)	
+D	3	δV/δc₁=−m₁c′₁;	hamilton-1834	251	δV/δc₁=−m₁c′₁; δV/δc₂=−m₂c′₂; ...δV/δcₙ=−mₙc′ₙ; . . . (D.)	
+E	1	δV/δH=t:	hamilton-1834	251	and finally, the equation, δV/δH=t: . . . (E.)	
+name	V	CHARACTERISTIC FUNCTION	hamilton-1834	252	which we shall call on this account the CHARACTERISTIC FUNCTION of motion of a system;	
+name	A	LAW OF VARYING ACTION	hamilton-1834	252	and the equation (A.), expressing the fundamental law of its variation, we shall call the equation of the characteristic function, or the LAW OF VARYING ACTION.	
+name	stationary	stationary action	hamilton-1834	252	But when this well known law of least, or as it might be better called, of stationary action, is applied to the determination of the actual motion of a system,	
+U7	1	V=tH+S,	hamilton-1834	307	This transformation consists in putting, generally, V=tH+S, . . . (U⁷.)	
+V7	1	S=∫₀ᵗ(T+U)dt,	hamilton-1834	307	and considering the part S, namely, the definite integral S=∫₀ᵗ(T+U)dt, . . . (V⁷.)	
+W7	1	δS=−Hdt+Σ.m(x′δx−a′δa+y′δy−b′δb+z′δz−c′δc).	hamilton-1834	307	as a function of the initial and final coordinates and of the time, of which the variation is, by our law of varying action, δS=−Hdt+Σ.m(x′δx−a′δa+y′δy−b′δb+z′δz−c′δc). . (W⁷.)	−Hdt: so printed, d not δ; read −Hδt, the time varied, as (X⁷.) on the same page takes it (δS/δt=−H).
+X7	1	δS/δt=−H;	hamilton-1834	307	The partial differential coefficients of the first order of this auxiliary function S, are hence, δS/δt=−H; . . . (X⁷.)	
+Y7	1	δS/δxᵢ=mᵢx′ᵢ, δS/δyᵢ=mᵢy′ᵢ, δS/δzᵢ=mᵢz′ᵢ;	hamilton-1834	307	δS/δxᵢ=mᵢx′ᵢ, δS/δyᵢ=mᵢy′ᵢ, δS/δzᵢ=mᵢz′ᵢ; . . . (Y⁷.)	
+Z7	1	δS/δaᵢ=−mᵢa′ᵢ, δS/δbᵢ=−mᵢb′ᵢ, δS/δcᵢ=−mᵢc′ᵢ.	hamilton-1834	307	and δS/δaᵢ=−mᵢa′ᵢ, δS/δbᵢ=−mᵢb′ᵢ, δS/δcᵢ=−mᵢc′ᵢ. . . . (Z⁷.)	
+A8	1	δS/δt+Σ.1/2m{(δS/δx)²+(δS/δy)²+(δS/δz)²}=U,	hamilton-1834	307	δS/δt+Σ.1/2m{(δS/δx)²+(δS/δy)²+(δS/δz)²}=U, . . . (A⁸.)	
+B8	1	δS/δt+Σ.1/2m{(δS/δa)²+(δS/δb)²+(δS/δc)²}=U₀;	hamilton-1834	307	δS/δt+Σ.1/2m{(δS/δa)²+(δS/δb)²+(δS/δc)²}=U₀; . . . (B⁸.)	

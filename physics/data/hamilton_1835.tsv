@@ -1,0 +1,63 @@
+# Hamilton (1835), as printed: the opening of his Second Essay on a
+# General Method in Dynamics (§§ 2-6, pp. 97-100): Lagrange's equations in
+# any coordinates η, his momenta ϖ, the function H = F − U and the
+# canonical equations (A.), the principal function S and its integrals
+# (B.), the functions Q and V beside it, and the pair of partial
+# differential equations (C.) S must satisfy (documents.tsv: hamilton-1835),
+# with the page each is on and the printed line it's in, transcribed from
+# the page images (the scan's text layer scrambles the mathematics). page:
+# the volume's pagination, 95-144. The same conventions as
+# hamilton_1834.tsv: fractions on one line, numerator/denominator, a
+# fraction that multiplies what stands before it bracketed (ours); his δ
+# the partial differential coefficient and the variation; ′ his accent for
+# the differential coefficient in time; Unicode subscripts for his. His
+# letters stay his: η₁ … η₃ₙ any marks of position (coordinates), ϖ₁ …
+# ϖ₃ₙ (a pi with a bar, his "pomega", printed ϖ) the coefficients δT/δη′
+# (today's momenta); e, p the initial values of η, ϖ; T half the living
+# force, F the same T expressed by the ϖ and η; U the force-function; H =
+# F − U; S the principal function, Q and V its fellows. note: a reading,
+# said where it is, never corrected in value.
+# series: an equation's label as printed, without its point; def, name,
+# first, lagrange and count: his definitions, names, his remarks on the
+# first Essay and on Lagrange, and his counts. figure: the row of a set
+# (1, 2, and 3n his last row), or the quantity. value: the equation or
+# words as printed, contained in quote.
+# Columns, tab-separated:
+# series	figure	value	document	page	quote	note
+#! columns=7 key=1,2
+3	1	d/dt δT/δη′ᵢ−δT/δηᵢ=δU/δηᵢ,	hamilton-1835	97	d/dt δT/δη′ᵢ−δT/δηᵢ=δU/δηᵢ, . . . (3.)	
+4	1	T=½Σ.m(x′²+y′²+z′²).	hamilton-1835	97	in which T=½Σ.m(x′²+y′²+z′²). . . . (4.)	
+9	1	2T=Σ.η′(δT/δη′);	hamilton-1835	97	The function T being homogeneous of the second dimension with respect to the quantities η′, must satisfy the condition 2T=Σ.η′(δT/δη′); . . . (9.)	
+12	1	δT/δη′₁=ϖ₁, ...δT/δη′₃ₙ=ϖ₃ₙ,	hamilton-1835	97	If then we put, for abridgement, δT/δη′₁=ϖ₁, ...δT/δη′₃ₙ=ϖ₃ₙ, . . . (12.)	
+13	1	T=F(ϖ₁,ϖ₂,...ϖ₃ₙ,η₁,η₂,...η₃ₙ),	hamilton-1835	98	and consider T (as we may) as a function of the following form, T=F(ϖ₁,ϖ₂,...ϖ₃ₙ,η₁,η₂,...η₃ₙ), . . . (13.)	
+14	1	δF/δϖ₁=η′₁, ...δF/δϖ₃ₙ=η′₃ₙ,	hamilton-1835	98	we see that δF/δϖ₁=η′₁, ...δF/δϖ₃ₙ=η′₃ₙ, . . . (14.)	
+15	1	δF/δη₁=−δT/δη₁, ...δF/δη₃ₙ=−δT/δη₃ₙ;	hamilton-1835	98	and δF/δη₁=−δT/δη₁, ...δF/δη₃ₙ=−δT/δη₃ₙ; . . . (15.)	
+16	1	dϖᵢ/dt=δ(U−F)/δηᵢ.	hamilton-1835	98	and therefore that the general equation (3.) may receive this new transformation, dϖᵢ/dt=δ(U−F)/δηᵢ. . . . (16.)	
+17	1	H=F−U=F(ϖ₁,ϖ₂,...ϖ₃ₙ,η₁,η₂,...η₃ₙ)−U(η₁,η₂,...η₃ₙ),	hamilton-1835	98	If then we introduce, for abridgement, the following expression H, H=F−U=F(ϖ₁,ϖ₂,...ϖ₃ₙ,η₁,η₂,...η₃ₙ)−U(η₁,η₂,...η₃ₙ), . (17.)	
+A	1	dη₁/dt=δH/δϖ₁; dϖ₁/dt=−δH/δη₁;	hamilton-1835	98	we are conducted to this new manner of presenting the differential equations of motion of a system of n points, attracting or repelling one another: dη₁/dt=δH/δϖ₁; dϖ₁/dt=−δH/δη₁; . . . (A.)	
+A	2	dη₂/dt=δH/δϖ₂; dϖ₂/dt=−δH/δη₂;	hamilton-1835	98	dη₂/dt=δH/δϖ₂; dϖ₂/dt=−δH/δη₂; . . . (A.)	
+A	3n	dη₃ₙ/dt=δH/δϖ₃ₙ; dϖ₃ₙ/dt=−δH/δη₃ₙ.	hamilton-1835	98	dη₃ₙ/dt=δH/δϖ₃ₙ; dϖ₃ₙ/dt=−δH/δη₃ₙ. . . . (A.)	
+count	A	6n ordinary differential equations of the first order	hamilton-1835	98	In this view, the problem of mathematical dynamics, for a system of n points, is to integrate a system (A.) of 6n ordinary differential equations of the first order, between the 6n variables ηᵢ ϖᵢ and the time t;	
+def	e	eᵢ pᵢ	hamilton-1835	98	and the solution of the problem must consist in assigning these 6n variables as functions of the time, and of their own initial values, which we may call eᵢ pᵢ.	
+18	1	S=∫₀ᵗ(Σ.ϖ(δH/δϖ)−H)dt	hamilton-1835	98	If we take the variation of the definite integral S=∫₀ᵗ(Σ.ϖ(δH/δϖ)−H)dt . . . (18.)	
+19	1	δS=∫₀ᵗδS′.dt,	hamilton-1835	98	without varying t or dt, we find, by the Calculus of Variations, δS=∫₀ᵗδS′.dt, . . . (19.)	
+20	1	S′=Σ.ϖ(δH/δϖ)−H,	hamilton-1835	98	in which S′=Σ.ϖ(δH/δϖ)−H, . . . (20.)	
+21	1	δS′=Σ(ϖδ(δH/δϖ)−(δH/δη)δη),	hamilton-1835	99	and therefore δS′=Σ(ϖδ(δH/δϖ)−(δH/δη)δη), . . . (21.)	
+22	1	δS′=Σ(ϖδ(dη/dt)+(dϖ/dt)δη)=d/dt Σ.ϖδη;	hamilton-1835	99	that is, by the equations of motion (A.), δS′=Σ(ϖδ(dη/dt)+(dϖ/dt)δη)=d/dt Σ.ϖδη; . . . (22.)	
+23	1	δS=Σ(ϖδη−pδe),	hamilton-1835	99	the variation of the integral S is therefore δS=Σ(ϖδη−pδe), . . . (23.) (p and e being still initial values,)	
+B	1	ϖ₁=δS/δη₁; p₁=−δS/δe₁;	hamilton-1835	99	ϖ₁=δS/δη₁; p₁=−δS/δe₁; . . . (B.)	
+B	2	ϖ₂=δS/δη₂; p₂=−δS/δe₂;	hamilton-1835	99	ϖ₂=δS/δη₂; p₂=−δS/δe₂; . . . (B.)	
+B	3n	ϖ₃ₙ=δS/δη₃ₙ; p₃ₙ=−δS/δe₃ₙ;	hamilton-1835	99	ϖ₃ₙ=δS/δη₃ₙ; p₃ₙ=−δS/δe₃ₙ; . . . (B.)	
+name	S	PRINCIPAL FUNCTION	hamilton-1835	99	The difficulty of mathematical dynamics is therefore reduced to the search and study of this one function S, which may for that reason be called the PRINCIPAL FUNCTION of motion of a system.	
+first	S	S=∫₀ᵗ(T+U)dt,	hamilton-1835	99	This function S was introduced in the first Essay under the form S=∫₀ᵗ(T+U)dt, the symbols T and U having in this form their recent meanings;	
+lagrange	S	the differential equations of motion (3.), under the forms assigned by LAGRANGE	hamilton-1835	99	that when S is expressed by this definite integral, the conditions for its variation vanishing (if the final and initial coordinates and the time be given) are precisely the differential equations of motion (3.), under the forms assigned by LAGRANGE.	
+24	1	Q=∫₀ᵗ(−Σ.η(δH/δη)+H)dt,	hamilton-1835	99	Thus, if we put Q=∫₀ᵗ(−Σ.η(δH/δη)+H)dt, . . . (24.)	
+25	1	δQ=Σ(ηδϖ−eδp);	hamilton-1835	99	δQ=Σ(ηδϖ−eδp); . . . (25.)	
+26	1	ηᵢ=+δQ/δϖᵢ, eᵢ=−δQ/δpᵢ,	hamilton-1835	100	ηᵢ=+δQ/δϖᵢ, eᵢ=−δQ/δpᵢ, . . . (26.)	
+27	1	V=∫₀ᵗΣ.ϖ(δH/δϖ)dt=Σ∫ₑ^ηϖdη,	hamilton-1835	100	We might also employ the integral V=∫₀ᵗΣ.ϖ(δH/δϖ)dt=Σ∫ₑ^ηϖdη, . . . (27.) which was called the Characteristic Function in the former Essay,	∫ₑ^η: his limits e below, η above.
+28	1	δV=Σ(ϖδη−pδe)+tδH.	hamilton-1835	100	δV=Σ(ϖδη−pδe)+tδH. . . . (28.)	
+29	1	dS/dt=δS/δt+Σ(δS/δη)(dη/dt)	hamilton-1835	100	since the evident equation dS/dt=δS/δt+Σ(δS/δη)(dη/dt) . . . (29.)	
+30	1	δS/δt=S′−Σ.ϖ(δH/δϖ)=−H.	hamilton-1835	100	gives, by (20.), and by (A.), (B.), δS/δt=S′−Σ.ϖ(δH/δϖ)=−H. . . . (30.)	
+31	1	dH/dt=Σ((δH/δη)(dη/dt)+(δH/δϖ)(dϖ/dt))=0.	hamilton-1835	100	because the differential equations of motion (A.) give dH/dt=Σ((δH/δη)(dη/dt)+(δH/δϖ)(dϖ/dt))=0. . . . (31.)	
+C	1	δS/δt+F(δS/δη₁,δS/δη₂,...δS/δη₃ₙ,η₁,η₂,...η₃ₙ)=U(η₁,η₂,...η₃ₙ),	hamilton-1835	100	δS/δt+F(δS/δη₁,δS/δη₂,...δS/δη₃ₙ,η₁,η₂,...η₃ₙ)=U(η₁,η₂,...η₃ₙ), . . . (C.)	
+C	2	δS/δt+F(δS/δe₁,δS/δe₂,...δS/δe₃ₙ,e₁,e₂,...e₃ₙ)=U(e₁,e₂,...e₃ₙ).	hamilton-1835	100	δS/δt+F(δS/δe₁,δS/δe₂,...δS/δe₃ₙ,e₁,e₂,...e₃ₙ)=U(e₁,e₂,...e₃ₙ). . . . (C.)	

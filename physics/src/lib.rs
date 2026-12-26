@@ -14,10 +14,16 @@
 //! printed in 1865, with Heaviside's later condensation beside them
 //! (`heaviside`); their printed lines are in data/, each source in
 //! data/documents.tsv.
+//!
+//! Lagrangian and Hamiltonian mechanics (`mechanics`): the principle of
+//! stationary action and Hamilton's canonical equations, keyed to his two
+//! Essays on a General Method in Dynamics (1834, 1835), transcribed in
+//! data/; the motion by `math::variation` and `math::ode`.
 
 pub mod em;
 pub mod heaviside;
 pub mod maxwell_1865;
+pub mod mechanics;
 
 pub use math::calculus;
 pub use math::vector::Vec3;

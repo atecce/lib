@@ -5,8 +5,11 @@ edition = "2024"
 
 # Physics, pure and general: physical law, in SI units. Electromagnetism
 # for steady currents (Biot–Savart, charged segments, the Poynting vector),
-# built on math's vectors and calculus of fields.
+# built on math's vectors and calculus of fields. Lagrangian and Hamiltonian
+# mechanics (stationary action, Hamilton's canonical equations), on math's
+# calculus of variations and its integrators.
 
 [dependencies]
-# Vectors, the calculus of fields, streamlines, lattices.
+# Vectors, the calculus of fields, streamlines, lattices, the calculus of
+# variations, RK4 and Störmer–Verlet.
 math = { path = "../math" }
