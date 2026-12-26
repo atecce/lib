@@ -26,8 +26,10 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     "equities/accounts",
     # Mathematics, general: linear algebra (the inverse least squares uses).
     "math",
-    # Statistics, general: time series and least squares.
+    # Statistics, general and order-free: correlation, least squares, ratios.
     "math/stats",
+    # Time series, general: values in time order, by calendar day.
+    "series",
     # Perl's interpreter in a Rust process: lib's Perl modules called by name.
     "perl",
     # The glue's server: Rust's operations, and lib's Perl in the same

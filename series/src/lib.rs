@@ -1,6 +1,8 @@
-//! Values by day: a FRED series (a yield, an exchange rate), a stock's
-//! closes, its splits. The caller reads them from wherever it keeps them
-//! (fred's cache, tiingo's) and hands them over as this.
+//! Time series, pure and general: values in time order, dated by calendar
+//! day (`Series`). It knows time and calendars; what the values measure and
+//! where they were read from belong to the caller. Order-free inference
+//! (correlation, least squares) is `stats`', below it. It names no domain
+//! it may be used in: particulars depend on it, never it on them.
 
 use chrono::{Datelike, NaiveDate};
 
@@ -47,7 +49,7 @@ impl Series {
     }
 
     /// The first value dated in `year`'s `month`: a monthly series' value
-    /// for the month (FRED dates a month by its first day).
+    /// for the month, wherever in the month it is dated.
     pub fn month(&self, year: i32, month: u32) -> Option<f64> {
         self.points.iter().find(|(d, _)| d.year() == year && d.month() == month).map(|(_, v)| *v)
     }

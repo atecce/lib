@@ -3,11 +3,10 @@ name = "stats"
 version = "0.1.0"
 edition = "2024"
 
-# Statistics, pure and general: time series, least squares, correlation,
+# Statistics, pure and general, order-free: least squares, correlation,
 # ratios. It names no domain it may be used in: particulars depend on it,
 # never it on them.
 
 [dependencies]
-chrono = "0.4.44"
 # The inverse least squares takes of X'X.
 math = { path = ".." }

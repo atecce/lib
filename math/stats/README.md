@@ -1,6 +1,6 @@
 # stats
 
-Statistics, pure and general: values by day (`Series`), least squares
+Statistics, pure and general, order-free: least squares
 (`regression::least_squares`), correlation and variance inflation
 (`correlation`), and the spurious correlation of indices (`ratios`,
 Pearson 1897, with his paper's figures reproduced from `data/`). It names

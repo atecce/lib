@@ -1,0 +1,13 @@
+[package]
+name = "series"
+version = "0.1.0"
+edition = "2024"
+
+# Time series, pure and general: values in time order, dated by calendar
+# day. It knows time and calendars; order-free inference is stats', which
+# it may build on, as stats builds on math. It names no domain it may be
+# used in: particulars depend on it, never it on them.
+
+[dependencies]
+# Calendar days.
+chrono = "0.4.44"
