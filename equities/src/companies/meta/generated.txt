@@ -1,0 +1,21 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element. Facebook, Inc. until October 28, 2021, then Meta
+# Platforms, Inc.: one CIK throughout. The statements from the 10-Q for the
+# quarter to June 30, 2015, the first whose report pages print their scale
+# ("$ in Millions"): the filings before it (from the 2012 IPO) are rendered
+# "(USD $) In Millions", which the reader takes as dollars. Their titles
+# carry "(UNAUDITED)" in 2015 and 2016's 10-Qs, so each is anchored with it
+# optional. Its revenue by geography and by kind (advertising, the rest)
+# from 2018's ASC 606 page, "Disaggregation of Revenue" (before it the
+# geography note's page splits the United States from the rest of the
+# world, under the same member names that later mean other regions), with
+# its segments (Family of Apps, Reality Labs) from the 2021 10-K; and each
+# segment's revenue, costs and income from operations, from the segment
+# note's page. Its property and equipment by kind (servers and network
+# assets, buildings, construction in progress: the data centers), from the
+# property note's page, from the 2020 10-K, the first whose page reads
+# whole (the 2019 10-K prints two years' balances under one column).
+cik	1326801
+file	filed.rs	2015-06-30	!elemental.pl	statements? of income( \(unaudited\))?$|IncomeStatement|income_statements|quarter	balance sheets?( \(unaudited\))?$|BalanceSheet|balance_sheets|pit	statements? of cash flows?( \(unaudited\))?$|CashFlowStatement|cash_flow_statements|ytd
+file	filed_revenue.rs	2018	!elemental.pl	Disaggregat(ed|ion of) Revenue \(Details\)$|RevenueDisaggregation|revenue_disaggregation|quarter	Segment (Revenue and Income for Operations|Information of Revenue and Income) \(Details\)$|SegmentResults|segment_results|quarter
+file	filed_property.rs	2020-12-31	!elemental.pl	^Property and Equipment( - (Summary|Schedule of Property and Equipment))? \(Details\)$|PropertyAndEquipment|property_and_equipment|pit
