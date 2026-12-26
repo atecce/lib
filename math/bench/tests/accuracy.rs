@@ -236,34 +236,40 @@ fn chi_squared_tail_against_references() {
 
 const PHI_AT: [f64; 12] = [-10.0, -8.0, -5.0, -3.0, -1.5, -0.5, -0.0009765625, 0.5, 1.0, 2.0, 3.5, 6.0];
 
-/// Φ, three ways in lib (math::special::normal_cdf; the erfc behind
-/// stats::fisher::two_sided; stats::discriminant::normal_upper_tail), and
-/// statrs' erfc and libm's, against P(½, z²/2) in 90 digits.
+/// Φ in lib (math::special::normal_cdf, the one normal tail that
+/// stats::fisher::two_sided and stats::discriminant::normal_upper_tail
+/// also use; and erfc from it), the old ½ ± ½ P(½, z²/2), and statrs'
+/// erfc and libm's, against P(½, z²/2) in 90 digits.
 #[test]
 fn normal_distribution_against_references() {
     let r = references();
-    let mut worst = [0.0f64; 5];
+    let mut worst = [0.0f64; 6];
     for (i, &z) in PHI_AT.iter().enumerate() {
         let exact = r[54 + i];
         let t = -z / std::f64::consts::SQRT_2;
+        let half = 0.5 * math::special::gamma_p(0.5, z * z / 2.0);
         let errs = [
             rel(math::special::normal_cdf(z), exact),
+            rel(0.5 * math::special::erfc(t), exact),
             // two_sided(x) = 2(1 − Φ(|x|)): Φ(z) for z < 0 is half of it.
             if z < 0.0 { rel(stats::fisher::two_sided(z) / 2.0, exact) } else { rel(1.0 - stats::fisher::two_sided(z) / 2.0, exact) },
-            rel(stats::discriminant::normal_upper_tail(-z), exact),
+            rel(if z >= 0.0 { 0.5 + half } else { 0.5 - half }, exact),
             rel(0.5 * statrs::function::erf::erfc(t), exact),
             rel(0.5 * libm::erfc(t), exact),
         ];
-        eprintln!("  Φ({z}) = {exact:.4e}: special {:.1e} fisher {:.1e} discriminant {:.1e} statrs {:.1e} libm {:.1e}", errs[0], errs[1], errs[2], errs[3], errs[4]);
-        for k in 0..5 { worst[k] = worst[k].max(errs[k]) }
+        eprintln!("  Φ({z}) = {exact:.4e}: normal_cdf {:.1e} erfc {:.1e} fisher {:.1e} ½±½P {:.1e} statrs {:.1e} libm {:.1e}", errs[0], errs[1], errs[2], errs[3], errs[4], errs[5]);
+        for k in 0..6 { worst[k] = worst[k].max(errs[k]) }
+        // Φ(−10) and Φ(−8), where ½ − ½P has no digits left.
+        if z <= -8.0 { assert!(errs[0] < 1e-13 && errs[1] < 1e-13, "{z}: {errs:?}") }
     }
-    row("Φ: math::special::normal_cdf vs libm", worst[0], worst[4]);
-    row("Φ: stats::fisher's erfc vs libm", worst[1], worst[4]);
-    row("Φ: stats::discriminant's tail vs libm", worst[2], worst[4]);
-    row("Φ: statrs' erfc vs libm", worst[3], worst[4]);
-    // Our Φ is ½ ± ½ P(½, z²/2): below about −5 the difference cancels.
-    assert!(worst[0] > 1e-2, "{}", worst[0]);
-    assert!(worst[1] < 1e-13 && worst[2] < 1e-13 && worst[4] < 1e-13);
+    row("Φ: math::special::normal_cdf vs libm", worst[0], worst[5]);
+    row("Φ: math::special::erfc vs libm", worst[1], worst[5]);
+    row("Φ: stats::fisher::two_sided vs libm", worst[2], worst[5]);
+    row("Φ: ½ ± ½ P(½, z²/2) vs libm", worst[3], worst[5]);
+    row("Φ: statrs' erfc vs libm", worst[4], worst[5]);
+    // ½ ± ½ P(½, z²/2), the old normal_cdf: below about −5 it cancels.
+    assert!(worst[3] > 1e-2, "{}", worst[3]);
+    assert!(worst[0] < 1e-13 && worst[1] < 1e-13 && worst[2] < 1e-13 && worst[5] < 1e-13);
     // statrs' erfc, directly: erfc 1 = 0.157299207050285130658779364917…
     let e1 = rel(statrs::function::erf::erfc(1.0), 0.157_299_207_050_285_130_658_779_364_917);
     eprintln!("  erfc(1): statrs {e1:.1e} libm {:.1e}", rel(libm::erfc(1.0), 0.157_299_207_050_285_130_658_779_364_917));
@@ -271,18 +277,21 @@ fn normal_distribution_against_references() {
 
 const ARTANH_AT: [f64; 7] = [9.313225746154785e-10, 0.0009765625, 0.125, 0.5, 0.875, 0.9990234375, 0.9999990463256836];
 
-/// Fisher's z = ½ ln((1 + r)/(1 − r)) as written, against std's atanh.
+/// Fisher's z: stats::fisher::z (now std's atanh) and ½ ln((1 + r)/(1 − r))
+/// as he wrote it, against the references.
 #[test]
 fn fisher_z_against_references() {
     let r = references();
-    let (mut o, mut t) = (0.0f64, 0.0f64);
+    let (mut o, mut w, mut t) = (0.0f64, 0.0f64, 0.0f64);
     for (i, &x) in ARTANH_AT.iter().enumerate() {
         let exact = r[66 + i];
-        let (oi, ti) = (rel(stats::fisher::z(x), exact), rel(x.atanh(), exact));
-        eprintln!("  z({x}): ours {oi:.2e} std {ti:.2e}");
-        o = o.max(oi); t = t.max(ti);
+        let (oi, wi, ti) = (rel(stats::fisher::z(x), exact), rel(0.5 * ((1.0 + x) / (1.0 - x)).ln(), exact), rel(x.atanh(), exact));
+        eprintln!("  z({x}): ours {oi:.2e} as written {wi:.2e} std {ti:.2e}");
+        o = o.max(oi); w = w.max(wi); t = t.max(ti);
     }
     row("Fisher's z vs f64::atanh", o, t);
+    row("½ ln((1 + r)/(1 − r)) vs f64::atanh", w, t);
+    assert!(o < 1e-15 && w > 1e-10, "{o} {w}");
     assert!(t < 1e-15);
 }
 
@@ -404,6 +413,7 @@ fn finite_differences_against_exact() {
             assert!(l > 1e-7, "the Laplacian at h = 1e-5 is rounding, not truncation");
         }
         if h == 1e-3 { row("Laplacian, h = 1e-3", l, f64::NAN); assert!(l < 1e-6) }
+        if h == math::calculus::H_LAPLACIAN { row("Laplacian, h = H_LAPLACIAN = 1e-4", l, f64::NAN); assert!(l < 1e-7, "{l}") }
     }
 }
 

@@ -1,6 +1,7 @@
 //! Special functions, numerically: the logarithm of the gamma function,
 //! the beta function, and the regularized incomplete gamma function, with
-//! the tail of the χ² distribution it gives.
+//! the tail of the χ² distribution it gives; the normal tail, and Φ and
+//! erfc from it.
 //!
 //! The methods are the textbook ones (Press, Teukolsky, Vetterling and
 //! Flannery, *Numerical Recipes*, 3rd ed., 2007, §6.1–6.2): Lanczos'
@@ -81,11 +82,40 @@ pub fn chi_squared_tail(df: f64, x: f64) -> f64 {
     if x < df / 2.0 + 1.0 { 1.0 - gamma_p(df / 2.0, x / 2.0) } else { gamma_q_fraction(df / 2.0, x / 2.0) }
 }
 
-/// The standard normal distribution function Φ(z), by P(½, z²/2).
-pub fn normal_cdf(z: f64) -> f64 {
-    let half = 0.5 * gamma_p(0.5, z * z / 2.0);
-    if z >= 0.0 { 0.5 + half } else { 0.5 - half }
+/// The upper tail of the standard normal distribution, P(Z > x): for
+/// x ≥ 2 by Laplace's continued fraction, φ(x) / (x + 1/(x + 2/(x + 3/(x +
+/// …)))), summed from 200 terms down (to double precision there); below 2
+/// by the power series of erf. For x < 0, 1 − P(Z > −x). It is lib's one
+/// normal tail: Φ, erfc and the two-sided P below are all this, so the far
+/// tails keep their relative accuracy (about 2e-15 against 90-digit
+/// references at Φ(−10) ≈ 7.6e-24, math/bench), where ½ − ½ P(½, z²/2)
+/// would cancel to nothing.
+pub fn normal_upper_tail(x: f64) -> f64 {
+    if x < 0.0 { return 1.0 - normal_upper_tail(-x) }
+    let phi = (-0.5 * x * x).exp() / (2.0 * std::f64::consts::PI).sqrt();
+    if x >= 2.0 {
+        let mut f = x;
+        for k in (1..=200).rev() { f = x + k as f64 / f }
+        return phi / f;
+    }
+    // erf(t) = 2/√π Σ (−1)^n t^(2n+1) / (n! (2n+1)), t = x/√2.
+    let t = x / std::f64::consts::SQRT_2;
+    let (mut term, mut sum) = (t, t);
+    for n in 1..60 {
+        term *= -t * t / n as f64;
+        sum += term / (2 * n + 1) as f64;
+    }
+    0.5 * (1.0 - 2.0 / std::f64::consts::PI.sqrt() * sum)
 }
+
+/// The standard normal distribution function Φ(z) = P(Z > −z).
+pub fn normal_cdf(z: f64) -> f64 { normal_upper_tail(-z) }
+
+/// The complementary error function, erfc x = 2 P(Z > x√2).
+pub fn erfc(x: f64) -> f64 { 2.0 * normal_upper_tail(x * std::f64::consts::SQRT_2) }
+
+/// The two-sided normal probability P(|Z| > |x|) = 2 P(Z > |x|).
+pub fn normal_two_sided(x: f64) -> f64 { 2.0 * normal_upper_tail(x.abs()) }
 
 #[cfg(test)]
 mod tests {
@@ -114,5 +144,11 @@ mod tests {
         assert!((normal_cdf(0.0) - 0.5).abs() < 1e-15);
         assert!((normal_cdf(1.959_963_984_540_054) - 0.975).abs() < 1e-12);
         assert!((normal_cdf(-1.0) - 0.158_655_253_931_457_05).abs() < 1e-12);
+        // The lower tail keeps its relative accuracy where ½ − ½P would
+        // cancel: Φ(−8) and Φ(−10).
+        assert!((normal_cdf(-8.0) / 6.220_960_574_271_785e-16 - 1.0).abs() < 1e-12);
+        assert!((normal_cdf(-10.0) / 7.619_853_024_160_527e-24 - 1.0).abs() < 1e-12);
+        assert!((erfc(1.0) - 0.157_299_207_050_285_13).abs() < 1e-15);
+        assert!((normal_two_sided(-1.959_963_984_540_054) - 0.05).abs() < 1e-14);
     }
 }

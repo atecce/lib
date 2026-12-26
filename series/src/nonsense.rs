@@ -124,6 +124,15 @@ pub fn limited_range_curve(total: f64, width: f64, sigma: f64) -> (f64, f64) {
 /// The frequency the curve y0 (1 − x²)^m gives between a and b, in
 /// observations (its ordinates divided by the class width), by Simpson's
 /// rule on 2000 strips.
+///
+/// Simpson's error is O(h⁴) only for an integrand whose fourth derivative
+/// is bounded. When a class ends at ±1 and m is not a whole number,
+/// (1 − x²)^m behaves there like (1 ∓ x)^m (a √ endpoint for m = ½), its
+/// derivatives are unbounded, and the rule loses its order: about 5e-6
+/// relative for m = ½ and 3/2 on 2000 strips, against 2.5e-13 for whole m
+/// (math/bench). Kept as is: the figures it reproduces are the paper's,
+/// printed to far fewer digits. A double-exponential (tanh-sinh) rule is
+/// exact to rounding at such an endpoint.
 pub fn curve_frequency(y0: f64, m: f64, width: f64, a: f64, b: f64) -> f64 {
     let n = 2000;
     let h = (b - a) / n as f64;

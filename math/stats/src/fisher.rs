@@ -22,8 +22,11 @@
 pub const PROBABLE_ERROR: f64 = 0.67449;
 
 /// (V), 1921 p. 7: z with r = tanh z, z = ½ log((1 + r)/(1 − r)) (Table I,
-/// p. 26: "z = tanh⁻¹ r = ½ (log 1+r − log 1−r)").
-pub fn z(r: f64) -> f64 { 0.5 * ((1.0 + r) / (1.0 - r)).ln() }
+/// p. 26: "z = tanh⁻¹ r = ½ (log 1+r − log 1−r)"). Computed as his
+/// tanh⁻¹ r, by std's `f64::atanh`: the logarithm of the quotient as
+/// written rounds away r's digits for small r ((1 + r)/(1 − r) at
+/// r = 2⁻³⁰ keeps only 9 of them, math/bench); the value is the same.
+pub fn z(r: f64) -> f64 { r.atanh() }
 
 /// (V) the other way: r = tanh z (and ρ = tanh ζ).
 pub fn r(z: f64) -> f64 { z.tanh() }
@@ -231,39 +234,9 @@ pub fn intraclass_weight(s: f64, n: f64) -> f64 { 2.0 * (s - 1.0) * n / s }
 /// The probability of a normal deviate beyond ±x standard deviations,
 /// P = 2(1 − Φ(x)), as Fisher reads P from "the probability integral of the
 /// normal curve" (1921, pp. 11–12, 23).
-pub fn two_sided(x: f64) -> f64 { erfc(x.abs() / std::f64::consts::SQRT_2) }
-
-/// The complementary error function: its power series below 3, a continued
-/// fraction (Lentz) above; to about 1e-14, relative.
-pub(crate) fn erfc(x: f64) -> f64 {
-    if x < 0.0 { return 2.0 - erfc(-x) }
-    if x < 3.0 {
-        // erf x = 2/√π Σ (−1)^k x^(2k+1) / (k! (2k + 1))
-        let (mut term, mut sum, x2) = (x, x, x * x);
-        for k in 1..200 {
-            term *= -x2 / k as f64;
-            let add = term / (2 * k + 1) as f64;
-            sum += add;
-            if add.abs() < 1e-17 * sum.abs() { break }
-        }
-        return 1.0 - 2.0 / std::f64::consts::PI.sqrt() * sum;
-    }
-    // erfc x = e^(−x²)/√π · 1/(x + (1/2)/(x + 1/(x + (3/2)/(x + …))))
-    let tiny = 1e-300;
-    let mut f = x;
-    let (mut c, mut d) = (x, 0.0);
-    for k in 1..500 {
-        let a = k as f64 / 2.0;
-        d = x + a * d;
-        d = if d.abs() < tiny { 1.0 / tiny } else { 1.0 / d };
-        c = x + a / c;
-        if c.abs() < tiny { c = tiny }
-        let delta = c * d;
-        f *= delta;
-        if (delta - 1.0).abs() < 1e-16 { break }
-    }
-    (-x * x).exp() / std::f64::consts::PI.sqrt() / f
-}
+/// The normal integral itself is lib's one normal tail,
+/// math::special::normal_two_sided.
+pub fn two_sided(x: f64) -> f64 { math::special::normal_two_sided(x) }
 
 #[cfg(test)]
 mod canon;

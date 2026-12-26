@@ -53,10 +53,9 @@ time divided by theirs: above 1, theirs is faster.
 | ln Γ (Lanczos, g = 7) | `math::special::ln_gamma` | statrs `ln_gamma` (Lanczos, Pugh) |
 | P(a, x) (series / Lentz) | `math::special::gamma_p` | statrs `gamma_lr` |
 | χ² tail | `math::special::chi_squared_tail` | statrs `ChiSquared::sf` |
-| Φ as ½ ± ½ P(½, z²/2) | `math::special::normal_cdf` | libm `erfc`, statrs `erfc` |
-| erfc (series / continued fraction) | `stats::fisher::two_sided` (private `erfc`) | libm `erfc` |
-| upper normal tail (Laplace's continued fraction) | `stats::discriminant::normal_upper_tail` | libm `erfc` |
-| Fisher's z = ½ ln((1 + r)/(1 − r)) | `stats::fisher::z` | std `f64::atanh` |
+| upper normal tail (Laplace's continued fraction; erf's series below 2): lib's one | `math::special::normal_upper_tail`, and from it `normal_cdf`, `erfc`, `normal_two_sided`; `stats::fisher::two_sided` and `stats::discriminant::normal_upper_tail` are it | libm `erfc`, statrs `erfc` |
+| Φ as ½ ± ½ P(½, z²/2) (the old `normal_cdf`) | the test only | libm `erfc` |
+| Fisher's z, his tanh⁻¹ r | `stats::fisher::z` (`f64::atanh`) | ½ ln((1 + r)/(1 − r)) as written |
 | exact density of r (Gauss–Legendre panels) | `stats::fisher::density` | the same integral by tanh-sinh |
 | 16-point Gauss–Legendre | `stats::fisher` (private `gauss`) | tanh-sinh |
 | Simpson, 2000 strips | `series::nonsense::curve_frequency` | tanh-sinh |
@@ -99,15 +98,18 @@ time divided by theirs: above 1, theirs is faster.
 | inverse 100×100 | 469 µs | 160 µs | 2.9 |
 | solve 4×4 | 561 ns | 785 ns | 0.71 |
 | solve 30×30 | 16.4 µs | 4.29 µs | 3.8 |
-| least squares 16×7 | 1.94 µs | 1.57 µs | 1.2 |
-| least squares 200×7 | 11.2 µs | 7.65 µs | 1.5 |
-| least squares 2000×30 | 2.90 ms | 550 µs | 5.3 |
-| least squares 5000×60 | 29.3 ms | 3.70 ms | 7.9 |
-| VIF, 29 columns × 2000 | 81.6 ms | 25.1 ms | 3.2 |
+| least squares 16×7 | 2.74 µs | 1.60 µs | 1.7 |
+| least squares 200×7 | 15.3 µs | 7.76 µs | 2.0 |
+| least squares 2000×30 | 1.36 ms | 538 µs | 2.5 |
+| least squares 5000×60 | 12.2 ms | 3.87 ms | 3.2 |
+| VIF, 29 columns × 2000 | 46.5 ms | 25.5 ms | 1.8 |
 
-Our least-squares time includes the t-statistics; faer's covers only the
-coefficients. Getting t-statistics from QR needs diag((R'R)⁻¹), which
-costs one triangular inverse more.
+Our least-squares time is our Householder QR's, and includes the
+t-statistics (diag R⁻¹R⁻ᵀ, one triangular inverse more); faer's covers
+only the coefficients. The normal equations it replaced took 1.94 µs,
+11.2 µs, 2.90 ms and 29.3 ms at the same sizes, and VIF 81.6 ms: QR is
+slower than they were only at the smallest sizes, and 2 to 2.4 times
+faster from 2000×30 up.
 
 - **inverse**: **keep.** It is as accurate as faer on Hilbert matrices,
   faster at lib's sizes (4 to 10), and refusing an inverse that has no
@@ -143,11 +145,11 @@ costs one triangular inverse more.
 | P(a, x), 14 points | 8.0e-14 | 1.1e-13 (statrs) | |
 | Q(a, x), down to 3.6e-15 | 8.0e-14 | 1.1e-13 (statrs) | |
 | χ² tail, down to 5e-20 | 1.1e-14 | 1.0e-13 (statrs) | |
-| Φ, `math::special::normal_cdf` | **1.0** at z = −10, 1.8e-2 at −8, 3.9e-11 at −5 | 8.9e-15 (libm) | ½ − ½P cancels in the lower tail |
-| Φ, `stats::fisher` erfc | 3.5e-14 | 8.9e-15 (libm) | |
-| Φ, `stats::discriminant::normal_upper_tail` | 1.9e-15 | 8.9e-15 (libm) | the most accurate of all |
+| Φ, `math::special::normal_cdf` (the one tail) | 1.9e-15; 1.9e-16 at z = −10, 1.6e-16 at −8 | 8.9e-15 (libm) | was **1.0** at −10 and 1.8e-2 at −8 as ½ − ½P |
+| Φ, ½ ± ½ P(½, z²/2) | **1.0** at z = −10, 1.8e-2 at −8, 3.9e-11 at −5 | 8.9e-15 (libm) | ½ − ½P cancels in the lower tail |
+| Φ, fisher's old erfc (series / Lentz) | 3.5e-14 | 8.9e-15 (libm) | replaced by the one tail |
 | Φ, statrs erfc | 5.3e-11 | 8.9e-15 (libm) | statrs' erfc(1) is off by 4.5e-11 |
-| Fisher's z at r = 2⁻³⁰ | **9.3e-10** | 0 (`f64::atanh`) | (1 + r)/(1 − r) rounds away r's digits |
+| Fisher's z at r = 2⁻³⁰ | 0 (`f64::atanh`) | 9.3e-10 (as written) | (1 + r)/(1 − r) rounds away r's digits |
 | exact density of r, 8 points | 6.0e-15 | 8.9e-12 (tanh-sinh) | our panels beat the adaptive rule |
 | Gauss–Legendre, ∫ density = 1 | 1.3e-14 | – | |
 
@@ -158,31 +160,33 @@ costs one triangular inverse more.
 | P(2.5, x) | 65.7 ns | 48.4 ns | 1.4 |
 | P(50, x) | 62.6 ns | 65.7 ns | 0.95 |
 | χ² tail, df 10 | 37.2 ns | 39.8 ns | 0.93 |
-| Φ, `normal_cdf` | 114 ns | 18.8 ns (libm) | 6.1 |
-| Φ, fisher's erfc | 80.1 ns | 18.8 ns | 4.3 |
-| Φ, `normal_upper_tail` | 520 ns | 18.8 ns | 28 |
-| Φ, statrs erfc | 10.7 ns | 18.8 ns | 0.57 |
-| Fisher's z | 3.4 ns | 4.6 ns (`atanh`) | 0.74 |
+| Φ, `normal_cdf` (the one tail) | 520 ns | 18.2 ns (libm) | 29 |
+| Φ, as ½ − ½P (before) | 114 ns | 18.8 ns | 6.1 |
+| Φ, fisher's old erfc (before) | 80.1 ns | 18.8 ns | 4.3 |
+| Φ, statrs erfc | 10.7 ns | 18.2 ns | 0.59 |
+| Fisher's z (`atanh`) | 4.5 ns | 4.6 ns (`atanh`) | 1.0 |
 | density of r, n = 27 | 4.23 µs | 4.77 µs | 0.89 |
 
 - **Pearson's r**: **keep.** Ours is more accurate (statrs' one-pass
   update loses 5 digits at an offset of 1e12) and 5 times faster.
 - **ln Γ, P(a, x), χ² tail**: **keep.** Ours is as accurate as statrs or
   better at every point tested, and about as fast.
-- **Φ (`math::special::normal_cdf`)**: **defer.** It has no correct digits
-  at z = −10 and is 6 times slower than libm's erfc. Note that lib has
-  three normal tails: this one, the erfc behind `stats::fisher::two_sided`,
-  and `stats::discriminant::normal_upper_tail`. The other two are accurate.
-  For production, use one erfc: libm's, or, to avoid the dependency,
-  fisher's erfc moved into `math::special`. Do not use statrs' erfc, which
-  is fast but good only to about 1e-11.
-- **erfc in `stats::fisher` and `normal_upper_tail`**: **keep as
-  exposition, defer in production** to libm's erfc. Both are accurate.
-  `normal_upper_tail` is Laplace's continued fraction, as Fisher's table
-  used it, and costs 200 terms (28 times libm's time).
-- **Fisher's z**: **defer** to `f64::atanh`. It is in std, needs no
-  dependency, is exact at every point tested, and is equally fast. Keep
-  the formula in the doc comment.
+- **Φ, erfc, the normal tails**: **fixed: one normal tail, ours.** lib
+  had three: `math::special::normal_cdf` as ½ − ½P (no correct digits at
+  z = −10), the erfc behind `stats::fisher::two_sided`, and
+  `stats::discriminant::normal_upper_tail`. The last, the most accurate
+  (Laplace's continued fraction above 2, erf's series below), is now
+  `math::special::normal_upper_tail`, and `normal_cdf`, `erfc`,
+  `normal_two_sided`, fisher's `two_sided`, discriminant's tail and the
+  backtest crate's Φ (formerly Abramowitz and Stegun 26.2.17, 7.5e-8) all
+  use it. Worst error 1.9e-15, at z = −10 and −8 under 2e-16. It costs 200
+  continued-fraction terms above 2, 29 times libm's time (520 ns); if Φ ever
+  becomes hot, an adaptive (Lentz) evaluation of the same fraction is the
+  next step. Do not use statrs' erfc, which is fast but good only to about
+  1e-11.
+- **Fisher's z**: **fixed: `f64::atanh`.** It is his tanh⁻¹ r (1921, Table
+  I), exact at every point tested and as fast; his ½ log((1 + r)/(1 − r))
+  stays in the doc comment and in the test, as written, beside it.
 - **exact density of r, Gauss–Legendre**: **keep.** It is more accurate
   than tanh-sinh on the same integral, and as fast.
 
@@ -196,7 +200,7 @@ costs one triangular inverse more.
 | gradient, h = `H` = 1e-5 | 2.3e-11 | – | |
 | curl, h = `H` | 1.5e-11 | – | |
 | Laplacian, h = `H` | **6.2e-6** | – | ε/h² dominates |
-| Laplacian, h = 1e-4 | 3.2e-8 | – | near the best step, ε^(1/4) |
+| Laplacian, h = `H_LAPLACIAN` = 1e-4 | 3.2e-8 | – | near the best step, ε^(1/4) |
 | RK4, one turn in 400 steps | 1.1e-9 | – | halving the step divides the error by 14.8, approaching 16 |
 
 | timing | ours | theirs | ratio |
@@ -205,21 +209,23 @@ costs one triangular inverse more.
 | midpoint 64³ | 668 µs | 3.08 ms (nested tanh-sinh) | 0.22, but 8 orders less accurate |
 | gradient, 32³ points | 779 µs | – | |
 | curl, 32³ points | 2.58 ms | – | |
-| Laplacian, 32³ points | 832 µs | – | |
+| Laplacian, 32³ points | 830 µs | – | |
 | RK4, 1000 steps | 50.0 µs | – | |
 
 - **Simpson in `curve_frequency`**: **keep.** It reproduces the paper's
   computation, and its figures are the point. In new code, tanh-sinh is
-  17 times faster and exact where Simpson's rule loses its order.
+  17 times faster and exact where Simpson's rule loses its order. Its doc
+  now says so: at a √ endpoint (m = ½, 3/2) the rule loses its h⁴.
 - **midpoint and flux in `math::calculus`**: **keep.** These rules work
   for any field, smooth or not, and on a grid. For a smooth integrand that
   needs many digits, nested tanh-sinh reaches 1e-13 where 64³ midpoints
   reach 3e-5.
-- **finite differences**: **keep**, since there is no standard crate. One
-  fix is worth making: `math::calculus::H` = 1e-5 suits the first
-  differences but not the Laplacian's second difference, which needs
-  about 1e-4 (6e-6 error at H, 3e-8 at 1e-4). A separate default step for
-  `laplacian` is suggested.
+- **finite differences**: **keep**, since there is no standard crate.
+  **Fixed:** `math::calculus::H` = 1e-5 suits the first differences but
+  not the Laplacian's second difference, which needs about 1e-4 (6e-6
+  error at H, 3e-8 at 1e-4). `laplacian` now has its own default step,
+  `math::calculus::H_LAPLACIAN` = 1e-4, its doc giving the reason
+  (truncation h² against rounding ε/h²).
 - **RK4**: **keep.** It is fourth order as verified here, and no light
   crate does the same job.
 
@@ -246,18 +252,15 @@ costs one triangular inverse more.
 
 Fixed:
 
-- least squares, and VIF with it: Householder QR, ours (`math::qr`).
-
-Defer in production:
-
-- `math::special::normal_cdf` to an accurate erfc (libm's, or fisher's
-  moved into math);
-- Fisher's z to `f64::atanh`.
+- least squares, and VIF with it: Householder QR, ours (`math::qr`);
+- Φ and erfc: one accurate normal tail, `math::special::normal_upper_tail`,
+  for every caller;
+- Fisher's z: `f64::atanh`;
+- the Laplacian: its own default step, `H_LAPLACIAN` = 1e-4.
 
 Keep: the inverse, the discriminant solve, Pearson's r, ln Γ and the
 incomplete gamma, the χ² tail, the Gauss–Legendre density, SplitMix64,
-Box–Muller, RK4 and the finite differences, with one change: a step near
-1e-4 for the Laplacian.
+Box–Muller, RK4 and the finite differences.
 
 Don't defer to statrs' erfc (about 1e-11 accurate) or to its one-pass
 covariance (loses digits far from the origin).

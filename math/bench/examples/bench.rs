@@ -98,9 +98,8 @@ fn main() {
     let zs: Vec<f64> = (0..1000).map(|i| -8.0 + i as f64 * 0.016).collect();
     let per_z = |f: &dyn Fn(f64) -> f64| best(5, 20, || for &z in &zs { black_box(f(black_box(z))); }) / zs.len() as f64;
     let libm_phi = per_z(&|z| 0.5 * libm::erfc(-z / std::f64::consts::SQRT_2));
+    // lib's one normal tail: fisher::two_sided and discriminant::normal_upper_tail are it.
     row("Φ: math::special::normal_cdf (libm erfc)", per_z(&math::special::normal_cdf), Some(libm_phi));
-    row("Φ: stats::fisher::two_sided (libm erfc)", per_z(&stats::fisher::two_sided), Some(libm_phi));
-    row("Φ: stats::discriminant::normal_upper_tail (libm erfc)", per_z(&stats::discriminant::normal_upper_tail), Some(libm_phi));
     row("Φ: statrs erfc (libm erfc)", per_z(&|z| 0.5 * statrs::function::erf::erfc(-z / std::f64::consts::SQRT_2)), Some(libm_phi));
     let rs: Vec<f64> = (0..1000).map(|i| -0.999 + i as f64 * 0.002).collect();
     let per_r = |f: &dyn Fn(f64) -> f64| best(5, 50, || for &r in &rs { black_box(f(black_box(r))); }) / rs.len() as f64;
@@ -137,7 +136,7 @@ fn main() {
         let h = math::calculus::H;
         row("gradient on a 32³ grid", best(3, 3, || for &p in &points { black_box(math::calculus::gradient(&f, p, h)); }), None);
         row("curl on a 32³ grid", best(3, 3, || for &p in &points { black_box(math::calculus::curl(&a, p, h)); }), None);
-        row("Laplacian on a 32³ grid", best(3, 3, || for &p in &points { black_box(math::calculus::laplacian(&f, p, 1e-3)); }), None);
+        row("Laplacian on a 32³ grid", best(3, 3, || for &p in &points { black_box(math::calculus::laplacian(&f, p, math::calculus::H_LAPLACIAN)); }), None);
         let v = |p: Vec3| Vec3::new(-p.y, p.x, 0.0);
         row("RK4 streamline, 1000 steps", best(5, 50, || { black_box(math::ode::streamline(&v, Vec3::X, 0.006, 1000, None)); }), None);
     }

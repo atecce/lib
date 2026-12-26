@@ -24,10 +24,20 @@ impl<F: Fn(Vec3) -> Vec3> VectorField for F {
     fn at(&self, p: Vec3) -> Vec3 { self(p) }
 }
 
-/// The step the derivatives take by default: small against a field that
-/// varies over lengths of order 10⁻² or more, large against f64's
-/// rounding.
+/// The step the first derivatives (gradient, divergence, curl) take by
+/// default: small against a field that varies over lengths of order 10⁻²
+/// or more, large against f64's rounding.
 pub const H: f64 = 1e-5;
+
+/// The step the Laplacian takes by default, larger than [`H`]. A central
+/// first difference errs by about h² f‴ (truncation) plus ε f / h
+/// (rounding, ε = 2⁻⁵² the unit roundoff), smallest near h ~ ε^(1/3), so
+/// 1e-5 suits it. The second difference (f(x + h) − 2f(x) + f(x − h)) / h²
+/// errs by about h² f⁗ / 12 plus ε f / h²: the rounding is divided by h²,
+/// not h, and the best step moves up to h ~ ε^(1/4) ≈ 1e-4. At H = 1e-5
+/// the rounding term dominates (6e-6 relative on a smooth test field,
+/// math/bench); at 1e-4 the error is 3e-8.
+pub const H_LAPLACIAN: f64 = 1e-4;
 
 /// ∇f at `p` by central differences of step `h`: pointing up its steepest
 /// slope.
@@ -55,7 +65,8 @@ pub fn curl(f: &impl VectorField, p: Vec3, h: f64) -> Vec3 {
     )
 }
 
-/// ∇²f at `p`: the sum of its unmixed second partials.
+/// ∇²f at `p`: the sum of its unmixed second partials, by second central
+/// differences of step `h` ([`H_LAPLACIAN`] by default, not [`H`]).
 pub fn laplacian(f: &impl ScalarField, p: Vec3, h: f64) -> f64 {
     let c = f.at(p);
     (0..3).map(|i| (f.at(p + Vec3::axis(i) * h) - 2.0 * c + f.at(p - Vec3::axis(i) * h)) / (h * h)).sum()

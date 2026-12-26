@@ -190,28 +190,11 @@ pub fn nearest(s_w_inv: &[Vec<f64>], means: &[Vec<f64>], x: &[f64]) -> usize {
     (0..means.len()).min_by(|&a, &b| distance(&means[a]).total_cmp(&distance(&means[b]))).unwrap_or(0)
 }
 
-/// Ours: the upper tail of the standard normal distribution, P(Z > x),
-/// by Laplace's continued fraction, φ(x) / (x + 1/(x + 2/(x + 3/(x + …)))),
-/// for x ≥ 2 (summed from 200 terms down: to double precision there), and
-/// by the series of erf below it. What Fisher read from his table
-/// (Statistical Methods, Table II) on p. 183.
-pub fn normal_upper_tail(x: f64) -> f64 {
-    if x < 0.0 { return 1.0 - normal_upper_tail(-x) }
-    let phi = (-0.5 * x * x).exp() / (2.0 * std::f64::consts::PI).sqrt();
-    if x >= 2.0 {
-        let mut f = x;
-        for k in (1..=200).rev() { f = x + k as f64 / f }
-        return phi / f;
-    }
-    // erf(t) = 2/√π Σ (−1)^n t^(2n+1) / (n! (2n+1)), t = x/√2.
-    let t = x / std::f64::consts::SQRT_2;
-    let (mut term, mut sum) = (t, t);
-    for n in 1..60 {
-        term *= -t * t / n as f64;
-        sum += term / (2 * n + 1) as f64;
-    }
-    0.5 * (1.0 - 2.0 / std::f64::consts::PI.sqrt() * sum)
-}
+/// Ours: the upper tail of the standard normal distribution, P(Z > x), what
+/// Fisher read from his table (Statistical Methods, Table II) on p. 183:
+/// lib's one normal tail, math::special::normal_upper_tail (Laplace's
+/// continued fraction above 2, the series of erf below).
+pub use math::special::normal_upper_tail;
 
 /// The paper as printed: Table I (data/fisher_1936.tsv) and every other
 /// figure the tests use (data/fisher_1936_figures.tsv), checked against its
