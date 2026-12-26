@@ -1,0 +1,2 @@
+date	model	performance_cores	efficiency_cores	memory_gb	commit	limit_before	noop	leaf	generated	test_build	test_run	limit_after	note
+2026-12-26T04:39	MacBookAir10,1	4	4	8	379a6da	100	2.75	3.30	3.92	7.45	6.84	100	socrates
