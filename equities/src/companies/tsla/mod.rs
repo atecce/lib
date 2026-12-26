@@ -28,6 +28,12 @@ pub mod effective_tax_rate;
 pub mod long_lived_assets;
 pub mod filed_long_lived_assets;
 pub use long_lived_assets::LongLivedAssetsByRegion;
+/// Its net investment in sales-type leases, each balance sheet day
+/// (lease_receivables.rs; filed_lease_receivables.rs, generated from
+/// lease_receivables.spec).
+pub mod lease_receivables;
+pub mod filed_lease_receivables;
+pub use lease_receivables::LeaseReceivables;
 
 /// Each filing's inventories by stage (inventories.spec).
 pub mod inventories;
