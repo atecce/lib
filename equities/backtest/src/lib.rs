@@ -14,6 +14,7 @@ use chrono::NaiveDate;
 
 pub mod factors;
 pub mod ipca;
+pub mod newey_west;
 pub mod portfolio;
 pub mod filter;
 pub mod random_walk;
