@@ -1,0 +1,5 @@
+# Documents math's data files quote, each archived once by its sha256 (its
+# bytes at ~/optimates/data/documents/<sha256>.<ext>). retrieved: the day it
+# was fetched. Columns, tab-separated:
+# id	url	retrieved	sha256	ext	publisher	title
+householder-1958	https://web.archive.org/web/20240906061104id_/https://hal.science/hal-01316095v1/file/p339householderb.pdf	2026-12-26	e01e3f68c3555c43563cbb9acf2db4c9b09c35f224fcd4882668e17084d78203	pdf	Association for Computing Machinery (HAL open archive deposit hal-01316095, as the Internet Archive Wayback Machine captured it on 2024-09-06; the ACM Digital Library and HAL refuse scripted access)	Alston S. Householder, Unitary Triangularization of a Nonsymmetric Matrix, Journal of the ACM 5(4) (1958) 339-342, doi 10.1145/320941.320947

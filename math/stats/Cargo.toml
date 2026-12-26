@@ -8,5 +8,6 @@ edition = "2024"
 # never it on them.
 
 [dependencies]
-# The inverse least squares takes of X'X.
+# Householder QR for least squares; the inverse for the discriminant and
+# the normal equations kept for exposition; the special functions.
 math = { path = ".." }

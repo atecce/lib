@@ -66,39 +66,46 @@ fn solve_with_inverse_hilbert() {
     }
 }
 
-/// NIST's certified problems and an overdetermined Hilbert system: the
-/// normal equations square X's condition number; QR doesn't.
+/// NIST's certified problems and an overdetermined Hilbert system:
+/// stats::regression::least_squares (our Householder QR, math::qr) beside
+/// faer's QR, and the normal equations (least_squares_normal), which
+/// square X's condition number, for comparison.
 #[test]
 fn least_squares_certified() {
-    let ours_of = |c: &Certified| stats::regression::least_squares(&c.x, &c.y, 0.0).map(|f| rel_each(&f.coefficients, &c.coefficients));
+    let show = |o: Option<f64>| o.map_or("refused".to_string(), |e| format!("{e:.2e}"));
     let l = longley();
-    let (ours, theirs) = (ours_of(&l), rel_each(&faer_least_squares(&l.x, &l.y), &l.coefficients));
-    match ours {
-        Some(o) => row("least squares: Longley (NIST)", o, theirs),
-        None => eprintln!("{:<44} ours refused (singular X'X) theirs {theirs:.2e}", "least squares: Longley (NIST)"),
-    }
+    let theirs = rel_each(&faer_least_squares(&l.x, &l.y), &l.coefficients);
+    let ours = rel_each(&stats::regression::least_squares(&l.x, &l.y, 0.0).unwrap().coefficients, &l.coefficients);
+    let normal = stats::regression::least_squares_normal(&l.x, &l.y, 0.0).map(|f| rel_each(&f.coefficients, &l.coefficients));
+    row("least squares: Longley (NIST)", ours, theirs);
+    eprintln!("  normal equations {}", show(normal));
     assert!(theirs < 1e-7, "{theirs}");
+    // QR-level: within a factor of 100 of faer's QR, where the normal
+    // equations lose about half the digits.
+    assert!(ours < 100.0 * theirs.max(1e-15), "{ours} {theirs}");
+    assert!(normal.unwrap() > 1e3 * ours, "{normal:?} {ours}");
     let f = filip();
     let theirs = rel_each(&faer_least_squares(&f.x, &f.y), &f.coefficients);
     let pivoted = rel_each(&faer_least_squares_pivoted(&f.x, &f.y), &f.coefficients);
-    match ours_of(&f) {
-        Some(o) => row("least squares: Filip (NIST)", o, theirs),
-        None => eprintln!("{:<44} ours refused (singular X'X) theirs {theirs:.2e} (pivoted {pivoted:.2e})", "least squares: Filip (NIST)"),
-    }
+    let ours = stats::regression::least_squares(&f.x, &f.y, 0.0).map(|r| rel_each(&r.coefficients, &f.coefficients));
+    let normal = stats::regression::least_squares_normal(&f.x, &f.y, 0.0).map(|r| rel_each(&r.coefficients, &f.coefficients));
+    eprintln!("{:<44} ours {} theirs {theirs:.2e}", "least squares: Filip (NIST)", show(ours));
+    eprintln!("  faer pivoted {pivoted:.2e}, normal equations {}", show(normal));
+    let ours = ours.unwrap();
+    assert!(ours < 100.0 * theirs, "{ours} {theirs}");
+    assert!(ours < 1e-5, "{ours}");
     // Overdetermined Hilbert: 2k rows, k columns, the true coefficients 1.
     for k in [4, 6, 8, 10] {
         let x: Vec<Vec<f64>> = (0..2 * k).map(|i| (0..k).map(|j| 1.0 / (i + j + 1) as f64).collect()).collect();
         let y: Vec<f64> = x.iter().map(|r| r.iter().sum()).collect();
         let ones = vec![1.0; k];
         let theirs = rel_vector(&faer_least_squares(&x, &y), &ones);
-        match stats::regression::least_squares(&x, &y, 0.0) {
-            Some(f) => {
-                let ours = rel_vector(&f.coefficients, &ones);
-                row(&format!("least squares: Hilbert {}×{k}", 2 * k), ours, theirs);
-                if k >= 6 { assert!(ours > 100.0 * theirs, "{ours} {theirs}") }
-            }
-            None => eprintln!("{:<44} ours refused (singular X'X) theirs {theirs:.2e}", format!("least squares: Hilbert {}×{k}", 2 * k)),
-        }
+        let ours = rel_vector(&stats::regression::least_squares(&x, &y, 0.0).unwrap().coefficients, &ones);
+        let normal = stats::regression::least_squares_normal(&x, &y, 0.0).map(|f| rel_vector(&f.coefficients, &ones));
+        row(&format!("least squares: Hilbert {}×{k}", 2 * k), ours, theirs);
+        eprintln!("  normal equations {}", show(normal));
+        assert!(ours < 100.0 * theirs.max(1e-15), "{ours} {theirs}");
+        if k >= 6 { assert!(normal.is_none_or(|n| n > 100.0 * ours), "{normal:?} {ours}") }
     }
 }
 

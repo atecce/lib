@@ -1,5 +1,6 @@
 //! Mathematics, pure and general: dense matrices as rows (`Vec<Vec<f64>>`)
-//! and their inverse (`matrix`); vectors in three dimensions (`vector`);
+//! and their inverse (`matrix`); their unitary triangularization and least
+//! squares (`qr`, Householder 1958); vectors in three dimensions (`vector`);
 //! the calculus of fields, derivatives and integrals, numerically
 //! (`calculus`); integral curves of a vector field (`ode`); and a field
 //! sampled on a regular lattice (`lattice`); the gamma function and its
@@ -11,6 +12,7 @@ pub mod calculus;
 pub mod lattice;
 pub mod matrix;
 pub mod ode;
+pub mod qr;
 pub mod random;
 pub mod special;
 pub mod vector;

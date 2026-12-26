@@ -1,0 +1,46 @@
+# Householder (1958), as printed: his construction and every figure
+# math::qr's tests use from the paper (documents.tsv: householder-1958),
+# with the page it is on and the printed line it is in, transcribed from the
+# page images (the deposit's text layer is a poor OCR). The archived copy
+# is HAL's deposit of the article (4 pages after HAL's cover sheet), which
+# prints its pages 1 to 4 and not the journal's 339 to 342: page is the
+# copy's printed number (1 = JACM p. 339, 2 = 340, 3 = 341, 4 = 342).
+# Notation as printed: u* the conjugate transpose (uᵀ in the real case),
+# ‖a‖ the Euclidean norm, e₁ the first column of the identity, ≐ his
+# "approximately equal". Equations (1) to (4) are his numbers. value: the
+# formula or figure as printed. note: a misprint or a mismatch in the paper
+# itself, said where the figure is, never corrected in value.
+# Columns, tab-separated:
+# figure	value	document	page	quote	note
+#! columns=6 key=1
+givens-roots	n(n − 1)/2	householder-1958	1	cluding a total of n(n − 1)/2 square roots. Strictly, the method achieves the	
+condition	γ(A) = ‖A‖ ‖A⁻¹‖	householder-1958	1	γ(A) = ‖ A ‖ ‖ A⁻¹‖,	the norm is the spectral norm (same page)
+condition-orthogonal	γ(WA) = γ(A)	householder-1958	1	γ(WA) = γ(A).	
+cholesky	AᵀA = AᵀWᵀWA = RᵀR	householder-1958	1	AᵀA = AᵀWᵀWA = RᵀR,	
+unit-diagonal	R = DU	householder-1958	1	R = DU,	U has a unit diagonal; this U is not the product of reflections on p. 2
+roots	2(n − 1)	householder-1958	1	square matrix of order n, at most 2(n − 1) square roots are required, instead of	
+saving	(n − 4)(n − 1)/4	householder-1958	1	n(n − 1)/2. For n > 4, this is a saving of (n − 4)(n − 1)/4 square roots.	recomputed: n(n − 1)/2 − 2(n − 1) = (n − 4)(n − 1)/2, twice the printed figure (his arithmetic)
+lemma	(I − 2uu*)a = ‖a‖ v	householder-1958	2	(I − 2uu*)a = ‖ a ‖ v,	for any vector a ≠ 0 and any unit vector v, a unit vector u exists such that (Lemma)
+lemma-cost	two square roots and a single reciprocation	householder-1958	2	two square roots and a single reciprocation.	
+eq1	α = ‖a‖ > 0	householder-1958	2	α = ‖ a ‖ > 0.          (1)	
+required	a − 2(u*a)u = αv	householder-1958	2	a − 2(u*a)u = αv.	unnumbered
+eq2	μ = 2u*a	householder-1958	2	μ = 2u*a.          (2)	
+eq3	μu = a − αv	householder-1958	2	μu = a − αv,          (3)	
+eq4	μ² = 2α(α − v*a)	householder-1958	2	μ² = 2α(α − v*a),          (4)	
+nonnegative	α − v*a ≧ 0	householder-1958	2	α − v*a ≧ 0,	
+u-zero	u = 0	householder-1958	2	then the lemma is verified with u = 0; otherwise take μ > 0 defined by (4), and	if α = v*a
+reciprocation	μ⁻¹	householder-1958	2	necessary is in μ⁻¹.	
+first-step	U₁ = I − 2u₁u₁*	householder-1958	2	U₁ = I − 2u₁u₁*	a the first column of A, v = e₁
+det-reflection	-1	householder-1958	2	det (I − 2uu*) = −1,	
+steps	n − 1	householder-1958	2	matrix. After n − 1 steps, at most, the matrix A is triangularized:	
+product	U = Uₙ₋₁Uₙ₋₂ ⋯ U₁, UA = R	householder-1958	2	U = Uₙ₋₁Uₙ₋₂ · · · U₁ ,          UA = R.	
+det	det A = (−1)ⁿ⁻¹ det R	householder-1958	2	det A = (−1)ⁿ⁻¹ det R.	holds when all n − 1 reflections are taken (none skipped with u = 0); each skipped one removes a factor −1
+hadamard	|det A| ≦ Π₁ⁿ ‖aᵢ‖	householder-1958	3	| det A | ≦ Π₁ⁿ ‖aᵢ‖,	aᵢ the ith column of A
+least-squares	A of n columns and N > n rows	householder-1958	3	and N > n rows, there results again an upper triangle of non-null elements, and a	trapezoid of zeros, the triangle representing the factorization of the normal matrix A*A required for a least squares solution
+multiplications-r	(n − 1)(2n² + 5n + 9)/3 ≐ 2n³/3	householder-1958	3	(n − 1)(2n² + 5n + 9)/3 ≐ 2n³/3	for the formation of R, with n − 1 reciprocations and 2(n − 1) square roots
+multiplications-r-inverse	C(n + 2, 3)	householder-1958	3	Inversion of R requires (n + 2 over 3) multiplications; and if R⁻¹ is multiplied by	printed as a binomial coefficient
+multiplications-u	(n − 1)(4n² + 7n + 12)/6	householder-1958	3	(n − 1)(4n² + 7n + 12)/6	R⁻¹ multiplied by the Uᵢ in reverse order
+multiplications-total	(3n³ + 4n² + 5n − 10)/2	householder-1958	3	(3n³ + 4n² + 5n − 10)/2 ≐ 3n³/2,	recomputed: the three counts above sum to it exactly
+normal-equations	5n³/2	householder-1958	3	as compared with approximately 5n³/2 multiplications required if one were to	the line that follows is cut off in the copy: form (A*
+ky-fan	μ²I − 2(μu)(μu)*	householder-1958	3	μ²I − 2(μu)(μu)*.	Ky Fan's variant: no reciprocation, a scalar multiple of R
+scaling	‖aᵢ‖ ≦ 1	householder-1958	3	is scaled at the outset so that ‖ aᵢ ‖ ≦ 1 for every i, then all elements remain	

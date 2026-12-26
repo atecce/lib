@@ -5,8 +5,8 @@ third-party crates. Each pair solves the same problem, and both answers are
 checked against an exact or certified one. Our routines stay where they
 are, as exposition and as test oracles. This page says where a standard
 crate is as accurate or better and also faster. It only recommends: whether
-production code defers is the caller's decision, and no caller has been
-changed.
+production code defers is the caller's decision. Where a recommendation
+was acted on, its entry says "fixed" and what changed.
 
     cargo test -p math-bench -- --nocapture --test-threads 1   # accuracy, row by row
     cargo run --release -p math-bench --example bench           # timings
@@ -46,7 +46,8 @@ time divided by theirs: above 1, theirs is faster.
 |---|---|---|
 | inverse (Gauss–Jordan, partial pivoting) | `math::matrix::inverse` | faer `partial_piv_lu().inverse()` |
 | solve S λ = d, as inverse · d | `stats::discriminant::coefficients` | faer `partial_piv_lu().solve()` |
-| least squares (normal equations + inverse) | `stats::regression::least_squares` | faer `qr().solve_lstsq()` |
+| least squares (Householder QR, `math::qr`) | `stats::regression::least_squares` | faer `qr().solve_lstsq()` |
+| least squares (normal equations + inverse) | `stats::regression::least_squares_normal` | the same |
 | variance inflation factors | `stats::correlation::vif` | the same, with faer QR (`vif_qr`) |
 | Pearson's r (two-pass) | `stats::correlation::pearson` | statrs `covariance`/`variance` (one-pass) |
 | ln Γ (Lanczos, g = 7) | `math::special::ln_gamma` | statrs `ln_gamma` (Lanczos, Pugh) |
@@ -81,12 +82,13 @@ time divided by theirs: above 1, theirs is faster.
 | ‖AX − I‖, diagonally dominant 30 | 1.1e-15 | 6.7e-16 | |
 | solve, S = H⁻¹ of order 8 | 7.1e-10 | 3.7e-9 | |
 | solve, order 12 | 1.5e-3 | 2.7e-4 | |
-| least squares, Longley (NIST) | **5.5e-8** | 3.8e-13 | normal equations square cond(X) |
-| least squares, Filip (NIST) | **1.09** (wrong, no warning) | 6.4e-8 | |
-| least squares, Hilbert 12×6 | 1.2e-4 | 6.5e-12 | |
-| least squares, Hilbert 16×8 | refused | 3.5e-9 | |
-| least squares, Hilbert 20×10 | refused | 7.6e-6 | |
-| least squares, 2000×30 random | 2.2e-15 | 3.5e-16 | well-conditioned: both exact |
+| least squares, Longley (NIST) | 6.2e-12 | 3.8e-13 | normal equations (`least_squares_normal`): 5.5e-8 |
+| least squares, Filip (NIST) | 4.2e-9 | 6.4e-8 | normal equations: **1.09** (wrong, no warning); faer pivoted 8.7e-9 |
+| least squares, Hilbert 8×4 | 7.1e-14 | 1.8e-13 | normal equations: 2.3e-10 |
+| least squares, Hilbert 12×6 | 8.9e-12 | 6.5e-12 | normal equations: 1.2e-4 |
+| least squares, Hilbert 16×8 | 7.3e-9 | 3.5e-9 | normal equations: refused |
+| least squares, Hilbert 20×10 | 7.0e-6 | 7.6e-6 | normal equations: refused |
+| least squares, 2000×30 random | 1.2e-14 | 3.5e-16 | well-conditioned: both exact (normal equations 2.2e-15) |
 | VIF, ε = 2⁻¹⁶ (exact 4.3e9) | 7.3e-12 | 7.3e-12 | orthogonal design: no difference |
 
 | timing | ours | faer | ratio |
@@ -114,15 +116,22 @@ costs one triangular inverse more.
 - **discriminant solve (inverse · d)**: **keep.** This is Fisher's own
   method, so it is the exposition. At his size (4×4) it is faster than
   faer, and its accuracy is in the same class.
-- **least squares**: **keep as exposition, defer in production** to faer
-  QR. The normal equations lose about half the digits on Longley, return
-  a wrong answer for Filip without any warning, and refuse a Hilbert
-  system of 8 columns that QR solves to 3.5e-9. QR is also 5 to 8 times
-  faster at 2000×30 and above. This is the strongest recommendation here.
-- **VIF**: **defer in production**, together with least squares, which it
-  calls. It is 3 times faster with QR. The orthogonal test shows no
-  accuracy gap, but VIF inherits the normal equations' squared condition
-  number when regressors are collinear without being orthogonal.
+- **least squares**: **fixed: Householder QR, ours.**
+  `stats::regression::least_squares` now triangularizes X by Householder's
+  reflections (`math::qr`, after his 1958 paper, transcribed in
+  `math/data/householder_1958.tsv`), solves R β = Qᵀy by back
+  substitution, and takes the t-statistics' diag (X'X)⁻¹ = diag R⁻¹R⁻ᵀ
+  from R; a ridge appends √λ·I rows. It reaches QR accuracy: Longley to
+  6e-12, Filip to 4e-9 (better than faer's unpivoted 6e-8), and every
+  Hilbert system faer solves, to the same digits. Rank deficiency (a
+  diagonal of R under 1e-13 of its column's length) returns None. The
+  normal equations stay as `least_squares_normal`, for exposition: they
+  lose about half the digits on Longley, return a wrong answer for Filip
+  without any warning, and refuse Hilbert systems of 8 columns and more.
+- **VIF**: **fixed: Householder QR, ours**, since it calls least squares.
+  The orthogonal test shows no accuracy gap either way, but VIF no longer
+  inherits the normal equations' squared condition number when
+  regressors are collinear without being orthogonal.
 
 ## Statistics and special functions
 
@@ -235,9 +244,12 @@ costs one triangular inverse more.
 
 ## In short
 
+Fixed:
+
+- least squares, and VIF with it: Householder QR, ours (`math::qr`).
+
 Defer in production:
 
-- least squares to faer QR, and VIF with it;
 - `math::special::normal_cdf` to an accurate erfc (libm's, or fisher's
   moved into math);
 - Fisher's z to `f64::atanh`.

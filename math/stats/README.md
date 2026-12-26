@@ -91,16 +91,24 @@ to be zero by chance (with normal errors, 5%).
 
 ### What the code does
 
-`least_squares(x, y, λ)` builds X'X (+ λI) and X'y and inverts X'X by
-Gauss-Jordan elimination with partial pivoting: [X'X | I] row-reduced to
-[I | (X'X)⁻¹], each pivot the largest entry left in its column. It is the
-closed form above, computed: the inverse is needed anyway for the
-t-statistics. For a few dozen columns that's exact enough (to about 10⁻⁷,
-relative, against an independent solve).
-Inverting X'X squares the problem's condition number, so for nearly
-collinear regressors a QR decomposition of X itself is the more accurate
-route; a linear algebra library (`faer`, `nalgebra`) would be the place
-for it if that's ever needed.
+`least_squares(x, y, λ)` never forms X'X. It triangularizes X itself by
+Householder's reflections (`math::qr`, after Householder 1958, his paper
+transcribed in `math/data/householder_1958.tsv`): an orthogonal U with
+UX = R, R upper triangular. U preserves length, so ‖y − Xβ‖ = ‖Uy − Rβ‖,
+minimized by R β = (Uy)₁…ₖ, solved by back substitution. A ridge is the
+same problem with √λ·I stacked below X and zeros below y, whose triangle
+has R'R = X'X + λI. The t-statistics need diag (X'X + λI)⁻¹ = diag
+R⁻¹R⁻ᵀ: the squared row norms of R⁻¹, from R alone. A column that is (to
+1e-13 of its own length) a combination of those before it makes the
+answer None, as a singular X'X did.
+
+Why: X'X has the square of X's condition number, so the normal equations
+lose about twice the digits QR does. On NIST's certified problems (see
+`math/bench`), the normal equations get Longley's coefficients to 5e-8
+and Filip's not at all (100% error, no warning); QR gets them to 6e-12
+and 4e-9. The closed form stays as `least_squares_normal(x, y, λ)`:
+(X'X + λI)⁻¹ by Gauss-Jordan elimination, times X'y, as derived above, for
+exposition and comparison.
 
 Reference: Simon and Blume, *Mathematics for Economists* (1994): the
 first- and second-order conditions (ch. 17), quadratic forms and their
