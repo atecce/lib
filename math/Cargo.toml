@@ -5,7 +5,8 @@ edition = "2024"
 
 # Mathematics, pure and general, std only: linear algebra (a matrix's
 # inverse; Householder's triangularization and least squares), vectors in three dimensions, the calculus of fields, ordinary
-# differential equations and lattices, special functions (gamma, the
+# differential equations (RK4, and Störmer–Verlet for Hamiltonian systems),
+# the calculus of variations, lattices, special functions (gamma, the
 # incomplete gamma) and a seeded generator for repeatable simulations.
 # Nothing here knows what its numbers
 # measure: particulars depend on it, never it on them.
