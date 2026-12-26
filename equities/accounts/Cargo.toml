@@ -14,4 +14,4 @@ chrono = { version = "0.4.44", features = ["serde"] }
 # Period's reading of "Three Months Ended", "24 Weeks Ended".
 regex = "1.12.4"
 serde = { version = "1.0.228", features = ["derive"] }
-uniffi = "0.31.1"
+uniffi = "0.33.0"
