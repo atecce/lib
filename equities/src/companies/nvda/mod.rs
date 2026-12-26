@@ -202,9 +202,14 @@ pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1045810)];
 /// It designs and sells chips and the systems built of them.
 pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
-impl BalanceSheet {
+/// What NVIDIA's balance sheet's other side adds up to.
+pub trait BalanceSheetFigures {
     /// The sheet's other side: liabilities and shareholders' equity.
-    pub fn total_liabilities_and_equity(&self) -> f64 {
+    fn total_liabilities_and_equity(&self) -> f64;
+}
+
+impl BalanceSheetFigures for BalanceSheet {
+    fn total_liabilities_and_equity(&self) -> f64 {
         BS::total_liabilities(self) + self.convertible_debt_conversion_obligation.unwrap_or(0.0) + self.shareholders_equity
     }
 }
@@ -289,8 +294,13 @@ impl MIS for IncomeStatement {
     }
 }
 
-impl IncomeStatement {
-    pub fn total_other_income_net(&self) -> f64 {
+/// What NVIDIA's income statement's other income lines add up to.
+pub trait IncomeFigures {
+    fn total_other_income_net(&self) -> f64;
+}
+
+impl IncomeFigures for IncomeStatement {
+    fn total_other_income_net(&self) -> f64 {
         self.interest_income.unwrap_or(0.0) + self.interest_expense.unwrap_or(0.0) + self.other_income_net + self.other_non_operating_charges.unwrap_or(0.0)
     }
 }
@@ -309,7 +319,19 @@ impl Statement for CashFlowStatement {
     }
 }
 
-impl CashFlowStatement {
+/// What NVIDIA's cash flow statement's sections add up to, the change in
+/// cash they make, and the cash at the period's end.
+pub trait CashFlowFigures {
+    fn net_cash_provided_by_operating_activities(&self) -> f64;
+    fn net_cash_used_in_investing_activities(&self) -> f64;
+    fn net_cash_used_in_financing_activities(&self) -> f64;
+    fn change_in_cash_and_cash_equivalents(&self) -> f64;
+    /// Cash at the period's end, as the statement's lines add to it: its
+    /// filed_cash_end_of_period (a test).
+    fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64;
+}
+
+impl CashFlowFigures for CashFlowStatement {
     fn net_cash_provided_by_operating_activities(&self) -> f64 {
         self.net_income
             + self.stock_based_compensation_expense
@@ -366,10 +388,7 @@ impl CashFlowStatement {
             + self.net_cash_used_in_investing_activities()
             + self.net_cash_used_in_financing_activities()
     }
-
-    /// Cash at the period's end, as the statement's lines add to it: its
-    /// filed_cash_end_of_period (a test).
-    pub fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64 {
+    fn cash_and_cash_equivalents_at_end_of_period(&self) -> f64 {
         self.change_in_cash_and_cash_equivalents() + self.cash_and_cash_equivalents_at_beginning_of_period
     }
 }
@@ -580,6 +599,7 @@ mod balance_tests {
     #[test]
     fn each_balance_sheet_balances() {
         use crate::BalanceSheet as _;
+        use super::BalanceSheetFigures as _;
         let sheets = super::filed::balance_sheets();
         assert!(sheets.len() >= 100, "{}", sheets.len());
         for s in sheets {
@@ -596,6 +616,7 @@ mod cash_flow_tests {
     /// end. A line a wording left unread, or read twice, breaks it.
     #[test]
     fn each_cash_flow_statement_adds_up() {
+        use super::CashFlowFigures as _;
         let flows = super::filed::cash_flow_statements();
         assert!(flows.len() >= 100, "{}", flows.len());
         for c in flows {

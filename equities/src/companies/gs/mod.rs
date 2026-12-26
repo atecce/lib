@@ -168,30 +168,42 @@ impl Statement for BalanceSheet {
     }
 }
 
-impl BalanceSheet {
+/// What Goldman's balance sheet prints that its lines add up to, its
+/// equity and leverage, and the identity between its sides.
+pub trait BalanceSheetFigures {
     /// Repurchase agreements and securities borrowed: lending against
     /// collateral, the modern form of the short-term paper Goldman began in.
-    pub fn collateralized_agreements(&self) -> f64 {
+    fn collateralized_agreements(&self) -> f64;
+    fn investments(&self) -> f64;
+    fn collateralized_financings(&self) -> f64;
+    fn total_shareholders_equity(&self) -> f64;
+    fn common_shareholders_equity(&self) -> f64;
+    /// Assets over equity: about 14 at the end of 2025.
+    fn leverage(&self) -> f64;
+    fn imbalance(&self) -> f64;
+}
+
+impl BalanceSheetFigures for BalanceSheet {
+    fn collateralized_agreements(&self) -> f64 {
         self.securities_purchased_under_agreements_to_resell + self.securities_borrowed
     }
-    pub fn investments(&self) -> f64 {
+    fn investments(&self) -> f64 {
         self.available_for_sale_securities.unwrap_or(0.0) + self.held_to_maturity_securities.unwrap_or(0.0) + self.other_investments.unwrap_or(0.0)
     }
-    pub fn collateralized_financings(&self) -> f64 {
+    fn collateralized_financings(&self) -> f64 {
         self.securities_sold_under_agreements_to_repurchase + self.securities_loaned + self.other_secured_financings
     }
-    pub fn total_shareholders_equity(&self) -> f64 {
+    fn total_shareholders_equity(&self) -> f64 {
         self.preferred_stock + self.common_stock + self.share_based_awards + self.additional_paid_in_capital
             + self.retained_earnings + self.accumulated_other_comprehensive_loss.unwrap_or(0.0) + self.stock_held_in_treasury
     }
-    pub fn common_shareholders_equity(&self) -> f64 {
+    fn common_shareholders_equity(&self) -> f64 {
         self.total_shareholders_equity() - self.preferred_stock
     }
-    /// Assets over equity: about 14 at the end of 2025.
-    pub fn leverage(&self) -> f64 {
+    fn leverage(&self) -> f64 {
         self.total_assets() / self.total_shareholders_equity()
     }
-    pub fn imbalance(&self) -> f64 {
+    fn imbalance(&self) -> f64 {
         self.total_assets() - self.total_liabilities() - self.total_shareholders_equity()
     }
 }
@@ -226,31 +238,43 @@ impl Statement for IncomeStatement {
     }
 }
 
-impl IncomeStatement {
-    pub fn total_non_interest_revenues(&self) -> f64 {
+/// What Goldman's income statement prints that its lines add up to, the
+/// compensation ratio, and the common shareholders' earnings per share.
+pub trait IncomeFigures {
+    fn total_non_interest_revenues(&self) -> f64;
+    fn net_interest_income(&self) -> f64;
+    fn total_net_revenues(&self) -> f64;
+    fn total_operating_expenses(&self) -> f64;
+    /// Compensation over net revenues: the partners' share, in a public
+    /// company's accounts.
+    fn compensation_ratio(&self) -> f64;
+    fn net_earnings_applicable_to_common_shareholders(&self) -> f64;
+    fn diluted_eps(&self) -> f64;
+}
+
+impl IncomeFigures for IncomeStatement {
+    fn total_non_interest_revenues(&self) -> f64 {
         self.investment_banking + self.investment_management + self.commissions_and_fees
             + self.market_making + self.other_principal_transactions
     }
-    pub fn net_interest_income(&self) -> f64 {
+    fn net_interest_income(&self) -> f64 {
         self.interest_income - self.interest_expense
     }
-    pub fn total_net_revenues(&self) -> f64 {
+    fn total_net_revenues(&self) -> f64 {
         self.total_non_interest_revenues() + self.net_interest_income()
     }
-    pub fn total_operating_expenses(&self) -> f64 {
+    fn total_operating_expenses(&self) -> f64 {
         self.compensation_and_benefits + self.uk_bank_payroll_tax.unwrap_or(0.0) + self.transaction_based + self.market_development
             + self.communications_and_technology + self.depreciation_and_amortization + self.occupancy
             + self.professional_fees + self.other_expenses + self.insurance_reserves.unwrap_or(0.0)
     }
-    /// Compensation over net revenues: the partners' share, in a public
-    /// company's accounts.
-    pub fn compensation_ratio(&self) -> f64 {
+    fn compensation_ratio(&self) -> f64 {
         self.compensation_and_benefits / self.total_net_revenues()
     }
-    pub fn net_earnings_applicable_to_common_shareholders(&self) -> f64 {
+    fn net_earnings_applicable_to_common_shareholders(&self) -> f64 {
         self.net_income() - self.preferred_stock_dividends
     }
-    pub fn diluted_eps(&self) -> f64 {
+    fn diluted_eps(&self) -> f64 {
         self.net_earnings_applicable_to_common_shareholders() / self.diluted_average_common_shares
     }
 }

@@ -6,9 +6,23 @@
 
 use super::{AccruedAndOtherCurrentLiabilities, OtherIncome, OtherLongTermLiabilities};
 
-impl AccruedAndOtherCurrentLiabilities {
+/// A liabilities table whose lines are kinds of liability, adding to its
+/// total.
+pub trait Kinds {
     /// The kinds' sum, as the lines add to the total.
-    pub fn kinds(&self) -> f64 {
+    fn kinds(&self) -> f64;
+}
+
+/// A table whose lines are parts of a total that it doesn't always show
+/// apart.
+pub trait Parts {
+    /// The lines' sum. Where the rest isn't shown apart (to fiscal 2020,
+    /// and from fiscal 2027 in a 10-K), the total is the only figure of it.
+    fn parts(&self) -> Option<f64>;
+}
+
+impl Kinds for AccruedAndOtherCurrentLiabilities {
+    fn kinds(&self) -> f64 {
         [self.excess_inventory_purchase_obligations, self.taxes_payable, self.product_warranty_and_return_provisions,
          self.product_warranty, self.warranty_accrual, self.licenses_and_royalties, self.accrued_royalties,
          self.licenses_payable, self.operating_leases, self.unsettled_share_repurchases, self.accrued_purchase_consideration,
@@ -19,9 +33,8 @@ impl AccruedAndOtherCurrentLiabilities {
     }
 }
 
-impl OtherLongTermLiabilities {
-    /// The kinds' sum, as the lines add to the total.
-    pub fn kinds(&self) -> f64 {
+impl Kinds for OtherLongTermLiabilities {
+    fn kinds(&self) -> f64 {
         [self.deferred_income_tax, self.deferred_revenue, self.licenses_payable, self.employee_benefits,
          self.asset_retirement_obligations, self.contributions_payable, self.deferred_rent, self.interest_rate_swap]
             .iter().flatten().sum::<f64>()
@@ -29,10 +42,8 @@ impl OtherLongTermLiabilities {
     }
 }
 
-impl OtherIncome {
-    /// The lines' sum. Where the rest isn't shown apart (to fiscal 2020,
-    /// and from fiscal 2027 in a 10-K), the total is the only figure of it.
-    pub fn parts(&self) -> Option<f64> {
+impl Parts for OtherIncome {
+    fn parts(&self) -> Option<f64> {
         let rest = [self.gains_from_equity_securities, self.other_net, self.other];
         rest.iter().any(Option::is_some)
             .then(|| self.interest_income + self.interest_expense + rest.iter().flatten().sum::<f64>())
@@ -42,6 +53,7 @@ impl OtherIncome {
 #[cfg(test)]
 mod tests {
     use super::super::filed;
+    use super::{Kinds as _, Parts as _};
 
     /// Each table's kinds add to its total, and its total is the balance
     /// sheet's line that day.

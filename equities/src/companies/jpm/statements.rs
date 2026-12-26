@@ -13,21 +13,29 @@ use crate::Period;
 use super::filed;
 use super::filed::{BalanceSheet, CashFlowStatement, IncomeStatement};
 
-impl IncomeStatement {
+/// What JPMorgan's income statement's lines add up to, and its asset
+/// management fees and commissions as one figure.
+pub trait IncomeFigures {
     /// Its asset management fees and commissions, as one figure (one line
     /// to 2022).
-    pub fn asset_management_and_commissions(&self) -> f64 {
+    fn asset_management_and_commissions(&self) -> f64;
+    /// Its noninterest revenue's lines, as they add to it.
+    fn noninterest_lines(&self) -> f64;
+    /// Its noninterest expense's lines, as they add to it.
+    fn expense_lines(&self) -> f64;
+}
+
+impl IncomeFigures for IncomeStatement {
+    fn asset_management_and_commissions(&self) -> f64 {
         self.asset_management_administration_and_commissions
             .unwrap_or(self.asset_management_fees.unwrap_or(0.0) + self.commissions_and_other_fees.unwrap_or(0.0))
     }
-    /// Its noninterest revenue's lines, as they add to it.
-    pub fn noninterest_lines(&self) -> f64 {
+    fn noninterest_lines(&self) -> f64 {
         self.investment_banking_fees + self.principal_transactions + self.lending_and_deposit_related_fees
             + self.asset_management_and_commissions() + self.investment_securities_gains
             + self.mortgage_fees_and_related_income + self.card_income + self.other_income
     }
-    /// Its noninterest expense's lines, as they add to it.
-    pub fn expense_lines(&self) -> f64 {
+    fn expense_lines(&self) -> f64 {
         self.compensation_expense + self.occupancy_expense + self.technology_communications_and_equipment
             + self.professional_and_outside_services + self.marketing + self.other_expense
     }
@@ -57,22 +65,29 @@ impl Breakdown for IncomeStatement {
     }
 }
 
-impl BalanceSheet {
+/// What JPMorgan's balance sheet's lines add up to, side by side.
+pub trait BalanceSheetFigures {
     /// Its assets' lines, as they add to total assets.
-    pub fn asset_lines(&self) -> f64 {
+    fn asset_lines(&self) -> f64;
+    /// Its liabilities' lines, as they add to total liabilities.
+    fn liability_lines(&self) -> f64;
+    /// Its equity's lines, as they add to total stockholders' equity.
+    fn equity_lines(&self) -> f64;
+}
+
+impl BalanceSheetFigures for BalanceSheet {
+    fn asset_lines(&self) -> f64 {
         self.cash_and_due_from_banks + self.deposits_with_banks + self.federal_funds_sold_and_resale_agreements
             + self.securities_borrowed + self.trading_assets + self.investment_securities + self.loans_net
             + self.accrued_interest_and_accounts_receivable + self.premises_and_equipment
             + self.goodwill_msrs_and_other_intangibles + self.other_assets
     }
-    /// Its liabilities' lines, as they add to total liabilities.
-    pub fn liability_lines(&self) -> f64 {
+    fn liability_lines(&self) -> f64 {
         self.deposits + self.federal_funds_purchased_and_repurchase_agreements + self.short_term_borrowings
             + self.trading_liabilities + self.accounts_payable_and_other_liabilities
             + self.beneficial_interests_issued_by_consolidated_vies + self.long_term_debt
     }
-    /// Its equity's lines, as they add to total stockholders' equity.
-    pub fn equity_lines(&self) -> f64 {
+    fn equity_lines(&self) -> f64 {
         self.preferred_stock + self.common_stock + self.additional_paid_in_capital + self.retained_earnings
             + self.accumulated_other_comprehensive_income + self.shares_held_in_rsu_trust.unwrap_or(0.0) + self.treasury_stock
     }
@@ -101,25 +116,32 @@ impl Breakdown for BalanceSheet {
     }
 }
 
-impl CashFlowStatement {
+/// What JPMorgan's cash flow statement's sections' lines add up to.
+pub trait CashFlowFigures {
     /// Its operating lines, as they add to net cash from operations.
-    pub fn operating_lines(&self) -> f64 {
+    fn operating_lines(&self) -> f64;
+    /// Its investing lines, as they add to net cash from investing.
+    fn investing_lines(&self) -> f64;
+    /// Its financing lines, as they add to net cash from financing.
+    fn financing_lines(&self) -> f64;
+}
+
+impl CashFlowFigures for CashFlowStatement {
+    fn operating_lines(&self) -> f64 {
         self.net_income + self.provision_for_credit_losses + self.depreciation_and_amortization + self.deferred_tax
             + self.bargain_purchase_gain.unwrap_or(0.0) + self.visa_share_exchange_gain.unwrap_or(0.0) + self.other_adjustments
             + self.originations_of_loans_held_for_sale + self.proceeds_from_loans_held_for_sale + self.trading_assets
             + self.securities_borrowed + self.accrued_interest_and_accounts_receivable + self.other_assets
             + self.trading_liabilities + self.accounts_payable_and_other_liabilities + self.other_operating_adjustments
     }
-    /// Its investing lines, as they add to net cash from investing.
-    pub fn investing_lines(&self) -> f64 {
+    fn investing_lines(&self) -> f64 {
         self.federal_funds_sold_and_resale_agreements + self.held_to_maturity_paydowns_and_maturities
             + self.held_to_maturity_purchases + self.available_for_sale_paydowns_and_maturities + self.available_for_sale_sales
             + self.available_for_sale_purchases + self.sales_of_loans_held_for_investment + self.other_changes_in_loans
             + self.first_republic_acquisition.unwrap_or(0.0) + self.money_market_facility_purchases.unwrap_or(0.0)
             + self.all_other_investing
     }
-    /// Its financing lines, as they add to net cash from financing.
-    pub fn financing_lines(&self) -> f64 {
+    fn financing_lines(&self) -> f64 {
         self.deposits + self.federal_funds_purchased_and_repurchase_agreements + self.short_term_borrowings
             + self.beneficial_interests_issued_by_consolidated_vies + self.proceeds_from_long_term_borrowings
             + self.payments_of_long_term_borrowings + self.proceeds_from_preferred_stock.unwrap_or(0.0)

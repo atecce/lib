@@ -102,43 +102,55 @@ pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1318605)];
 /// It makes and sells cars and energy storage.
 pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
-impl BalanceSheet {
+/// Tesla's balance sheet lines with the ones folded into them in other
+/// years, its temporary equity, and what its other side adds up to.
+pub trait BalanceSheetFigures {
     /// Prepaid expenses and other current assets, restricted cash in them.
-    pub fn folded_prepaid_expenses_and_other_current_assets(&self) -> f64 {
+    fn folded_prepaid_expenses_and_other_current_assets(&self) -> f64;
+    /// Other assets, MyPower notes and long-term restricted cash in them.
+    fn folded_other_assets(&self) -> f64;
+    /// Accrued liabilities and other, resale value guarantees in them.
+    fn folded_accrued_and_other_current_liabilities(&self) -> f64;
+    /// Other long-term liabilities, long-term resale value guarantees in them.
+    fn folded_other_long_term_liabilities(&self) -> f64;
+    /// What's between liabilities and equity: convertible notes redeemable
+    /// for cash, redeemable noncontrolling interests.
+    fn temporary_equity(&self) -> f64;
+    /// The company's own securities between liabilities and equity (its
+    /// convertible notes redeemable for cash, its convertible preferred
+    /// before its IPO), where the sheet has any.
+    fn temporary_equity_attributable_to_parent(&self) -> Option<f64>;
+    /// The sheet's other side, as its last line: liabilities, temporary
+    /// equity, the stockholders' equity and the noncontrolling interests.
+    fn total_liabilities_and_equity(&self) -> f64;
+}
+
+impl BalanceSheetFigures for BalanceSheet {
+    fn folded_prepaid_expenses_and_other_current_assets(&self) -> f64 {
         self.prepaid_expenses_and_other_current_assets + self.restricted_cash.unwrap_or(0.0)
     }
-    /// Other assets, MyPower notes and long-term restricted cash in them.
-    pub fn folded_other_assets(&self) -> f64 {
+    fn folded_other_assets(&self) -> f64 {
         self.other_assets + self.mypower_customer_notes_receivable_net_of_current_portion.unwrap_or(0.0)
             + self.restricted_cash_net_of_current_portion.unwrap_or(0.0)
     }
-    /// Accrued liabilities and other, resale value guarantees in them.
-    pub fn folded_accrued_and_other_current_liabilities(&self) -> f64 {
+    fn folded_accrued_and_other_current_liabilities(&self) -> f64 {
         self.accrued_and_other_current_liabilities + self.resale_value_guarantees.unwrap_or(0.0)
     }
-    /// Other long-term liabilities, long-term resale value guarantees in them.
-    pub fn folded_other_long_term_liabilities(&self) -> f64 {
+    fn folded_other_long_term_liabilities(&self) -> f64 {
         self.other_long_term_liabilities + self.resale_value_guarantees_net_of_current_portion.unwrap_or(0.0)
     }
-    /// What's between liabilities and equity: convertible notes redeemable
-    /// for cash, redeemable noncontrolling interests.
-    pub fn temporary_equity(&self) -> f64 {
+    fn temporary_equity(&self) -> f64 {
         self.convertible_senior_notes_in_temporary_equity.unwrap_or(0.0)
             + self.redeemable_noncontrolling_interests.unwrap_or(0.0)
             + self.convertible_preferred_stock.unwrap_or(0.0)
     }
-    /// The company's own securities between liabilities and equity (its
-    /// convertible notes redeemable for cash, its convertible preferred
-    /// before its IPO), where the sheet has any.
-    pub fn temporary_equity_attributable_to_parent(&self) -> Option<f64> {
+    fn temporary_equity_attributable_to_parent(&self) -> Option<f64> {
         match (self.convertible_senior_notes_in_temporary_equity, self.convertible_preferred_stock) {
             (None, None) => None,
             (n, p) => Some(n.unwrap_or(0.0) + p.unwrap_or(0.0)),
         }
     }
-    /// The sheet's other side, as its last line: liabilities, temporary
-    /// equity, the stockholders' equity and the noncontrolling interests.
-    pub fn total_liabilities_and_equity(&self) -> f64 {
+    fn total_liabilities_and_equity(&self) -> f64 {
         BS::total_liabilities(self) + self.temporary_equity() + self.stockholders_equity + self.noncontrolling_interests.unwrap_or(0.0)
     }
 }
@@ -215,13 +227,6 @@ impl IS for IncomeStatement {
     }
 }
 
-impl IncomeStatement {
-    /// The parent's: net income less the minority holders' share.
-    pub fn net_income_attributable_to_common_stockholders(&self) -> f64 {
-        IS::net_income(self) - self.net_income_attributable_to_noncontrolling_interests.unwrap_or(0.0)
-    }
-}
-
 impl OIS for IncomeStatement {
     /// Tesla's "Income from operations": gross profit less operating expenses.
     fn operating_income(&self) -> f64 {
@@ -240,23 +245,37 @@ impl MIS for IncomeStatement {
     }
 }
 
-impl IncomeStatement {
-    pub fn total_automotive_revenues(&self) -> f64 {
+/// What Tesla's income statement's revenue and cost lines add up to, and
+/// the parent's share of its net income.
+pub trait IncomeFigures {
+    /// The parent's: net income less the minority holders' share.
+    fn net_income_attributable_to_common_stockholders(&self) -> f64;
+    fn total_automotive_revenues(&self) -> f64;
+    fn total_revenues(&self) -> f64;
+    fn total_automotive_cost_of_revenues(&self) -> f64;
+    fn total_cost_of_revenues(&self) -> f64;
+}
+
+impl IncomeFigures for IncomeStatement {
+    fn net_income_attributable_to_common_stockholders(&self) -> f64 {
+        IS::net_income(self) - self.net_income_attributable_to_noncontrolling_interests.unwrap_or(0.0)
+    }
+    fn total_automotive_revenues(&self) -> f64 {
         self.automotive_sales_revenue
             + self.automotive_regulatory_credits.unwrap_or(0.0)
             + self.automotive_leasing_revenue.unwrap_or(0.0)
     }
-    pub fn total_revenues(&self) -> f64 {
+    fn total_revenues(&self) -> f64 {
         self.total_automotive_revenues()
             + self.energy_generation_and_storage_revenue.unwrap_or(0.0)
             + self.services_and_other_revenue.unwrap_or(0.0)
             + self.development_services_revenue.unwrap_or(0.0)
     }
-    pub fn total_automotive_cost_of_revenues(&self) -> f64 {
+    fn total_automotive_cost_of_revenues(&self) -> f64 {
         self.automotive_sales_cost_of_revenue
             + self.automotive_leasing_cost_of_revenue.unwrap_or(0.0)
     }
-    pub fn total_cost_of_revenues(&self) -> f64 {
+    fn total_cost_of_revenues(&self) -> f64 {
         self.total_automotive_cost_of_revenues()
             + self.energy_generation_and_storage_cost_of_revenue.unwrap_or(0.0)
             + self.services_and_other_cost_of_revenue.unwrap_or(0.0)
@@ -278,7 +297,18 @@ impl Statement for CashFlowStatement {
     }
 }
 
-impl CashFlowStatement {
+/// What Tesla's cash flow statement's sections add up to, the change in
+/// cash they make, and the cash at the period's end.
+pub trait CashFlowFigures {
+    fn net_cash_provided_by_operating_activities(&self) -> f64;
+    fn net_cash_used_in_investing_activities(&self) -> f64;
+    fn net_cash_provided_by_financing_activities(&self) -> f64;
+    fn net_increase_in_cash_and_cash_equivalents_and_restricted_cash(&self) -> f64;
+    /// Cash at the period's end, as the statement's lines add to it.
+    fn cash_and_cash_equivalents_and_restricted_cash_end_of_period(&self) -> f64;
+}
+
+impl CashFlowFigures for CashFlowStatement {
     fn net_cash_provided_by_operating_activities(&self) -> f64 {
         self.net_income
             + self.depreciation_amortization_and_impairment
@@ -349,8 +379,7 @@ impl CashFlowStatement {
             + self.net_cash_provided_by_financing_activities()
             + self.effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash.unwrap_or(0.0)
     }
-    /// Cash at the period's end, as the statement's lines add to it.
-    pub fn cash_and_cash_equivalents_and_restricted_cash_end_of_period(&self) -> f64 {
+    fn cash_and_cash_equivalents_and_restricted_cash_end_of_period(&self) -> f64 {
         self.net_increase_in_cash_and_cash_equivalents_and_restricted_cash()
             + self.cash_and_cash_equivalents_and_restricted_cash_beginning_of_period
     }
@@ -617,6 +646,7 @@ mod balance_tests {
     #[test]
     fn each_balance_sheet_balances() {
         use crate::BalanceSheet as _;
+        use super::BalanceSheetFigures as _;
         let sheets = super::filed::balance_sheets();
         assert!(sheets.len() >= 66, "{}", sheets.len());
         assert_eq!(sheets[0].date, chrono::NaiveDate::from_ymd_opt(2010, 6, 30).unwrap());
@@ -632,6 +662,7 @@ mod balance_tests {
     /// another column, breaks it.
     #[test]
     fn each_cash_flow_statement_adds_up() {
+        use super::CashFlowFigures as _;
         let flows = super::filed::cash_flow_statements();
         assert!(flows.len() >= 66, "{}", flows.len());
         assert_eq!(flows[0].date, chrono::NaiveDate::from_ymd_opt(2010, 6, 30).unwrap());

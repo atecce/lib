@@ -10,6 +10,7 @@ use crate::BalanceSheet as BS;
 use crate::Period;
 
 use super::{filed, BalanceSheet, IncomeStatement};
+use super::{BalanceSheetFigures as _, IncomeFigures as _};
 
 impl Breakdown for BalanceSheet {
     fn date(&self) -> NaiveDate { self.date }

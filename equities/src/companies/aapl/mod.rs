@@ -145,26 +145,35 @@ impl CBS for BalanceSheet {
     }
 }
 
-impl BalanceSheet {
-    pub fn total_non_current_assets(&self) -> f64 {
+/// What Apple's balance sheet prints that its lines add up to: the
+/// non-current totals, shareholders' equity, and the identity between them.
+pub trait BalanceSheetFigures {
+    fn total_non_current_assets(&self) -> f64;
+    fn total_non_current_liabilities(&self) -> f64;
+    fn total_shareholders_equity(&self) -> f64;
+    /// The balance sheet's own identity: assets are claims, by creditors
+    /// or shareholders. Zero when every line was read right.
+    fn imbalance(&self) -> f64;
+}
+
+impl BalanceSheetFigures for BalanceSheet {
+    fn total_non_current_assets(&self) -> f64 {
         self.non_current_marketable_securities.unwrap_or(0.0)
             + self.property_plant_and_equipment_net
             + self.goodwill.unwrap_or(0.0)
             + self.intangible_assets_net.unwrap_or(0.0)
             + self.other_non_current_assets
     }
-    pub fn total_non_current_liabilities(&self) -> f64 {
+    fn total_non_current_liabilities(&self) -> f64 {
         self.non_current_term_debt.unwrap_or(0.0) + self.deferred_revenue_non_current.unwrap_or(0.0) + self.other_non_current_liabilities
     }
-    pub fn total_shareholders_equity(&self) -> f64 {
+    fn total_shareholders_equity(&self) -> f64 {
         self.common_stock_and_additional_paid_in_capital
             + self.retained_earnings
             + self.accumulated_other_comprehensive_income
             + self.deferred_stock_compensation.unwrap_or(0.0)
     }
-    /// The balance sheet's own identity: assets are claims, by creditors
-    /// or shareholders. Zero when every line was read right.
-    pub fn imbalance(&self) -> f64 {
+    fn imbalance(&self) -> f64 {
         self.total_assets() - self.total_liabilities() - self.total_shareholders_equity()
     }
 }
@@ -395,9 +404,22 @@ impl Statement for CashFlowStatement {
     }
 }
 
-impl CashFlowStatement {
+/// What Apple's cash flow statement's sections add up to, and the cash at
+/// the period's end they come to.
+pub trait CashFlowFigures {
     /// The operating section's lines added up (against the total filed).
-    pub fn operating_lines(&self) -> f64 {
+    fn operating_lines(&self) -> f64;
+    /// The investing section's lines added up.
+    fn investing_lines(&self) -> f64;
+    /// The financing section's lines added up.
+    fn financing_lines(&self) -> f64;
+    /// Cash at the period's end, as the sections' filed totals add it to
+    /// the opening cash.
+    fn cash_at_end_of_period(&self) -> f64;
+}
+
+impl CashFlowFigures for CashFlowStatement {
+    fn operating_lines(&self) -> f64 {
         let first_years = [self.cumulative_effect_of_accounting_change, self.non_cash_restructuring, self.gains_on_investments, self.gains_on_non_current_investments,
             self.purchased_in_process_research_and_development, self.unrealized_loss_on_convertible_securities,
             self.gain_on_sale_of_powerschool, self.gain_on_forward_purchase_agreement, self.tax_benefit_from_stock_options];
@@ -410,8 +432,7 @@ impl CashFlowStatement {
             + self.other_current_and_non_current_assets + self.accounts_payable + self.deferred_revenue.unwrap_or(0.0)
             + self.other_current_and_non_current_liabilities
     }
-    /// The investing section's lines added up.
-    pub fn investing_lines(&self) -> f64 {
+    fn investing_lines(&self) -> f64 {
         self.purchases_of_marketable_securities + self.proceeds_from_maturities_of_marketable_securities
             + self.proceeds_from_sales_of_marketable_securities.unwrap_or(0.0) + self.payments_for_acquisition_of_property_plant_and_equipment
             + self.payments_made_in_connection_with_business_acquisitions_net.unwrap_or(0.0)
@@ -422,8 +443,7 @@ impl CashFlowStatement {
                self.proceeds_from_sale_of_property_plant_and_equipment].iter().flatten().sum::<f64>()
             + self.other_investing.unwrap_or(0.0)
     }
-    /// The financing section's lines added up.
-    pub fn financing_lines(&self) -> f64 {
+    fn financing_lines(&self) -> f64 {
         self.proceeds_from_issuance_of_common_stock.unwrap_or(0.0) + self.excess_tax_benefits_financing.unwrap_or(0.0)
             + self.payments_for_taxes_related_to_net_share_settlement_of_equity_awards.unwrap_or(0.0)
             + self.payments_for_dividends_and_dividend_equivalents.unwrap_or(0.0) + self.repurchases_of_common_stock.unwrap_or(0.0)
@@ -431,9 +451,7 @@ impl CashFlowStatement {
             + self.commercial_paper_net.unwrap_or(0.0) + self.proceeds_from_repurchase_agreement.unwrap_or(0.0)
             + self.other_financing.unwrap_or(0.0)
     }
-    /// Cash at the period's end, as the sections' filed totals add it to
-    /// the opening cash.
-    pub fn cash_at_end_of_period(&self) -> f64 {
+    fn cash_at_end_of_period(&self) -> f64 {
         self.cash_cash_equivalents_and_restricted_cash_beginning_balances
             + self.cash_generated_by_operating_activities
             + self.cash_from_investing_activities
