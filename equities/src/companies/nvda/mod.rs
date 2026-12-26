@@ -51,6 +51,35 @@ pub fn rsus() -> Vec<crate::disclosures::AwardRollForward> {
     out.sort_by_key(|a| a.date);
     out
 }
+/// Each filing's stock options rolled forward: a 10-Q's
+/// (options_quarterly.spec), a 10-K's last year (options_annual.spec), and
+/// from fiscal 2016's 10-K the table shared with the restricted stock units
+/// (options_combined.spec), generated; options() joins them.
+pub mod options;
+
+/// Its stock options rolled forward, every filing that tables them, oldest
+/// first: the options' own tables to fiscal 2016's third quarter, the
+/// combined table from fiscal 2016's 10-K (January 31, 2016). Before fiscal
+/// 2010 its 10-Qs count whole shares in filings otherwise in thousands, so
+/// a count above five billion (more options than NVIDIA had shares) is
+/// that table's, scaled back. Fiscal 2010's year also cancelled 28,532,050
+/// options bought back in its 2009 tender offer, on a row of its own and
+/// not read: those filings' roll-forwards fall short by exactly that.
+pub fn options() -> Vec<crate::disclosures::OptionRollForward> {
+    let cut = NaiveDate::from_ymd_opt(2016, 1, 31).unwrap();
+    let own = options::options_quarterly().iter().chain(options::options_annual()).filter(|o| o.date < cut);
+    let combined = options::options_combined().iter().filter(|o| o.date >= cut);
+    let mut out: Vec<_> = own.chain(combined).copied().map(|mut o| {
+        if o.beginning.abs() > 5e9 || o.ending.abs() > 5e9 {
+            for c in [&mut o.beginning, &mut o.granted, &mut o.exercised, &mut o.cancelled, &mut o.ending] { *c /= 1000.0 }
+        }
+        o
+    }).collect();
+    out.sort_by_key(|o| o.date);
+    out.dedup_by_key(|o| o.date);
+    out
+}
+
 /// What comes due year by year: operating lease payments
 /// (lease_maturities.spec) and the intangibles' amortization to come
 /// (amortization.spec): generated.
@@ -703,3 +732,35 @@ mod cash_flow_tests {
 
 /// Its people from its insiders' Form 4s (crate::person): generated.
 pub mod people;
+
+#[cfg(test)]
+mod option_tests {
+    use super::*;
+
+    /// Its options rolled forward from fiscal 2002 to 2018: most filings'
+    /// add up (start + granted + exercised + cancelled = end, as filed); the
+    /// whole-share 10-Qs scaled back to the filings' thousands; the year to
+    /// October 30, 2011 as filed: 44,001 thousand at the start, 6,271
+    /// granted, 13,714 exercised, 1,514 cancelled, 35,044 at the end, the
+    /// grants at $16.22; fiscal 2011's 10-K, in whole shares: 44,001,458 at
+    /// its end at $12.88.
+    #[test]
+    fn options_roll_forward() {
+        let all = options();
+        assert!(all.len() >= 45, "{}", all.len());
+        // Fiscal 2010's tender: short by its 28,532,050 options exactly.
+        let tender = |o: &&crate::disclosures::OptionRollForward| {
+            let short = o.beginning + o.granted + o.exercised + o.cancelled - o.ending;
+            (short - 28_532_050.0).abs() <= 1e3
+        };
+        let adding = all.iter().filter(|o| o.adds_up() || tender(o)).count();
+        assert!(adding * 10 >= all.len() * 9, "{adding} of {}", all.len());
+        assert!(all.iter().all(|o| o.beginning.abs() < 5e9 && o.ending.abs() < 5e9));
+        let at = |y, m, d| all.iter().find(|o| o.date == NaiveDate::from_ymd_opt(y, m, d).unwrap()).unwrap();
+        let q = at(2011, 10, 30);
+        assert_eq!((q.beginning, q.granted, q.exercised, q.cancelled, q.ending), (44_001e3, 6_271e3, -13_714e3, -1_514e3, 35_044e3));
+        assert_eq!(q.granted_price, 16.22);
+        let k = at(2011, 1, 30);
+        assert_eq!((k.ending, k.ending_price), (44_001_458.0, 12.88));
+    }
+}

@@ -417,6 +417,36 @@ impl GrossMarginPercentByKind {
     }
 }
 
+/// Stock options over a period (a note's roll forward): options outstanding
+/// at its start, granted, exercised and cancelled (negative, as filed),
+/// outstanding at its end, each with its weighted-average exercise price
+/// per share (dollars).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OptionRollForward {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub beginning: f64,
+    pub granted: f64,
+    pub exercised: f64,
+    pub cancelled: f64,
+    pub ending: f64,
+    pub beginning_price: f64,
+    pub granted_price: f64,
+    pub exercised_price: f64,
+    pub cancelled_price: f64,
+    pub ending_price: f64,
+}
+
+impl OptionRollForward {
+    /// Whether the start, the grants, the exercised and the cancelled (as
+    /// filed, negative) come to the end, within two of the table's units (a
+    /// thousand where its counts are in thousands).
+    pub fn adds_up(&self) -> bool {
+        let unit = if [self.beginning, self.granted, self.exercised, self.cancelled, self.ending].iter().all(|c| c % 1e3 == 0.0) { 1e3 } else { 1.0 };
+        (self.beginning + self.granted + self.exercised + self.cancelled - self.ending).abs() <= 2.0 * unit + 1.0
+    }
+}
+
 /// Stock awards over a period (restricted stock units, a note's roll
 /// forward): the units outstanding at its start, granted, vested and
 /// forfeited (negative, as filed), outstanding at its end, each with its
