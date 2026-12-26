@@ -9,3 +9,5 @@ edition = "2024"
 
 [dependencies]
 chrono = "0.4.44"
+# The inverse least squares takes of X'X.
+math = { path = "../math" }

@@ -1,0 +1,10 @@
+[package]
+name = "math"
+version = "0.1.0"
+edition = "2024"
+
+# Mathematics, pure and general: linear algebra first (the inverse that
+# least squares and its standard errors share). stats, backtest and physics
+# build on it; nothing here knows what its numbers mean.
+
+[dependencies]

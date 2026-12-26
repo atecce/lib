@@ -20,6 +20,8 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     # Companies' accounts, pure: the accounting, the valuation models, the
     # backtests' library (equities/README.md).
     "equities", "equities/valuation", "equities/backtest",
+    # Mathematics, general: linear algebra (the inverse least squares uses).
+    "math",
     # Statistics, general: time series and least squares.
     "stats",
     # Perl's interpreter in a Rust process: lib's Perl modules called by name.
