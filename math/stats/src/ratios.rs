@@ -246,28 +246,9 @@ pub(crate) mod tests {
     use super::*;
     use crate::correlation::pearson as correlation;
     use crate::regression::least_squares;
-
-    /// SplitMix64 (Steele, Lea and Flood, 2014): a seeded, deterministic
-    /// stream, so the simulations are the same on every run (stats::fisher's
-    /// simulations use it too).
-    pub(crate) struct SplitMix64(pub(crate) u64);
-
-    impl SplitMix64 {
-        pub(crate) fn next(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = self.0;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            z ^ (z >> 31)
-        }
-        /// Uniform on (0, 1]: never 0, so its log is finite.
-        pub(crate) fn uniform(&mut self) -> f64 { ((self.next() >> 11) as f64 + 1.0) / (1u64 << 53) as f64 }
-        /// Standard normal, by Box–Muller (the cosine half).
-        pub(crate) fn normal(&mut self) -> f64 {
-            let (u1, u2) = (self.uniform(), self.uniform());
-            (-2.0 * u1.ln()).sqrt() * (std::f64::consts::TAU * u2).cos()
-        }
-    }
+    // A seeded, deterministic stream, so the simulations are the same on
+    // every run.
+    use math::random::SplitMix64;
 
     const N: usize = 200_000;
 

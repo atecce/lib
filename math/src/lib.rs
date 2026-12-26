@@ -2,11 +2,15 @@
 //! and their inverse (`matrix`); vectors in three dimensions (`vector`);
 //! the calculus of fields, derivatives and integrals, numerically
 //! (`calculus`); integral curves of a vector field (`ode`); and a field
-//! sampled on a regular lattice (`lattice`). Nothing here knows what its
-//! numbers measure: units, if any, are the caller's.
+//! sampled on a regular lattice (`lattice`); the gamma function and its
+//! kin (`special`); and a seeded stream of numbers for simulations that
+//! must repeat (`random`). Nothing here knows what its numbers measure:
+//! units, if any, are the caller's.
 
 pub mod calculus;
 pub mod lattice;
 pub mod matrix;
 pub mod ode;
+pub mod random;
+pub mod special;
 pub mod vector;

@@ -107,7 +107,7 @@ pub(super) fn fourth_as_tabled(tau: f64, n: f64) -> f64 {
 #[test]
 fn simulation_small_samples() {
     use crate::correlation::pearson;
-    use crate::ratios::tests::SplitMix64;
+    use math::random::SplitMix64;
     const SAMPLES: usize = 20_000;
     const K: f64 = 1.959_963_984_540_054;
     // Skewness and kurtosis (β1 as √β1, with its sign; β2) of a sample.
