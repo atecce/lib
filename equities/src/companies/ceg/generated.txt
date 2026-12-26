@@ -1,0 +1,12 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element. Its filings are combined, the Corporation's and its
+# subsidiary Constellation Energy Generation, LLC's: the Corporation's
+# statements are the pages whose short names end ", Parent", Generation's
+# the same names without it. From 2022, the Corporation's first 10-Q after
+# the spin-off from Exelon: the 2021 10-K has only Generation's statements.
+# Its revenue by segment (Mid-Atlantic, Midwest, New York, ERCOT, Other
+# Power Regions, Calpine from 2026), from the segment note's page, from the
+# 2024 10-K: before it the page is a matrix the reader doesn't read whole.
+cik	1868275
+file	filed.rs	2022	!elemental.pl	Operations and Comprehensive Income, Parent$|IncomeStatement|income_statements|quarter	Balance Sheets, Parent$|BalanceSheet|balance_sheets|pit	Cash Flows, Parent$|CashFlowStatement|cash_flow_statements|ytd
+file	filed_segments.rs	2024-12-31	!elemental.pl	Generation Total Revenues \(Details\)$|SegmentRevenue|segment_revenue|quarter
