@@ -142,6 +142,31 @@ pub fn systems() -> &'static [System] {
 mod tests {
     use super::*;
 
+    /// Every figure has a row in hardware_evidence.tsv: the document it's
+    /// quoted from (perl/provenance-check.pl checks the quotes themselves,
+    /// against the archived documents).
+    #[test]
+    fn every_figure_has_evidence() {
+        let evidence: std::collections::HashSet<(&str, &str, &str)> = include_str!("hardware_evidence.tsv").lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .map(|l| { let f: Vec<&str> = l.split('\t').collect(); (f[0], f[1], f[2]) }).collect();
+        let has = |table: &str, key: &str, field: &str| evidence.contains(&(table, key, field));
+        for c in chips() {
+            let key = format!("{} / {}", c.maker, c.model);
+            let figures = [("transistors_bn", c.transistors_bn), ("memory_gb", Some(c.memory_gb)), ("bandwidth_tbs", Some(c.bandwidth_tbs)),
+                           ("bf16_tflops", c.bf16_tflops), ("fp8_tflops", c.fp8_tflops), ("fp4_tflops", c.fp4_tflops), ("watts", c.watts),
+                           ("scale_up", (c.scale_up > 0).then_some(c.scale_up as f64))];
+            for (field, v) in figures {
+                if v.is_some() { assert!(has("hardware", &key, field), "{key} {field}: no evidence") }
+            }
+        }
+        for s in systems() {
+            let key = format!("{} / {}", s.maker, s.name);
+            assert!(has("systems", &key, "chips"), "{key} chips: no evidence");
+            if s.kw.is_some() { assert!(has("systems", &key, "kw"), "{key} kw: no evidence") }
+        }
+    }
+
     #[test]
     fn every_row_reads() {
         assert!(chips().len() >= 21);
@@ -163,17 +188,17 @@ mod tests {
         assert!(line[3] / line[0] > 10.0, "a watt does ten times the arithmetic it did in 2017");
     }
 
-    /// A GB200 NVL72 rack: 360 FP8 PFLOPS on 125 kW, 2,880 PFLOPS a
+    /// A GB200 NVL72 rack: 360 FP8 PFLOPS on 120 kW, 3,000 PFLOPS a
     /// megawatt, against 4,167 counting its GPUs alone: the rack draws
-    /// 1.45 W for each GPU watt.
+    /// 1.39 W for each GPU watt.
     #[test]
     fn system_against_chip() {
         let s = systems().iter().find(|s| s.name == "GB200 NVL72").unwrap();
         let system = s.fp8_pflops_per_mw().unwrap();
         let chip = s.chip().fp8_pflops_per_mw().unwrap();
-        assert!((system - 2880.0).abs() < 1.0, "{system}");
+        assert!((system - 3000.0).abs() < 1.0, "{system}");
         assert!(system < chip);
-        assert!((s.overhead().unwrap() - 1.4468).abs() < 0.001);
+        assert!((s.overhead().unwrap() - 1.3889).abs() < 0.001);
         assert!(systems().iter().all(|s| s.chips > 0 && !s.source.is_empty()));
         assert!(systems().iter().find(|s| s.name == "Trn3 UltraServer").unwrap().kw.is_none(), "AWS states no power");
     }
