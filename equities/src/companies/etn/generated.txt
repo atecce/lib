@@ -1,0 +1,12 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element from the 10-Q for June 30, 2015. Filings under this CIK,
+# Eaton Corporation plc's (Irish since buying Cooper Industries in November
+# 2012), start with the 2012 third quarter's, the plc's as a shell; the
+# 2012 10-K is the first with Eaton's books, but its pages to March 2015
+# say "(USD $) In Millions", a scale the reader doesn't know, and the 2014
+# 10-K's and 2015's first 10-Q's hide each element's name in its figure's
+# cell. Its own titles: "statements of income"; all three anchored, so the
+# comprehensive income and parenthetical pages don't match. Revenue by
+# segment isn't read: the segment note's pages aren't cached.
+cik	1551182
+file	filed.rs	2015-06-30	!elemental.pl	statements? of income$|IncomeStatement|income_statements|quarter	balance sheets?$|BalanceSheet|balance_sheets|pit	statements? of cash flows?$|CashFlowStatement|cash_flow_statements|ytd
