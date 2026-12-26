@@ -34,8 +34,10 @@ pub mod awards;
 /// Each filing's cash, cash equivalents and marketable securities by type
 /// (securities.spec): generated.
 pub mod securities;
-/// What comes due year by year: lease payments (lease_maturities.spec) and
-/// term debt principal (debt_maturities.spec): generated.
+/// What comes due year by year: lease payments (lease_maturities.spec),
+/// term debt principal (debt_maturities.spec), intangible assets'
+/// amortization (intangible_amortization.spec) and unconditional purchase
+/// obligations (purchase_obligations.spec): generated.
 pub mod maturities;
 /// Each filing's share-based compensation and its tax benefit
 /// (share_based_compensation.spec): generated.

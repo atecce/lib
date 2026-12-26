@@ -7,7 +7,7 @@ file	filed_property.rs	-	property
 file	filed_breakdowns.rs	2009	net_sales_by_category	net_sales_by_segment	segment_results	segment_results_columns
 file	earnings_per_share.rs	-	earnings_per_share
 file	share_based_compensation.rs	-	share_based_compensation
-file	maturities.rs	-	lease_maturities	debt_maturities
+file	maturities.rs	-	lease_maturities	debt_maturities	intangible_amortization	purchase_obligations
 file	securities.rs	-	securities
 file	gross_margin.rs	-	gross_margin
 file	gross_margin_by_kind.rs	-	gross_margin_by_kind	gross_margin_percent_by_kind

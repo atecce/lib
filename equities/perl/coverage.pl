@@ -70,7 +70,9 @@ sub family {
     return join ' | ', @labels;
 }
 sub matches {
-    my ($spec, $rows) = @_;
+    my ($spec, $rows, $before) = @_;
+    # "follows": the table before must have a row that matches (Statement::rows').
+    for my $re (@{$spec->{follows} // []}) { return 0 unless ($before // '') =~ /$re/m }
     my ($from) = grep { $rows->[$_][0] =~ /$spec->{from}/ } 0 .. $#$rows;
     return 0 unless defined $from;
     return 0 unless grep { $_->[0] =~ /$spec->{to}/ } @$rows[$from .. $#$rows];
@@ -88,7 +90,10 @@ sub matches {
 
 my ($tables, $read, $layout, %families) = (0, 0, 0);
 for my $day (sort keys %by_day) {
+    my $previous = '';
     for my $table (split /\n\n/, Tables::file($by_day{$day})) {
+        my $before = $previous;
+        $previous = $table;
         my @rows = map { [split /\t/] } split /\n/, $table;
         $_->[0] //= '' for @rows;
         # As Statement::rows reads them for a "yearrows yes" spec: a bare
@@ -101,7 +106,7 @@ for my $day (sort keys %by_day) {
         # a cover page's, an exhibit index's).
         next unless 2 <= grep { my $r = $_; grep { defined && /$figure/ } @$r[1 .. $#$r] } @rows;
         $tables++;
-        if (grep { matches($_, ($_->{yearrows} // '') eq 'yes' ? \@by_year : \@rows) } @read) { $read++; next }
+        if (grep { matches($_, ($_->{yearrows} // '') eq 'yes' ? \@by_year : \@rows, $before) } @read) { $read++; next }
         my $f = family(@rows);
         unless (length $f) { $layout++; next }
         my $e = $families{$f} //= { filings => {}, first => $day, last => $day };

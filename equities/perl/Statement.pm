@@ -34,6 +34,8 @@ package Statement;
 #                                             and figure
 #     header  [Ll]ease                        a table is it only with a row
 #                                             above its first that matches
+#     follows Share-based compensation        a table is it only where the table
+#                                             just before has a row that matches
 #     yearrows yes                            a bare year ("2028") is a row's
 #                                             label (a maturity table), not an
 #                                             unlabeled total
@@ -72,6 +74,7 @@ sub spec {
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         if ($key eq 'noheader') { push @{$set{noheader}}, $rest; next }
         if ($key eq 'header') { push @{$set{header}}, $rest; next }
+        if ($key eq 'follows') { push @{$set{follows}}, $rest; next }
         # Alternatives ("||"), the first with a matching row read; each the
         # rows it adds ("+").
         # "!negative" after the rows: an expense the struct keeps negative,
@@ -118,7 +121,11 @@ sub rows {
     # A statement begun in one table and not ended there (a page break
     # between its parts) goes on in the next: its rows so far, carried.
     my @carried;
+    # The table before this one, for "follows".
+    my $previous = '';
     for my $table (split /\n\n/, Tables::file($file)) {
+        my $before = $previous;
+        $previous = $table;
         my @rows = map { [split /\t/] } split /\n/, $table;
         # A total printed without a label (Berkshire's before 2021: a bare
         # "788,482  707,794") is labeled "Total".
@@ -166,6 +173,13 @@ sub rows {
             my @header;
             for my $r (@rows) { last if $r->[0] =~ /$spec->{from}/; push @header, join("\t", @$r) }
             for my $yes (@{$spec->{header}}) { @statement = () unless grep { /$yes/ } @header }
+        }
+        # "follows REGEX": a table is it only where the table just before it
+        # has a row that matches (a row a line, its cells tab-separated):
+        # Apple's maturity tables printed without a title, one after its
+        # intangible assets, another after its share-based compensation.
+        if (@statement && $spec->{follows}) {
+            @statement = () unless grep { my $re = $_; $before =~ /$re/m } @{$spec->{follows}};
         }
         # A table that hasn't each row the spec says the statement has isn't it.
         for my $has (@{$spec->{has} // []}) {

@@ -758,6 +758,30 @@ mod tests {
         assert_eq!((f.total, f.imputed_interest, f.present_value), (246e6, Some(23e6), Some(223e6)));
     }
 
+    /// Apple's two untitled ladders, told apart by the table before each
+    /// ("follows"): intangible assets' amortization, its total the net
+    /// amortizable intangibles ($24,161m at fiscal 2026's end, as its
+    /// intangible assets table states), and unconditional purchase
+    /// obligations ($24,844m: $6,712m in fiscal 2027 … $527m thereafter);
+    /// a 10-Q's first row the year's remainder ($4,754m of $33,182m at
+    /// December 27, 2025).
+    #[test]
+    fn apple_untitled_ladders() {
+        use crate::companies::aapl::maturities::{intangible_amortization, purchase_obligations};
+        for (name, ladders, least) in [("intangibles", intangible_amortization(), 12), ("purchases", purchase_obligations(), 14)] {
+            assert!(ladders.len() >= least, "{name}: {}", ladders.len());
+            for l in ladders { assert!(l.adds_up(), "{name} {}: {} vs {}", l.date, l.sum(), l.total) }
+        }
+        let at = |ls: &'static [MaturityLadder], y, m, d| ls.iter().find(|l| l.date == NaiveDate::from_ymd_opt(y, m, d).unwrap()).unwrap();
+        assert_eq!(at(intangible_amortization(), 2026, 9, 26).total, 24_161e6);
+        let p = at(purchase_obligations(), 2026, 9, 26);
+        assert_eq!((p.total, p.years.first().map(|x| x.1), p.years.last().map(|x| x.1)), (24_844e6, Some(6_712e6), Some(527e6)));
+        let q = at(purchase_obligations(), 2025, 12, 27);
+        assert_eq!((q.total, q.years.first().map(|x| x.1)), (33_182e6, Some(4_754e6)));
+        // The term debt ladder under a date (2013's) isn't one of them.
+        assert!(purchase_obligations().iter().all(|l| l.total != 17_000e6));
+    }
+
     /// The latest as filed: Apple's fiscal 2026 ($8.98 diluted on 14,720,306
     /// thousand shares), NVIDIA's third quarter of fiscal 2027 ($2.70 on
     /// 24,186 million), Tesla's third quarter of 2026 ($0.22 on 3,541
