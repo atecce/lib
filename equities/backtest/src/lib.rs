@@ -14,6 +14,7 @@ use chrono::NaiveDate;
 
 pub mod bootstrap;
 pub mod factors;
+pub mod fama_macbeth;
 pub mod ipca;
 pub mod newey_west;
 pub mod portfolio;
