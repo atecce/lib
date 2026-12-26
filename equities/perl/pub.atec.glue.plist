@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- glued.pl, socket activated: launchd owns the Unix domain socket and
-     starts glued.pl on its first connection, the listening socket as its
-     standard input (inetd's "wait" mode); glued.pl exits when idle and
-     launchd starts it again on the next connection. HOME and PERLDIR are
+<!-- The glue's server, socket activated: launchd owns the Unix domain
+     socket and starts GLUED (the Rust glued, lib's glue crate; or
+     glued.pl) on its first connection, the listening socket as its
+     standard input (inetd's "wait" mode); it exits when idle and launchd
+     starts it again on the next connection. HOME, PERLDIR and GLUED are
      filled in by glue-install.sh. -->
 <plist version="1.0">
 <dict>
@@ -11,10 +12,16 @@
     <string>pub.atec.glue</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/usr/bin/perl</string>
-        <string>PERLDIR/glued.pl</string>
+        <string>GLUED</string>
         <string>--launchd</string>
     </array>
+    <!-- The Rust glued's Perl modules (it answers the rest through
+         Glue.pm); glued.pl ignores it. -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>GLUE_PERL</key>
+        <string>PERLDIR/</string>
+    </dict>
     <key>Sockets</key>
     <dict>
         <key>Listeners</key>
