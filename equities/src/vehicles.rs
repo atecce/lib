@@ -41,6 +41,10 @@ pub struct Vehicle {
     /// Grams of CO2 a mile, combined.
     pub co2: Option<f64>,
     pub drive: &'static str,
+    /// The EPA workbook its test vehicles were read from (documents.tsv's
+    /// id, archived), and the sheet.
+    pub document: &'static str,
+    pub sheet: &'static str,
 }
 
 impl Vehicle {
@@ -80,6 +84,7 @@ pub fn vehicles() -> &'static [Vehicle] {
         Vehicle {
             year: g(0).parse().expect("year"), make: g(1), model: g(2), powertrain: g(3), tests: g(4).parse().unwrap_or(1),
             hp: num(g(5)), lbs: num(g(6)), a: num(g(7)), b: num(g(8)), c: num(g(9)), mpg: num(g(10)), co2: num(g(11)), drive: g(12),
+            document: g(13), sheet: g(14),
         }
     }).collect())
 }
@@ -206,6 +211,16 @@ pub fn fleet(parent: &str, year: i32, sold: &[(&str, u64)]) -> Fleet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every row read from an archived EPA workbook (documents.tsv).
+    #[test]
+    fn every_row_names_its_workbook() {
+        let documents: Vec<&str> = include_str!("documents.tsv").lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split('\t').next()).collect();
+        for v in vehicles() {
+            assert!(!v.sheet.is_empty(), "{} {}: no sheet", v.make, v.model);
+            for d in v.document.split(' ') { assert!(documents.contains(&d), "{} {}: {d:?} isn't in documents.tsv", v.make, v.model) }
+        }
+    }
 
     #[test]
     fn every_make_has_a_parent() {

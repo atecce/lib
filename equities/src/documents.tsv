@@ -15,6 +15,8 @@ amd-mi355x-platform-brochure	https://www.amd.com/content/dam/amd/en/documents/in
 aws-trainium	https://aws.amazon.com/ai/machine-learning/trainium/	2026-12-26	9d2f0df266e84cf0289b824613873f261b09399b0a16e70159975a68177b503c	html	AWS	AWS Trainium
 aws-trn2	https://aws.amazon.com/ec2/instance-types/trn2/	2026-12-26	53ec801061c8181a18911d7e90b75153860082aff7b72282f56ceee65ad820f0	html	AWS	Amazon EC2 Trn2 instances and UltraServers
 aws-trn3	https://aws.amazon.com/ec2/instance-types/trn3/	2026-12-26	b9e0d78b8c8ca6b519de2f471e2604cf093f7464a3584c7ded80e48382cdcc3f	html	AWS	Amazon EC2 Trn3 UltraServers
+epa-testcar-26	https://www.epa.gov/system/files/documents/2026-11/26-testcar-2026-11-24.xlsx	2026-12-26	0e2777c9aa98131076d46c6ea2943a0315c904f1b2f28dce2c88765a4baa5d89	xlsx	EPA	Data on Cars used for Testing Fuel Economy, model year 2026 (2026-11-24)
+epa-testcar-27	https://www.epa.gov/system/files/documents/2026-11/27-testcar-2026-11-24.xlsx	2026-12-26	7269b6bae4ca58bddd2d805a46408d034e70523ca81257d5daa065bbdc69e454	xlsx	EPA	Data on Cars used for Testing Fuel Economy, model year 2027 (2026-11-24)
 google-ironwood	https://blog.google/products/google-cloud/ironwood-tpu-age-of-inference/	2026-12-26	2cce8481f09a2ae0419eff3e3f4112196306c03174ca0c1e7081bd16e93a3744	html	Google	Ironwood: The first Google TPU for the age of inference
 google-tpu-v4	https://cloud.google.com/tpu/docs/v4	2026-12-26	c9a0c6f2e4e4da4a5dc8a4fb2aa94bdc976145a0359a0e94f185f51f6b21dfc3	html	Google	Cloud TPU v4 documentation
 google-tpu-v5p	https://cloud.google.com/tpu/docs/v5p	2026-12-26	574c809803be0ba606f3b48ba4740fed0fc419554383e8af82a3de5aee556de5	html	Google	Cloud TPU v5p documentation
