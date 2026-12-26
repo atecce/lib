@@ -1,0 +1,10 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element from its first 10-Q (2017), the company that emerged from
+# Energy Future Holdings' bankruptcy in October 2016 (its 2017 filings print
+# the predecessor's 2016 columns beside their own; the reader takes each
+# filing's own). Its own titles: to 2019 and in 2020's second 10-Q
+# "statements of consolidated income (loss)" and "statements of
+# consolidated cash flows"; anchored, so the comprehensive income page
+# doesn't match. No segment page is in the cache.
+cik	1692819
+file	filed.rs	2017	!elemental.pl	statements? of (consolidated )?(operations|income \(loss\))$|IncomeStatement|income_statements|quarter	balance sheets$|BalanceSheet|balance_sheets|pit	statements? of (consolidated )?cash flows$|CashFlowStatement|cash_flow_statements|ytd
