@@ -9,4 +9,4 @@ name = "daemon"
 
 [dependencies]
 name = { path = "../name" }
-uniffi = "0.31"
+uniffi = "0.33"
