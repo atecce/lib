@@ -92,7 +92,7 @@ impl Regression {
 pub fn regression(x: &[Vec<f64>], y: &[f64], lags: usize) -> Option<Regression> {
     let coefficients = least_squares(x, y, 0.0)?.coefficients;
     let k = coefficients.len();
-    let inv = inverse(&(0..k).map(|i| (0..k).map(|j| x.iter().map(|r| r[i] * r[j]).sum()).collect()).collect::<Vec<Vec<f64>>>())?;
+    let inv = math::matrix::inverse(&(0..k).map(|i| (0..k).map(|j| x.iter().map(|r| r[i] * r[j]).sum()).collect()).collect::<Vec<Vec<f64>>>())?;
     // The scores xₜeₜ.
     let scores: Vec<Vec<f64>> = x.iter().zip(y).map(|(r, yv)| {
         let e = yv - r.iter().zip(&coefficients).map(|(a, b)| a * b).sum::<f64>();
@@ -128,33 +128,6 @@ fn sandwich(a: &[Vec<f64>], b: &[Vec<f64>]) -> Vec<Vec<f64>> {
     let k = a.len();
     let ab: Vec<Vec<f64>> = (0..k).map(|i| (0..k).map(|j| (0..k).map(|m| a[i][m] * b[m][j]).sum()).collect()).collect();
     (0..k).map(|i| (0..k).map(|j| (0..k).map(|m| ab[i][m] * a[m][j]).sum()).collect()).collect()
-}
-
-/// A square matrix's inverse by Gauss-Jordan elimination with partial
-/// pivoting, None if singular (a pivot under 1e-14, [`least_squares`]'
-/// threshold). `least_squares` keeps its (X'X)⁻¹ to itself.
-fn inverse(m: &[Vec<f64>]) -> Option<Vec<Vec<f64>>> {
-    let k = m.len();
-    let mut a: Vec<Vec<f64>> = m.iter().enumerate().map(|(i, r)| {
-        let mut row = r.clone();
-        row.extend((0..k).map(|j| if i == j { 1.0 } else { 0.0 }));
-        row
-    }).collect();
-    for c in 0..k {
-        let p = (c..k).max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs()))?;
-        if a[p][c].abs() < 1e-14 { return None }
-        a.swap(c, p);
-        let d = a[c][c];
-        for v in a[c].iter_mut() { *v /= d }
-        let row_c = a[c].clone();
-        for r in 0..k {
-            if r != c {
-                let f = a[r][c];
-                for (v, w) in a[r].iter_mut().zip(&row_c) { *v -= f * w }
-            }
-        }
-    }
-    Some(a.into_iter().map(|r| r[k..].to_vec()).collect())
 }
 
 #[cfg(test)]
