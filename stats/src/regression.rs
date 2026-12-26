@@ -1,8 +1,7 @@
 //! Least squares, small: the normal equations, X'X (plus a ridge λI where
 //! asked) inverted (math::matrix::inverse: Gauss-Jordan elimination with
-//! partial pivoting). The
-//! regressions here have a few dozen columns and a few hundred to a few
-//! thousand rows: factor regressions, the fitted valuation models.
+//! partial pivoting): exact enough for a few dozen columns and a few
+//! thousand rows.
 
 /// A regression's result: its coefficients, in the order of `x`'s columns,
 /// and each one's t-statistic (the coefficient over its standard error, from

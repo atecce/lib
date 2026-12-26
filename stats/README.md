@@ -1,17 +1,14 @@
 # stats
 
-Statistics with nothing about finance in it: values by day (`Series`),
-least squares (`regression::least_squares`), correlation and variance
-inflation (`correlation`), and the spurious correlation of indices
-(`ratios`, Pearson 1897, with his paper's figures reproduced from
-`data/`). `equities`, `valuation` and
-`backtest` build on it; econometrics and machine learning would, as crates
-of their own.
+Statistics, pure and general: values by day (`Series`), least squares
+(`regression::least_squares`), correlation and variance inflation
+(`correlation`), and the spurious correlation of indices (`ratios`,
+Pearson 1897, with his paper's figures reproduced from `data/`). It names
+no domain it may be used in: particulars depend on it, never it on them.
 
 ## Least squares, by hand
 
-The regressions here (factor regressions, the fitted valuation models) all
-solve one problem: given n observations, each a row of k regressors x_i
+Every regression here solves one problem: given n observations, each a row of k regressors x_i
 (a 1 among them for an intercept) and an outcome y_i, find the
 coefficients β that make the fitted values x_i·β closest to the outcomes,
 closest meaning the smallest sum of squared misses.
@@ -70,9 +67,9 @@ gradient gains 2λβ and the solution becomes
 
     β̂ = (X'X + λI)⁻¹ X'y
 
-λI keeps the matrix invertible when a column is missing from a sample (an
-industry no company in a fold belongs to): the valuation models use a tiny
-λ, 10⁻⁶, for exactly that, not to shrink the estimates.
+λI keeps the matrix invertible when a column is all zeros in a sample (an
+indicator no observation in it takes): a tiny λ, 10⁻⁶, does exactly that
+without materially shrinking the estimates.
 
 ### How sure: standard errors and t-statistics
 
@@ -96,8 +93,8 @@ to be zero by chance (with normal errors, 5%).
 Gauss-Jordan elimination with partial pivoting: [X'X | I] row-reduced to
 [I | (X'X)⁻¹], each pivot the largest entry left in its column. It is the
 closed form above, computed: the inverse is needed anyway for the
-t-statistics. For the few dozen columns here that's exact enough (the
-valuation models agree with an independent solve to 10⁻⁷, relative).
+t-statistics. For a few dozen columns that's exact enough (to about 10⁻⁷,
+relative, against an independent solve).
 Inverting X'X squares the problem's condition number, so for nearly
 collinear regressors a QR decomposition of X itself is the more accurate
 route; a linear algebra library (`faer`, `nalgebra`) would be the place

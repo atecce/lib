@@ -1,7 +1,5 @@
-# Documents stats' data files quote, in the format of equities/src/documents.tsv
-# (kept here, not there, so stats stays free of equities): each archived once
-# by equities/perl/fetch_document.sh, its bytes at
-# ~/optimates/data/documents/<sha256>.<ext>. retrieved: the day it was
-# fetched. Columns, tab-separated:
+# Documents stats' data files quote, each archived once by its sha256 (its
+# bytes at ~/optimates/data/documents/<sha256>.<ext>). retrieved: the day it
+# was fetched. Columns, tab-separated:
 # id	url	retrieved	sha256	ext	publisher	title
 pearson-1897	https://archive.org/download/paper-doi-10_1098_rspl_1896_0076/paper-doi-10_1098_rspl_1896_0076.pdf	2026-12-26	9aba3836e2b612df6654368f74c3b538cd8843b5ea205110d06cdc92af56fff5	pdf	Royal Society (Internet Archive scan, JSTOR Early Journal Content)	Karl Pearson, Mathematical Contributions to the Theory of Evolution. On a Form of Spurious Correlation which may arise when Indices are used in the Measurement of Organs, Proc. Roy. Soc. London 60 (1896-97) 489-498, doi 10.1098/rspl.1896.0076
