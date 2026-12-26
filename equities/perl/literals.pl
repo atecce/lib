@@ -2,7 +2,12 @@
 # literals.pl CIK-DIRECTORY SPEC ...: a ticker's every 10-Q and 10-K, read
 # by each spec (Statement.pm's format), as Rust: one function per spec
 # returning the statement of each filing, oldest first, to standard output
-# for the ticker's module (companies/<ticker>/filed.rs).
+# for the ticker's module (companies/<ticker>/filed.rs). A struct its spec
+# defines ("define yes") is written first, its doc comments with it; the
+# others are imported from the module (use super::...).
+#
+#     literals.pl --structs SPEC ...   the defined structs alone, as the
+#                                      file has them: no filings read
 #
 # The filings come from the EDGAR cache's directory for the company
 # (edgar-documents --quarterly fetches them), their forms and period ends
@@ -20,6 +25,19 @@ use FindBin;
 use lib $FindBin::Bin;
 use JSON::PP;
 use Statement;
+
+# The structs the specs define ("define yes", Statement.pm's definition),
+# each once, a blank line between: what the file has before its functions.
+sub definitions {
+    my %defined;
+    my @defined = grep { ($_->{define} // '') eq 'yes' } map { Statement::spec($_) } @_;
+    $defined{$_->{struct}}++ and die "$_->{struct}: defined by two specs\n" for @defined;
+    return join "\n", map { Statement::definition($_) } @defined;
+}
+
+# --structs SPEC ...: only the structs the specs define, as they'd be
+# written in the file; no filings needed.
+if (@ARGV && $ARGV[0] eq '--structs') { shift; print definitions(@ARGV); exit 0 }
 
 # --since YEAR or DAY: only the filings for periods ending then or later.
 my $since = 0;
@@ -116,12 +134,16 @@ if (!grep { (Statement::spec($_)->{form} // '') ne '8-K' } @specs) {
 }
 my @statements = grep { !/schedules\.spec$/ } @specs;
 my @schedule_specs = grep { /schedules\.spec$/ } @specs;
-# The company's own structs, imported; a struct named by its path (lib's
-# shared disclosures: crate::disclosures::Inventories) is written as named.
-# A struct two specs read (two layouts over the years) imported once.
-my %imported;
+# The company's own structs, imported, but those a spec defines, written
+# here; a struct named by its path (lib's shared disclosures:
+# crate::disclosures::Inventories) is written as named. A struct two specs
+# read (two layouts over the years) imported once.
+my %imported = map { $_->{struct} => 1 } grep { ($_->{define} // '') eq 'yes' } map { Statement::spec($_) } @statements;
 my @own = grep { !/::/ && !$imported{$_}++ } map(Statement::spec($_)->{struct}, @statements);
 print "use super::{", join(', ', @own), "};\n" if @own;
+my $definitions = definitions(@statements);
+print "\n" if @own && $definitions;
+print $definitions;
 for my $path (@schedule_specs) {
     print "\n/// The schedules of each filing (crate::schedule), oldest first: a\n/// static, in the binary's read-only data, filed once and so never built.\n";
     print "pub fn schedules() -> &'static [crate::schedule::Schedule] {\n    static ALL: &[crate::schedule::Schedule] = &[\n";

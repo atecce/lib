@@ -51,6 +51,23 @@ package Statement;
 # with a "?" is an Option: Some where a row
 # matches, None where the filing has no such line (it folds it into
 # another). Figures as filed: "(1,234)" negative, "—" nothing.
+#
+# A spec can define its struct, not only fill it (definition, below):
+#
+#     /// Its consolidated balance sheet.     the struct's doc comment: "///"
+#     struct  BalanceSheet                    lines just before "struct"
+#     define  yes                             the struct is the spec's, in the
+#                                             generated file (no "use super::")
+#     derive  Clone, Copy, Debug, PartialEq   its derives, if any
+#
+#     /// Deferred revenue, current.          a field's doc comment: "///" lines
+#     deferred_revenue?   DeferredRevenue@1   just before it ("#" lines between
+#                                             are the spec's own, not carried)
+#     // Lines of some years only: ...        a plain comment, carried as one
+#                                             (a note on the fields after it)
+#
+# A blank line between two fields is one in the struct: its fields in
+# groups, the date and period a group of their own.
 use strict; use warnings;
 use FindBin;
 use lib $FindBin::Bin;
@@ -63,13 +80,24 @@ sub spec {
     # Its own $_: a caller's may be an alias (a map over the spec paths).
     local $_;
     my (%set, @fields, @consts);
+    # The comments ("///", "//") waiting for the field or struct after
+    # them; whether a blank line came before them, among the fields.
+    my (@doc, $blank);
+    my (%doc, %blank);
     open my $s, '<', $path or die "$path: $!\n";
     while (<$s>) {
+        if (m{^\s*(//.*?)\s*$}) { push @doc, $1; next }
+        if (/^\s*$/) { $blank = 1 if @fields; next }
         # A comment starts a line or follows a space: a label's "&#174;"
         # (Apple's "iPhone®") is in its regex.
         s/(?:^|\s)#.*//; s/\s+$//; next unless /\S/;
         my ($key, $rest) = /^(\S+)\s+(.*)$/ or die "$path: $_\n";
-        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form|carry|yearrows)$/) { $set{$key} = $rest; next }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form|carry|yearrows|define|derive|const|has|noheader|header|follows)$/) {
+            if ($key eq 'struct') { $set{doc} = [@doc]; @doc = () }
+            die "$path: a comment before \"$key\", not a field\n" if @doc;
+            $blank = 0;
+        }
+        if ($key =~ /^(struct|from|to|scale|period|fn|flow|end|headings|columns|column|form|carry|yearrows|define|derive)$/) { $set{$key} = $rest; next }
         if ($key eq 'const') { push @consts, $rest; next }
         if ($key eq 'has') { push @{$set{has}}, $rest; next }
         if ($key eq 'noheader') { push @{$set{noheader}}, $rest; next }
@@ -93,8 +121,11 @@ sub spec {
         my $percent = $rest =~ s/\s+!percent$//;
         my $negative = $rest =~ s/\s+!negative$//;
         push @fields, [$key, [map { [map { item_term($_) } split /\s+\+\s+/] } split /\s+\|\|\s+/, $rest], $negative, $own_scale, $own_column, $percent];
+        ($doc{$key}, $blank{$key}) = ([@doc], $blank);
+        @doc = (); $blank = 0;
     }
-    return { %set, fields => \@fields, consts => \@consts };
+    die "$path: a comment after the last field\n" if @doc;
+    return { %set, fields => \@fields, consts => \@consts, field_doc => \%doc, field_blank => \%blank };
 }
 
 # A term naming an item (lib's equities::item: "Inventories",
@@ -259,6 +290,36 @@ sub columned {
         }
     }
     return \@out;
+}
+
+# The struct a spec fills, as Rust: its doc comment, its derives, the
+# filing's date, its period field, its consts (each of the type its value
+# is built by: "crate::Ticker::new(...)", a crate::Ticker), then a field
+# per spec field in the spec's order, each with its comments: f64, or
+# Option<f64> where its name ends in "?". What the spec's literals are of,
+# and so in their order.
+sub definition {
+    my ($spec) = @_;
+    my $name = $spec->{struct};
+    my $out = join '', map { "$_\n" } @{$spec->{doc} // []};
+    $out .= "#[derive($spec->{derive})]\n" if $spec->{derive};
+    $out .= "pub struct $name {\n    pub date: chrono::NaiveDate,\n";
+    $out .= "    pub $spec->{period}: crate::Period,\n" if $spec->{period};
+    for (@{$spec->{consts}}) {
+        my ($field, $type) = /^(\w+):\s*((?:\w+::)*[A-Z]\w*)::\w+\(/ or die "$name: what type is \"$_\"?\n";
+        $out .= "    pub $field: $type,\n";
+    }
+    # Fields in groups: the date and period one of their own.
+    $out .= "\n" if grep { $_ } values %{$spec->{field_blank}};
+    for my $f (@{$spec->{fields}}) {
+        my $key = $f->[0];
+        die "$name: $key, a list, has no field type here\n" if $key =~ /\*$/;
+        (my $field = $key) =~ s/\?$//;
+        $out .= "\n" if $spec->{field_blank}{$key};
+        $out .= "    $_\n" for @{$spec->{field_doc}{$key}};
+        $out .= "    pub $field: " . ($key ne $field ? 'Option<f64>' : 'f64') . ",\n";
+    }
+    return "$out}\n";
 }
 
 # The literal of column $c (0: the first figure column) for the day
