@@ -3,8 +3,8 @@
 
 /// The smallest pivot taken as nonzero: below it the matrix is treated as
 /// singular. Absolute, so it suits matrices whose entries are of order one
-/// to a few thousand (normal equations of standardized regressors, sums of
-/// a few thousand rows).
+/// to a few thousand (Gram matrices X'X of standardized columns, sums of a
+/// few thousand rows).
 pub const PIVOT: f64 = 1e-14;
 
 /// `m`'s inverse, `m` square (each row as long as there are rows): [m | I]
