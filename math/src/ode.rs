@@ -116,14 +116,14 @@ mod ours {
     use std::f64::consts::TAU;
 
     fn ident(p: &[f64]) -> Vec<f64> { p.to_vec() }
-    fn spring(q: &[f64]) -> Vec<f64> { q.to_vec() }
+    fn quadratic(q: &[f64]) -> Vec<f64> { q.to_vec() }
     fn inverse_distance(q: &[f64]) -> Vec<f64> {
         let r3 = (q[0] * q[0] + q[1] * q[1]).powf(1.5);
         vec![q[0] / r3, q[1] / r3]
     }
     fn oscillation_h(q: &[f64], p: &[f64]) -> f64 { 0.5 * (p[0] * p[0] + q[0] * q[0]) }
     fn kepler_h(q: &[f64], p: &[f64]) -> f64 { 0.5 * (p[0] * p[0] + p[1] * p[1]) - 1.0 / q[0].hypot(q[1]) }
-    /// Perihelion of the ellipse e = ½, a = 1: q = (1 − e, 0), p = (0, √((1 + e)/(1 − e))).
+    /// The ellipse e = ½, a = 1, at its point nearest the centre: q = (1 − e, 0), p = (0, √((1 + e)/(1 − e))).
     fn kepler_start() -> (Vec<f64>, Vec<f64>) { (vec![0.5, 0.0], vec![0.0, 3f64.sqrt()]) }
 
     /// The error at t = 1 of each method on the oscillation (exact q = cos
@@ -131,12 +131,12 @@ mod ours {
     /// error by 2⁴ = 16 and Verlet's by 2² = 4 (within 5 %).
     #[test]
     fn orders_four_and_two() {
-        let f = hamiltonian_field(&ident, &spring);
+        let f = hamiltonian_field(&ident, &quadratic);
         let error = |h: f64, verlet: bool| {
             let n = (1.0 / h).round() as usize;
             let (mut q, mut p) = (vec![1.0], vec![0.0]);
             for i in 0..n {
-                if verlet { verlet_step(&ident, &spring, &mut q, &mut p, h) } else {
+                if verlet { verlet_step(&ident, &quadratic, &mut q, &mut p, h) } else {
                     let y = rk4_step(&f, i as f64 * h, &[q[0], p[0]], h);
                     (q[0], p[0]) = (y[0], y[1]);
                 }
@@ -151,10 +151,10 @@ mod ours {
     }
 
     /// The largest |ΔH|/|H₀| over a run, and the last ΔH/|H₀|.
-    fn run(h: f64, steps: usize, q0: &[f64], p0: &[f64], dv: &impl Fn(&[f64]) -> Vec<f64>, energy: &impl Fn(&[f64], &[f64]) -> f64, verlet: bool) -> (f64, f64) {
+    fn run(h: f64, steps: usize, q0: &[f64], p0: &[f64], dv: &impl Fn(&[f64]) -> Vec<f64>, hamiltonian: &impl Fn(&[f64], &[f64]) -> f64, verlet: bool) -> (f64, f64) {
         let f = hamiltonian_field(&ident, dv);
         let d = q0.len();
-        let e0 = energy(q0, p0);
+        let e0 = hamiltonian(q0, p0);
         let (mut q, mut p) = (q0.to_vec(), p0.to_vec());
         let mut worst: f64 = 0.0;
         let mut last = 0.0;
@@ -166,14 +166,14 @@ mod ours {
                 q.copy_from_slice(&y[..d]);
                 p.copy_from_slice(&y[d..]);
             }
-            last = (energy(&q, &p) - e0) / e0.abs();
+            last = (hamiltonian(&q, &p) - e0) / e0.abs();
             worst = worst.max(last.abs());
         }
         (worst, last)
     }
 
     /// The oscillation at h = 0.2 (about 31 steps a period): over 3 200
-    /// periods RK4 loses energy steadily (its amplification per step is
+    /// periods RK4's H falls steadily (its amplification per step is
     /// 1 − h⁶/144 + …, so ΔH/H ≈ −h⁶/72 a step: −8.9 × 10⁻⁷, −0.085 after
     /// 10⁵ steps, the decay compounding), ten times as much after ten
     /// times the steps; Verlet's error stays under h²/4 = 0.01, the same
@@ -181,10 +181,10 @@ mod ours {
     #[test]
     fn oscillation_drift_against_bounded() {
         let h = 0.2;
-        let (_, rk_short) = run(h, 10_000, &[1.0], &[0.0], &spring, &oscillation_h, false);
-        let (_, rk_long) = run(h, 100_000, &[1.0], &[0.0], &spring, &oscillation_h, false);
-        let (sv_short, _) = run(h, 10_000, &[1.0], &[0.0], &spring, &oscillation_h, true);
-        let (sv_long, _) = run(h, 100_000, &[1.0], &[0.0], &spring, &oscillation_h, true);
+        let (_, rk_short) = run(h, 10_000, &[1.0], &[0.0], &quadratic, &oscillation_h, false);
+        let (_, rk_long) = run(h, 100_000, &[1.0], &[0.0], &quadratic, &oscillation_h, false);
+        let (sv_short, _) = run(h, 10_000, &[1.0], &[0.0], &quadratic, &oscillation_h, true);
+        let (sv_long, _) = run(h, 100_000, &[1.0], &[0.0], &quadratic, &oscillation_h, true);
         eprintln!("oscillation: RK4 ΔH/H {rk_short:e} → {rk_long:e}; Verlet max {sv_short:e} → {sv_long:e}");
         let compounded = (1.0 - h.powi(6) / 72.0f64).powi(100_000) - 1.0;
         assert!((rk_long / compounded - 1.0).abs() < 0.05, "RK4 after 10⁵ steps: {rk_long} against {compounded}");
@@ -195,7 +195,7 @@ mod ours {
     }
 
     /// The ellipse e = ½ at h = TAU/100 (100 steps an orbit), 1 000 orbits:
-    /// RK4's energy error grows in proportion to the time (ten times the
+    /// RK4's error in H grows in proportion to the time (ten times the
     /// steps, ten times the error); Verlet's stays within a bound set in
     /// the first orbits, and ends below RK4's.
     #[test]
