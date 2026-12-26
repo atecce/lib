@@ -1,0 +1,86 @@
+/* The reference values tests/accuracy.rs compares against, to 30 digits
+   and more, from definitions in arbitrary precision (bc -l, scale 90):
+
+       bc -l math/bench/ref/reference.bc
+
+   Every argument is a dyadic rational, so its decimal here is exactly the
+   f64 the tests pass. Printed one per line, in the order of the arrays in
+   tests/accuracy.rs. */
+
+scale = 90
+pi = 4 * a(1)
+
+/* ln Γ(x), x > 0: shifted up past 400 by Γ(x + 1) = x Γ(x), then
+   Stirling's series to x^-15 (its next term under 1e-44 there: shifted
+   only past 60 it was 1e-31, enough to put Φ(−10) = 7.6e-24 out by 6e-9
+   relative, its error carried through 1 − P). */
+define lngamma(x) {
+    auto s, y, y2, t
+    s = 0
+    while (x < 400) { s = s + l(x); x = x + 1 }
+    y = 1 / x; y2 = y * y
+    t = y * (1/12 - y2 * (1/360 - y2 * (1/1260 - y2 * (1/1680 - y2 * (1/1188 - y2 * (691/360360 - y2 * (1/156 - y2 * 3617/122400)))))))
+    return (x - 0.5) * l(x) - x + 0.5 * l(2 * pi) + t - s
+}
+
+/* P(a, x), the regularized lower incomplete gamma, by its series
+   e^-x x^a / Γ(a + 1) Σ x^n / ((a + 1) … (a + n)), which converges for
+   every x; at this scale, Q = 1 − P keeps 40 digits down to 1e-40. */
+define gammap(a, x) {
+    auto s, t, n
+    if (x == 0) return 0
+    s = 1; t = 1; n = 0
+    while (t > 10^-85 * s) { n = n + 1; t = t * x / (a + n); s = s + t }
+    return s * e(-x + a * l(x) - lngamma(a + 1))
+}
+
+/* ₂F₁(a, b; c; z) by its series, |z| < 1. */
+define hyp(a, b, c, z) {
+    auto s, t, k
+    s = 1; t = 1; k = 0
+    while (t > 10^-60 * s) { t = t * (a + k) * (b + k) / ((c + k) * (k + 1)) * z; k = k + 1; s = s + t }
+    return s
+}
+
+/* The density of r for n pairs from a normal population with
+   correlation p, in Hotelling's form (J. Roy. Statist. Soc. B 15 (1953),
+   p. 196, (24)): (n − 2) Γ(n − 1) / (√(2π) Γ(n − ½)) (1 − p²)^((n−1)/2)
+   (1 − r²)^((n−4)/2) (1 − pr)^(3/2−n) ₂F₁(½, ½; n − ½; (1 + pr)/2). An
+   independent route to the same density from Fisher's integral. */
+define rdensity(r, p, n) {
+    auto c
+    c = (n - 2) * e(lngamma(n - 1) - lngamma(n - 0.5)) / sqrt(2 * pi)
+    return c * e((n - 1) / 2 * l(1 - p * p) + (n - 4) / 2 * l(1 - r * r) + (1.5 - n) * l(1 - p * r)) * hyp(0.5, 0.5, n - 0.5, (1 + p * r) / 2)
+}
+
+/* ln Γ */
+lngamma(0.125); lngamma(0.25); lngamma(0.375); lngamma(0.5); lngamma(0.75)
+lngamma(0.9990234375); lngamma(1.0009765625); lngamma(1.5); lngamma(1.9990234375)
+lngamma(2.0009765625); lngamma(2.5); lngamma(3.75); lngamma(7.5); lngamma(10)
+lngamma(33.25); lngamma(100); lngamma(1000); lngamma(100000)
+
+/* P(a, x) and Q(a, x), pairs */
+define pq(a, x) { auto p; p = gammap(a, x); print p, "\n"; print 1 - p, "\n"; return 0 }
+z = pq(0.5, 0.125); z = pq(0.5, 2); z = pq(0.25, 0.0009765625); z = pq(1, 1)
+z = pq(2.5, 1); z = pq(2.5, 10); z = pq(5, 5); z = pq(10, 3); z = pq(10, 30)
+z = pq(50, 45); z = pq(50, 60); z = pq(100, 100); z = pq(20, 1); z = pq(3, 40)
+
+/* the χ² tail Q(df/2, x/2) */
+define tail(f, x) { return 1 - gammap(f / 2, x / 2) }
+tail(1, 3.841796875); tail(3, 0.5); tail(10, 18.3125); tail(10, 60)
+tail(30, 15); tail(100, 150); tail(5, 100); tail(2, 0.0009765625)
+
+/* Φ(z) = ½ ± ½ P(½, z²/2) */
+define cdf(x) { auto h; h = gammap(0.5, x * x / 2) / 2; if (x < 0) return 0.5 - h; return 0.5 + h }
+cdf(-10); cdf(-8); cdf(-5); cdf(-3); cdf(-1.5); cdf(-0.5); cdf(-0.0009765625)
+cdf(0.5); cdf(1); cdf(2); cdf(3.5); cdf(6)
+
+/* Fisher's z = artanh r */
+define artanh(r) { return l((1 + r) / (1 - r)) / 2 }
+artanh(2^-30); artanh(2^-10); artanh(0.125); artanh(0.5); artanh(0.875)
+artanh(1 - 2^-10); artanh(1 - 2^-20)
+
+/* the density of r: (r, p, n) */
+rdensity(0.25, 0, 4); rdensity(-0.5, 0, 10); rdensity(0.5, 0.5, 5)
+rdensity(0.75, 0.625, 10); rdensity(0.875, 0.75, 27); rdensity(0.25, -0.5, 15)
+rdensity(0.9375, 0.875, 53); rdensity(0.5, 0.25, 100)

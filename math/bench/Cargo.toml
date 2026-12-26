@@ -1,0 +1,54 @@
+[package]
+name = "math-bench"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# math, stats and series against standard third-party crates: the same
+# problems, each answer's error against an exact or certified one, and
+# each one's time (README.md). Nothing may depend on this crate: it alone
+# brings the third-party crates in, so building math, stats or series
+# never compiles them. Our routines stay as exposition and as test
+# oracles; where a standard crate is as accurate and faster, the README
+# says so, and the choice to defer is the caller's.
+
+[dependencies]
+# Dense linear algebra: LU with partial pivoting (the inverse, a square
+# solve) and Householder QR (least squares without forming X'X). Pure
+# Rust, the fastest of its kind at small and middle sizes, and
+# BLAS-free, so no system library to link. Default features off: no
+# rayon (lib's matrices are a few dozen columns, single-threaded is the
+# fair comparison), no sparse, no npy, no rand.
+faer = { version = "=0.24.4", default-features = false, features = ["std", "linalg"] }
+
+# Special functions and distributions: ln Γ, the regularized incomplete
+# gamma, erf/erfc, the χ² and normal distributions. The standard Rust
+# crate for them, after Boost's and Numerical Recipes' methods. Default
+# features off: no nalgebra (faer is the linear algebra here), no rand.
+statrs = { version = "=0.19.1", default-features = false, features = ["std"] }
+
+# Generators: SplitMix64 as its authors published it (Vigna's reference
+# code), to check ours output for output, and xoshiro256++, the
+# generator rand's own docs point to for simulation.
+rand_xoshiro = "=0.8.2"
+
+# Normal deviates by the ziggurat (Marsaglia and Tsang 2000), against our
+# Box–Muller.
+rand_distr = { version = "=0.6.0", default-features = false, features = ["std", "std_math"] }
+
+[dev-dependencies]
+# Ours: what the tests and the timings measure.
+math = { path = ".." }
+stats = { path = "../stats" }
+series = { path = "../../series" }
+
+# erf and erfc as musl and FreeBSD have them (Sun's fdlibm, about one ulp):
+# a second opinion on statrs' erfc. Already built as one of faer's
+# dependencies, so it costs nothing more.
+libm = "=0.2.16"
+
+# Quadrature: double-exponential (tanh-sinh, Takahasi and Mori 1974),
+# adaptive, allocation-free, no dependencies: the lightest crate that
+# integrates to a requested tolerance, against Simpson, the midpoint rule
+# and our Gauss–Legendre panels.
+quadrature = "=0.1.2"

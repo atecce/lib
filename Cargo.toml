@@ -29,6 +29,10 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     "math",
     # Statistics, general and order-free: correlation, least squares, ratios.
     "math/stats",
+    # math and stats against standard third-party crates, accuracy and
+    # speed (math/bench/README.md). Nothing depends on it: only it builds
+    # the third-party crates.
+    "math/bench",
     # Time series, general: values in time order, by calendar day.
     "series",
     # Perl's interpreter in a Rust process: lib's Perl modules called by name.
