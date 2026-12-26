@@ -38,7 +38,14 @@ fn main() {
     println!("cargo::rerun-if-env-changed=EQUITIES_PRICES");
     let mut tickers = Vec::new();
     if let Some(dir) = std::env::var("EQUITIES_PRICES").ok().filter(|d| !d.is_empty()) {
-        println!("cargo::rerun-if-changed={dir}");
+        // The folder, or while it's missing its nearest ancestor there is
+        // (which changes when it's made): cargo takes a missing path for a
+        // changed one, and rebuilt the crate every time.
+        let mut watched = std::path::Path::new(&dir);
+        while !watched.exists() {
+            match watched.parent() { Some(p) if !p.as_os_str().is_empty() => watched = p, _ => break }
+        }
+        if watched.exists() { println!("cargo::rerun-if-changed={}", watched.display()) }
         let mut files: Vec<_> = std::fs::read_dir(&dir).map(|d| d.flatten().map(|e| e.path()).collect()).unwrap_or_default();
         files.sort();
         for path in files.iter().filter(|p| p.extension().is_some_and(|e| e == "csv")) {

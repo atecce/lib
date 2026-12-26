@@ -27,7 +27,10 @@ pub fn generate(out_dir: &str) {
         let module = dir.join("mod.rs");
         let generated = dir.join("generated.txt");
         println!("cargo::rerun-if-changed={}", module.display());
-        println!("cargo::rerun-if-changed={}", generated.display());
+        // Only one there: cargo takes a missing file for a changed one, and
+        // rebuilt the crate every time (a new one changes the folder, watched).
+        if generated.is_file() { println!("cargo::rerun-if-changed={}", generated.display()) }
+        println!("cargo::rerun-if-changed={}", dir.display());
         writeln!(mods, "#[path = {:?}]\npub mod {name};", module.display().to_string()).unwrap();
 
         let source = std::fs::read_to_string(&module).unwrap_or_default();
