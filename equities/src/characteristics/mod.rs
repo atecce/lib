@@ -96,143 +96,51 @@ impl<'a> Context<'a> {
     pub fn book(&self) -> Option<f64> { known_at(self.reports, "StockholdersEquity", "pit", self.date).map(|(_, v)| v).filter(|b| *b > 0.0) }
 }
 
-/// A company's characteristics at a date; None where its reports don't
-/// give one (no book value yet, or book value negative for a ratio).
-#[derive(Clone, Debug, Default, PartialEq, uniffi::Record)]
-pub struct Characteristics {
-    /// Market value, in its listing's currency.
-    pub size: Option<f64>,
-    /// Book equity over market value: high is "value", low is "growth".
-    pub book_to_market: Option<f64>,
-    /// Operating income over the last year, over book equity: Fama and
-    /// French's operating profitability, with operating income for revenue
-    /// less its costs.
-    pub profitability: Option<f64>,
-    /// Total assets' growth over the year: how fast it's investing.
-    pub investment: Option<f64>,
-    /// The last year's revenue per megawatt of capacity it has active (a
-    /// neocloud's, a miner's: CoreWeave's active power, IREN's): dollars a
-    /// year per MW. Only where it states its power (power.rs).
-    pub revenue_per_mw_capacity: Option<f64>,
-    /// The last year's revenue per megawatt it drew on average (a year's
-    /// MWh over its hours, as a sustainability report states them: the
-    /// hyperscalers'). The draw serves all it does, so all its revenue.
-    pub revenue_per_mw_drawn: Option<f64>,
-    /// The interest it paid a megawatt-hour it drew (interest.rs).
-    pub interest_per_mwh_drawn: Option<f64>,
-    /// The interest it paid a megawatt-hour its active capacity could draw
-    /// in a year (interest.rs).
-    pub interest_per_mwh_capacity: Option<f64>,
-    /// Interest per MWh over revenue per MWh (interest.rs).
-    pub interest_share_of_revenue: Option<f64>,
-    /// The characteristics defined after these, by key.
-    pub others: HashMap<String, f64>,
+/// The record and the first ones' names: accounts'.
+pub use accounts::characteristics::{Characteristic, Characteristics};
+
+/// Characteristics computed: from a company's context (every definition),
+/// and the power and interest ones added to a record. An extension of
+/// accounts' record, whose methods are its data's.
+pub trait Compute: Sized {
+    /// A company's every characteristic (`defs()`) from its context.
+    fn at(context: &Context) -> Self;
+
+    /// With its revenue per megawatt (power.rs), where it states its power,
+    /// as known on `date`, the revenue of the twelve months to the power's
+    /// own day from `revenue_for(day)`.
+    fn with_power(self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>) -> Self;
+
+    /// With its interest a megawatt-hour and its share of revenue
+    /// (interest.rs), where it states its power, as known on `date`.
+    fn with_interest(self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>,
+                     interest_for: impl Fn(NaiveDate) -> Option<f64>) -> Self;
 }
 
-impl Characteristics {
-    /// A company's every characteristic (`defs()`) from its context.
-    pub fn at(context: &Context) -> Self {
+impl Compute for Characteristics {
+    fn at(context: &Context) -> Self {
         let mut c = Characteristics::default();
         for d in defs() { c.set(d.key, (d.compute)(context)) }
         c
     }
 
-    /// The one named `key`, where it has it.
-    pub fn value(&self, key: &str) -> Option<f64> {
-        match key {
-            "size" => self.size,
-            "book_to_market" => self.book_to_market,
-            "profitability" => self.profitability,
-            "investment" => self.investment,
-            "revenue_per_mw_capacity" => self.revenue_per_mw_capacity,
-            "revenue_per_mw_drawn" => self.revenue_per_mw_drawn,
-            "interest_per_mwh_drawn" => self.interest_per_mwh_drawn,
-            "interest_per_mwh_capacity" => self.interest_per_mwh_capacity,
-            "interest_share_of_revenue" => self.interest_share_of_revenue,
-            _ => self.others.get(key).copied(),
-        }
-    }
-
-    /// Sets the one named `key` (None clears it).
-    pub fn set(&mut self, key: &str, value: Option<f64>) {
-        let named = match key {
-            "size" => &mut self.size,
-            "book_to_market" => &mut self.book_to_market,
-            "profitability" => &mut self.profitability,
-            "investment" => &mut self.investment,
-            "revenue_per_mw_capacity" => &mut self.revenue_per_mw_capacity,
-            "revenue_per_mw_drawn" => &mut self.revenue_per_mw_drawn,
-            "interest_per_mwh_drawn" => &mut self.interest_per_mwh_drawn,
-            "interest_per_mwh_capacity" => &mut self.interest_per_mwh_capacity,
-            "interest_share_of_revenue" => &mut self.interest_share_of_revenue,
-            _ => {
-                match value { Some(v) => { self.others.insert(key.to_string(), v); } None => { self.others.remove(key); } }
-                return;
-            }
-        };
-        *named = value;
-    }
-
-    /// The one named, where it has it.
-    pub fn get(&self, c: Characteristic) -> Option<f64> { self.value(c.key()) }
-
-    /// With the characteristics of one file's `defs` computed from
-    /// `context`, the rest kept.
-    fn with_defs(mut self, defs: &[Def], context: &Context) -> Self {
-        for d in defs { self.set(d.key, (d.compute)(context)) }
-        self
-    }
-
-    /// With its revenue per megawatt (power.rs), where it states its power,
-    /// as known on `date`, the revenue of the twelve months to the power's
-    /// own day from `revenue_for(day)`.
-    pub fn with_power(self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>) -> Self {
+    fn with_power(self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>) -> Self {
         let context = Context::new(ticker, &[], None, date).with_revenue_for(revenue_for);
-        self.with_defs(power::DEFS, &context)
+        with_defs(self, power::DEFS, &context)
     }
 
-    /// With its interest a megawatt-hour and its share of revenue
-    /// (interest.rs), where it states its power, as known on `date`.
-    pub fn with_interest(self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>,
-                         interest_for: impl Fn(NaiveDate) -> Option<f64>) -> Self {
+    fn with_interest(self, ticker: &str, date: NaiveDate, revenue_for: impl Fn(NaiveDate) -> Option<f64>,
+                     interest_for: impl Fn(NaiveDate) -> Option<f64>) -> Self {
         let context = Context::new(ticker, &[], None, date).with_revenue_for(revenue_for).with_interest_for(interest_for);
-        self.with_defs(interest::DEFS, &context)
+        with_defs(self, interest::DEFS, &context)
     }
 }
 
-/// One of the first characteristics, by name: what a sort is on. (A later
-/// one is its key: `def`.)
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Characteristic {
-    Size,
-    BookToMarket,
-    Profitability,
-    Investment,
-    RevenuePerMwCapacity,
-    RevenuePerMwDrawn,
-    InterestPerMwhDrawn,
-    InterestPerMwhCapacity,
-    InterestShareOfRevenue,
-}
-
-impl Characteristic {
-    /// Its key (its definition's).
-    pub fn key(self) -> &'static str {
-        match self {
-            Characteristic::Size => "size",
-            Characteristic::BookToMarket => "book_to_market",
-            Characteristic::Profitability => "profitability",
-            Characteristic::Investment => "investment",
-            Characteristic::RevenuePerMwCapacity => "revenue_per_mw_capacity",
-            Characteristic::RevenuePerMwDrawn => "revenue_per_mw_drawn",
-            Characteristic::InterestPerMwhDrawn => "interest_per_mwh_drawn",
-            Characteristic::InterestPerMwhCapacity => "interest_per_mwh_capacity",
-            Characteristic::InterestShareOfRevenue => "interest_share_of_revenue",
-        }
-    }
-
-    /// Whether its factor is long the low end (its definition's).
-    pub fn low_minus_high(self) -> bool { def(self.key()).is_some_and(|d| d.low_minus_high) }
+/// `c` with the characteristics of one file's `defs` computed from
+/// `context`, the rest kept.
+fn with_defs(mut c: Characteristics, defs: &[Def], context: &Context) -> Characteristics {
+    for d in defs { c.set(d.key, (d.compute)(context)) }
+    c
 }
 
 /// The latest period of `item` in `period` ("pit", "12m") reported in a
@@ -556,6 +464,12 @@ mod tests {
                   Characteristic::RevenuePerMwCapacity, Characteristic::RevenuePerMwDrawn, Characteristic::InterestPerMwhDrawn,
                   Characteristic::InterestPerMwhCapacity, Characteristic::InterestShareOfRevenue] {
             assert!(def(c.key()).is_some(), "{c:?} undefined");
+        }
+        // Each first one's direction (accounts') is its definition's.
+        for c in [Characteristic::Size, Characteristic::BookToMarket, Characteristic::Profitability, Characteristic::Investment,
+                  Characteristic::RevenuePerMwCapacity, Characteristic::RevenuePerMwDrawn, Characteristic::InterestPerMwhDrawn,
+                  Characteristic::InterestPerMwhCapacity, Characteristic::InterestShareOfRevenue] {
+            assert_eq!(c.low_minus_high(), def(c.key()).unwrap().low_minus_high, "{c:?}");
         }
         assert!(Characteristic::Investment.low_minus_high() && Characteristic::Size.low_minus_high());
         assert!(!Characteristic::BookToMarket.low_minus_high() && !Characteristic::Profitability.low_minus_high());

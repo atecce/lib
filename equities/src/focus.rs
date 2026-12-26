@@ -12,6 +12,7 @@ use std::collections::BTreeMap;
 
 use chrono::NaiveDate;
 
+use crate::characteristics::Compute as _;
 use crate::item::{Item, Reported};
 use crate::saas::quarters_of;
 use crate::Period;

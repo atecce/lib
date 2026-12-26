@@ -11,6 +11,9 @@ edition = "2024"
 # release-library.sh packages as an xcframework).
 
 [dependencies]
+# The vocabulary (Period, Ticker, item, lines, ...), re-exported at its old
+# paths.
+accounts = { path = "accounts" }
 stats = { path = "../stats" }
 # Gradient-boosted trees in pure Rust, for learn (at parity with Create ML).
 forust-ml = "0.8.1"

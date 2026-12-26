@@ -1,0 +1,17 @@
+[package]
+name = "accounts"
+version = "0.1.0"
+edition = "2024"
+
+# The vocabulary companies' accounts are written in: periods, tickers,
+# currencies, the items and their reported values, a filed statement's
+# lines, the disclosures the generated filings fill, characteristics and
+# French's factors as records. Types and their data methods only, so the
+# backtests and the generated filings depend on it rather than on equities.
+
+[dependencies]
+chrono = { version = "0.4.44", features = ["serde"] }
+# Period's reading of "Three Months Ended", "24 Weeks Ended".
+regex = "1.12.4"
+serde = { version = "1.0.228", features = ["derive"] }
+uniffi = "0.31.1"
