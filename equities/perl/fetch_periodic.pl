@@ -51,6 +51,11 @@ my $tickers = "$cache/company_tickers.json";
 get('https://www.sec.gov/files/company_tickers.json', $tickers, !-e $tickers || -M $tickers > 1) or die "no company_tickers.json\n";
 my %cik_of = map { uc $_->{ticker} => $_->{cik_str} } values %{json($tickers)};
 
+# The run's tickers, in order, for fetch_progress.pl: what's still to come.
+open my $queue, '>', "$cache/queue.txt" or die "$cache/queue.txt: $!\n";
+print $queue map { uc($_) . "\n" } @ARGV;
+close $queue;
+
 for my $ticker (map { uc } @ARGV) {
     my $cik = $cik_of{$ticker} or do { warn "$ticker: not in the SEC's tickers\n"; next };
     my $dir = "$cache/$cik";
