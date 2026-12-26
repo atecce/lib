@@ -1,0 +1,88 @@
+# Pearson (1897), as printed: every figure stats::ratios' tests use from the
+# paper (documents.tsv: pearson-1897), with the page it's on and the printed
+# line it's in, transcribed from the scan (it has no text layer: the archived
+# <sha256>.txt holds only JSTOR's cover note). Decimal points are printed
+# as raised dots (150·47); value writes them as points. Coefficients of
+# variation (v, V) are percentages, as printed ("they must be divided by 100
+# before being used in formulæ (i), (ii), and (iii)", p. 495 note); σ and Σ
+# are standard deviations (p. 491: "σ1, σ2, σ3, σ4 their standard
+# deviations"), not probable errors. note: a misprint or a mismatch in the
+# paper itself, said where the figure is, never corrected in value.
+# Series: skull, Example (c), 100 "Altbayerisch" male skulls measured by
+# J. Ranke (Anthropologie der Bayern, Bd. i, Kap. v, S. 194), in mm: 1
+# breadth, 2 height, 3 length. aino-male and aino-female, Example (d),
+# Koganei's Aino skeletons (Mittheilungen aus der medicinischen Facultät der
+# K. J. Universität, Tokio, Bd. I), in cm: 1 femur, 2 tibia, 3 humerus.
+# Columns, tab-separated:
+# series	figure	value	document	page	quote	note
+#! columns=7 key=1,2
+equal-cvs	rho0	0.5	pearson-1897	494	case in which the coefficients of variation are all the same, ρ0 = 0·5.	
+skull	m1	150.47	pearson-1897	495	Breadth of skull:* m1 = 150·47, σ1 = 5·8488, v1 = 3·8871.	
+skull	sigma1	5.8488	pearson-1897	495	Breadth of skull:* m1 = 150·47, σ1 = 5·8488, v1 = 3·8871.	
+skull	v1	3.8871	pearson-1897	495	Breadth of skull:* m1 = 150·47, σ1 = 5·8488, v1 = 3·8871.	100σ1/m1 from the printed σ1, m1 gives 3.8870.
+skull	m2	133.78	pearson-1897	495	Height of skull: m2 = 133·78, σ2 = 4·6761, v2 = 3·4954.	
+skull	sigma2	4.6761	pearson-1897	495	Height of skull: m2 = 133·78, σ2 = 4·6761, v2 = 3·4954.	
+skull	v2	3.4954	pearson-1897	495	Height of skull: m2 = 133·78, σ2 = 4·6761, v2 = 3·4954.	
+skull	m3	180.58	pearson-1897	495	Length of skull: m3 = 180·58, σ3 = 5·8441, v3 = 3·2363.	
+skull	sigma3	5.8441	pearson-1897	495	Length of skull: m3 = 180·58, σ3 = 5·8441, v3 = 3·2363.	
+skull	v3	3.2363	pearson-1897	495	Length of skull: m3 = 180·58, σ3 = 5·8441, v3 = 3·2363.	
+skull	i13	83.41	pearson-1897	495	Cephalic index, B/L: i13 = 83·41, Σ13 = 3·5794, V13 = 4·2913.	
+skull	Sigma13	3.5794	pearson-1897	495	Cephalic index, B/L: i13 = 83·41, Σ13 = 3·5794, V13 = 4·2913.	
+skull	V13	4.2913	pearson-1897	495	Cephalic index, B/L: i13 = 83·41, Σ13 = 3·5794, V13 = 4·2913.	
+skull	i23	74.23	pearson-1897	495	Cephalic index, H/L: i23 = 74·23, Σ23 = 3·6305, V23 = 4·8909.	
+skull	Sigma23	3.6305	pearson-1897	495	Cephalic index, H/L: i23 = 74·23, Σ23 = 3·6305, V23 = 4·8909.	
+skull	V23	4.8909	pearson-1897	495	Cephalic index, H/L: i23 = 74·23, Σ23 = 3·6305, V23 = 4·8909.	
+skull	i21	89.12	pearson-1897	495	Cephalic index, H/B: i21 = 89·12, Σ21 = 4·1752, V21 = 4·6849.	
+skull	Sigma21	4.1752	pearson-1897	495	Cephalic index, H/B: i21 = 89·12, Σ21 = 4·1752, V21 = 4·6849.	
+skull	V21	4.6849	pearson-1897	495	Cephalic index, H/B: i21 = 89·12, Σ21 = 4·1752, V21 = 4·6849.	
+skull	r13	0.2849	pearson-1897	495	Breadth and length: r13 = (v1² + v3² − V13²)/(2v2v3) = 0·2849.	The denominator is printed 2v2v3; 0.2849 is what 2v1v3 gives (2v2v3 would give 0.3168).
+skull	r23	-0.0543	pearson-1897	495	Height and length: r23 = (v2² + v3² − V23²)/(2v2v3) = −0·0543.	
+skull	r21	0.1243	pearson-1897	495	Height and breadth: r21 = (v2² + v1² − V21²)/(2v1v2) = 0·1243.	The printed formula with the printed v1, v2, V21 gives 0.1979, not 0.1243.
+skull	rho	0.4857	pearson-1897	495	we find: ρ = 0·4857.	Printed as both ρ = (V13² + V23² − V12²)/(2V13V23) and (v) with the printed r's; the first gives 0.4857 (with V21 for V12), the second 0.4380.
+skull	rho0	0.4008	pearson-1897	495	measurements, we find: ρ0 = 0·4008.	(vi) with the printed v1, v2, v3 gives 0.4347.
+aino-male	m1	40.845	pearson-1897	496	Femur, F: m1 = 40·845, σ1 = 1·957, v1 = 4·792.	
+aino-male	sigma1	1.957	pearson-1897	496	Femur, F: m1 = 40·845, σ1 = 1·957, v1 = 4·792.	
+aino-male	v1	4.792	pearson-1897	496	Femur, F: m1 = 40·845, σ1 = 1·957, v1 = 4·792.	
+aino-male	m2	31.740	pearson-1897	496	Tibia, T: m2 = 31·740, σ2 = 1·577, v2 = 4·970.	
+aino-male	sigma2	1.577	pearson-1897	496	Tibia, T: m2 = 31·740, σ2 = 1·577, v2 = 4·970.	
+aino-male	v2	4.970	pearson-1897	496	Tibia, T: m2 = 31·740, σ2 = 1·577, v2 = 4·970.	100σ2/m2 from the printed σ2, m2 gives 4.968.
+aino-male	m3	29.593	pearson-1897	496	Humerus, H: m3 = 29·593, σ3 = 1·337, v3 = 4·517.	
+aino-male	sigma3	1.337	pearson-1897	496	Humerus, H: m3 = 29·593, σ3 = 1·337, v3 = 4·517.	
+aino-male	v3	4.517	pearson-1897	496	Humerus, H: m3 = 29·593, σ3 = 1·337, v3 = 4·517.	100σ3/m3 from the printed σ3, m3 gives 4.518.
+aino-male	r12	0.8266	pearson-1897	496	Femur and tibia: r12 = 0·8266.	
+aino-male	r13	0.8585	pearson-1897	496	Femur and humerus: r13 = 0·8585.	
+aino-male	r23	0.7447	pearson-1897	496	Tibia and humerus: r23 = 0·7447.	
+aino-male	i12	128.75	pearson-1897	496	Index, F/T: i12 = 128·75, Σ12 = 3·7075, V12 = 2·8795.	
+aino-male	Sigma12	3.7075	pearson-1897	496	Index, F/T: i12 = 128·75, Σ12 = 3·7075, V12 = 2·8795.	
+aino-male	V12	2.8795	pearson-1897	496	Index, F/T: i12 = 128·75, Σ12 = 3·7075, V12 = 2·8795.	
+aino-male	i13	137.92	pearson-1897	496	Index, F/H: i13 = 137·92, Σ13 = 3·4084, V13 = 2·4714.	
+aino-male	Sigma13	3.4084	pearson-1897	496	Index, F/H: i13 = 137·92, Σ13 = 3·4084, V13 = 2·4714.	
+aino-male	V13	2.4714	pearson-1897	496	Index, F/H: i13 = 137·92, Σ13 = 3·4084, V13 = 2·4714.	
+aino-male	i23	107.02	pearson-1897	496	Index, T/H: i23 = 107·02, Σ23 = 3·6675, V23 = 3·4271.	
+aino-male	Sigma23	3.6675	pearson-1897	496	Index, T/H: i23 = 107·02, Σ23 = 3·6675, V23 = 3·4271.	
+aino-male	V23	3.4271	pearson-1897	496	Index, T/H: i23 = 107·02, Σ23 = 3·6675, V23 = 3·4271.	
+aino-male	rho	0.5644	pearson-1897	496	Hence we find for the correlation of the indices F/H and T/H: ρ = 0·5644.	The example's heading says femur/humerus and femur/tibia; the text computes F/H with T/H.
+aino-male	rho0	0.4557	pearson-1897	496	random would have been ρ0 = 0·4557.	(vi) with the printed v1, v2, v3 gives 0.4613.
+aino-female	m1	38.075	pearson-1897	497	Femur, F: m1 = 38·075, σ1 = 1·494, v1 = 3·924.	
+aino-female	sigma1	1.494	pearson-1897	497	Femur, F: m1 = 38·075, σ1 = 1·494, v1 = 3·924.	
+aino-female	v1	3.924	pearson-1897	497	Femur, F: m1 = 38·075, σ1 = 1·494, v1 = 3·924.	
+aino-female	m2	29.800	pearson-1897	497	Tibia, T: m2 = 29·800, σ2 = 1·576, v2 = 5·289.	
+aino-female	sigma2	1.576	pearson-1897	497	Tibia, T: m2 = 29·800, σ2 = 1·576, v2 = 5·289.	
+aino-female	v2	5.289	pearson-1897	497	Tibia, T: m2 = 29·800, σ2 = 1·576, v2 = 5·289.	
+aino-female	m3	27.565	pearson-1897	497	Humerus, H: m3 = 27·565, σ3 = 1·109, v5 = 4·022.	
+aino-female	sigma3	1.109	pearson-1897	497	Humerus, H: m3 = 27·565, σ3 = 1·109, v5 = 4·022.	
+aino-female	v3	4.022	pearson-1897	497	Humerus, H: m3 = 27·565, σ3 = 1·109, v5 = 4·022.	Printed v5: the humerus's v3. 100σ3/m3 from the printed σ3, m3 gives 4.023.
+aino-female	r12	0.8457	pearson-1897	497	Femur and tibia: r12 = 0·8457.	
+aino-female	r13	0.8922	pearson-1897	497	Femur and humerus: r13 = 0·8922.	
+aino-female	r23	0.7277	pearson-1897	497	Tibia and humerus: r23 = 0·7277.	
+aino-female	i12	127.90	pearson-1897	497	Index, F/T: i12 = 127·90, Σ12 = 3·8937, V12 = 3·0444.	
+aino-female	Sigma12	3.8937	pearson-1897	497	Index, F/T: i12 = 127·90, Σ12 = 3·8937, V12 = 3·0444.	
+aino-female	V12	3.0444	pearson-1897	497	Index, F/T: i12 = 127·90, Σ12 = 3·8937, V12 = 3·0444.	
+aino-female	i13	138.37	pearson-1897	497	Index, F/H: i13 = 138·37, Σ13 = 2·6930, V13 = 1·9462.	
+aino-female	Sigma13	2.6930	pearson-1897	497	Index, F/H: i13 = 138·37, Σ13 = 2·6930, V13 = 1·9462.	
+aino-female	V13	1.9462	pearson-1897	497	Index, F/H: i13 = 138·37, Σ13 = 2·6930, V13 = 1·9462.	
+aino-female	i23	108.36	pearson-1897	497	Index, T/H: i23 = 108·36, Σ23 = 4·1022, V23 = 3·7857.	
+aino-female	Sigma23	4.1022	pearson-1897	497	Index, T/H: i23 = 108·36, Σ23 = 4·1022, V23 = 3·7857.	
+aino-female	V23	3.7857	pearson-1897	497	Index, T/H: i23 = 108·36, Σ23 = 4·1022, V23 = 3·7857.	
+aino-female	rho	0.6006	pearson-1897	497	ρ = 0·6006.	
+aino-female	rho0	0.3904	pearson-1897	497	ρ0 = 0·3904.	(vi) with the printed v1, v2, v3 gives 0.4333.
