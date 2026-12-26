@@ -12,7 +12,7 @@ bible = { path = "bible" }
 daemon = { path = "daemon" }
 greece = { path = "greece" }
 name = { path = "name" }
-uniffi = { version = "0.31", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }
 
 [workspace]
 resolver = "3" # TODO(atec): why 3

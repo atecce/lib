@@ -7,7 +7,7 @@ edition = "2024"
 daemon = { path = "../daemon" }
 name = { path = "../name" }
 serde = "1.0.228"
-uniffi = "0.31"
+uniffi = "0.33"
 
 [dev-dependencies]
 gutenberg = { path = "../gutenberg" }
