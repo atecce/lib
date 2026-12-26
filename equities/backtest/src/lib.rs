@@ -13,6 +13,7 @@
 use chrono::NaiveDate;
 
 pub mod bootstrap;
+pub mod deflated_sharpe;
 pub mod factors;
 pub mod fama_macbeth;
 pub mod ipca;
