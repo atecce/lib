@@ -1,0 +1,5 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# CoreWeave: the three statements, its debt facility by facility, its
+# interest, and its customers' shares of its revenue.
+cik	1769628
+file	filed.rs	-	!elemental.pl	@statements	^Debt - Schedule of Debt \(Details\)$|Debt|debt|pit	^Debt - (Schedule of Debt )?Interest Expense \(Details\)$|InterestExpense|interest_expense|quarter	^Revenue - (Schedule of Customer )?Concentration Risk \(Details\)$|CustomerConcentration|customer_concentration|quarter

@@ -1,0 +1,1403 @@
+year	make	model	powertrain	tests	hp	lbs	a	b	c	mpg	co2	drive	document	sheet
+2026	Acura	ADX AWD	gasoline	1	190	3875	46.04	-0.1854	0.02790	37.5	236	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	ADX FWD	gasoline	1	190	3750	42.30	-0.3586	0.02904	39.6	224	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	INTEGRA	gasoline	2	260	3438	39.47	-0.1777	0.02348	38.0	240	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	INTEGRA A-SPEC	gasoline	2	200	3438	39.38	-0.1487	0.02120	41.6	213	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	MDX AWD	gasoline	1	290	4750	30.97	0.3262	0.02817	27.8	320	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	MDX AWD Type-S	gasoline	1	355	5000	37.83	0.1503	0.03282	26.1	341	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	MDX FWD	gasoline	1	290	4500	26.32	0.3518	0.02690	29.3	304	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	RDX AWD	gasoline	1	272	4250	33.89	0.2274	0.02720	31.5	282	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	RDX AWD A-SPEC	gasoline	1	272	4250	36.56	0.1346	0.02838	30.9	287	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Acura	ZDX AWD	electric	1	498	6000	42.18	0.2477	0.02323			All Wheel Drive	epa-testcar-26	1
+2026	Acura	ZDX AWD TYPE S	electric	1	499	6500	48.74	0.2582	0.02418			All Wheel Drive	epa-testcar-26	1
+2026	Acura	ZDX RWD	electric	1	358	6000	40.02	0.1924	0.02404			All Wheel Drive	epa-testcar-26	1
+2026	Alfa Romeo	Giulia	gasoline	1	280	3875	39.80	-0.0904	0.02089	36.3	246	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Alfa Romeo	Giulia AWD	gasoline	1	280	4000	45.50	0.1161	0.01864	34.2	261	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Alfa Romeo	Stelvio AWD	gasoline	1	280	4250	37.02	0.0207	0.02771	32.4	275	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Aston Martin	DB12 S	gasoline	1	700	4500	59.35	0.1780	0.02390	21.7	406	4-Wheel Drive	epa-testcar-26	1
+2026	Aston Martin	DB12 V8	gasoline	1	680	4500	53.24	0.2228	0.02210	22.5	394	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Aston Martin	DBX 707	gasoline	1	707	5500	60.68	-0.3286	0.03730	21.6	417	4-Wheel Drive	epa-testcar-26	1
+2026	Aston Martin	DBX S	gasoline	1	727	5500	69.33	0.0192	0.03310	20.8	425	4-Wheel Drive	epa-testcar-26	1
+2026	Aston Martin	Valhalla	plug-in	1	818	4500	60.92	0.6491	0.01850	20.1	445	4-Wheel Drive	epa-testcar-26	1
+2026	Aston Martin	Vanquish	gasoline	1	825	4500	49.17	0.3527	0.02260	20.4	441	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Aston Martin	Vanquish Volante	gasoline	1	825	4750	48.74	0.4779	0.02050	20.0	443	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Aston Martin	Vantage	gasoline	1	665	4250	52.07	0.2623	0.02240	23.1	385	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Audi	A3	gasoline	1	201	3750	45.36	-0.0421	0.02080	37.0	241	All Wheel Drive	epa-testcar-26	1
+2026	Audi	A5	gasoline	1	268	4500	46.22	-0.1095	0.02161	34.3	259	All Wheel Drive	epa-testcar-26	1
+2026	Audi	A6	gasoline	1	362	4750	48.52	0.3243	0.02077	30.1	296	All Wheel Drive	epa-testcar-26	1
+2026	Audi	A6 allroad	gasoline	1	335	4750	39.64	0.2407	0.01898	31.7	281	All Wheel Drive	epa-testcar-26	1
+2026	Audi	A8 L	gasoline	1	335	5250	50.34	0.1654	0.02028	28.3	316	All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q3	gasoline	1	255	4250	39.51	0.0564	0.02570	32.3	275	All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q4 45 e-tron	electric	1	280	5000	24.77	0.3479	0.01763			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Audi	Q4 55 e-tron quattro	electric	1	281	5250	31.72	0.3558	0.01880			All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q4 55 sportback e-tron quattro	electric	1	281	5250	30.59	0.4813	0.01570			All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q5 Sportback TFSI quattro	gasoline	1	268	4500	47.32	-0.1428	0.02744	32.2	277	All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q5 TFSI quattro	gasoline	1	268	4500	47.32	-0.1428	0.02758	32.0	278	All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q7	gasoline	2	298	5375	50.98	-0.0551	0.02975	27.6	323	All Wheel Drive	epa-testcar-26	1
+2026	Audi	Q8 quattro	gasoline	1	335	5500	54.85	-0.0081	0.03245	25.0	356	All Wheel Drive	epa-testcar-26	1
+2026	Audi	RS 3	gasoline	1	394	4000	32.86	0.3891	0.01891	29.6	300	All Wheel Drive	epa-testcar-26	1
+2026	Audi	RS 6 Avant	gasoline	1	621	5250	60.61	0.3408	0.02197	20.3	438	All Wheel Drive	epa-testcar-26	1
+2026	Audi	RS Q8 Performance	gasoline	1	631	6000	59.86	0.1970	0.03113	21.0	426	All Wheel Drive	epa-testcar-26	1
+2026	Audi	RS e-tron GT Performance	electric	1	831	5500	44.82	0.3735	0.01667			All Wheel Drive	epa-testcar-26	1
+2026	Audi	S e-tron GT	electric	1	583	5500	40.95	0.3905	0.01542			All Wheel Drive	epa-testcar-26	1
+2026	Audi	S3	gasoline	1	328	3875	41.38	0.3140	0.01650	33.1	268	All Wheel Drive	epa-testcar-26	1
+2026	Audi	S5	gasoline	1	362	4750	47.44	0.4541	0.01708	29.3	303	All Wheel Drive	epa-testcar-26	1
+2026	Audi	S8	gasoline	1	563	5500	53.69	0.2609	0.02035	23.8	373	All Wheel Drive	epa-testcar-26	1
+2026	Audi	SQ5	gasoline	1	362	4750	41.52	0.2751	0.02713	29.8	298	All Wheel Drive	epa-testcar-26	1
+2026	Audi	SQ7 TFSI quattro	gasoline	1	500	6000	65.69	0.1933	0.02678	21.1	420	All Wheel Drive	epa-testcar-26	1
+2026	Audi	SQ8 TFSI Quattro	gasoline	1	500	5500	60.46	0.2118	0.02903	20.9	425	All Wheel Drive	epa-testcar-26	1
+2026	BMW	228 Gran Coupe	gasoline	1	241	3750	35.90	-0.0020	0.01704	41.9	208	2-Wheel Drive, Front	epa-testcar-26	1
+2026	BMW	230i Coupe	gasoline	1	255	3750	43.10	-0.1170	0.01980	40.2	218	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	230i xDrive Coupe	gasoline	1	255	3875	54.20	-0.4950	0.02385	37.5	232	All Wheel Drive	epa-testcar-26	1
+2026	BMW	330i Sedan	gasoline	1	255	4000	41.90	-0.0980	0.02030	41.8	209	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	330i xDrive Sedan	gasoline	1	255	4000	47.70	-0.2480	0.02169	39.9	218	All Wheel Drive	epa-testcar-26	1
+2026	BMW	430i Convertible	gasoline	1	255	4250	43.70	-0.0910	0.01968	40.4	216	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	430i Coupe	gasoline	1	255	4000	42.90	-0.0930	0.01887	42.3	208	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	430i Gran Coupe	gasoline	1	255	4250	41.50	-0.0340	0.01950	41.1	212	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	430i xDrive Convertible	gasoline	1	255	4500	46.30	-0.0500	0.01987	37.3	234	All Wheel Drive	epa-testcar-26	1
+2026	BMW	430i xDrive Coupe	gasoline	1	255	4000	44.20	-0.0560	0.01917	40.7	215	All Wheel Drive	epa-testcar-26	1
+2026	BMW	430i xDrive Gran Coupe	gasoline	1	255	4250	44.40	-0.0510	0.02007	38.7	225	All Wheel Drive	epa-testcar-26	1
+2026	BMW	530i Sedan	gasoline	1	255	4250	32.70	0.0800	0.01873	43.1	203	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	530i xDrive Sedan	gasoline	1	255	4500	35.80	0.1210	0.01929	41.2	212	All Wheel Drive	epa-testcar-26	1
+2026	BMW	540i xDrive Sedan	gasoline	1	375	4750	36.80	0.1290	0.01979	39.7	220	All Wheel Drive	epa-testcar-26	1
+2026	BMW	550e xDrive Sedan	plug-in	1	308	5250	68.70	-0.2230	0.02496	35.0	250	All Wheel Drive	epa-testcar-26	1
+2026	BMW	740i Sedan	gasoline	1	375	5000	38.10	0.0740	0.02037	37.9	230	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	740i xDrive Sedan	gasoline	1	375	5250	44.70	0.1280	0.02015	36.2	241	All Wheel Drive	epa-testcar-26	1
+2026	BMW	750e xDrive Sedan	plug-in	1	308	5500	58.00	-0.3420	0.02474	36.8	237	All Wheel Drive	epa-testcar-26	1
+2026	BMW	760i xDrive Sedan	gasoline	1	536	5500	62.70	-0.2780	0.02538	25.9	338	All Wheel Drive	epa-testcar-26	1
+2026	BMW	840i Convertible	gasoline	1	335	4500	56.80	-0.2270	0.02252	32.1	276	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	840i xDrive Convertible	gasoline	2	429	4750	68.20	-0.5080	0.02591	28.2	316	All Wheel Drive	epa-testcar-26	1
+2026	BMW	ALPINA XB7	gasoline	1	631	6500	75.70	-0.2710	0.03568	22.4	391	All Wheel Drive	epa-testcar-26	1
+2026	BMW	Black Badge Spectre	electric	1	650	7000	49.10	0.2200	0.01977			All Wheel Drive	epa-testcar-26	1
+2026	BMW	Countryman SE ALL4	electric	1	302	5000	37.00	0.1720	0.01940			All Wheel Drive	epa-testcar-26	1
+2026	BMW	M2 Coupe	gasoline	2	473	4125	58.75	-0.1165	0.02443	26.2	335	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M2 Coupe CS	gasoline	1	523	4000	66.30	-0.4480	0.02857	27.3	326	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M240i Coupe	gasoline	1	382	4000	43.70	-0.1110	0.01943	34.9	253	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M240i xDrive Coupe	gasoline	1	382	4250	56.10	-0.4830	0.02389	35.3	250	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M3 Competition M xDrive Sedan	gasoline	1	523	4250	68.30	-0.3820	0.02687	27.4	319	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M340i Sedan	gasoline	1	375	4250	45.80	-0.0810	0.01988	39.8	219	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M340i xDrive Sedan	gasoline	1	375	4250	48.40	-0.0660	0.01982	39.2	223	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M4 Competition Coupe	gasoline	1	503	4250	64.20	-0.2850	0.02574	27.7	317	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M4 Competition M xDrive Convertible	gasoline	1	523	4500	69.50	-0.3780	0.02654	26.9	324	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M4 Competition M xDrive Coupe	gasoline	1	523	4250	68.70	-0.3800	0.02677	27.1	321	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M4 Coupe	gasoline	1	473	4250	51.30	0.2070	0.02095	24.4	360	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M440i Convertible	gasoline	1	375	4500	45.10	-0.0840	0.02009	39.9	219	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M440i Coupe	gasoline	1	375	4250	44.20	-0.0850	0.01962	40.8	216	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M440i Gran Coupe	gasoline	1	375	4500	51.10	-0.0600	0.02014	37.8	231	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	M440i xDrive Convertible	gasoline	1	375	4750	49.10	-0.0650	0.01997	38.2	229	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M440i xDrive Coupe	gasoline	1	375	4250	46.80	-0.0700	0.01968	39.7	220	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M440i xDrive Gran Coupe	gasoline	1	375	4500	53.30	-0.0420	0.02018	36.8	236	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M5 Sedan	plug-in	1	577	5500	78.10	-0.3740	0.02923	14.5	602	All Wheel Drive	epa-testcar-26	1
+2026	BMW	M5 Touring	plug-in	1	577	6000	80.80	-0.3670	0.03006	26.3	339	All Wheel Drive	epa-testcar-26	1
+2026	BMW	Supra 2.0	gasoline	1	255	3500	47.00	0.0000	0.01957	37.3	237	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	Supra 3.0	gasoline	2	382	3750	53.10	-0.0935	0.02142	30.7	286	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	X1 xDrive28i	gasoline	1	241	4000	39.20	0.0370	0.02167	39.6	222	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X2 xDrive28i	gasoline	1	241	4000	43.40	0.0480	0.02150	36.2	241	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X3 M50i xDrive	gasoline	1	375	4750	40.40	0.1180	0.02350	37.0	236	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X3 xDrive30i	gasoline	1	255	4500	37.40	0.0980	0.02254	40.0	218	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X5 M Competition	gasoline	1	617	6000	67.10	0.0090	0.03284	21.9	399	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X5 M60i xDrive	gasoline	1	523	5500	55.80	-0.0530	0.03079	24.9	352	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X5 sDrive40i	gasoline	1	375	5250	50.70	-0.0390	0.02832	32.9	270	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	X5 xDrive40i	gasoline	1	375	5250	52.80	0.0000	0.02826	33.3	263	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X5 xDrive50e	plug-in	1	308	6000	65.90	-0.2470	0.03054	32.1	272	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X6 M60i xDrive	gasoline	1	523	5500	55.60	-0.0520	0.03017	25.0	350	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X6 xDrive40i	gasoline	1	375	5250	53.10	0.0020	0.02732	31.1	280	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X7 M60i xDrive	gasoline	1	523	6000	83.70	-0.3650	0.03556	22.6	390	All Wheel Drive	epa-testcar-26	1
+2026	BMW	X7 xDrive40i	gasoline	1	375	6000	58.90	-0.0400	0.02956	29.9	291	All Wheel Drive	epa-testcar-26	1
+2026	BMW	XM Label	plug-in	1	577	6500	83.70	-0.3310	0.03912	24.2	361	All Wheel Drive	epa-testcar-26	1
+2026	BMW	Z4 M40i	gasoline	2	382	3875	53.05	-0.0790	0.02018	31.0	285	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	Z4 sDrive30i	gasoline	1	255	3625	57.00	-0.3090	0.02139	37.8	232	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	i4 M60 xDrive Gran Coupe	electric	1	593	5250	45.40	0.1260	0.01577			All Wheel Drive	epa-testcar-26	1
+2026	BMW	i4 eDrive35 Gran Coupe	electric	1	282	5000	32.70	0.0340	0.01594			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	i4 eDrive40 Gran Coupe	electric	1	335	5000	32.70	0.0340	0.01600			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	i4 xDrive40 Gran Coupe	electric	1	396	5250	35.50	0.0920	0.01570			All Wheel Drive	epa-testcar-26	1
+2026	BMW	i5 M60 xDrive Sedan	electric	1	593	5500	40.30	0.1570	0.01651			All Wheel Drive	epa-testcar-26	1
+2026	BMW	i5 eDrive40 Sedan	electric	1	335	5250	34.20	0.1970	0.01521			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	i5 xDrive40 Sedan	electric	1	389	5500	36.80	0.2610	0.01529			All Wheel Drive	epa-testcar-26	1
+2026	BMW	i7 M70 xDrive Sedan	electric	1	650	6500	55.60	0.1940	0.01816			All Wheel Drive	epa-testcar-26	1
+2026	BMW	i7 eDrive50 Sedan	electric	1	449	6000	37.10	0.1200	0.01715			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	BMW	i7 xDrive60 Sedan	electric	1	536	6500	42.40	0.2040	0.01710			All Wheel Drive	epa-testcar-26	1
+2026	BMW	iX M70	electric	1	570	6000	37.50	0.1260	0.02071			All Wheel Drive	epa-testcar-26	1
+2026	BMW	iX xDrive45	electric	1	402	6000	37.40	0.1040	0.01987			All Wheel Drive	epa-testcar-26	1
+2026	BMW	iX xDrive60	electric	1	536	6000	36.90	0.1540	0.01914			All Wheel Drive	epa-testcar-26	1
+2026	Bentley	Bentayga	plug-in	2	499	6000	50.47	0.2750	0.02814	24.1	377	All Wheel Drive	epa-testcar-26	1
+2026	Bentley	Flying Spur	plug-in	1	771	6500	48.05	0.4482	0.02161	24.9	358	All Wheel Drive	epa-testcar-26	1
+2026	Bugatti Rimac	Nevera R	electric	1	1948	5500	73.50	0.5890	0.02116			4-Wheel Drive	epa-testcar-26	1
+2026	Buick	ENCLAVE FWD	gasoline	1	328	5000	29.69	0.2877	0.02794	29.6	300	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Buick	ENCORE GX AWD	gasoline	2	155	3500	27.63	0.3222	0.02309	36.9	241	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Buick	ENCORE GX FWD	gasoline	2	146	3375	28.66	-0.0957	0.02773	39.8	208	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Buick	ENVISION AWD	gasoline	1	228	4250	30.08	0.4403	0.02178	33.4	266	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Buick	ENVISTA	gasoline	2	137	3375	23.57	0.1925	0.02191	36.4	208	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Cadillac	CELESTIQ	electric	1	604	7000	58.70	0.1299	0.02210			All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	CT4	gasoline	2	273	3812	31.51	0.2641	0.01892	33.6	264	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Cadillac	CT4 AWD	gasoline	2	273	4000	35.30	0.3807	0.01885	32.5	274	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Cadillac	CT4 V	gasoline	4	470	4250	43.41	0.3555	0.02170	23.5	379	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Cadillac	CT4 V AWD	gasoline	1	320	4000	46.95	0.2007	0.02300	31.0	287	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Cadillac	CT5	gasoline	3	237	4000	34.60	0.4672	0.01632	33.4	267	All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	CT5 AWD	gasoline	2	298	4375	40.41	0.4063	0.01856	30.2	297	All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	CT5 V	gasoline	3	668	4500	38.63	0.4854	0.02193	19.5	457	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Cadillac	CT5 V AWD	gasoline	2	360	4500	40.17	0.4285	0.02037	26.9	331	All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	ESCALADE V AWD	gasoline	1	682	7000	48.88	1.0407	0.02962	16.9	524	4-Wheel Drive	epa-testcar-26	1
+2026	Cadillac	LYRIQ	electric	1	340	6000	44.01	0.1927	0.02546			All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	LYRIQ AWD	electric	1	515	6500	44.37	0.2045	0.02501			All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	LYRIQ AWD V SERIES	electric	1	615	6500	49.36	0.2272	0.02603			All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	OPTIQ AWD	electric	1	440	5500	31.14	0.3336	0.02118			4-Wheel Drive	epa-testcar-26	1
+2026	Cadillac	OPTIQ AWD V SERIES	electric	2	519	5750	34.33	0.4255	0.02178			4-Wheel Drive	epa-testcar-26	1
+2026	Cadillac	OPTIQ RWD	electric	1	315	5500	30.80	0.2664	0.02145			All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	Vistiq	electric	1	615	6500	41.28	0.3382	0.02421			All Wheel Drive	epa-testcar-26	1
+2026	Cadillac	XT5 AWD	gasoline	3	310	4750	33.97	0.4195	0.02452	27.4	325	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Cadillac	XT5 FWD	gasoline	2	274	4375	30.95	0.4365	0.02229	31.0	288	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Cadillac	XT6 AWD	gasoline	1	237	5000	37.16	0.4290	0.02400	30.3	292	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	BLAZER AWD	gasoline	3	308	4500	27.78	0.4178	0.02506	28.6	310	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	BLAZER EV AWD	electric	2	448	5750	43.11	0.2111	0.02474			All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	BLAZER EV FWD	electric	1	220	5250	33.98	0.0736	0.02390			All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	BLAZER FWD	gasoline	1	237	4250	25.72	0.4283	0.02330	33.7	263	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	COLORADO 2WD	gasoline	1	310	4750	25.89	0.3525	0.03097	28.6	311	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	COLORADO 4WD	gasoline	1	310	5000	33.04	0.5559	0.02934	26.3	339	All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	COLORADO ZR2 4WD	gasoline	2	310	5375	46.64	0.5748	0.04320	22.9	388	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	CORVETTE	gasoline	1	495	3875	31.35	0.5578	0.01608	23.6	378	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Chevrolet	CORVETTE E-RAY	gasoline	2	495	4375	43.92	0.5978	0.02041	23.5	378	All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	CORVETTE Z06	gasoline	3	670	4000	38.86	0.7355	0.02273	17.1	523	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Chevrolet	CORVETTE ZR1	gasoline	1	1064	4250	43.21	0.6745	0.02548	17.1	523	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Chevrolet	CORVETTE ZR1X	gasoline	1	1250	4500	43.74	0.8105	0.02416	17.4	512	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	EQUINOX AWD	gasoline	1	175	3875	22.25	0.3108	0.02366	36.5	244	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	EQUINOX EV AWD	electric	2	295	5375	31.50	0.2321	0.02241			All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	EQUINOX EV FWD	electric	1	212	5250	27.81	0.2538	0.02079			All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	EQUINOX FWD	gasoline	1	175	3750	26.38	0.0360	0.02692	38.4	231	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	SILVERADO 2WD	diesel	6	332	5375	31.66	0.0708	0.03842	26.1	342	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	SILVERADO 4WD	diesel	4	332	5500	27.57	0.8929	0.03094	24.7	361	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	SILVERADO 4WD MUD TERRAIN TIRES	gasoline	4	355	5500	38.46	0.9016	0.03432	21.5	414	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	SILVERADO 4WD ZR2	diesel	2	305	6000	45.31	0.9528	0.03766	28.5	356	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	SILVERADO EV	electric	4	510	8750	52.34	0.2282	0.03474			All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	SUBURBAN 2WD	diesel	1	305	6500	39.45	0.6176	0.03128	32.0	318	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	SUBURBAN 4WD	diesel	3	355	6500	45.16	0.7546	0.03270	21.4	415	All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	TAHOE 2WD	diesel	2	362	6000	36.46	0.6073	0.03019	27.4	357	4-Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	TAHOE 4WD	gasoline	2	355	6000	41.27	0.7255	0.03139	21.8	408	All Wheel Drive	epa-testcar-26	1
+2026	Chevrolet	TRAILBLAZER AWD	gasoline	1	155	3500	24.72	0.2988	0.02267	38.8	229	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	TRAILBLAZER FWD	gasoline	2	146	3375	28.32	-0.1182	0.02686	38.4	198	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	TRAVERSE AWD	gasoline	1	328	5000	28.98	0.4395	0.02940	29.0	307	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	TRAVERSE FWD	gasoline	1	328	4750	26.51	0.2611	0.02801	30.0	296	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chevrolet	TRAX	gasoline	3	137	3250	20.87	0.1994	0.02321	39.2	215	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chrysler	Pacifica	gasoline	1	287	4750	27.15	0.2778	0.02345	29.5	302	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chrysler	Pacifica AWD	gasoline	1	287	5250	44.40	0.0735	0.02769	25.5	346	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Chrysler	Pacifica Hybrid	plug-in	1	220	5250	31.40	0.4851	0.02263	43.1	206	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Dodge	Charger 2-Dr Daytona Scat Pack Track Pack AWD A/S	electric	1	670	6000	45.18	0.2970	0.02530			All Wheel Drive	epa-testcar-26	1
+2026	Dodge	Charger Daytona R/T AWD 255/45R20	electric	1	670	6000	49.45	-0.2733	0.02733			All Wheel Drive	epa-testcar-26	1
+2026	Dodge	Charger Daytona Scat Pack AWD 305/35ZR20	electric	1	670	6000	49.42	-0.0519	0.02784			All Wheel Drive	epa-testcar-26	1
+2026	Dodge	Charger Daytona Scat Pack AWD 325/35ZR20 Rear	electric	1	670	6000	54.12	0.3205	0.02496			All Wheel Drive	epa-testcar-26	1
+2026	Dodge	Charger R/T AWD	gasoline	1	420	5250	37.39	-0.0292	0.02710	25.1	354	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Dodge	Charger Scat Pack AWD	gasoline	1	550	5250	50.32	0.0066	0.02693	25.4	348	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Dodge	Durango AWD	gasoline	1	295	5250	40.41	0.3857	0.02956	26.7	333	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Dodge	Durango RWD	gasoline	1	360	5500	52.00	-0.1016	0.02922	21.1	422	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Dodge	Durango SRT AWD	gasoline	2	588	6000	71.34	-0.1949	0.03646	18.1	490	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Dodge	Hornet AWD	gasoline	1	270	4000	23.62	0.4926	0.02180	31.2	285	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ferrari	12Cilindri Spider	gasoline	1	814	4500	52.92	0.4010	0.02000	17.8	498	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	296 GTB	plug-in	1	654	4000	47.10	0.3670	0.02168	23.0	383	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	296 GTB Spider	plug-in	1	654	4250	40.80	0.4470	0.02320	22.7	389	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	296 Speciale A	plug-in	1	691	4250	44.10	0.7200	0.01805	23.3	379	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	F164 BCC	gasoline	1	612	4250	37.34	0.6530	0.01700	24.7	359	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	F167 ABA	gasoline	1	814	4250	50.72	0.6340	0.01700	18.1	488	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	F173 HFE	plug-in	1	819	4500	65.15	0.3340	0.02400	23.7	374	All Wheel Drive	epa-testcar-26	1
+2026	Ferrari	F175 AHA	gasoline	1	709	5250	53.70	0.5980	0.02600	15.7	563	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ferrari	F250 KFA	gasoline	1	888	4250	44.80	0.8610	0.02100	20.4	434	All Wheel Drive	epa-testcar-26	1
+2026	Fiat	500e	electric	1	87	3250	21.54	0.5358	0.01604			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Fiat	500e All Season	electric	1	117	3250	27.20	0.4291	0.01770			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	BRONCO RAPTOR 4WD	gasoline	1	400	6000	48.29	0.4081	0.04996	20.6	430	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	BRONCO SPORT	gasoline	1	250	4250	32.35	0.1914	0.02808	31.5	282	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	BRONCO SPORT 4WD	gasoline	1	1	3750	23.99	0.0829	0.02578	38.6	230	Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Ford	BRONCO SPORT BADLANDS 4X4 4DR	gasoline	1	250	4250	32.11	0.1968	0.02763	31.3	284	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	BRONCO SPORT SASQUATCH	gasoline	2	1	4000	31.52	0.1526	0.02849	34.7	256	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Bronco	gasoline	6	275	5250	43.48	0.2998	0.04204	24.2	368	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Bronco Badlands	gasoline	2	275	5500	45.13	0.4600	0.04129	24.2	368	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Escape	gasoline	1	180	3750	27.86	0.0610	0.02528	38.9	229	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Escape AWD	gasoline	2	215	3812	26.73	0.0616	0.02558	37.0	240	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Escape FWD	gasoline	1	180	3625	21.72	0.1200	0.02501	40.1	220	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Escape FWD HEV	gasoline	1	162	4000	25.01	0.2003	0.02500	56.0	157	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Escape PHEV	gasoline	1	163	4250	25.69	0.2308	0.02425	57.5	154	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Expedition	gasoline	3	380	6000	36.34	0.5733	0.02854	22.8	390	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Explorer AWD	gasoline	2	350	4875	34.98	0.3764	0.02425	28.0	318	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Explorer RWD	gasoline	2	350	4750	34.16	0.1907	0.02631	29.2	304	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Explorer Tremor	gasoline	1	275	4750	39.62	0.2865	0.02778	28.4	313	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	F150	gasoline	2	325	5125	24.77	0.2533	0.03392	27.0	329	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	F150 HEV	gasoline	1	400	6000	36.08	0.5800	0.03296	28.8	308	Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Ford	F150 PICKUP 2WD	gasoline	1	400	5500	26.03	0.1535	0.03393	26.0	342	Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Ford	F150 PICKUP 2WD HEV	gasoline	1	430	6000	27.93	0.3522	0.03225	32.1	279	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	F150 PICKUP 4WD	gasoline	1	400	5500	23.83	0.2944	0.03370	24.3	365	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	F150 PICKUP 4WD HEV	gasoline	2	400	6000	32.16	0.6351	0.03120	30.1	297	Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Ford	F150 PICKUP TREMOR 4WD	gasoline	1	400	5500	32.79	0.5898	0.03402	24.1	368	Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Ford	F150 Raptor	gasoline	1	450	6500	46.70	0.4381	0.04347	20.0	445	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	F150 Raptor R	gasoline	1	700	6500	56.50	0.4079	0.04890	15.1	587	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	FORD MAVERICK AWD	gasoline	1	250	4000	25.64	-0.0114	0.02584	34.0	260	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	FORD MAVERICK LOBO AWD	gasoline	1	250	4250	28.04	0.0309	0.02496	33.9	262	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	MUSTANG	gasoline	2	315	4000	34.55	-0.0799	0.02270	34.3	260	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	MUSTANG MACH-E RWD	electric	1	264	5000	28.78	0.1856	0.01845			4-Wheel Drive	epa-testcar-26	1
+2026	Ford	MUSTANG PERFORMANCE PACK	gasoline	1	315	4000	37.45	-0.0730	0.02516	32.7	272	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Mach-E	electric	1	325	5250	32.56	0.3149	0.01760			All Wheel Drive	epa-testcar-26	1
+2026	Ford	Maverik FWD	gasoline	1	236	3875	22.69	0.0140	0.02590	35.1	253	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Maverik XL AWD	gasoline	2	191	4250	31.52	0.0460	0.02619	52.9	168	Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Ford	Maverik XL FWD	gasoline	1	191	4000	25.88	0.0763	0.02501	56.9	157	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ford	Mustang	gasoline	5	450	4250	39.09	0.2252	0.02139	22.3	399	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Mustang Dark Horse SC	gasoline	1	775	4500	52.05	0.3369	0.02848	17.1	522	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Mustang GTD	gasoline	1	800	4750	55.82	0.3301	0.03031	16.7	534	4-Wheel Drive	epa-testcar-26	1
+2026	Ford	Mustang Mach-E Extended Range AWD	electric	1	258	5000	31.47	0.2998	0.01775			4-Wheel Drive	epa-testcar-26	1
+2026	Ford	Mustang Mach-E GT	electric	1	480	5250	38.42	0.2578	0.01990			All Wheel Drive	epa-testcar-26	1
+2026	Ford	Mustang Mach-E GT Rally	electric	1	480	5250	42.27	0.3572	0.02088			All Wheel Drive	epa-testcar-26	1
+2026	Ford	Mustang Mach-E RWD Extended	electric	1	290	5000	30.25	0.1785	0.01835			All Wheel Drive	epa-testcar-26	1
+2026	Ford	RANGER 2WD	gasoline	1	300	4500	30.27	-0.1237	0.03594	31.0	287	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	RANGER 4WD	gasoline	1	300	4750	30.43	0.2405	0.03219	28.8	308	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	RANGER RAPTOR 4WD	gasoline	1	400	5500	52.30	0.1867	0.04169	22.2	398	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Ford	Ranger 4WD	gasoline	1	315	5000	35.25	0.2269	0.03580	26.4	337	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	GMC	ACADIA AWD	gasoline	1	328	5250	36.79	0.4757	0.02759	27.2	327	All Wheel Drive	epa-testcar-26	1
+2026	GMC	CANYON 4WD MUD TERRAIN TIRES	gasoline	1	310	5000	39.88	0.6061	0.03501	25.3	352	All Wheel Drive	epa-testcar-26	1
+2026	GMC	SIERRA 2WD	gasoline	1	310	5250	23.40	0.5672	0.03271	26.1	340	4-Wheel Drive	epa-testcar-26	1
+2026	GMC	SIERRA 4WD	diesel	5	310	5500	30.28	0.6542	0.03307	24.2	366	4-Wheel Drive	epa-testcar-26	1
+2026	GMC	SIERRA 4WD AT4X	diesel	2	362	6250	47.28	0.9602	0.04102	23.6	408	4-Wheel Drive	epa-testcar-26	1
+2026	GMC	SIERRA 4WD CAB CHASSIS	gasoline	1	355	5500	32.47	0.8789	0.04170	21.1	421	All Wheel Drive	epa-testcar-26	1
+2026	GMC	SIERRA 4WD MUD TERRAIN TIRES	diesel	4	355	5750	36.39	0.9124	0.03262	22.2	401	4-Wheel Drive	epa-testcar-26	1
+2026	GMC	SIERRA EV	electric	2	618	8500	53.26	0.2763	0.03635			All Wheel Drive	epa-testcar-26	1
+2026	GMC	TERRAIN AWD	gasoline	2	175	4000	25.84	0.3245	0.02601	34.3	260	4-Wheel Drive	epa-testcar-26	1
+2026	GMC	YUKON XL 2WD	gasoline	1	420	6500	39.45	0.6176	0.03122	21.4	416	All Wheel Drive	epa-testcar-26	1
+2026	Genesis	Electrified G80	electric	1	364	5500	37.46	0.2366	0.01722			All Wheel Drive	epa-testcar-26	1
+2026	Genesis	Electrified GV70 AWD	electric	1	430	5500	35.08	0.3387	0.02251			All Wheel Drive	epa-testcar-26	1
+2026	Genesis	G70	gasoline	4	334	4250	40.21	0.4543	0.01797	27.3	326	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Genesis	G80	gasoline	4	338	4875	43.18	0.4477	0.01751	28.1	317	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Genesis	G90	gasoline	2	398	5375	48.90	0.3261	0.02038	27.1	328	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Genesis	GV60 AWD Advanced with 20''	electric	1	314	5000	36.85	0.1153	0.02131			All Wheel Drive	epa-testcar-26	1
+2026	Genesis	GV60 AWD Performance	electric	1	430	5250	37.18	0.2228	0.02183			All Wheel Drive	epa-testcar-26	1
+2026	Genesis	GV60 AWD with 19''	electric	1	314	5000	36.26	0.0064	0.02168			All Wheel Drive	epa-testcar-26	1
+2026	Genesis	GV60 RWD	electric	1	225	4750	25.61	0.2764	0.01892			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Genesis	GV70	gasoline	2	338	4875	44.96	0.2392	0.02727	28.0	319	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Genesis	GV80	gasoline	5	375	5250	42.85	0.3969	0.02744	24.9	356	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Honda	ACCORD	gasoline	2	169	3688	36.70	-0.1733	0.02133	55.9	169	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	ACCORD SE	gasoline	1	192	3625	47.48	-0.5372	0.02526	42.9	207	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	ACCORD SPORT/TOURING	gasoline	1	146	3875	27.64	0.1896	0.01787	63.4	140	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CIVIC 4DR	gasoline	1	200	3250	25.28	0.1298	0.01746	42.8	206	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CIVIC 4Dr	gasoline	3	150	3250	27.55	-0.1584	0.01902	50.3	175	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CIVIC 5Dr	gasoline	3	150	3500	30.68	0.0392	0.02095	47.3	187	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CR-V AWD	gasoline	2	168	4062	32.86	0.1987	0.02400	46.2	196	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CR-V AWD TrailSport	gasoline	1	145	4250	31.47	0.4397	0.02239	49.5	179	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CR-V FWD	gasoline	2	168	3875	31.77	0.0194	0.02425	49.6	184	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	CR-V e:FCEV	plug-in	1	999	4750	36.79	0.0063	0.02619	81.0		2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	HR-V AWD	gasoline	1	158	3625	37.65	-0.0204	0.02551	36.8	239	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	HR-V FWD	gasoline	1	158	3500	34.25	-0.0358	0.02360	38.5	228	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	ODYSSEY FWD	gasoline	1	280	5000	35.87	-0.0473	0.02760	29.3	302	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	PASSPORT AWD	gasoline	1	285	4750	28.75	0.1673	0.03158	29.7	301	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	PASSPORT AWD Trailsport	gasoline	1	285	5000	34.72	0.2304	0.03358	27.4	326	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	PRELUDE	gasoline	1	141	3625	26.63	0.2076	0.01877	62.2	143	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	PROLOGUE AWD	electric	2	300	5500	35.23	0.1595	0.02472			All Wheel Drive	epa-testcar-26	1
+2026	Honda	PROLOGUE FWD	electric	1	220	5250	33.56	0.0718	0.02445			All Wheel Drive	epa-testcar-26	1
+2026	Honda	Pilot AWD	gasoline	1	285	4750	28.71	0.3279	0.02875	28.0	316	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	Pilot AWD TRAILSPORT	gasoline	1	285	5000	49.88	0.2018	0.03105	25.9	341	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	Pilot AWD Touring/Elite/Black	gasoline	1	285	5000	33.62	0.1922	0.03038	27.4	322	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	Pilot FWD	gasoline	1	285	4750	31.12	0.0614	0.02959	29.5	299	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	RIDGELINE AWD	gasoline	1	280	4750	33.46	0.4324	0.02880	27.2	328	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Honda	RIDGELINE AWD TRAILSPORT	gasoline	1	280	4750	30.91	0.6178	0.02842	26.8	333	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Elantra	gasoline	3	147	3250	30.21	-0.0334	0.01994	45.0	198	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Elantra Hybrid	gasoline	1	104	3375	21.09	0.4019	0.01580	67.9	132	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Elantra Hybrid Blue	gasoline	1	104	3375	18.45	0.4495	0.01474	69.3	129	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Elantra N	gasoline	2	280	3625	36.64	0.2506	0.01907	32.6	273	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Ioniq 5	electric	5	321	5000	29.59	0.1739	0.02165			All Wheel Drive	epa-testcar-26	1
+2026	Hyundai	Ioniq 5 N	electric	1	601	5250	44.31	0.2537	0.02423			All Wheel Drive	epa-testcar-26	1
+2026	Hyundai	Ioniq 5 Robotaxi	electric	1	225	5250	27.42	0.2528	0.03005			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Hyundai	Ioniq 9 AWD	electric	1	304	6000	35.18	0.1861	0.02568			All Wheel Drive	epa-testcar-26	1
+2026	Hyundai	Ioniq 9 AWD Performance	electric	1	422	6500	42.55	0.1324	0.02558			All Wheel Drive	epa-testcar-26	1
+2026	Hyundai	Ioniq 9 RWD	electric	1	215	6000	32.79	0.3051	0.02266			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Hyundai	Kona	gasoline	6	190	3625	26.00	0.2546	0.02232	38.7	229	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	NEXO	hydrogen	2	204	4625	28.90	0.2192	0.02452	89.6		2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Palisade	gasoline	5	287	5000	34.45	0.3583	0.02655	26.0	341	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Palisade Hybrid	gasoline	4	258	5250	40.72	0.0270	0.02923	41.4	214	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	SANTA FE HYBRID	gasoline	2	178	4750	39.22	0.1102	0.02539	45.9	194	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	SONATA HYBRID	gasoline	2	150	3812	30.17	-0.0451	0.01844	62.8	142	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Santa Cruz	gasoline	4	236	4375	29.12	0.4525	0.02478	29.8	299	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Santa Fe	gasoline	3	281	4750	30.07	0.5233	0.02384	28.9	306	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Sonata	gasoline	4	191	3812	29.64	0.2515	0.01659	37.6	237	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	TUCSON HYBRID	gasoline	5	178	4000	34.27	0.0018	0.02631	49.4	180	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	TUCSON PHEV	plug-in	1	178	4500	40.14	0.0664	0.02677	45.2	196	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Tucson	gasoline	3	187	4000	28.90	0.2591	0.02516	35.9	248	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Hyundai	Venue	gasoline	2	121	3000	27.34	-0.0485	0.02486	42.6	210	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Ineos	Grenadier Fieldmaster	gasoline	1	286	6000	80.05	0.1656	0.05096	20.2	439	4-Wheel Drive	epa-testcar-26	1
+2026	Ineos	Grenadier Trialmaster	gasoline	1	286	6500	92.49	0.2164	0.05261	18.9	468	4-Wheel Drive	epa-testcar-26	1
+2026	Infiniti	QX60 AWD AUTOGRAPH	gasoline	1	268	5000	40.60	0.0788	0.03008	32.3	276	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Infiniti	QX60 AWD LUXE	gasoline	2	268	5000	40.60	0.0788	0.02977	31.9	280	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Infiniti	QX60 AWD SPORT	gasoline	1	268	5000	40.60	0.0788	0.02977	32.7	273	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Infiniti	QX60 FWD LUXE	gasoline	2	268	5000	39.54	-0.0467	0.03043	33.0	270	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Infiniti	QX60 FWD PURE	gasoline	2	268	4750	37.63	0.0466	0.02872	33.8	264	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Infiniti	QX80 2WD LUXE	gasoline	1	450	6000	44.04	0.3268	0.03418	23.4	380	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Infiniti	QX80 2WD PURE	gasoline	1	450	6000	45.40	0.3171	0.03434	24.6	363	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Infiniti	QX80 4WD PURE	gasoline	1	450	6500	50.96	0.4131	0.03261	23.7	375	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Infiniti	QX80 4WD SENSORY	gasoline	1	450	6500	48.27	0.3991	0.03357	23.0	387	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jaguar	F-PACE	gasoline	1	250	4750	33.65	0.2832	0.02652	31.5	283	All Wheel Drive	epa-testcar-26	1
+2026	Jaguar	F-PACE SVR	gasoline	1	575	5000	56.41	-0.0425	0.03111	22.0	402	All Wheel Drive	epa-testcar-26	1
+2026	Jeep	Cherokee AWD	gasoline	1	170	4500	25.92	0.2688	0.02518	52.0	171	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Jeep	Compass 4X4	gasoline	1	200	3875	21.62	0.4076	0.02169	35.5	250	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Jeep	Gladiator Pickup 4x4	gasoline	1	285	5000	43.77	0.1268	0.03790	24.6	361	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Grand Cherokee 4xe	plug-in	2	270	5500	54.09	-0.0132	0.03170	33.1	267	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Grand Cherokee L 4X2	gasoline	1	295	5000	36.39	0.1536	0.02955	28.0	317	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Grand Cherokee L 4X4	gasoline	2	248	5125	38.63	0.0871	0.03059	29.1	306	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Grand Wagoneer 4x2	gasoline	1	420	6000	57.00	-0.3981	0.03931	25.3	350	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Grand Wagoneer 4x4	gasoline	2	465	6250	64.25	-0.1305	0.03819	23.1	385	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Recon 4x4	electric	1	670	6500	35.88	0.7102	0.03066			4-Wheel Drive	epa-testcar-26	1
+2026	Jeep	Wagoneer 4x2	gasoline	1	420	6000	44.53	0.1734	0.03148	26.8	332	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Wagoneer S AWD (Falken tire)	electric	1	600	6000	37.02	0.1444	0.02525			All Wheel Drive	epa-testcar-26	1
+2026	Jeep	Wagoneer S AWD (Pirelli tire)	electric	1	670	6000	46.86	0.1485	0.02480			All Wheel Drive	epa-testcar-26	1
+2026	Jeep	Wrangler 4dr 4X4	gasoline	2	370	5125	50.22	0.2137	0.04221	23.6	399	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Wrangler 4dr 4xe	plug-in	1	270	5500	56.90	0.1097	0.04144	28.5	312	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Jeep	Wrangler Unlimited 4X4	gasoline	2	285	4500	28.45	0.5084	0.03172	25.3	351	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Kia	CARNIVAL	gasoline	1	287	5000	36.51	0.1303	0.02742	27.8	322	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Carnival Hybrid	gasoline	1	178	5250	40.82	-0.0086	0.02878	44.9	198	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	EV6	electric	3	225	4750	27.14	0.3160	0.01975			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Kia	EV6 AWD GT	electric	1	641	5250	38.45	0.3305	0.02022			All Wheel Drive	epa-testcar-26	1
+2026	Kia	EV9 GT	electric	1	501	6000	36.74	0.3469	0.02421			All Wheel Drive	epa-testcar-26	1
+2026	Kia	EV9 Long Range AWD	electric	1	378	6000	32.96	0.3157	0.02450			All Wheel Drive	epa-testcar-26	1
+2026	Kia	EV9 Long Range AWD GT-Line	electric	1	378	6000	34.84	0.2966	0.02446			All Wheel Drive	epa-testcar-26	1
+2026	Kia	EV9 Long Range RWD	electric	1	200	5500	35.50	0.2900	0.02280			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Kia	EV9 Standard Range RWD	electric	1	215	5500	33.95	0.3910	0.02302			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Kia	K4	gasoline	6	147	3375	30.59	-0.0978	0.01977	42.3	209	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	K5	gasoline	4	191	3750	32.51	0.0726	0.01894	37.5	238	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	NIRO HYBRID	gasoline	2	104	3438	20.08	0.2655	0.01943	67.1	132	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Niro Electric	electric	1	201	4000	24.89	0.1738	0.02033			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Niro PHEV	plug-in	2	104	3688	20.29	0.3627	0.01836	66.4	134	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	SPORTAGE HYBRID	gasoline	2	178	4062	30.03	0.2418	0.02258	50.8	177	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Seltos	gasoline	2	168	3562	30.20	0.2359	0.02500	37.2	240	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Sorento	gasoline	5	281	4500	34.94	0.2880	0.02568	30.7	290	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Sorento Hybrid AWD	gasoline	1	178	4750	37.92	0.1586	0.02615	43.7	204	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Sorento Hybrid FWD	gasoline	1	178	4500	33.61	0.1136	0.02602	49.2	180	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Sorento PHEV	plug-in	1	178	5000	38.08	0.2497	0.02515	44.9	198	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Sportage	gasoline	3	188	4000	34.59	0.2865	0.02410	34.9	255	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Kia	Sportage PHEV	plug-in	1	178	4500	36.13	0.3390	0.02212	47.9	185	All Wheel Drive	epa-testcar-26	1
+2026	Koenigsegg	Jesko Attack	gasoline	1	1280	3750	47.11	0.2409	0.02752	14.6	586	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lamborghini	Revuelto	gasoline	1	814	4750	41.78	0.6115	0.01754	14.9	601	All Wheel Drive	epa-testcar-26	1
+2026	Lamborghini	Temerario	gasoline	1	788	4750	47.66	0.5568	0.01981	22.0	405	All Wheel Drive	epa-testcar-26	1
+2026	Lamborghini	URUS SE	plug-in	1	612	6000	74.71	0.2657	0.03406	18.8	474	All Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 110	gasoline	2	412	5750	56.67	0.1811	0.03859	22.7	398	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 110 MHEV	gasoline	2	512	6250	54.60	0.1115	0.03972	24.0	373	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 130	gasoline	1	500	6500	58.14	-0.0083	0.03959	20.1	443	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 130 MHEV	gasoline	1	300	6000	44.00	0.1970	0.03575	26.9	329	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 130 Outbound MHEV	gasoline	1	400	6000	68.20	0.1970	0.03664	23.8	374	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 130 Trophy MHEV	gasoline	1	400	6000	60.10	0.1970	0.04588	23.6	376	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 90	gasoline	2	412	5375	52.97	0.1812	0.03843	23.4	385	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Defender 90 MHEV	gasoline	1	400	5500	38.30	0.1970	0.03577	27.9	318	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Discovery	gasoline	1	300	5500	53.46	0.1104	0.03144	28.5	315	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Discovery MHEV	gasoline	1	360	6000	53.40	0.2070	0.02877	26.9	331	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Discovery Sport	gasoline	1	240	4750	41.00	0.4931	0.02408	27.2	329	All Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Evoque	gasoline	1	249	4500	35.98	0.4572	0.02145	29.0	308	All Wheel Drive	epa-testcar-26	1
+2026	Land Rover	F-PACE P400 MHEV	gasoline	1	400	5000	43.80	0.4668	0.02449	27.7	319	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover	gasoline	1	530	6000	37.80	0.2690	0.03226	24.2	368	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover LWB	gasoline	1	530	6500	40.96	0.2692	0.03226	23.0	388	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover MHEV	gasoline	1	400	6000	42.22	0.0984	0.03088	28.1	318	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover PHEV	plug-in	1	550	6500	60.90	-0.2230	0.03254	29.4	302	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover SV	gasoline	1	615	6500	40.90	0.2690	0.03174	23.5	377	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover Sport MHEV	gasoline	1	400	5500	39.30	0.0980	0.03127	29.5	300	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover Sport PHEV	plug-in	1	460	6500	59.90	-0.2230	0.03383	29.3	305	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover Sport SVR	gasoline	1	625	6000	49.04	0.3220	0.03088	23.2	385	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover Velar	gasoline	1	250	4750	39.43	0.3048	0.02679	31.1	288	All Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover Velar MHEV	gasoline	1	400	5000	39.84	0.4461	0.02689	27.7	320	4-Wheel Drive	epa-testcar-26	1
+2026	Land Rover	Range Rover Velar P340 MHEV	gasoline	1	340	5000	33.92	0.4461	0.02598	28.7	310	4-Wheel Drive	epa-testcar-26	1
+2026	Lexus	ES 350e	electric	2	86	5000	26.27	0.2674	0.01463			4-Wheel Drive	epa-testcar-26	1
+2026	Lexus	ES 350h	gasoline	1	186	4500	27.08	0.0487	0.01907	67.9	131	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	ES 350h AWD	gasoline	1	186	4500	35.30	-0.0742	0.02286	65.3	136	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	ES 500e AWD	electric	2	182	5250	32.05	0.2133	0.01580			4-Wheel Drive	epa-testcar-26	1
+2026	Lexus	GX 550	gasoline	2	349	6000	44.48	0.4517	0.03376	22.5	392	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	IS 350	gasoline	1	232	4250	48.62	0.0517	0.02006	28.8	307	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	IS 350 AWD	gasoline	1	232	4250	51.03	0.1810	0.01858	28.4	312	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	LC 500	gasoline	1	471	4750	44.04	0.3967	0.01772	23.9	373	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	LS 500	gasoline	1	416	5000	39.63	0.1569	0.01958	28.9	305	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	LS 500 AWD	gasoline	1	416	5250	47.47	0.2576	0.01873	27.3	326	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	LX 600	gasoline	1	409	6000	43.65	0.5749	0.02993	24.0	367	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	LX 700h	gasoline	1	409	6500	45.23	0.4793	0.03327	26.3	335	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lexus	NX 350 AWD	gasoline	1	275	4250	34.46	0.3345	0.02439	31.9	276	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	NX 350 AWD F SPORT	gasoline	1	275	4250	34.46	0.3344	0.02293	32.2	273	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	NX 350h	gasoline	1	189	4250	27.55	0.1490	0.02531	55.8	159	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	NX 350h AWD	gasoline	1	189	4500	25.76	0.2674	0.02507	53.6	164	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	NX 450h+ AWD	plug-in	1	181	4750	31.03	0.3113	0.02588	49.1	180	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RX 350	gasoline	1	275	4500	29.69	0.2781	0.02359	33.1	265	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RX 350 AWD	gasoline	1	275	4500	39.22	0.0849	0.02597	31.3	281	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RX 350h AWD	gasoline	1	187	4750	31.66	0.3332	0.02418	48.9	180	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RX 450h+ AWD	plug-in	1	180	5000	32.14	0.3379	0.02403	48.6	182	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RX 500h AWD	gasoline	1	271	5000	32.61	0.6235	0.02049	37.1	237	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RZ 350e	electric	2	86	4625	25.57	0.2926	0.01592			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RZ 450e AWD	electric	1	172	5000	39.55	0.3575	0.01763			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RZ 450e LUXURY AWD	electric	2	172	4875	28.83	0.3690	0.01666			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	RZ 550e F SPORT AWD	electric	1	172	5000	39.58	0.3569	0.01735			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	TX 350	gasoline	1	275	4750	32.04	0.2732	0.02699	31.2	281	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	TX 350 AWD	gasoline	1	275	5000	36.46	0.2051	0.02824	30.2	291	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	TX 500h AWD	gasoline	1	271	5250	35.36	0.2908	0.02590	37.0	238	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	TX 550h+ AWD	plug-in	2	259	5500	35.06	0.3897	0.02587	39.5	223	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	UX 300h	gasoline	1	150	3750	28.41	0.1169	0.02196	62.5	141	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lexus	UX 300h AWD	gasoline	1	150	3875	33.11	0.1355	0.02438	61.6	143	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lincoln	AVIATOR AWD	gasoline	1	400	5500	33.18	0.5831	0.02206	25.8	344	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lincoln	CORSAIR AWD	gasoline	1	250	4250	34.55	0.1182	0.02668	31.3	284	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lincoln	CORSAIR AWD PHEV	plug-in	2	162	4750	37.63	0.3994	0.02474	45.9	193	All Wheel Drive	epa-testcar-26	1
+2026	Lincoln	CORSAIR FWD	gasoline	1	250	4000	31.41	0.1390	0.02502	33.1	269	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lincoln	Nautilus AWD	gasoline	1	250	4750	31.97	0.0908	0.02462	32.3	274	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lincoln	Nautilus HEV AWD	gasoline	2	281	5000	33.83	0.1396	0.02425	41.6	213	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Lotus	Emira	gasoline	2	416	3562	45.12	0.4405	0.02005		354	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lucid	Air Pure RWD	electric	1	430	4750	25.52	0.0727	0.01438			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Lucid	Air Sapphire AWD	electric	1	1234	5500	38.40	0.0212	0.01926			All Wheel Drive	epa-testcar-26	1
+2026	Lucid	Lucid Air Grand Touring XR	electric	2	819	5500	37.26	0.0593	0.01652			All Wheel Drive	epa-testcar-26	1
+2026	Lucid	Lucid Air Touring AWD	electric	1	620	5250	31.63	0.0121	0.01541			All Wheel Drive	epa-testcar-26	1
+2026	Lucid	Lucid Gravity Dream (3R)	electric	1	1070	6500	46.14	0.0344	0.02174			All Wheel Drive	epa-testcar-26	1
+2026	Lucid	Lucid Gravity GT (2R)	electric	1	828	6000	33.63	0.0230	0.02084			All Wheel Drive	epa-testcar-26	1
+2026	Lucid	Lucid Gravity GT (3R)	electric	1	828	6500	36.44	0.0249	0.02107			All Wheel Drive	epa-testcar-26	1
+2026	Lucid	Lucid Gravity Touring	electric	1	560	6000	33.63	0.0230	0.02084			All Wheel Drive	epa-testcar-26	1
+2026	Maserati	Grancabrio Folgore	electric	1	751	5500	46.20	0.2959	0.01494			All Wheel Drive	epa-testcar-26	1
+2026	Maserati	Grancabrio Trofeo	gasoline	1	542	4500	54.63	0.1016	0.02044	25.9	337	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Maserati	Granturismo Folgore	electric	1	751	5250	40.67	0.4058	0.01419			All Wheel Drive	epa-testcar-26	1
+2026	Maserati	Granturismo Modena	gasoline	1	483	4250	53.55	0.0955	0.01986	27.1	323	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Maserati	Grecale Folgore	electric	1	550	6000	52.54	0.0376	0.02380			All Wheel Drive	epa-testcar-26	1
+2026	Maserati	Grecale Modena	gasoline	1	325	4750	46.29	0.0481	0.02761	31.9	275	All Wheel Drive	epa-testcar-26	1
+2026	Maserati	Grecale Trofeo	gasoline	1	523	5000	38.06	0.2211	0.02935	26.4	331	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Maserati	MC20	gasoline	1	621	3875	44.73	0.3630	0.01951	22.7	389	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Maserati	MC20 Spyder	gasoline	1	621	4000	47.95	0.1954	0.02267	22.5	389	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mazda	CX-30	gasoline	1	227	3875	31.47	0.2910	0.02121	33.3	267	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mazda	CX-50	gasoline	3	176	4250	27.91	0.1671	0.02594	52.0	170	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mazda	MAZDA CX-30	gasoline	1	186	3750	34.20	0.1073	0.02232	36.4	245	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mazda	MAZDA CX-5	gasoline	1	187	4250	33.11	0.1224	0.02398	35.9	248	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mazda	MAZDA CX-50	gasoline	1	186	4000	30.76	0.0717	0.02585	36.3	246	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mazda	MAZDA CX-70 SC	plug-in	2	189	5250	36.07	0.6099	0.02105	35.3	252	4-Wheel Drive	epa-testcar-26	1
+2026	Mazda	MAZDA CX-90	plug-in	3	280	5250	43.28	0.3473	0.02372	33.8	264	4-Wheel Drive	epa-testcar-26	1
+2026	Mazda	MAZDA3	gasoline	4	186	3500	28.10	0.2634	0.01656	38.7	230	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mazda	MX-5	gasoline	3	181	2750	32.91	0.1159	0.01995	39.6	223	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	AMG C 43 4MATIC	gasoline	1	416	4500	55.08	0.0543	0.02019	28.5	309	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG C 63 S E PERFORMANCE	plug-in	1	469	5250	66.76	0.0543	0.02433	26.6	332	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG CLA 35 4MATIC	gasoline	1	302	4000	44.96	0.4196	0.01630	32.6	272	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG CLA 45 S 4MATIC+	gasoline	1	416	4000	42.71	0.4196	0.01699	30.4	287	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG CLE 53 4MATIC+ (convertible)	gasoline	1	443	5000	60.70	0.1628	0.02095	28.6	311	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG CLE 53 4MATIC+ (coupe)	gasoline	1	443	4750	58.00	0.1628	0.02054	29.9	297	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG E 53 HYBRID 4MATIC+	plug-in	1	443	5500	59.57	0.1628	0.01955	31.2	283	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG E 53 HYBRID 4MATIC+ (station wagon)	plug-in	1	443	6000	62.94	0.1628	0.02147	29.6	299	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG EQE 4MATIC+	electric	1	617	6000	62.72	0.5064	0.01507			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG EQE 4MATIC+ (SUV)	electric	1	617	6000	47.43	0.5064	0.02165			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG G 63	gasoline	1	577	6000	57.77	0.1628	0.05046	18.6	475	4-Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLA 35 4MATIC	gasoline	1	302	4250	38.22	0.3255	0.02113	33.6	263	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLB 35 4MATIC	gasoline	1	302	4500	40.46	0.3255	0.02427	30.2	293	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLC 43 4MATIC	gasoline	1	416	5000	56.65	0.1628	0.02526	28.7	309	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLC 43 4MATIC (coupe)	gasoline	1	416	5000	64.97	0.1628	0.02293	28.3	314	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLC 63 S E PERFORMANCE	plug-in	1	469	5500	67.66	0.1628	0.02753	25.9	341	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLE 53 4MATIC+	gasoline	1	429	5500	65.19	0.3617	0.02939	25.4	348	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLE 63 S 4MATIC+	gasoline	1	603	6000	67.21	0.1628	0.03032	21.5	411	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLE 63 S 4MATIC+ (coupe)	gasoline	1	603	6000	64.97	0.1628	0.02922	21.9	407	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GLS 63 4MATIC+	gasoline	1	603	6500	65.19	0.1628	0.03143	21.3	419	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GT 43 (coupe)	gasoline	1	416	4250	52.15	-0.1085	0.02351	28.6	309	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GT 53 4MATIC+	gasoline	1	429	5000	59.57	0.5064	0.02054	27.4	321	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GT 63 4MATIC+	gasoline	1	577	5000	64.07	0.5064	0.02054	22.4	398	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GT 63 4MATIC+ (coupe)	gasoline	1	577	4750	61.59	-0.1085	0.02526	20.4	436	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GT 63 S E PERFORMANCE (coupe)	plug-in	1	603	5250	63.84	0.2532	0.01915	23.5	377	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG GT 63 S E Performance	plug-in	1	630	5500	64.07	0.3074	0.02107	22.1	400	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG S 63 E PERFORMANCE	plug-in	1	603	6500	65.19	0.2351	0.02083	23.2	381	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG SL 43	gasoline	1	416	4250	52.15	-0.1085	0.02351	28.9	304	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	AMG SL 63 4MATIC+	gasoline	1	577	4750	61.59	-0.1085	0.02526	20.5	431	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	AMG SL 63 S E PERFORMANCE	plug-in	1	603	5250	63.84	0.2532	0.01915	23.6	372	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	C 300	gasoline	1	255	4250	34.84	0.0543	0.01839	39.1	227	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	C 300 4MATIC	gasoline	1	255	4250	40.46	0.0543	0.01985	36.3	245	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	CLA 250	gasoline	1	221	3875	30.35	0.3472	0.01490	40.5	219	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mercedes-Benz	CLA 250 4MATIC	gasoline	1	221	3875	32.60	0.4449	0.01490	38.6	231	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	CLA 250+ with EQ Technology	electric	1	268	5000	39.56	0.0723	0.01420			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	CLA 250+ with EQ Technology (R22)	electric	1	268	4750	27.43	0.0723	0.01356			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	CLA 350 4MATIC with EQ Technology	electric	1	349	5000	40.69	0.0723	0.01437			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	CLE 300 4MATIC (convertible)	gasoline	1	255	4750	44.96	0.1628	0.01804	34.7	254	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	CLE 300 4MATIC (coupe)	gasoline	1	255	4250	42.26	0.1628	0.01711	36.6	240	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	CLE 450 4MATIC (convertible)	gasoline	1	375	4750	40.01	0.1628	0.01804	35.3	253	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	CLE 450 4MATIC (coupe)	gasoline	1	375	4500	38.22	0.1628	0.01711	35.0	255	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	E 350	gasoline	1	255	4500	39.56	0.1628	0.01746	37.6	235	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	E 350 4MATIC	gasoline	1	255	4500	44.06	0.1628	0.01746	36.1	244	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	E 450 4MATIC	gasoline	1	375	4750	45.86	0.1628	0.01763	33.3	267	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	E 450 4MATIC All-Terrain (station wagon)	gasoline	1	375	5000	46.08	0.1628	0.01880	33.7	264	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQE 350 4MATIC	electric	1	288	6000	49.90	0.4521	0.01298			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQE 350 4MATIC (SUV)	electric	1	288	6000	50.58	0.4521	0.01711			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQE 350+	electric	1	288	5500	40.46	0.4521	0.01257			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	EQE 350+ (SUV)	electric	1	288	5500	41.36	0.4521	0.01670			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	EQS 450 4MATIC	electric	1	536	6000	43.84	0.4521	0.01193			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQS 450 4MATIC (SUV)	electric	1	355	6500	47.66	0.4521	0.01886			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQS 450+	electric	1	355	6000	38.89	0.4521	0.01251			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQS 580 4MATIC	electric	1	536	6000	41.81	0.4521	0.01251			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQS 580 4MATIC (SUV)	electric	1	536	6500	48.11	0.4521	0.01862			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	EQS 680 4MATIC Maybach (SUV)	electric	1	649	7000	49.90	0.4738	0.01874			All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	G 550	gasoline	1	443	6000	53.91	0.1791	0.04558	25.3	350	4-Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	G 580 with EQ Technology	electric	1	579	7000	49.46	0.2532	0.03917			4-Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLA 250	gasoline	1	221	4000	29.22	0.2532	0.01996	39.0	226	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mercedes-Benz	GLA 250 4MATIC	gasoline	1	221	4000	30.57	0.3508	0.01996	37.8	234	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLB 250	gasoline	1	221	4250	30.57	0.2532	0.02072	38.4	230	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mercedes-Benz	GLB 250 4MATIC	gasoline	1	221	4250	32.15	0.3508	0.02043	36.5	241	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLC 300	gasoline	1	255	4500	32.60	0.1628	0.02182	36.6	241	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	GLC 300 4MATIC	gasoline	1	255	4750	40.69	0.1628	0.02241	35.2	252	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLC 300 4MATIC (coupe)	gasoline	1	255	4750	40.01	0.1628	0.02287	35.0	252	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLC 350 e 4MATIC with EQ Hybrid Technology	plug-in	1	201	5500	53.05	0.1628	0.02305	33.2	266	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLE 350	gasoline	1	255	5250	48.78	0.0940	0.02537	30.9	288	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Mercedes-Benz	GLE 350 4MATIC	gasoline	1	255	5500	55.52	0.0940	0.02537	28.5	312	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLE 450 4MATIC	gasoline	1	375	5500	55.75	0.0977	0.02811	27.2	327	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLE 450 e 4MATIC with EQ Hybrid Technology	plug-in	1	248	6500	55.75	0.0977	0.03003	29.4	302	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLE 580 4MATIC	gasoline	1	510	6000	55.75	0.0977	0.03003	22.6	392	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLS 450 4MATIC	gasoline	1	375	6000	49.68	0.5823	0.02270	27.3	327	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLS 580 4MATIC	gasoline	1	510	6500	48.56	0.5823	0.02468	21.1	420	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	GLS 600 4MATIC Maybach	gasoline	1	550	7000	60.25	0.5823	0.02776	19.3	458	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	S 500 4MATIC	gasoline	1	443	5250	54.18	0.0362	0.01891	30.8	288	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	S 580 4MATIC	gasoline	1	496	5250	53.50	0.0362	0.01903	26.5	335	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	S 580 4MATIC Maybach	gasoline	1	496	5500	56.20	0.0362	0.01886	25.7	343	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	S 580 e 4MATIC	plug-in	1	362	6000	59.12	0.0362	0.01891	31.0	285	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	S 680 4MATIC Maybach	gasoline	1	621	5500	55.52	0.0362	0.01955	18.5	475	All Wheel Drive	epa-testcar-26	1
+2026	Mercedes-Benz	SL 680 Maybach	gasoline	1	577	4750	61.59	-0.1085	0.02328	20.3	436	All Wheel Drive	epa-testcar-26	1
+2026	Mini	228 xDrive Gran Coupe	gasoline	1	241	3875	38.00	0.0600	0.01686	39.6	221	4-Wheel Drive	epa-testcar-26	1
+2026	Mini	Cooper C 2 Door	gasoline	1	161	3375	35.10	-0.0270	0.01895	42.5	206	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	Cooper Convertible	gasoline	1	161	3500	35.50	-0.0260	0.02176	40.2	218	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	Cooper Hardtop 4 Door	gasoline	1	161	3375	34.60	-0.0280	0.01926	41.8	209	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	Cooper S Convertible	gasoline	1	201	3500	35.50	-0.0260	0.02226	39.5	221	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	Cooper S Hardtop 2 Door	gasoline	1	201	3375	35.10	-0.0270	0.01922	41.7	209	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	Cooper S Hardtop 4 Door	gasoline	1	201	3375	34.60	-0.0280	0.01920	42.7	204	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	Countryman S ALL4	gasoline	1	241	4000	38.50	0.0470	0.02425	36.7	238	All Wheel Drive	epa-testcar-26	1
+2026	Mini	JCW Convertible	gasoline	1	228	3500	39.90	-0.0220	0.02198	38.1	230	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	JCW Countryman ALL4	gasoline	1	312	4250	44.60	0.0190	0.02496	33.4	262	All Wheel Drive	epa-testcar-26	1
+2026	Mini	JCW Hardtop 2 Door	gasoline	1	228	3375	39.40	-0.0230	0.02037	39.8	220	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mini	M235 xDrive Gran Coupe	gasoline	1	295	3875	43.30	0.0090	0.02059	35.5	246	4-Wheel Drive	epa-testcar-26	1
+2026	Mini	X1 M35i	gasoline	1	312	4000	43.80	0.0180	0.02420	33.8	258	All Wheel Drive	epa-testcar-26	1
+2026	Mini	X2 M35i	gasoline	1	312	4250	45.40	0.0220	0.02244	33.4	262	All Wheel Drive	epa-testcar-26	1
+2026	Mitsubishi	ECLIPSE CROSS 4WD	gasoline	1	152	3875	40.33	0.0073	0.02623	35.6	248	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mitsubishi	ECLIPSE CROSS ES 4WD	gasoline	1	152	3750	37.16	-0.0146	0.02599	37.0	239	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mitsubishi	OUTLANDER SPORT 4WD	gasoline	2	158	3625	40.32	0.0012	0.02505	34.0	260	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mitsubishi	Outlander 2WD	gasoline	1	174	4250	53.36	-0.1846	0.02679	37.9	235	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mitsubishi	Outlander 4WD	gasoline	1	174	4250	54.73	-0.1715	0.02660	37.9	234	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Mitsubishi	Outlander PHEV	plug-in	3	131	5250	36.22	0.3202	0.02340	42.7	208	All Wheel Drive	epa-testcar-26	1
+2026	Nissan	ALTIMA AWD SV	gasoline	1	182	3750	45.16	-0.1229	0.02154	37.7	236	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ALTIMA SR	gasoline	1	188	3625	39.79	-0.1964	0.02138	40.0	223	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ALTIMA SV	gasoline	1	188	3625	35.56	-0.1617	0.02039	41.0	217	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ARIYA ENGAGE	electric	1	214	4750	28.51	-0.0720	0.02522			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ARIYA ENGAGE e-4ORCE	electric	1	335	5000	27.99	0.0097	0.02521			4-Wheel Drive	epa-testcar-26	1
+2026	Nissan	ARIYA EVOLVE	electric	1	239	5000	30.75	-0.0143	0.02463			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ARIYA EVOLVE+e-4ORCE	electric	1	389	5250	31.23	0.0097	0.02521			4-Wheel Drive	epa-testcar-26	1
+2026	Nissan	ARIYA PLATINUM+ e-4ORCE	electric	1	389	5250	31.23	0.0097	0.02521			4-Wheel Drive	epa-testcar-26	1
+2026	Nissan	ARMADA 2WD PLATINUM RESERVE	gasoline	1	425	6000	47.01	0.2650	0.03352	25.6	349	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	ARMADA 2WD SL	gasoline	1	425	6000	47.12	0.2675	0.03283	24.2	368	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	ARMADA 2WD SV	gasoline	1	425	6000	48.02	0.2675	0.03266	24.0	372	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	ARMADA 4WD PLATINUM RESERVE	gasoline	1	425	6500	49.74	0.2714	0.03589	24.2	368	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	ARMADA 4WD PRO4X	gasoline	1	425	6500	56.04	0.5189	0.03816	22.8	390	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	ARMADA 4WD SL	gasoline	1	425	6500	49.86	0.2741	0.03519	24.0	373	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	ARMADA 4WD SV	gasoline	1	425	6000	47.24	0.2741	0.03502	25.1	355	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	FRONTIER 2WD S	gasoline	1	310	4750	29.23	0.0996	0.03101	28.6	311	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	FRONTIER 2WD SV	gasoline	1	310	5000	30.43	0.1107	0.03103	28.1	317	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	FRONTIER 4WD LIFTED PRO-4X	gasoline	1	310	5250	71.76	0.5229	0.02600	23.3	382	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	FRONTIER 4WD PRO-4X	gasoline	1	310	5250	71.76	0.5229	0.02360	23.6	378	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	FRONTIER 4WD SL	gasoline	1	310	5250	44.08	0.4228	0.03219	24.3	366	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	FRONTIER 4WD SV	gasoline	1	310	5000	41.90	0.6208	0.02869	25.2	353	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	KICKS AWD S	gasoline	1	141	3500	40.34	-0.0587	0.02384	41.7	214	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	KICKS AWD SR	gasoline	1	141	3500	36.75	-0.0505	0.02517	41.6	214	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	KICKS AWD SV	gasoline	1	141	3500	37.18	-0.0588	0.02421	40.9	218	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	KICKS S	gasoline	1	142	3250	33.98	-0.0513	0.02345	44.6	200	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	KICKS SR	gasoline	1	142	3375	31.02	-0.0111	0.02435	43.6	204	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	KICKS SV	gasoline	1	142	3375	30.69	-0.0279	0.02360	44.4	200	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	LEAF 75kWh PLATINUM+	electric	1	214	4750	38.98	0.4005	0.01691			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	LEAF 75kWh S+	electric	1	214	4500	26.28	0.3984	0.01628			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	LEAF 75kWh SV+	electric	1	214	4500	30.60	0.3925	0.01650			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	MURANO AWD PLATINUM	gasoline	2	241	4750	35.95	0.2099	0.02868	32.3	276	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	MURANO AWD SL	gasoline	2	241	4750	35.95	0.2099	0.02830	32.0	278	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	MURANO AWD SV	gasoline	2	241	4500	34.15	0.2099	0.02830	32.8	272	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	PATHFINDER 4WD ROCK CREEK	gasoline	1	295	5000	49.61	-0.4653	0.03963	28.4	313	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	PATHFINDER 4WD S	gasoline	1	284	4750	42.55	-0.5260	0.03683	31.3	284	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	PATHFINDER 4WD SL/PLATINUM PLATINUM	gasoline	1	284	5000	44.23	-0.4148	0.03500	29.6	300	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	PATHFINDER 4WD SL/PLATINUM SL	gasoline	1	284	5000	44.23	-0.4148	0.03424	31.0	286	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE AWD DARK ARMOR	gasoline	1	201	4000	41.46	-0.1932	0.02743	42.3	211	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE AWD ROCK CREEK	gasoline	1	201	4000	44.88	-0.2806	0.02955	40.5	220	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE AWD S	gasoline	1	201	3875	35.02	-0.2337	0.02840	44.1	203	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE AWD SV	gasoline	1	201	4000	36.91	-0.1619	0.02773	42.5	210	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE FWD DARK ARMOR	gasoline	1	201	3875	37.61	-0.0673	0.02498	43.3	206	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE FWD S	gasoline	1	201	3750	34.62	-0.1110	0.02585	43.4	205	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	ROGUE FWD SV	gasoline	1	201	3875	34.79	-0.0376	0.02530	44.2	202	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	SENTRA S	gasoline	1	147	3375	38.42	-0.2543	0.02019	47.3	188	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	SENTRA SL/SR SL	gasoline	1	147	3500	40.03	-0.2460	0.02108	45.7	194	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	SENTRA SL/SR SR	gasoline	1	147	3500	41.57	-0.2263	0.02126	44.7	199	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	SENTRA SV	gasoline	1	147	3375	40.19	-0.2424	0.01992	45.8	195	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Nissan	Z BASE	gasoline	2	400	3875	43.00	0.2952	0.02028	28.4	314	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	Z NISMO	gasoline	1	420	4000	54.11	0.1248	0.02149	27.3	327	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Nissan	Z SPORT	gasoline	2	400	3938	43.83	0.2988	0.01937	28.4	315	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Pagani	Utopia	gasoline	1	864	3500	47.01	0.5416	0.02156	15.4	556	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Polestar	Polestar 3 Dual motor	electric	1	536	6000	42.40	0.0535	0.02227			All Wheel Drive	epa-testcar-26	1
+2026	Polestar	Polestar 4 Long Range Dual Motor	electric	1	536	5500	41.14	0.0847	0.02132			All Wheel Drive	epa-testcar-26	1
+2026	Polestar	Polestar 4 Long Range Dual Motor Performance	electric	1	536	5500	52.65	0.0903	0.02029			All Wheel Drive	epa-testcar-26	1
+2026	Polestar	Polestar 4 Long Range Single Motor	electric	1	268	5250	37.72	0.0412	0.02002			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera 4 GTS	gasoline	1	478	4250	43.23	0.6827	0.01545	25.8	345	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	911 Carrera 4 GTS Cabriolet	gasoline	1	478	4250	41.72	0.8006	0.01327	25.4	351	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera 4S	gasoline	1	473	4000	42.38	0.6335	0.01716	26.7	332	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	911 Carrera Cabriolet	gasoline	1	388	4000	38.37	0.5355	0.01609	27.3	325	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera GTS	gasoline	1	478	4000	41.21	0.4620	0.01843	26.4	337	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera GTS Cabriolet	gasoline	1	478	4250	41.66	0.5912	0.01575	26.0	341	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera S Cabriolet	gasoline	1	473	4000	44.08	0.6056	0.01531	26.7	334	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera T Cabriolet	gasoline	1	388	4000	39.28	0.5604	0.01511	25.7	346	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Carrera T Coupe	gasoline	1	388	3875	39.59	0.4218	0.01729	25.9	345	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 GT3	gasoline	2	502	3750	39.75	0.1265	0.02320	20.0	447	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	911 Targa 4 GTS	gasoline	1	478	4250	42.44	0.7467	0.01359	26.0	341	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	911 Turbo S	gasoline	1	631	4250	41.43	0.5738	0.01662	23.6	375	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	911 Turbo S Cabriolet	gasoline	1	631	4500	46.15	0.5221	0.01680	23.2	381	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne	gasoline	1	348	5250	45.95	0.2381	0.02857	25.9	344	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne E-Hybrid	plug-in	1	348	6000	56.79	0.2536	0.02946	28.4	311	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne Electric	electric	1	402	6000	45.03	0.4551	0.01937			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne Electric Coupe	electric	1	402	6000	39.75	0.4555	0.01738			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne GT Coupe	gasoline	1	650	5500	56.36	0.1255	0.02998	22.3	397	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne GTS	gasoline	1	493	5500	44.51	0.2978	0.02719	23.1	386	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne GTS Coupe	gasoline	1	493	5500	42.20	0.4877	0.02560	23.9	374	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne S	gasoline	1	468	5500	45.25	0.3072	0.02759	23.8	373	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne S Coupe	gasoline	1	468	5500	43.12	0.4826	0.02582	23.7	374	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne S E-Hybrid	plug-in	1	348	6000	56.09	0.3119	0.02850	28.4	312	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne S Electric	electric	1	657	6500	46.74	0.4468	0.02031			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne Turbo E-Hybrid Coupe	plug-in	1	591	6500	64.29	0.3249	0.02841	25.6	346	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne Turbo Electric	electric	1	844	6500	50.31	0.4721	0.01941			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Cayenne Turbo Electric Coupe	electric	1	844	6500	50.20	0.4935	0.01776			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Macan	gasoline	1	261	4750	47.32	0.2015	0.02751	28.4	313	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Macan 4 electric	electric	1	382	5500	39.88	0.3817	0.02185			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Macan 4S electric	electric	1	442	6000	49.80	-0.0376	0.02777			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Macan Electric	electric	1	335	5500	38.64	0.4135	0.02063			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	Macan GTS	gasoline	1	434	4750	65.67	-0.1867	0.03041	25.8	343	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Macan S	gasoline	1	375	4750	56.58	0.0731	0.02889	26.3	336	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Macan Turbo electric	electric	1	576	6000	47.97	0.1791	0.02438			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Panamera	gasoline	1	348	4750	37.45	0.5333	0.01900	27.9	317	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	Panamera 4	gasoline	1	348	4750	29.54	0.6154	0.01753	28.2	316	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Panamera Turbo PHEV	plug-in	1	512	6000	47.84	0.7113	0.01783	25.4	351	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Panamera Turbo S PHEV	plug-in	1	771	6000	46.36	0.7113	0.01783	25.4	351	All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan	electric	2	416	5250	47.52	0.3148	0.01658			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Porsche	Taycan 4 Cross Turismo	electric	1	509	5500	40.20	0.2522	0.01816			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan 4S	electric	1	455	5250	49.91	0.3126	0.01676			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan 4S Cross Turismo	electric	1	429	5500	51.75	0.3379	0.01846			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan GTS	electric	1	596	5500	51.75	0.3379	0.01775			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan Turbo Cross Turismo	electric	1	697	5500	51.75	0.3379	0.01858			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan Turbo GT with Weissach Package	electric	1	777	5500	53.82	-0.0261	0.02445			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan Turbo S Cross Turismo	electric	1	764	5500	51.75	0.3379	0.01858			All Wheel Drive	epa-testcar-26	1
+2026	Porsche	Taycan Turbo S Cross Turiso	electric	1	764	5500	52.09	0.3126	0.01603			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	RAM	1500 4X2	gasoline	2	348	5375	37.48	0.0809	0.03574	26.7	334	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	RAM	1500 4X4	gasoline	4	350	5500	45.69	0.1492	0.03663	24.8	361	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	RAM	1500 RHO 4x4	gasoline	1	540	6500	74.24	0.5241	0.04888	19.4	460	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	RAM	1500 TRX 4x4	gasoline	1	707	7000	83.25	-0.2067	0.05757	15.0	593	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Rivian	R1S All-Terrain Performance Dual Large (20in)	electric	1	665	7000	49.42	0.4286	0.02320			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S All-Terrain Performance Dual Large Plus (20in)	electric	1	665	7000	54.16	0.6637	0.01674			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Dual Standard (20in)	electric	1	533	7000	43.66	0.4840	0.02154			Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Dual Standard (22in)	electric	1	533	7000	38.69	0.4763	0.02168			Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Performance Dual Large Plus (22in)	electric	1	665	7000	42.05	0.4994	0.01991			Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Performance Dual Max (20in)	electric	1	665	7000	42.03	0.6373	0.01940			Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Performance Dual Max (22in)	electric	1	665	7000	42.05	0.4994	0.01991			Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Quad Max (20in AT)	electric	1	1025	7500	57.29	0.1813	0.02625			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Quad Max (22in UHP)	electric	1	1025	7000	56.24	-0.0457	0.02796			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Quad Max (22in)	electric	1	1025	7000	41.29	0.1197	0.02519			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1S Tri Max (22in)	electric	1	850	7000	45.62	0.2727	0.02222			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1T All-Terrain Performance Dual Max (20in)	electric	1	665	7000	54.16	0.6637	0.01674			Part-time 4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1T All-Terrain Tri Max (20in)	electric	1	850	7500	57.27	0.5062	0.02077			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1T Performance Dual Large (20in)	electric	1	665	6500	47.47	0.2441	0.02343			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1T Performance Dual Large (22in)	electric	1	533	6500	39.52	0.1356	0.02583			4-Wheel Drive	epa-testcar-26	1
+2026	Rivian	R1T Performance Dual Max (22in)	electric	1	665	7000	45.22	0.0780	0.02437			4-Wheel Drive	epa-testcar-26	1
+2026	Rolls-Royce	Black Badge Cullinan	gasoline	1	591	6500	84.60	-0.7120	0.03784	18.2	480	All Wheel Drive	epa-testcar-26	1
+2026	Rolls-Royce	Black Badge Spectre	electric	1	650	7000	44.50	0.2080	0.01810			All Wheel Drive	epa-testcar-26	1
+2026	Rolls-Royce	Spectre	electric	1	577	6500	42.60	0.2030	0.01807			All Wheel Drive	epa-testcar-26	1
+2026	Subaru	ASCENT AWD	gasoline	1	260	4750	36.29	0.2530	0.02772	28.8	308	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	ASCENT LIMITED / TOURING / ONYX EDITION AWD	gasoline	1	260	5000	40.99	0.2462	0.02747	27.7	322	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	BRZ	gasoline	2	228	3188	32.09	0.3363	0.01691	31.9	280	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Subaru	CROSSTREK AWD	gasoline	1	180	3625	32.15	0.2331	0.02040	39.4	226	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	CROSSTREK HYBRID AWD	gasoline	1	162	4000	27.02	0.3582	0.01994	51.9	172	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	CROSSTREK WILDERNESS AWD	gasoline	1	180	3750	46.01	0.0202	0.02537	35.4	252	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	FORESTER HYBRID AWD	gasoline	1	162	4250	27.53	0.3052	0.02140	50.9	175	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	FORESTER SPORT/TOURING AWD	gasoline	1	180	3875	35.34	0.0579	0.02366	38.9	228	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	FORESTER WILDERNESS AWD	gasoline	1	182	4000	48.92	0.1143	0.02618	34.3	260	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	IMPREZA	gasoline	2	166	3625	39.10	0.0886	0.02008	39.3	226	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	OUTBACK AWD	gasoline	3	180	4250	35.53	0.1640	0.02287	35.4	252	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	OUTBACK WILDERNESS AWD	gasoline	1	260	4250	35.36	0.3908	0.02329	30.6	291	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	SOLTERRA	electric	1	98	4750	19.08	0.7115	0.01027			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	TRAILSEEKER 20inch AWD	electric	1	86	4750	27.05	0.3225	0.01651			All Wheel Drive	epa-testcar-26	1
+2026	Subaru	TRAILSEEKER AWD	electric	1	86	4750	25.45	0.3225	0.01591			All Wheel Drive	epa-testcar-26	1
+2026	Subaru	UNCHARTED	electric	1	86	4500	27.36	0.1762	0.01632			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Subaru	UNCHARTED 20inch AWD	electric	1	182	4750	22.18	0.5968	0.01355			All Wheel Drive	epa-testcar-26	1
+2026	Subaru	UNCHARTED AWD	electric	1	182	4750	20.48	0.6117	0.01145			All Wheel Drive	epa-testcar-26	1
+2026	Subaru	WRX	gasoline	3	271	3750	41.79	0.3740	0.01801	28.5	312	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Tesla	Cybertruck AWD	electric	1	621	7000	38.64	0.4110	0.02650			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Cybertruck Dual Motor AWD	electric	1	621	7000	34.31	0.4750	0.02638			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Cybertruck Long Range	electric	2	321	6500	33.36	0.2947	0.03199			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Tesla	Model 3 Long Range AWD-E	electric	1	397	4250	30.98	0.1596	0.01410			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model 3 Long Range RWD	electric	1	302	4250	27.02	0.2873	0.01220			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Tesla	Model 3 Performance	electric	1	510	4250	36.82	0.1386	0.01545			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model 3 Performance AWD	electric	1	510	4250	36.82	0.1386	0.01545			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model 3 Standard RWD	electric	2	305	4000	30.21	0.0853	0.01434			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Tesla	Model S Long Range	electric	1	658	4750	26.37	0.3082	0.01390			4-Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model S Plaid	electric	2	1006	5000	38.28	0.3900	0.01345			4-Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model X	electric	1	666	5500	33.38	0.2674	0.01659			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model X Plaid	electric	1	925	5500	31.45	0.3973	0.01620			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model Y Long Range AWD	electric	1	397	4750	26.62	0.2750	0.01530			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model Y Long Range RWD	electric	1	326	4500	23.94	0.2504	0.01533			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model Y Performance	electric	1	510	4750	30.12	0.2920	0.01561			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model Y Standard AWD	electric	1	416	4500	22.77	0.2221	0.01536			All Wheel Drive	epa-testcar-26	1
+2026	Tesla	Model Y Standard RWD	electric	2	305	4250	20.74	0.2225	0.01552			All Wheel Drive	epa-testcar-26	1
+2026	Toyota	4RUNNER 2WD	gasoline	2	278	4750	32.07	0.2986	0.03251	29.3	300	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	4RUNNER 4WD	gasoline	4	278	5250	38.77	0.4389	0.03141	29.3	301	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	C-HR AWD	electric	2	182	4750	24.50	0.4214	0.01516			All Wheel Drive	epa-testcar-26	1
+2026	Toyota	CAMRY HEV AWD LE	gasoline	1	184	3875	23.80	0.2434	0.01550	68.5	129	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	CAMRY HEV AWD SE/XLE	gasoline	1	184	4000	30.25	0.2494	0.01556	63.9	138	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	CAMRY HEV FF LE	gasoline	1	184	3750	21.05	0.1859	0.01634	70.2	126	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	CAMRY HEV FF SE/XLE/XSE	gasoline	1	184	3875	28.45	0.1812	0.01723	63.8	139	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA	gasoline	2	169	3312	22.41	0.1898	0.01778	49.0	180	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA CROSS	gasoline	1	169	3500	24.25	0.0945	0.02451	46.1	191	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA CROSS AWD	gasoline	1	169	3625	27.26	0.2924	0.02340	43.4	204	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA CROSS HYBRID AWD	gasoline	2	150	3750	25.57	0.2170	0.02524	61.0	146	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA HATCHBACK	gasoline	2	169	3438	22.52	0.2828	0.01680	47.9	185	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA HYBRID	gasoline	2	97	3438	22.53	0.2801	0.01668	71.2	124	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA HYBRID AWD	gasoline	2	97	3562	26.85	0.3303	0.01501	66.8	132	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	COROLLA XSE	gasoline	1	169	3500	25.92	0.1918	0.01838	46.5	192	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GR COROLLA	gasoline	3	300	3625	37.61	0.4240	0.01960	30.8	286	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GRAND HIGHLANDER AWD LE/XLE	gasoline	1	265	4750	34.40	0.1391	0.02873	31.0	287	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GRAND HIGHLANDER AWD LIMITED/PLATINUM	gasoline	1	265	5000	37.27	0.1399	0.02904	29.7	296	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GRAND HIGHLANDER HYBRID	gasoline	1	187	4750	33.82	-0.0378	0.03039	50.7	173	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GRAND HIGHLANDER HYBRID AWD	gasoline	2	226	5125	39.94	0.2353	0.02934	41.3	218	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GRAND HIGHLANDER LE/XLE	gasoline	1	265	4750	30.52	0.1156	0.02919	31.9	275	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	GRAND HIGHLANDER LIMITED	gasoline	1	265	4750	31.76	0.1169	0.02948	31.9	276	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	HIGHLANDER AWD	gasoline	1	264	4750	41.33	0.2647	0.02434	31.4	280	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	HIGHLANDER HYBRID AWD	gasoline	1	186	4750	37.19	0.2201	0.02505	47.1	189	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	HIGHLANDER HYBRID AWD LTD/PLAT	gasoline	1	186	5000	39.86	0.2175	0.02479	47.7	185	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	LAND CRUISER	gasoline	2	278	5500	38.92	0.5316	0.02970	31.2	284	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	LC 500 CONVERTIBLE	gasoline	1	471	4750	53.63	-0.0617	0.02253	23.2	380	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	MIRAI	hydrogen	1	1	4500	32.20	0.1499	0.01879	103.8		2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	PRIUS	gasoline	1	150	3375	20.36	0.1712	0.01664	80.5	110	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	PRIUS AWD	gasoline	1	150	3500	21.03	0.2413	0.01369	76.4	115	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	PRIUS AWD XLE/LTD	gasoline	1	150	3625	27.35	0.2471	0.01407	70.2	125	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	PRIUS PRIME	plug-in	2	150	3875	22.89	0.3971	0.01384	68.3	129	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	PRIUS PRIME SE	plug-in	1	150	3750	18.00	0.4391	0.01443	75.4	118	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	PRIUS XLE/LTD	gasoline	1	150	3500	21.75	0.2818	0.01447	74.6	118	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	RAV4	gasoline	1	184	4000	23.43	0.0562	0.02411	64.0	138	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	RAV4 AWD	gasoline	3	184	4250	26.32	0.1588	0.02413	59.5	149	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	RAV4 PHEV AWD	plug-in	2	186	4750	29.43	0.0733	0.02446	61.4	143	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	RAV4 PHEV AWD ADV	plug-in	2	186	4750	35.12	0.0644	0.02668	54.9	160	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	RAV4 PHEV AWD GR-S	plug-in	1	186	4750	35.28	0.0688	0.02762	55.1	160	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	SEQUOIA 2WD	gasoline	1	389	6000	38.92	0.3094	0.03451	29.6	298	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	SEQUOIA 4WD	gasoline	1	389	6500	42.35	0.5361	0.03204	26.7	332	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	SIENNA	gasoline	1	189	5000	33.27	0.3591	0.02193	48.2	184	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	SIENNA AWD	gasoline	1	189	5250	38.77	0.2762	0.02266	47.6	187	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	TACOMA 2WD	gasoline	3	278	4750	33.43	0.4715	0.02955	29.9	298	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	TACOMA 4WD	gasoline	5	278	4750	43.18	0.4239	0.03299	27.5	324	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	TACOMA HYBRID 4WD	gasoline	2	278	5500	45.33	0.4780	0.03338	30.9	288	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	TOYOTA CROWN AWD	gasoline	2	224	4500	31.77	0.2546	0.01935	49.8	181	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	TOYOTA CROWN SIGNIA AWD	gasoline	1	188	4500	38.11	0.0696	0.02643	52.4	168	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	TUNDRA 2WD	gasoline	1	358	6000	40.24	0.4642	0.03229	25.7	346	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	TUNDRA 4WD	gasoline	2	389	6250	46.80	0.4446	0.03267	25.7	346	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	TUNDRA 4WD PRO	gasoline	1	389	6500	52.96	0.3636	0.03981	25.0	353	2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Toyota	bZ	electric	3	98	4500	22.18	0.3023	0.01561			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	bZ AWD	electric	2	98	4750	19.08	0.7115	0.01026			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	bZ Limited	electric	2	98	4625	24.45	0.2939	0.01694			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	bZ Limited AWD	electric	2	98	4875	21.15	0.7132	0.01146			2-Wheel Drive, Front	epa-testcar-26	1
+2026	Toyota	bZ Woodland AWD 235/60R18	electric	1	86	4750	25.45	0.3226	0.01610			All Wheel Drive	epa-testcar-26	1
+2026	Toyota	bZ Woodland AWD 235/65R18	electric	1	86	4750	31.68	0.3181	0.01626			All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	Atlas	gasoline	1	269	4750	39.22	0.1521	0.02744	29.4	303	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Atlas 4Motion Peak Edition	gasoline	1	269	5000	53.99	0.0229	0.02860	27.7	322	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	Atlas Cross Sport	gasoline	1	269	4500	38.27	0.1424	0.02747	30.9	288	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Atlas Cross Sport 4Motion	gasoline	1	269	4750	47.16	0.0133	0.03002	28.9	308	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	Atlas SE 4Motion	gasoline	1	269	4750	47.16	0.0133	0.02900	28.4	313	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	Atlas SEL 4Motion	gasoline	1	269	5000	48.11	0.0229	0.03002	28.0	318	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	GLI	gasoline	1	228	3500	19.38	0.4243	0.01604	37.7	237	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	GTI	gasoline	1	241	3500	35.77	0.1319	0.01881	36.8	243	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Golf R	gasoline	1	315	3750	40.17	0.3878	0.02082	33.0	268	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	ID. Buzz	electric	1	282	6500	43.42	0.3101	0.02395			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Volkswagen	ID. Buzz 4Motion	electric	1	335	6500	47.26	0.1723	0.02505			All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	ID.4 AWD Pro	electric	1	335	5250	29.65	0.2534	0.01836			All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	ID.4 Pro	electric	1	210	5000	27.83	0.2217	0.01799			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Volkswagen	Jetta	gasoline	2	158	3312	24.84	0.1916	0.01492	45.6	195	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Jetta GLI	gasoline	1	228	3625	29.47	0.1368	0.01832	38.3	232	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Taos	gasoline	1	174	3500	21.82	0.3057	0.01898	43.4	205	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Taos 4Motion	gasoline	1	174	3875	32.60	0.1204	0.02239	37.7	236	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	Tiguan	gasoline	1	201	4000	24.86	0.2639	0.02303	37.4	238	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Tiguan 4Motion	gasoline	1	201	4250	29.67	0.3834	0.02276	33.7	263	All Wheel Drive	epa-testcar-26	1
+2026	Volkswagen	Tiguan S	gasoline	1	201	3875	22.49	0.2590	0.02066	39.2	227	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volkswagen	Tiguan SEL 4Motion	gasoline	1	268	4250	29.67	0.3834	0.02310	32.9	270	All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EC40	electric	1	248	4750	28.73	0.2653	0.02015			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EC40 Twin	electric	1	402	5000	31.10	0.4238	0.01814			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EX30 Cross Country	electric	1	422	4500	54.75	-0.1547	0.02082			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EX30 Single Motor extended range	electric	1	268	4250	33.20	-0.0857	0.02006			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EX30 Twin Performance	electric	1	422	4500	40.08	-0.2533	0.02067			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EX40	electric	1	248	4750	28.73	0.2653	0.02162			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EX40 Twin	electric	1	402	5000	31.10	0.4238	0.01990			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	EX90	electric	1	328	6000	41.02	0.0289	0.02316			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Volvo	EX90 Twin Motor	electric	1	670	6500	43.81	0.1404	0.02128			All Wheel Drive	epa-testcar-26	1
+2026	Volvo	Polestar 3 Rear motor	electric	1	328	5500	38.99	0.1650	0.02136			2-Wheel Drive, Rear	epa-testcar-26	1
+2026	Volvo	S90 B5	gasoline	1	247	4500	39.52	-0.2175	0.02184	37.6	237	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	V60CC B5 AWD	gasoline	1	247	4500	42.55	-0.0464	0.02342	35.2	252	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	V90CC B6 AWD	gasoline	1	295	4500	37.48	0.0722	0.02462	33.1	269	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	XC40 B4	gasoline	1	194	4000	31.57	0.2218	0.02196	36.7	242	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	XC40 B5 AWD	gasoline	1	247	4250	36.17	0.1843	0.02269	34.7	256	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	XC60 B5 AWD	gasoline	1	247	4500	42.97	0.1502	0.02442	34.7	256	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	XC60 T8 AWD Recharge Extended Range	plug-in	1	312	5000	41.14	0.3539	0.02303	37.6	235	All Wheel Drive	epa-testcar-26	1
+2026	Volvo	XC90 B5 AWD	gasoline	1	247	5000	39.79	0.2239	0.02715	31.9	278	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	XC90 B6 AWD	gasoline	1	295	5000	39.79	0.2239	0.02715	29.9	298	2-Wheel Drive, Front	epa-testcar-26	1
+2026	Volvo	XC90 T8 AWD Recharge	plug-in	1	312	5500	42.51	0.3540	0.02482	35.8	247	All Wheel Drive	epa-testcar-26	1
+2026	Zeekr	RT	electric	1	268	6000	39.63	0.3187	0.02299			4-Wheel Drive	epa-testcar-26	1
+2027	Aston Martin	DB12 S	gasoline	1	700	4500	59.35	0.1780	0.02390	21.7	406	4-Wheel Drive	epa-testcar-27	1
+2027	Aston Martin	DB12 V8	gasoline	1	680	4500	53.24	0.2228	0.02210	22.5	394	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Aston Martin	DBX S	gasoline	1	727	5500	69.33	0.0192	0.03310	20.0	440	4-Wheel Drive	epa-testcar-27	1
+2027	Aston Martin	Valhalla	plug-in	1	818	4500	60.92	0.6491	0.01850	20.1	445	4-Wheel Drive	epa-testcar-27	1
+2027	Aston Martin	Vanquish	gasoline	1	825	4500	49.17	0.3527	0.02260	20.4	441	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Aston Martin	Vanquish Volante	gasoline	1	825	4750	48.74	0.4779	0.02050	20.0	443	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Aston Martin	Vantage	gasoline	1	665	4250	52.07	0.2623	0.02240	23.1	385	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Audi	A3	gasoline	1	201	3750	45.36	-0.0421	0.02150	37.1	239	All Wheel Drive	epa-testcar-27	1
+2027	Audi	A5	gasoline	1	268	4500	46.22	-0.1095	0.02161	34.3	259	All Wheel Drive	epa-testcar-27	1
+2027	Audi	A6 55 e-tron	electric	1	362	5250	38.43	0.1936	0.01605			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Audi	A6 55 e-tron Ultra	electric	1	362	5250	31.41	0.1304	0.01553			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Audi	A6 e-tron quattro	electric	1	422	5500	38.17	0.2213	0.01594			All Wheel Drive	epa-testcar-27	1
+2027	Audi	A6 e-tron quattro ultra	electric	1	422	5500	31.84	0.2213	0.01474			All Wheel Drive	epa-testcar-27	1
+2027	Audi	A8 L	gasoline	1	335	5250	50.34	0.1654	0.02028	28.3	316	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Audi A6	gasoline	1	362	4750	44.11	0.2948	0.01889	29.1	305	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q3	gasoline	1	255	4250	40.36	0.0564	0.02631	31.9	279	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q5 Sportback TFSI quattro	gasoline	1	268	4500	47.32	-0.1428	0.02737	32.1	278	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q5 TFSI quattro	gasoline	1	268	4500	47.32	-0.1428	0.02758	32.8	272	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q6 e-tron quattro	electric	1	422	5500	31.25	0.2438	0.01990			All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q7 USA	gasoline	1	429	5500	50.87	0.0746	0.02973	24.1	370	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q8 quattro	gasoline	1	335	5500	54.85	-0.0081	0.03245	25.0	356	All Wheel Drive	epa-testcar-27	1
+2027	Audi	Q9	gasoline	1	429	6000	55.66	0.0746	0.02918	22.9	389	All Wheel Drive	epa-testcar-27	1
+2027	Audi	RS 3	gasoline	1	394	4000	32.86	0.3891	0.01891	28.8	309	All Wheel Drive	epa-testcar-27	1
+2027	Audi	RS Q8 Performance	gasoline	1	631	6000	59.86	0.1970	0.03113	21.0	426	All Wheel Drive	epa-testcar-27	1
+2027	Audi	RS e-tron GT Performance	electric	1	831	5500	44.82	0.3735	0.01667			All Wheel Drive	epa-testcar-27	1
+2027	Audi	S e-tron GT	electric	1	583	5500	40.95	0.3905	0.01542			All Wheel Drive	epa-testcar-27	1
+2027	Audi	S3	gasoline	1	328	3875	41.38	0.3140	0.01650	33.1	268	All Wheel Drive	epa-testcar-27	1
+2027	Audi	S5	gasoline	1	362	4750	42.22	0.4541	0.01708	29.8	299	All Wheel Drive	epa-testcar-27	1
+2027	Audi	S6 e-tron	electric	1	496	5500	38.17	0.2213	0.01554			All Wheel Drive	epa-testcar-27	1
+2027	Audi	S8	gasoline	1	563	5500	53.69	0.2609	0.02035	23.8	373	All Wheel Drive	epa-testcar-27	1
+2027	Audi	SQ5	gasoline	1	362	4750	41.52	0.2751	0.02713	29.8	298	All Wheel Drive	epa-testcar-27	1
+2027	Audi	SQ6 e-tron	electric	1	483	6000	39.31	0.2438	0.02115			All Wheel Drive	epa-testcar-27	1
+2027	Audi	SQ7	gasoline	1	591	6000	58.95	-0.3271	0.03689	21.6	413	All Wheel Drive	epa-testcar-27	1
+2027	Audi	SQ8 TFSI Quattro	gasoline	1	500	5500	60.46	0.2118	0.02903	20.9	425	All Wheel Drive	epa-testcar-27	1
+2027	Audi	SQ9	gasoline	1	591	6000	67.06	-0.3271	0.03650	20.1	443	All Wheel Drive	epa-testcar-27	1
+2027	BMW	228 Gran Coupe	gasoline	1	241	3750	35.90	-0.0020	0.01669	41.6	210	2-Wheel Drive, Front	epa-testcar-27	1
+2027	BMW	228 xDrive Gran Coupe	gasoline	1	241	3875	38.00	0.0600	0.01664	39.9	219	4-Wheel Drive	epa-testcar-27	1
+2027	BMW	430i Convertible	gasoline	1	255	4250	43.70	-0.0910	0.01968	40.4	216	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	430i Coupe	gasoline	1	255	4000	42.90	-0.0930	0.01887	42.3	208	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	430i Gran Coupe	gasoline	1	255	4250	41.50	-0.0340	0.01950	41.1	212	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	430i xDrive Convertible	gasoline	1	255	4500	46.30	-0.0500	0.01987	37.3	234	All Wheel Drive	epa-testcar-27	1
+2027	BMW	430i xDrive Coupe	gasoline	1	255	4000	44.20	-0.0560	0.01917	40.7	215	All Wheel Drive	epa-testcar-27	1
+2027	BMW	430i xDrive Gran Coupe	gasoline	1	255	4250	44.40	-0.0510	0.02007	38.7	225	All Wheel Drive	epa-testcar-27	1
+2027	BMW	530i Sedan	gasoline	1	255	4250	33.00	0.0810	0.01976	43.6	202	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	530i xDrive Sedan	gasoline	1	255	4500	35.80	0.1210	0.01942	41.6	213	All Wheel Drive	epa-testcar-27	1
+2027	BMW	540i xDrive Sedan	gasoline	1	375	4750	36.80	0.1290	0.01979	39.7	220	All Wheel Drive	epa-testcar-27	1
+2027	BMW	550e xDrive Sedan	plug-in	1	308	5250	68.70	-0.2230	0.02496	35.0	250	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M2 Coupe	gasoline	2	473	4125	58.75	-0.1165	0.02443	26.2	335	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M2 M xDrive Coupe	gasoline	1	473	4250	67.50	-0.3710	0.02713	27.0	324	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M235 xDrive Gran Coupe	gasoline	1	295	3875	43.30	0.0090	0.02042	34.7	252	4-Wheel Drive	epa-testcar-27	1
+2027	BMW	M240i Coupe	gasoline	1	375	4250	42.40	-0.0690	0.01972	40.4	218	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M240i xDrive Coupe	gasoline	1	375	4250	44.70	-0.0760	0.02010	39.1	226	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M3 CS Sedan	gasoline	1	473	4000	48.00	0.2000	0.02168	23.1	386	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M3 Competition M xDrive Sedan	gasoline	1	523	4250	68.30	-0.3820	0.02687	27.4	319	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M4 Competition Coupe	gasoline	1	503	4250	64.20	-0.2850	0.02574	27.7	317	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M4 Competition M xDrive Convertible	gasoline	1	523	4500	69.50	-0.3780	0.02654	26.9	324	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M4 Competition M xDrive Coupe	gasoline	1	523	4250	68.70	-0.3800	0.02677	27.1	321	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M4 Coupe	gasoline	1	473	4250	51.30	0.2070	0.02095	24.4	360	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M440i Convertible	gasoline	1	375	4500	45.10	-0.0840	0.02009	39.9	219	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M440i Coupe	gasoline	1	375	4250	44.20	-0.0850	0.01962	40.8	216	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M440i Gran Coupe	gasoline	1	375	4500	51.10	-0.0600	0.02014	37.8	231	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	M440i xDrive Convertible	gasoline	1	375	4750	49.10	-0.0650	0.01997	38.2	229	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M440i xDrive Coupe	gasoline	1	375	4250	46.80	-0.0700	0.01968	39.7	220	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M440i xDrive Gran Coupe	gasoline	1	375	4500	53.30	-0.0420	0.02018	36.8	236	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M5 Sedan	plug-in	1	577	5500	78.10	-0.3740	0.02923	14.5	602	All Wheel Drive	epa-testcar-27	1
+2027	BMW	M5 Touring	plug-in	1	577	6000	80.80	-0.3670	0.03006	26.3	339	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X1 xDrive28i	gasoline	1	241	4000	39.20	0.0370	0.02167	39.6	222	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X2 xDrive28i	gasoline	1	241	4000	43.40	0.0480	0.02150	36.2	241	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X5 M Competition	gasoline	1	617	6000	67.10	0.0090	0.03284	21.9	399	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X6 M60i xDrive	gasoline	1	523	5500	55.60	-0.0520	0.03017	25.0	360	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X6 xDrive40i	gasoline	1	375	5250	53.10	0.0020	0.02732	31.1	280	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X7 M60i xDrive	gasoline	1	523	6000	68.80	-0.4300	0.03445	24.2	366	All Wheel Drive	epa-testcar-27	1
+2027	BMW	X7 xDrive40i	gasoline	1	375	6000	58.90	-0.0400	0.02956	29.9	291	All Wheel Drive	epa-testcar-27	1
+2027	BMW	XM Label	plug-in	1	577	6500	83.70	-0.3310	0.03941	24.2	363	All Wheel Drive	epa-testcar-27	1
+2027	BMW	i5 M60 xDrive Sedan	electric	1	593	5500	40.30	0.1570	0.01651			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i5 eDrive40 Sedan	electric	1	335	5250	30.50	0.1860	0.01541			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	BMW	i5 xDrive40 Sedan	electric	1	1	5500	36.60	0.2600	0.01541			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i7 xDrive50 Sedan (20" Summer Tires)	electric	1	1	6500	37.90	0.1660	0.01737			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i7 xDrive50 Sedan (21" All-Season Tires)	electric	1	1	6500	42.30	0.1790	0.01810			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i7 xDrive50 Sedan (21" Summer Tires)	electric	1	1	6500	38.90	0.1700	0.01824			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i7 xDrive60 Sedan (20" Summer Tires)	electric	1	1	6500	37.90	0.1660	0.01737			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i7 xDrive60 Sedan (21" All-Season Tires)	electric	1	1	6500	42.30	0.1790	0.01810			All Wheel Drive	epa-testcar-27	1
+2027	BMW	i7 xDrive60 Sedan (21" Summer Tires)	electric	1	1	6500	38.90	0.1700	0.01824			All Wheel Drive	epa-testcar-27	1
+2027	Bentley	Bentayga	plug-in	2	499	6000	50.47	0.2750	0.02814	24.1	377	All Wheel Drive	epa-testcar-27	1
+2027	Bentley	Flying Spur	plug-in	1	591	6500	48.05	0.4482	0.02161	26.4	337	All Wheel Drive	epa-testcar-27	1
+2027	Bentley	Supersports	gasoline	1	656	5250	57.29	0.4638	0.02528	17.7	501	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Buick	ENCLAVE FWD	gasoline	1	328	5000	29.69	0.2877	0.02794	29.6	300	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Buick	ENCORE GX AWD	gasoline	2	155	3500	27.63	0.3222	0.02309	36.9	241	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Buick	ENCORE GX FWD	gasoline	2	146	3375	28.66	-0.0957	0.02773	39.8	208	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Buick	ENVISION AWD	gasoline	1	228	4250	30.08	0.4403	0.02178	33.4	266	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Cadillac	ESCALADE V AWD	gasoline	1	682	7000	48.88	1.0407	0.02962	16.9	524	4-Wheel Drive	epa-testcar-27	1
+2027	Cadillac	LYRIQ	electric	1	340	6000	39.96	0.1961	0.02427			All Wheel Drive	epa-testcar-27	1
+2027	Cadillac	LYRIQ AWD	electric	1	515	6500	44.37	0.2045	0.02501			All Wheel Drive	epa-testcar-27	1
+2027	Cadillac	LYRIQ AWD V SERIES	electric	1	615	6500	49.36	0.2272	0.02603			All Wheel Drive	epa-testcar-27	1
+2027	Cadillac	LYRIQ HEARSE	electric	1	315	7000	42.72	0.3563	0.03187			All Wheel Drive	epa-testcar-27	1
+2027	Cadillac	OPTIQ AWD	electric	1	440	5500	31.14	0.3336	0.02118			4-Wheel Drive	epa-testcar-27	1
+2027	Cadillac	OPTIQ AWD V SERIES	electric	2	519	5750	34.33	0.4255	0.02178			4-Wheel Drive	epa-testcar-27	1
+2027	Cadillac	OPTIQ RWD	electric	1	315	5500	30.80	0.2664	0.02145			All Wheel Drive	epa-testcar-27	1
+2027	Cadillac	Vistiq	electric	1	615	6500	41.28	0.3382	0.02421			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	BLAZER EV AWD	electric	2	448	5750	43.11	0.2111	0.02474			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	BLAZER EV FWD	electric	1	220	5250	33.98	0.0736	0.02390			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	BOLT	electric	1	241	4000	28.39	0.3691	0.01647			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	CORVETTE	gasoline	2	535	4000	36.66	0.6624	0.01664	23.2	384	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	CORVETTE GRAND SPORT	gasoline	2	535	4000	39.15	0.7858	0.01952	21.8	409	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	CORVETTE GRAND SPORT X	gasoline	1	721	4500	44.99	0.5966	0.02000	22.6	393	All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	CORVETTE Z06	gasoline	3	670	4000	38.41	0.7355	0.02215	17.1	523	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	CORVETTE ZR1	gasoline	1	1064	4250	43.21	0.6745	0.02548	17.1	523	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	CORVETTE ZR1X	gasoline	1	1250	4500	43.74	0.8105	0.02416	17.4	512	4-Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	EQUINOX AWD	gasoline	1	175	3875	22.25	0.3108	0.02366	36.5	244	4-Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	EQUINOX EV AWD	electric	1	295	5250	30.51	0.2261	0.02212			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	EQUINOX EV FWD	electric	1	212	5250	27.81	0.2538	0.02079			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	EQUINOX FWD	gasoline	1	175	3750	20.21	0.2465	0.02456	37.7	236	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Chevrolet	SILVERADO 2WD	diesel	2	354	6000	37.83	0.2904	0.03769	28.1	344	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	SILVERADO 4WD	diesel	1	305	6500	42.30	0.3853	0.04143	29.2	348	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	SILVERADO 4WD MUD TERRAIN TIRES	diesel	1	305	6000	49.38	0.4037	0.04136	29.3	346	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	SILVERADO 4WD ZR2	diesel	1	305	6500	52.22	0.3781	0.04364	28.0	362	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Chevrolet	SILVERADO EV	electric	4	510	8500	51.31	0.2250	0.03461			All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	SUBURBAN 2WD	diesel	1	305	6500	39.45	0.6176	0.03128	32.0	318	4-Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	SUBURBAN 4WD	diesel	3	355	6500	45.16	0.7546	0.03270	21.4	415	All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	TAHOE 2WD	diesel	2	362	6000	36.46	0.6073	0.03019	27.3	358	4-Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	TAHOE 4WD	gasoline	1	355	6000	41.27	0.7255	0.02909	23.1	384	All Wheel Drive	epa-testcar-27	1
+2027	Chevrolet	TRAILBLAZER AWD	gasoline	1	155	3500	24.72	0.2988	0.02267	38.8	229	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Chevrolet	TRAILBLAZER FWD	gasoline	2	146	3375	28.32	-0.1182	0.02686	38.4	198	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Chevrolet	TRAVERSE AWD	gasoline	1	328	5000	28.98	0.4395	0.02940	29.0	307	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Chevrolet	TRAVERSE FWD	gasoline	1	328	4750	26.51	0.2611	0.02801	30.0	296	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Chrysler	Pacifica	gasoline	1	287	4750	27.15	0.2778	0.02345	29.5	302	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Chrysler	Pacifica AWD	gasoline	1	287	5250	44.40	0.0735	0.02769	25.5	346	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Dodge	Charger 2-Dr Daytona Scat Pack Track Pack AWD A/S	electric	1	670	6000	45.18	0.2970	0.02530			All Wheel Drive	epa-testcar-27	1
+2027	Dodge	Charger Daytona Scat Pack AWD 305/35ZR20	electric	1	670	6000	49.42	-0.0519	0.02784			All Wheel Drive	epa-testcar-27	1
+2027	Dodge	Charger Daytona Scat Pack AWD 325/35ZR20 Rear	electric	1	670	6000	54.12	0.3205	0.02496			4-Wheel Drive	epa-testcar-27	1
+2027	Dodge	Durango AWD	gasoline	2	328	5375	47.05	0.1547	0.03021	23.5	381	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Dodge	Durango SRT AWD	gasoline	2	588	6000	71.34	-0.1949	0.03646	18.1	490	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ferrari	12Cilindri Spider	gasoline	1	814	4500	52.92	0.4010	0.02000	17.8	498	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ferrari	Amalfi	gasoline	1	632	4000	40.91	0.1750	0.02300	25.1	356	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ferrari	F167 ABA	gasoline	1	814	4250	50.72	0.6340	0.01700	18.1	488	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ferrari	F175 AHA	gasoline	1	709	5250	53.70	0.5980	0.02600	15.7	563	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ferrari	F250 KFA	gasoline	1	888	4250	44.80	0.8610	0.02100	20.4	434	All Wheel Drive	epa-testcar-27	1
+2027	Fiat	500e	electric	1	87	3250	21.54	0.5358	0.01604			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Fiat	500e All Season	electric	1	117	3250	27.20	0.4291	0.01770			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Ford	EXPLORER TREMOR AWD	gasoline	1	400	5000	43.76	0.1764	0.03106	26.0	343	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	Expedition	gasoline	1	380	6000	33.93	0.1953	0.03160	23.9	372	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	Explorer	gasoline	2	385	5000	40.53	0.1443	0.02728	26.6	335	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	Explorer AWD	gasoline	3	300	4750	37.04	0.1811	0.02588	27.6	322	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	Explorer RWD	gasoline	1	400	5000	33.74	0.3025	0.02580	26.4	337	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	Explorer Tremor	gasoline	1	275	4750	39.62	0.2865	0.02778	27.3	326	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	F150 Raptor R	gasoline	1	700	6500	56.50	0.4079	0.04890	15.1	587	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Ford	Maverik XL AWD	gasoline	2	191	4250	31.52	0.0460	0.02619	52.9	168	Part-time 4-Wheel Drive	epa-testcar-27	1
+2027	Ford	Maverik XL FWD	gasoline	1	191	4000	25.88	0.0763	0.02501	56.9	157	2-Wheel Drive, Front	epa-testcar-27	1
+2027	GMC	ACADIA AWD	gasoline	1	328	5250	36.79	0.4757	0.02759	27.2	327	All Wheel Drive	epa-testcar-27	1
+2027	GMC	SIERRA 2WD	gasoline	1	402	5500	39.48	0.3168	0.03905	23.7	376	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	GMC	SIERRA 4WD	gasoline	2	442	6000	41.98	0.3634	0.03904	21.4	416	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	GMC	SIERRA 4WD AT4X	gasoline	1	481	6500	36.94	0.9248	0.04225	19.2	464	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	GMC	SIERRA 4WD MUD TERRAIN TIRES	gasoline	1	402	6500	52.14	0.4158	0.04323	19.9	446	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	GMC	SIERRA EV	electric	1	645	9000	55.49	0.2857	0.03634			All Wheel Drive	epa-testcar-27	1
+2027	GMC	TERRAIN AWD	gasoline	1	175	4000	27.70	0.3123	0.02749	33.9	263	4-Wheel Drive	epa-testcar-27	1
+2027	GMC	YUKON XL 2WD	gasoline	1	420	6500	39.45	0.6176	0.03122	21.4	416	All Wheel Drive	epa-testcar-27	1
+2027	Genesis	Electrified GV70 AWD	electric	1	430	5500	37.03	0.2373	0.02232			All Wheel Drive	epa-testcar-27	1
+2027	Genesis	G70	gasoline	2	300	4125	36.88	0.4092	0.01877	27.5	323	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Genesis	G80	gasoline	4	338	4875	43.18	0.4477	0.01751	28.1	317	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Genesis	GV60 AWD Advanced with 20''	electric	1	314	5000	36.85	0.1153	0.02131			All Wheel Drive	epa-testcar-27	1
+2027	Genesis	GV60 AWD with 19''	electric	1	314	5000	36.26	0.0064	0.02168			All Wheel Drive	epa-testcar-27	1
+2027	Genesis	GV60 Magma	electric	1	601	5250	47.03	0.2231	0.02401			All Wheel Drive	epa-testcar-27	1
+2027	Genesis	GV60 RWD	electric	1	225	4750	25.61	0.2764	0.01892			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Genesis	GV70	gasoline	2	338	4875	44.96	0.2392	0.02727	28.0	319	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Genesis	GV80	gasoline	5	375	5250	42.85	0.3969	0.02744	24.9	356	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Honda	CIVIC 4Dr	gasoline	2	146	3312	21.84	0.0554	0.01813	61.3	148	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	CIVIC 5Dr	gasoline	3	150	3500	30.68	0.0392	0.02095	47.3	187	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	CR-V AWD	gasoline	2	168	4062	32.86	0.1987	0.02400	46.2	196	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	CR-V AWD TrailSport	gasoline	1	145	4250	31.47	0.4397	0.02239	49.5	179	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	CR-V FWD	gasoline	2	168	3875	31.77	0.0194	0.02425	49.6	184	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	HR-V AWD	gasoline	1	158	3625	37.65	-0.0204	0.02551	36.8	239	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	HR-V FWD	gasoline	1	158	3500	34.25	-0.0358	0.02360	38.5	228	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	ODYSSEY FWD	gasoline	1	280	5000	35.87	-0.0473	0.02760	29.3	302	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	PASSPORT AWD	gasoline	1	285	4750	28.75	0.1673	0.03158	29.7	301	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	PRELUDE	gasoline	1	141	3625	26.63	0.2076	0.01877	62.2	143	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Honda	Passport AWD Trailsport	gasoline	1	280	5000	35.26	0.1839	0.03455	26.9	330	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Ioniq 5	electric	5	321	5000	29.59	0.1739	0.02165			All Wheel Drive	epa-testcar-27	1
+2027	Hyundai	Ioniq 5 Robotaxi	electric	1	225	5250	27.42	0.2528	0.03005			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Hyundai	Ioniq 6 N	electric	1	601	5000	37.88	0.4011	0.01859			All Wheel Drive	epa-testcar-27	1
+2027	Hyundai	Ioniq 9 AWD	electric	1	304	6000	35.18	0.1861	0.02568			All Wheel Drive	epa-testcar-27	1
+2027	Hyundai	Ioniq 9 AWD Performance	electric	1	422	6500	42.55	0.1324	0.02558			All Wheel Drive	epa-testcar-27	1
+2027	Hyundai	Ioniq 9 RWD	electric	1	215	6000	32.79	0.3051	0.02266			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Hyundai	Kona	gasoline	5	190	3625	28.62	0.0784	0.02264	39.0	227	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	NEXO	hydrogen	1	204	4500	22.67	0.2366	0.02422	94.9		2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Palisade	gasoline	5	287	5000	34.45	0.3583	0.02655	26.0	341	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Palisade Hybrid	gasoline	4	258	5250	40.72	0.0270	0.02923	41.4	214	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	SANTA FE HYBRID	gasoline	2	178	4750	39.22	0.1102	0.02539	45.9	194	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	SONATA HYBRID	gasoline	2	150	3812	30.17	-0.0451	0.01844	62.8	142	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Santa Cruz	gasoline	3	191	4250	29.83	0.4033	0.02477	32.2	277	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Santa Fe	gasoline	3	281	4750	30.07	0.5233	0.02384	28.9	306	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Sonata	gasoline	4	186	3812	29.64	0.2515	0.01659	36.9	242	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Hyundai	Venue	gasoline	2	121	3000	27.34	-0.0485	0.02486	42.6	210	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Infiniti	QX60 AWD LUXE	gasoline	1	268	5000	40.60	0.0788	0.03008	31.2	285	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Infiniti	QX60 AWD PURE	gasoline	1	268	5000	41.50	0.1479	0.02737	31.8	281	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Infiniti	QX60 FWD PURE	gasoline	1	268	4750	37.39	0.1399	0.02701	33.8	264	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Infiniti	QX65 AWD AUTOGRAPH	gasoline	1	268	5000	31.27	0.2714	0.03051	30.2	295	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Infiniti	QX65 AWD LUXE	gasoline	1	268	5000	28.96	0.1546	0.03213	31.1	286	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Infiniti	QX80 2WD LUXE	gasoline	1	450	6000	44.04	0.3268	0.03418	23.4	380	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Infiniti	QX80 2WD PURE	gasoline	1	450	6000	45.40	0.3171	0.03434	24.6	363	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Infiniti	QX80 4WD PURE	gasoline	1	450	6500	50.96	0.4131	0.03261	23.7	375	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Infiniti	QX80 4WD SENSORY	gasoline	1	450	6500	48.27	0.3991	0.03357	23.0	387	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Compass 4X4	gasoline	1	270	3875	21.21	0.3516	0.02363	32.0	279	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Jeep	Gladiator 4X4	gasoline	1	285	5000	43.77	0.1268	0.03790	22.9	389	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Gladiator Pickup 4x4	gasoline	1	285	5000	43.77	0.1268	0.03790	24.8	359	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Grand Cherokee L 4X2	gasoline	1	295	5000	36.39	0.1536	0.02955	28.0	317	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Grand Cherokee L 4X4	gasoline	2	248	5125	38.63	0.0871	0.03059	29.1	306	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Grand Wagoneer 4x2	gasoline	1	420	6000	57.00	-0.3981	0.03931	25.3	350	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Grand Wagoneer 4x4	gasoline	2	465	6250	64.25	-0.1305	0.03819	23.1	385	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Wrangler 4dr 4X4	gasoline	4	285	4750	38.72	0.2451	0.03547	23.8	375	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Jeep	Wrangler Unlimited 4X4	gasoline	1	285	4500	27.42	0.5418	0.03192	25.0	356	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Karma	Revero GT	plug-in	1	228	5500	56.50	1.7500	0.01726			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Kia	CARNIVAL	gasoline	1	287	5000	36.51	0.1303	0.02742	27.8	322	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Carnival Hybrid	gasoline	1	178	5250	40.82	-0.0086	0.02878	44.9	198	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	EV3	electric	4	232	4500	28.04	0.2434	0.01834			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	EV6	electric	3	225	4750	27.14	0.3160	0.01975			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Kia	EV9 Long Range AWD	electric	2	378	6000	35.91	0.2381	0.02554			All Wheel Drive	epa-testcar-27	1
+2027	Kia	EV9 Long Range AWD GT-Line	electric	1	378	6000	34.84	0.2966	0.02446			All Wheel Drive	epa-testcar-27	1
+2027	Kia	EV9 Long Range RWD	electric	1	200	5500	35.50	0.2900	0.02280			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Kia	EV9 Standard Range RWD	electric	1	215	5500	33.95	0.3910	0.02302			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Kia	K4	gasoline	6	147	3375	30.59	-0.0978	0.01977	42.3	209	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	K5	gasoline	7	191	3625	30.84	0.0761	0.01871	38.7	230	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	NIRO	gasoline	2	105	3562	18.96	0.3644	0.01807	68.7	130	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	SPORTAGE HYBRID	gasoline	2	178	4062	30.03	0.2418	0.02258	50.8	177	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Seltos	gasoline	3	147	3750	32.83	0.0019	0.02590	38.0	232	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Seltos Hybrid	gasoline	2	104	3938	23.08	0.3682	0.02058	60.2	147	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Sorento	gasoline	10	274	4500	34.94	0.3019	0.02560	30.6	290	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Sorento Hybrid AWD	gasoline	1	178	4750	37.92	0.1586	0.02615	43.7	204	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Sorento Hybrid FWD	gasoline	1	178	4500	33.61	0.1136	0.02602	49.2	180	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Sorento PHEV	plug-in	1	178	5000	38.08	0.2497	0.02515	44.9	198	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Sportage	gasoline	3	188	4000	34.59	0.2865	0.02410	34.9	255	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Sportage PHEV	plug-in	1	178	4500	36.13	0.3390	0.02212	47.9	185	All Wheel Drive	epa-testcar-27	1
+2027	Kia	Telluride	gasoline	4	274	5000	32.30	0.5523	0.02337	27.8	314	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Kia	Telluride Hybrid	gasoline	4	258	5125	39.82	0.0477	0.02856	43.1	203	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lamborghini	Temerario	plug-in	1	788	4750	47.67	0.5569	0.01981	15.1	589	All Wheel Drive	epa-testcar-27	1
+2027	Lamborghini	URUS SE	plug-in	1	612	6000	67.92	0.2416	0.03096	24.2	367	All Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 110 MHEV	gasoline	1	625	6500	62.30	0.0260	0.04260	21.4	415	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 110 P300 MHEV	gasoline	1	300	6000	44.00	0.1970	0.03632	26.7	336	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 130 Outbound MHEV	gasoline	1	400	6000	68.20	0.1970	0.03664	23.8	374	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 130 P400 MHEV	gasoline	1	400	6000	46.90	0.1970	0.03651	26.5	340	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 130 Trophy MHEV	gasoline	1	400	6000	60.10	0.1970	0.04588	23.6	376	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 90 P300 MHEV	gasoline	1	300	5500	43.00	0.1972	0.03653	27.1	330	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Defender 90 P400 MHEV	gasoline	1	400	5500	43.00	0.1970	0.03707	27.5	327	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Discovery MHEV	gasoline	1	360	6000	53.40	0.2070	0.02877	26.9	331	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover	gasoline	1	530	6000	37.80	0.2690	0.03226	24.2	368	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover LWB	gasoline	1	530	6500	40.96	0.2692	0.03226	23.0	388	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover MHEV	gasoline	1	400	6000	42.22	0.0984	0.03088	28.1	318	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover PHEV	plug-in	1	550	6500	60.90	-0.2230	0.03254	29.4	302	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover SV	gasoline	1	615	6500	40.90	0.2690	0.03174	23.5	377	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover Sport	gasoline	1	530	6000	49.04	0.3220	0.03088	22.9	387	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover Sport MHEV	gasoline	1	400	5500	39.30	0.0980	0.03127	29.5	300	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover Sport PHEV	plug-in	1	460	6500	59.90	-0.2230	0.03383	29.3	305	4-Wheel Drive	epa-testcar-27	1
+2027	Land Rover	Range Rover Sport SVR	gasoline	1	625	6000	49.04	0.3220	0.03088	23.2	385	4-Wheel Drive	epa-testcar-27	1
+2027	Lexus	ES 350e	electric	2	86	5000	26.27	0.2674	0.01463			4-Wheel Drive	epa-testcar-27	1
+2027	Lexus	ES 350h	gasoline	1	186	4500	27.08	0.0487	0.01907	67.9	131	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	ES 350h AWD	gasoline	1	186	4500	35.30	-0.0742	0.02286	65.3	136	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	ES 500e AWD	electric	2	182	5250	32.05	0.2133	0.01580			4-Wheel Drive	epa-testcar-27	1
+2027	Lexus	GX 550	gasoline	2	349	6000	44.48	0.4517	0.03376	22.5	392	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lexus	IS 350	gasoline	1	232	4250	48.62	0.0517	0.02006	28.8	307	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lexus	IS 350 AWD	gasoline	1	232	4250	51.03	0.1810	0.01858	28.4	312	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lexus	LX 600	gasoline	1	409	6000	43.65	0.5749	0.02993	24.0	367	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lexus	LX 700h	gasoline	1	409	6500	45.23	0.4793	0.03327	26.3	335	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lexus	RX 350	gasoline	1	275	4500	29.69	0.2781	0.02359	33.1	265	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	RX 350 AWD	gasoline	1	275	4500	39.22	0.0849	0.02597	31.3	281	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	RX 350h AWD	gasoline	1	187	4750	31.66	0.3332	0.02418	48.9	180	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	RX 450h+ AWD	plug-in	1	180	5000	32.14	0.3379	0.02403	48.6	182	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	RX 500h AWD	gasoline	1	271	5000	32.61	0.6235	0.02049	37.1	237	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	TX 350	gasoline	1	275	4750	32.04	0.2732	0.02699	31.2	281	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	TX 350 AWD	gasoline	1	275	5000	36.46	0.2051	0.02824	30.2	291	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	TX 500h AWD	gasoline	1	271	5250	35.36	0.2908	0.02590	37.0	238	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lexus	TZ 450e	electric	2	182	5500	31.51	0.1639	0.02158			All Wheel Drive	epa-testcar-27	1
+2027	Lincoln	Aviator	gasoline	1	385	5500	39.79	0.3845	0.02598	25.5	349	Part-time 4-Wheel Drive	epa-testcar-27	1
+2027	Lincoln	Corsair HEV AWD	gasoline	1	310	4500	33.64	0.1596	0.02306	44.5	201	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lincoln	Nautilus HEV AWD	gasoline	1	310	5000	37.01	0.0607	0.02612	41.6	216	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Lotus	Emira	gasoline	2	416	3562	45.12	0.4405	0.02005		354	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lucid	Air Pure RWD	electric	1	430	4750	25.52	0.0727	0.01438			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Lucid	Air Sapphire AWD	electric	1	1234	5500	38.40	0.0212	0.01926			All Wheel Drive	epa-testcar-27	1
+2027	Lucid	Lucid Air Grand Touring XR	electric	2	819	5500	37.26	0.0593	0.01652			All Wheel Drive	epa-testcar-27	1
+2027	Lucid	Lucid Air Touring AWD	electric	1	620	5250	31.63	0.0121	0.01541			All Wheel Drive	epa-testcar-27	1
+2027	Lucid	Lucid Gravity GT (2R)	electric	1	828	6000	33.63	0.0230	0.02084			All Wheel Drive	epa-testcar-27	1
+2027	Lucid	Lucid Gravity GT (3R)	electric	1	828	6500	36.44	0.0249	0.02107			All Wheel Drive	epa-testcar-27	1
+2027	Lucid	Lucid Gravity Touring	electric	1	560	6000	33.63	0.0230	0.02084			All Wheel Drive	epa-testcar-27	1
+2027	Maserati	Grancabrio Folgore	electric	1	751	5500	53.30	-0.1006	0.01833			All Wheel Drive	epa-testcar-27	1
+2027	Maserati	Grancabrio Trofeo	gasoline	1	582	4500	59.57	-0.2420	0.02258	25.5	343	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Maserati	Granturismo	gasoline	1	483	4250	59.15	-0.8008	0.03170	25.8	342	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Maserati	Granturismo Folgore	electric	1	751	5500	53.71	-0.1139	0.01698			All Wheel Drive	epa-testcar-27	1
+2027	Maserati	Granturismo Trofeo	gasoline	1	582	4250	59.15	-0.8008	0.03170	25.7	340	All Wheel Drive	epa-testcar-27	1
+2027	Maserati	Grecale Folgore	electric	1	550	6000	52.54	0.0376	0.02380			All Wheel Drive	epa-testcar-27	1
+2027	Maserati	Grecale Trofeo	gasoline	1	523	5000	38.06	0.2211	0.02935	26.4	331	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Maserati	Grecale V6	gasoline	1	385	4750	36.15	0.0275	0.02634	22.0	403	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Maserati	MC20	gasoline	1	621	3875	44.73	0.3630	0.01951	22.7	389	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Maserati	MC20 Spyder	gasoline	1	621	4000	47.95	0.1954	0.02267	22.5	389	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mazda	MAZDA CX-5	gasoline	1	187	4250	33.11	0.1224	0.02398	35.9	248	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mazda	MAZDA CX-90	gasoline	2	310	5250	43.98	0.3141	0.02430	33.6	266	4-Wheel Drive	epa-testcar-27	1
+2027	Mazda	MAZDA3	gasoline	4	186	3500	28.10	0.2634	0.01656	38.7	230	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mercedes-Benz	AMG CLE 53 4MATIC+ (convertible)	gasoline	1	443	5000	60.70	0.1628	0.02095	28.6	311	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG CLE 53 4MATIC+ (coupe)	gasoline	1	443	4750	58.00	0.1628	0.02054	29.9	297	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG E 53 HYBRID 4MATIC+	plug-in	1	443	5500	59.57	0.1628	0.01955	31.2	283	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG E 53 HYBRID 4MATIC+ (station wagon)	plug-in	1	443	6000	62.94	0.1628	0.02147	29.6	299	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG G 63	gasoline	1	577	6000	57.77	0.1628	0.05046	18.6	475	4-Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLA 35 4MATIC	gasoline	1	302	4250	38.22	0.3255	0.02113	33.6	263	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLC 53 4MATIC+	gasoline	1	443	5000	57.32	0.1628	0.02409	29.3	300	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLE 53 HYBRID 4MATIC+	plug-in	1	443	6500	55.30	0.4340	0.02770	27.1	324	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLE 53 HYBRID 4MATIC+ (coupe)	plug-in	1	443	6500	59.12	0.4340	0.02537	26.8	327	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLE 63 S 4MATIC+	gasoline	1	603	6000	58.90	0.4340	0.02683	21.8	409	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLE 63 S 4MATIC+ (coupe)	gasoline	1	603	6000	58.67	0.4340	0.02578	21.8	408	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GLS 63 4MATIC+	gasoline	1	603	6500	64.74	0.4340	0.02823	20.7	424	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GT 43 (coupe)	gasoline	1	416	4250	52.15	-0.1085	0.02351	28.6	309	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GT 63 4MATIC+ (coupe)	gasoline	1	577	4750	61.59	-0.1085	0.02526	20.4	436	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GT 63 4dr coupe	electric	1	1153	6000	52.83	0.1085	0.01769			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG GT 63 S E PERFORMANCE (coupe)	plug-in	1	603	5250	63.84	0.2532	0.01915	23.5	377	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	AMG SL 43	gasoline	1	416	4250	46.08	-0.1085	0.02206	30.0	295	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	AMG SL 63 4MATIC+	gasoline	1	577	4750	61.59	-0.1085	0.02526	20.5	431	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	C 300	gasoline	1	255	4250	34.84	0.0543	0.01839	39.1	227	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	C 300 4MATIC	gasoline	1	255	4250	40.46	0.0543	0.01985	36.3	245	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	CLA 220	gasoline	1	188	4000	31.02	0.2170	0.01501	45.4	197	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mercedes-Benz	CLA 250+ with EQ Technology	electric	1	268	5000	39.56	0.0723	0.01420			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	CLA 250+ with EQ Technology (R22)	electric	1	268	4750	27.43	0.0723	0.01356			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	CLA 350 4MATIC with EQ Technology	electric	1	349	5000	40.69	0.0723	0.01437			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	CLE 300 4MATIC (convertible)	gasoline	1	255	4500	43.84	0.1628	0.01804	36.5	242	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	CLE 300 4MATIC (coupe)	gasoline	1	255	4500	43.16	0.1628	0.01711	36.4	244	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	CLE 450 4MATIC (convertible)	gasoline	1	375	4750	40.01	0.1628	0.01804	35.3	253	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	CLE 450 4MATIC (coupe)	gasoline	1	375	4500	38.22	0.1628	0.01711	35.0	255	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	E 350	gasoline	1	255	4500	39.56	0.1628	0.01746	37.6	235	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	E 350 4MATIC	gasoline	1	255	4500	44.06	0.1628	0.01746	36.1	244	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	E 450 4MATIC	gasoline	1	375	4750	45.86	0.1628	0.01763	33.3	267	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	E 450 4MATIC All-Terrain (station wagon)	gasoline	1	375	5000	46.08	0.1628	0.01880	33.7	264	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	EQE 350 4MATIC (SUV)	electric	1	288	6000	50.58	0.4521	0.01711			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	EQE 350+ (SUV)	electric	1	288	5500	41.36	0.4521	0.01670			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	EQS 450 4MATIC (SUV)	electric	1	355	6500	47.66	0.4521	0.01886			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	EQS 450+	electric	1	402	6000	34.62	0.0723	0.01531			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	EQS 500 4MATIC	electric	1	469	6000	39.34	0.0723	0.01531			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	EQS 580 4MATIC	electric	1	577	6000	38.22	0.0723	0.01624			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	EQS 580 4MATIC (SUV)	electric	1	536	6500	48.11	0.4521	0.01862			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	G 550	gasoline	1	443	6000	55.30	0.1628	0.04281	25.8	345	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	G 580 with EQ Technology	electric	1	579	7000	48.78	0.2532	0.03905			4-Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLA 250	gasoline	1	221	4000	29.22	0.2532	0.01996	39.0	226	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mercedes-Benz	GLA 250 4MATIC	gasoline	1	221	4000	30.57	0.3508	0.01996	37.8	234	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLB 250+ electric	electric	1	271	5250	42.04	0.0723	0.02089			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	GLB 250+ electric (83R	electric	1	271	5250	30.35	0.0723	0.01985			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	GLB 350 4MATIC electric	electric	1	349	5250	43.39	0.0723	0.02037			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLC 300	gasoline	1	255	4500	32.60	0.1628	0.02182	36.6	241	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Mercedes-Benz	GLC 300 4MATIC	gasoline	1	255	4750	40.69	0.1628	0.02241	35.2	252	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLC 300 4MATIC (coupe)	gasoline	1	255	4750	40.01	0.1628	0.02287	35.0	252	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLC 350 e 4MATIC with EQ Hybrid Technology	plug-in	1	201	5500	53.05	0.1628	0.02305	33.2	266	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLC 400 4MATIC electric	electric	2	483	6000	33.72	0.0723	0.01938			All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLE 350 4MATIC	gasoline	1	255	5500	46.76	0.4340	0.02427	30.8	286	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLE 450 4MATIC	gasoline	1	375	5500	48.11	0.4340	0.02549	27.6	319	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLE 500 e 4MATIC plug-in hybrid	plug-in	1	322	6500	49.90	0.4340	0.02660	28.7	308	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLE 580 4MATIC	gasoline	1	530	6000	53.95	0.4340	0.02561	22.9	388	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLS 450 4MATIC	gasoline	1	375	6000	53.95	0.4340	0.02613	27.1	324	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	GLS 580 4MATIC	gasoline	1	530	6500	51.70	0.4340	0.02770	22.0	406	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	Maybach GLS 680	gasoline	1	603	6500	59.57	0.4340	0.02974	21.1	429	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	Maybach S 580	gasoline	1	530	5500	55.08	0.0362	0.02142	22.8	390	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	Maybach S 680	gasoline	1	621	5500	55.08	0.0362	0.02124	18.3	481	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	S 500 4MATIC	gasoline	1	443	5250	53.50	0.0362	0.02102	29.9	294	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	S 580 4MATIC	gasoline	1	530	5500	55.08	0.0362	0.02107	24.5	359	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	S 580 e 4MATIC plug-in hybrid	plug-in	1	443	6000	56.65	0.0362	0.02014	29.2	300	All Wheel Drive	epa-testcar-27	1
+2027	Mercedes-Benz	SL 680 Maybach	gasoline	1	577	4750	61.59	-0.1085	0.02328	20.3	436	All Wheel Drive	epa-testcar-27	1
+2027	Mini	Cooper C 2 Door	gasoline	1	161	3375	32.50	-0.0300	0.01853	42.8	204	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	Cooper C 4 Door	gasoline	1	161	3375	34.60	-0.0280	0.01926	42.3	206	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	Cooper C Convertible	gasoline	1	161	3500	35.50	-0.0260	0.02176	40.4	216	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	Cooper S 2 Door	gasoline	1	201	3375	35.10	-0.0270	0.01922	42.4	206	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	Cooper S Convertible	gasoline	1	201	3500	35.50	-0.0260	0.02226	40.9	214	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	Countryman S ALL4	gasoline	1	241	4000	38.50	0.0470	0.02425	36.7	238	All Wheel Drive	epa-testcar-27	1
+2027	Mini	Countryman S ALL4 Untamed	gasoline	1	241	4250	47.20	0.0720	0.02450	33.5	261	All Wheel Drive	epa-testcar-27	1
+2027	Mini	Countryman SE ALL4	electric	1	302	5000	37.50	0.1720	0.01933			All Wheel Drive	epa-testcar-27	1
+2027	Mini	JCW 2 Door	gasoline	1	228	3375	35.60	-0.0340	0.02039	40.3	217	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	JCW Convertible	gasoline	1	228	3500	36.00	-0.0330	0.02204	39.5	221	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mini	X1 M35i	gasoline	1	312	4000	43.80	0.0180	0.02420	33.8	258	All Wheel Drive	epa-testcar-27	1
+2027	Mini	X2 M35i	gasoline	1	312	4250	45.40	0.0220	0.02244	33.4	262	All Wheel Drive	epa-testcar-27	1
+2027	Mitsubishi	ECLIPSE SPORTBACK SE	electric	1	214	4500	30.60	0.3925	0.01765			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mitsubishi	OUTLANDER SPORT 2WD	gasoline	1	148	3500	36.88	-0.1313	0.02648	35.7	247	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mitsubishi	OUTLANDER SPORT 4WD	gasoline	2	158	3625	40.32	0.0012	0.02505	34.0	260	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mitsubishi	Outlander 2WD	gasoline	1	174	4250	53.36	-0.1846	0.02679	37.9	235	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Mitsubishi	Outlander 4WD	gasoline	1	174	4250	54.73	-0.1715	0.02660	37.7	235	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ALTIMA AWD SV	gasoline	1	182	3750	45.16	-0.1229	0.02154	37.7	236	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ALTIMA SR	gasoline	1	188	3625	39.79	-0.1964	0.02138	40.0	223	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ALTIMA SV	gasoline	1	188	3625	35.56	-0.1617	0.02039	41.0	217	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ARMADA 2WD SL	gasoline	1	425	6000	47.12	0.2675	0.03283	24.2	368	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	ARMADA 2WD SV	gasoline	1	425	6000	48.02	0.2675	0.03266	24.0	372	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	ARMADA 4WD PLATINUM RESERVE	gasoline	1	425	6500	49.74	0.2714	0.03589	24.2	368	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	ARMADA 4WD PRO4X	gasoline	1	425	6500	56.04	0.5189	0.03816	22.8	390	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	ARMADA 4WD SL	gasoline	1	425	6500	49.86	0.2741	0.03519	24.0	373	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	FRONTIER 2WD S	gasoline	1	310	4750	29.23	0.0996	0.03101	28.6	311	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	FRONTIER 2WD SV	gasoline	1	310	5000	30.43	0.1107	0.03103	28.1	317	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	FRONTIER 4WD PRO-4X	gasoline	1	310	5250	71.76	0.5229	0.02360	23.6	378	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	FRONTIER 4WD PRO-4X R	gasoline	1	310	5250	71.76	0.5229	0.02600	23.3	382	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	FRONTIER 4WD SV	gasoline	1	310	5000	41.90	0.6208	0.02869	25.2	353	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	KICKS AWD S	gasoline	1	141	3500	40.34	-0.0587	0.02384	41.7	214	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	KICKS AWD SR	gasoline	1	141	3500	36.75	-0.0505	0.02517	41.6	214	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	KICKS AWD SV	gasoline	1	141	3500	37.18	-0.0588	0.02421	40.9	218	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	KICKS S	gasoline	1	142	3250	33.98	-0.0513	0.02345	44.6	200	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	KICKS SR	gasoline	1	142	3375	31.02	-0.0111	0.02435	43.6	204	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	KICKS SV	gasoline	1	142	3375	30.69	-0.0279	0.02360	44.4	200	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	MURANO AWD PLATINUM	gasoline	1	241	4750	35.95	0.2099	0.02868	32.7	273	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	MURANO AWD SV	gasoline	1	241	4500	34.15	0.2099	0.02830	32.7	272	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	PATHFINDER 4WD ROCK CREEK	gasoline	1	295	5000	49.61	-0.4653	0.03963	28.4	313	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	PATHFINDER 4WD S	gasoline	1	284	4750	42.55	-0.5260	0.03683	31.3	284	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	PATHFINDER 4WD SL/PLATINUM PLATINUM	gasoline	1	284	5000	44.23	-0.4148	0.03500	29.6	300	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	PATHFINDER 4WD SL/PLATINUM SL	gasoline	1	284	5000	44.23	-0.4148	0.03424	31.0	286	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE AWD PLATINUM	gasoline	1	201	4000	41.46	-0.1932	0.02784	40.3	221	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE AWD ROCK CREEK	gasoline	1	201	4000	44.88	-0.2806	0.02996	40.0	222	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE AWD S	gasoline	1	201	3875	35.02	-0.2337	0.02881	44.2	201	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE AWD SV	gasoline	1	201	3875	36.22	-0.1670	0.02816	42.9	207	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE FWD DARK ARMOR	gasoline	1	201	3875	37.61	-0.0673	0.02539	43.3	206	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE FWD SV	gasoline	1	201	3750	34.10	-0.0427	0.02573	43.8	203	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	ROGUE e-POWER e-4ORCE SR	gasoline	1	149	4500	32.60	0.2711	0.02277	54.2	160	4-Wheel Drive	epa-testcar-27	1
+2027	Nissan	SENTRA S	gasoline	1	147	3375	38.42	-0.2543	0.02019	47.3	188	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	SENTRA SL/SR SL	gasoline	1	147	3500	40.03	-0.2460	0.02108	45.7	194	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	SENTRA SL/SR SR	gasoline	1	147	3500	41.57	-0.2263	0.02126	44.7	199	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	SENTRA SV	gasoline	1	147	3375	40.19	-0.2424	0.01992	45.8	195	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Nissan	Z BASE	gasoline	2	400	3875	43.00	0.2952	0.02028	28.4	314	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	Z NISMO	gasoline	2	420	4000	45.52	0.4834	0.01878	26.8	333	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Nissan	Z SPORT	gasoline	2	400	3938	43.83	0.2988	0.01937	28.4	315	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Pagani	Utopia	gasoline	1	864	3500	47.01	0.5416	0.02156	15.4	556	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera 4 GTS	gasoline	1	478	4250	43.23	0.6827	0.01545	25.8	345	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	911 Carrera 4 GTS Cabriolet	gasoline	1	478	4250	41.72	0.8006	0.01327	25.4	351	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera 4S	gasoline	1	473	4000	42.38	0.6335	0.01716	26.7	332	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	911 Carrera Cabriolet	gasoline	1	388	4000	38.37	0.5355	0.01609	27.3	325	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera GTS	gasoline	1	478	4000	41.21	0.4620	0.01843	26.4	337	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera GTS Cabriolet	gasoline	1	478	4250	41.66	0.5912	0.01575	26.0	341	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera S Cabriolet	gasoline	1	473	4000	44.08	0.6056	0.01531	26.7	334	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera T Cabriolet	gasoline	1	388	4000	39.28	0.5604	0.01511	25.7	346	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Carrera T Coupe	gasoline	1	388	3875	39.59	0.4218	0.01729	25.9	345	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 GT3	gasoline	2	502	3750	39.75	0.1265	0.02320	20.0	447	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	911 Targa 4 GTS	gasoline	1	478	4250	42.44	0.7467	0.01359	26.0	341	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	911 Turbo S	gasoline	1	631	4250	41.43	0.5738	0.01662	23.6	375	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	911 Turbo S Cabriolet	gasoline	1	631	4500	46.15	0.5221	0.01680	23.2	381	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne	gasoline	1	348	5250	45.95	0.2381	0.02857	25.9	344	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne E-Hybrid	plug-in	1	348	6000	56.79	0.2536	0.02946	28.4	311	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne GT Coupe	gasoline	1	650	5500	56.36	0.1255	0.02998	22.3	397	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne GTS	gasoline	1	493	5500	44.51	0.2978	0.02719	23.1	386	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne GTS Coupe	gasoline	1	493	5500	42.20	0.4877	0.02560	23.9	374	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne S	gasoline	1	468	5500	45.25	0.3072	0.02759	23.8	373	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne S Coupe	gasoline	1	468	5500	43.12	0.4826	0.02582	23.7	374	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne S E-Hybrid	plug-in	1	348	6000	56.09	0.3119	0.02850	28.4	312	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Cayenne Turbo E-Hybrid Coupe	plug-in	1	591	6500	64.29	0.3249	0.02841	25.6	346	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Macan 4 electric	electric	1	382	5500	39.88	0.3817	0.02185			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Macan 4S electric	electric	1	442	6000	49.80	-0.0376	0.02777			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Macan Electric	electric	1	335	5500	38.64	0.4135	0.02063			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	Macan Turbo electric	electric	1	576	6000	47.97	0.1791	0.02438			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Panamera	gasoline	1	348	4750	37.45	0.5333	0.01900	27.9	317	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	Panamera 4	gasoline	1	348	4750	29.54	0.6154	0.01753	28.2	316	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Panamera 4 E-Hybrid	plug-in	1	348	5500	48.38	0.5912	0.01849	28.9	307	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Panamera 4S E-Hybrid	plug-in	1	348	5500	49.10	0.5912	0.01864	27.7	321	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Panamera GTS	gasoline	1	493	5000	42.44	0.6114	0.01772	23.8	376	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Panamera Turbo PHEV	plug-in	1	512	6000	47.84	0.7113	0.01783	25.4	351	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Panamera Turbo S PHEV	plug-in	1	771	6000	46.36	0.7113	0.01783	25.4	351	All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan	electric	1	429	5250	47.52	0.3148	0.01658			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Porsche	Taycan 4 Cross Turismo	electric	1	509	5500	40.20	0.2522	0.01816			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan 4S Cross Turismo	electric	1	429	5500	51.75	0.3379	0.01846			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan GTS	electric	1	596	5500	51.75	0.3379	0.01775			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan Turbo Cross Turismo	electric	1	697	5500	51.75	0.3379	0.01858			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan Turbo GT	electric	1	1019	5250	51.10	0.4957	0.02276			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan Turbo GT with Weissach Package	electric	1	777	5500	53.82	-0.0261	0.02445			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan Turbo S Cross Turismo	electric	1	764	5500	51.75	0.3379	0.01858			All Wheel Drive	epa-testcar-27	1
+2027	Porsche	Taycan Turbo S Cross Turiso	electric	1	764	5500	52.09	0.3126	0.01603			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	RAM	1500 4X2	gasoline	3	392	5500	42.03	0.0007	0.03625	24.6	360	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	RAM	1500 4X4	gasoline	5	392	5500	46.38	0.1995	0.03542	23.4	382	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	RAM	1500 RHO 4x4	gasoline	1	540	6500	74.24	0.5241	0.04888	19.4	460	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	RAM	1500 TRX 4x4	gasoline	1	707	7000	83.25	-0.2067	0.05757	15.0	593	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Rivian	R1S All-Terrain Performance Dual Large (20in)	electric	1	665	7000	49.42	0.4286	0.02320			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Performance (20in)	electric	1	850	7000	50.29	0.1959	0.02565			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Performance Dual Max (20in)	electric	1	665	7000	42.03	0.6373	0.01940			Part-time 4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Performance Dual Max (22in)	electric	1	665	7000	42.05	0.4994	0.01991			Part-time 4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Quad Max (20in AT)	electric	1	1025	7500	57.29	0.1813	0.02625			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Quad Max (22in UHP)	electric	1	1025	7000	56.24	-0.0457	0.02796			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Quad Max (22in)	electric	1	1025	7000	41.29	0.1197	0.02519			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1S Tri Max (22in)	electric	1	850	7000	45.62	0.2727	0.02222			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1T All-Terrain Performance Dual Max (20in)	electric	1	665	7000	54.16	0.6637	0.01674			Part-time 4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1T All-Terrain Tri Max (20in)	electric	1	850	7500	57.27	0.5062	0.02077			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1T Performance Dual Large (20in)	electric	1	665	6500	47.47	0.2441	0.02343			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1T Performance Dual Large (22in)	electric	1	533	6500	39.52	0.1356	0.02583			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R1T Performance Dual Max (22in)	electric	1	665	7000	45.22	0.0780	0.02437			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R2 (20in AT)	electric	1	656	5250	27.29	0.3400	0.02174			4-Wheel Drive	epa-testcar-27	1
+2027	Rivian	R2 (21in)	electric	1	656	5250	22.83	0.5386	0.01640			4-Wheel Drive	epa-testcar-27	1
+2027	Rolls-Royce	Black Badge Cullinan	gasoline	1	536	6500	83.70	-0.7140	0.03785	16.9	519	All Wheel Drive	epa-testcar-27	1
+2027	Rolls-Royce	Black Badge Spectre	electric	1	1	7000	44.50	0.2080	0.01781			All Wheel Drive	epa-testcar-27	1
+2027	Subaru	ASCENT AWD	gasoline	1	260	4750	36.29	0.2530	0.02772	28.8	308	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	ASCENT LIMITED / TOURING / ONYX EDITION AWD	gasoline	1	260	5000	40.99	0.2462	0.02747	27.7	322	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	BRZ	gasoline	2	228	3188	32.09	0.3363	0.01691	31.9	280	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Subaru	CROSSTREK AWD	gasoline	1	180	3625	32.15	0.2331	0.02040	39.4	226	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	CROSSTREK HYBRID AWD	gasoline	1	162	4000	27.02	0.3582	0.01994	51.9	172	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	CROSSTREK WILDERNESS AWD	gasoline	1	180	3750	46.01	0.0202	0.02537	35.4	252	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	FORESTER HYBRID AWD	gasoline	1	162	4250	27.53	0.3052	0.02140	50.9	175	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	FORESTER SPORT/TOURING AWD	gasoline	1	180	3875	35.34	0.0579	0.02366	38.9	228	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	FORESTER WILDERNESS AWD	gasoline	1	182	4000	48.92	0.1143	0.02618	34.3	260	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	FORESTER WILDERNESS HYBRID AWD	gasoline	1	162	4250	35.74	0.4527	0.02356	42.5	210	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	IMPREZA	gasoline	1	180	3625	38.30	0.1194	0.01943	38.8	230	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	OUTBACK AWD	gasoline	3	180	4250	35.53	0.1640	0.02287	35.4	252	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	OUTBACK WILDERNESS AWD	gasoline	1	260	4250	35.36	0.3908	0.02329	30.6	291	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	SOLTERRA	electric	1	98	4750	19.08	0.7115	0.01027			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	TRAILSEEKER 20inch AWD	electric	1	86	4750	27.05	0.3225	0.01651			All Wheel Drive	epa-testcar-27	1
+2027	Subaru	TRAILSEEKER AWD	electric	1	86	4750	25.45	0.3225	0.01591			All Wheel Drive	epa-testcar-27	1
+2027	Subaru	UNCHARTED	electric	1	86	4500	27.36	0.1762	0.01632			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Subaru	UNCHARTED 20inch AWD	electric	1	182	4750	22.18	0.5968	0.01355			All Wheel Drive	epa-testcar-27	1
+2027	Subaru	UNCHARTED AWD	electric	1	182	4750	20.48	0.6117	0.01145			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Cybertruck AWD	electric	1	621	7000	38.64	0.4110	0.02650			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Cybertruck Dual Motor AWD	electric	1	621	7000	34.31	0.4750	0.02638			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model 3 Long Range AWD-E	electric	1	397	4250	30.98	0.1596	0.01410			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model 3 Long Range RWD	electric	1	302	4250	27.02	0.2873	0.01220			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Tesla	Model 3 Performance AWD	electric	1	510	4250	36.82	0.1386	0.01545			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model 3 Standard RWD	electric	2	305	4000	30.21	0.0853	0.01434			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Tesla	Model Y All-Wheel Drive	electric	1	404	4500	21.58	0.2004	0.01562			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y L	electric	2	528	5000	29.01	0.1853	0.01626			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y Long Range AWD	electric	1	397	4750	26.62	0.2750	0.01530			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y Long Range RWD	electric	1	326	4500	23.94	0.2504	0.01533			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y Performance	electric	1	510	4750	30.12	0.2920	0.01561			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y Rear-Wheel Drive	electric	1	305	4500	23.65	0.0651	0.01603			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y Standard AWD	electric	1	416	4500	22.77	0.2221	0.01536			All Wheel Drive	epa-testcar-27	1
+2027	Tesla	Model Y Standard RWD	electric	1	305	4250	20.28	0.1874	0.01525			All Wheel Drive	epa-testcar-27	1
+2027	Toyota	4RUNNER 2WD	gasoline	2	278	4750	32.07	0.2986	0.03251	29.3	300	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	4RUNNER 4WD	gasoline	4	278	5250	38.77	0.4389	0.03141	29.3	301	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	C-HR AWD	electric	2	182	4750	24.50	0.4214	0.01516			All Wheel Drive	epa-testcar-27	1
+2027	Toyota	CAMRY HEV AWD LE	gasoline	1	184	3875	23.80	0.2434	0.01550	68.5	129	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	CAMRY HEV AWD SE/XLE	gasoline	1	184	4000	30.25	0.2494	0.01556	63.9	138	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	CAMRY HEV FF LE	gasoline	1	184	3750	21.05	0.1859	0.01634	70.2	126	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	CAMRY HEV FF SE/XLE/XSE	gasoline	1	184	3875	28.45	0.1812	0.01723	63.8	139	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA	gasoline	2	169	3375	22.86	0.1904	0.01781	46.7	189	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA CROSS	gasoline	1	169	3500	24.26	0.0947	0.02454	45.0	196	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA CROSS AWD	gasoline	1	169	3625	27.32	0.2980	0.02361	42.6	207	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA CROSS HYBRID AWD	gasoline	2	150	3750	25.57	0.2170	0.02524	61.0	146	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA HATCHBACK	gasoline	2	169	3438	22.52	0.2828	0.01680	47.9	185	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA HYBRID	gasoline	2	97	3438	22.53	0.2801	0.01668	71.2	124	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	COROLLA HYBRID AWD	gasoline	2	97	3562	26.85	0.3303	0.01501	66.8	132	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	GRAND HIGHLANDER AWD LE/XLE	gasoline	1	265	4750	34.40	0.1391	0.02873	31.0	287	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	GRAND HIGHLANDER AWD LIMITED/PLATINUM	gasoline	1	265	5000	37.27	0.1399	0.02904	29.7	296	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	GRAND HIGHLANDER HYBRID	gasoline	1	187	4750	33.82	-0.0378	0.03039	50.7	173	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	GRAND HIGHLANDER HYBRID AWD	gasoline	2	226	5125	39.94	0.2353	0.02934	41.3	218	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	GRAND HIGHLANDER LE/XLE	gasoline	1	265	4750	30.52	0.1156	0.02919	31.9	275	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	GRAND HIGHLANDER LIMITED	gasoline	1	265	4750	31.76	0.1169	0.02948	31.9	276	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	LAND CRUISER	gasoline	2	278	5500	38.92	0.5316	0.02970	31.2	284	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	PRIUS	gasoline	1	156	3375	18.51	0.1556	0.01513	80.6	108	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	PRIUS AWD	gasoline	1	156	3500	23.13	0.2654	0.01506	75.6	117	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	PRIUS AWD XLE/LTD	gasoline	1	156	3625	27.35	0.2471	0.01407	69.0	128	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	PRIUS PHEV	plug-in	2	152	3875	24.04	0.4169	0.01453	66.7	132	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	PRIUS PHEV SE	plug-in	1	152	3750	16.37	0.3992	0.01312	72.4	123	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	PRIUS XLE/LTD	gasoline	1	156	3500	21.75	0.2818	0.01447	73.7	120	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	RAV4	gasoline	1	178	4000	23.43	0.0557	0.02419	63.6	139	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	RAV4 AWD	gasoline	1	178	4000	23.92	0.1584	0.02349	61.3	145	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	RAV4 AWD LTD/XSE	gasoline	1	178	4250	25.98	0.1555	0.02506	57.4	155	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	RAV4 AWD WOODLAND EDITION	gasoline	1	178	4250	30.62	0.1533	0.02636	53.8	165	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	RAV4 AWD XLE	gasoline	1	178	4250	25.25	0.1584	0.02416	59.5	149	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	SEQUOIA 4WD	gasoline	1	389	6500	42.35	0.5361	0.03204	26.7	332	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	TACOMA 2WD	gasoline	3	278	4750	33.43	0.4715	0.02955	29.9	298	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	TACOMA 4WD	gasoline	5	278	4750	43.18	0.4239	0.03299	27.5	324	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	TACOMA HYBRID 4WD	gasoline	2	278	5500	45.33	0.4780	0.03338	30.9	288	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	TOYOTA CROWN AWD	gasoline	2	224	4500	31.10	0.3374	0.01724	50.2	180	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	TOYOTA CROWN SIGNIA AWD	gasoline	1	188	4500	38.11	0.0696	0.02643	52.4	168	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	TUNDRA 2WD	gasoline	1	358	6000	40.24	0.4642	0.03229	25.7	346	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	TUNDRA 4WD	gasoline	2	389	6250	46.80	0.4446	0.03267	25.7	345	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	TUNDRA 4WD PRO	gasoline	1	389	6500	52.96	0.3636	0.03981	25.0	353	2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Toyota	bZ	electric	3	98	4500	22.18	0.3023	0.01561			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	bZ AWD	electric	2	98	4750	19.08	0.7115	0.01026			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	bZ Limited	electric	2	98	4625	24.45	0.2939	0.01694			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	bZ Limited AWD	electric	2	98	4875	21.15	0.7132	0.01146			2-Wheel Drive, Front	epa-testcar-27	1
+2027	Toyota	bZ Woodland AWD 235/60R18	electric	1	86	4750	25.45	0.3226	0.01610			All Wheel Drive	epa-testcar-27	1
+2027	Toyota	bZ Woodland AWD 235/65R18	electric	1	86	4750	31.68	0.3181	0.01626			All Wheel Drive	epa-testcar-27	1
+2027	VinFast	VF 7 Plus	electric	1	260	5250	38.56	0.7579	0.01728			All Wheel Drive	epa-testcar-27	1
+2027	VinFast	VF 8 Eco	electric	1	348	5500	34.62	0.4329	0.02193			All Wheel Drive	epa-testcar-27	1
+2027	VinFast	VF 8 Plus	electric	1	402	6000	42.94	0.3629	0.02412			All Wheel Drive	epa-testcar-27	1
+2027	VinFast	VF 9 Plus	electric	1	402	7000	50.28	0.3880	0.02763			All Wheel Drive	epa-testcar-27	1
+2027	Volkswagen	Atlas	gasoline	1	282	4750	36.05	0.2815	0.02385	32.6	274	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volkswagen	Atlas 4Motion	gasoline	1	282	5000	38.87	0.2639	0.02500	29.9	298	All Wheel Drive	epa-testcar-27	1
+2027	Volkswagen	Atlas SE w/Tech 4Motion	gasoline	1	282	4750	38.08	0.2542	0.02481	31.6	282	All Wheel Drive	epa-testcar-27	1
+2027	Volkswagen	GTI	gasoline	1	241	3500	34.68	0.1319	0.01881	37.1	240	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volkswagen	Golf-R	gasoline	1	333	3750	35.35	0.3526	0.01892	32.6	273	All Wheel Drive	epa-testcar-27	1
+2027	Volkswagen	Jetta	gasoline	2	158	3312	24.84	0.1916	0.01492	45.6	195	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volkswagen	Jetta GLI	gasoline	1	228	3625	29.47	0.1368	0.01832	38.3	232	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volkswagen	Taos	gasoline	1	174	3500	23.17	0.3057	0.01898	40.7	218	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volkswagen	Taos 4Motion	gasoline	1	174	3875	33.95	0.1204	0.02278	38.5	232	All Wheel Drive	epa-testcar-27	1
+2027	Volkswagen	Tiguan	gasoline	1	201	3875	20.21	0.2590	0.02059	39.4	226	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volkswagen	Tiguan 4Motion	gasoline	1	201	4250	25.70	0.3834	0.02317	34.3	260	All Wheel Drive	epa-testcar-27	1
+2027	Volkswagen	Tiguan SEL 4Motion	gasoline	1	268	4250	25.70	0.3834	0.02351	32.9	271	All Wheel Drive	epa-testcar-27	1
+2027	Volvo	EX60 P10 AWD electric	electric	1	503	5250	30.98	0.1114	0.01882			All Wheel Drive	epa-testcar-27	1
+2027	Volvo	EX60 P6 electric	electric	1	369	5000	29.37	0.1024	0.01845			All Wheel Drive	epa-testcar-27	1
+2027	Volvo	EX90	electric	1	328	6000	41.02	0.0289	0.02316			2-Wheel Drive, Rear	epa-testcar-27	1
+2027	Volvo	EX90 Twin Motor	electric	1	670	6000	40.75	0.1404	0.02128			All Wheel Drive	epa-testcar-27	1
+2027	Volvo	XC60 B5 AWD	gasoline	1	247	4500	41.59	0.1502	0.02442	34.8	255	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volvo	XC60 T8 AWD	plug-in	1	247	5000	38.59	0.3539	0.02303	38.7	230	All Wheel Drive	epa-testcar-27	1
+2027	Volvo	XC90 B5 AWD	gasoline	1	247	5000	39.79	0.2239	0.02715	33.6	266	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volvo	XC90 B6 AWD	gasoline	1	295	5000	39.79	0.2239	0.02715	29.9	298	2-Wheel Drive, Front	epa-testcar-27	1
+2027	Volvo	XC90 T8 AWD	plug-in	1	247	5500	42.51	0.3541	0.02610	35.4	251	All Wheel Drive	epa-testcar-27	1

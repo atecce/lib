@@ -164,6 +164,11 @@ traders, don't. Pooled, SIC 621 is 0.63.
 the tests check that their totals equal the filing's and that the generic
 reader agrees with them where both name an item.
 
+The statement structs (`BalanceSheet`, `IncomeStatement`,
+`CashFlowStatement`) are generated from their specs into `filed.rs` since
+2026-12-26, their doc comments in the specs; the hand-written originals
+are at tag `archive/handwritten-statements`.
+
 - **The balance sheet** implements `BalanceSheet` but not
   `ClassifiedBalanceSheet`: a bank's statement of financial condition lists
   assets by liquidity with no current and non-current totals. Its

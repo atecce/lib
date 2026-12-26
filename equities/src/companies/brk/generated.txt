@@ -1,0 +1,5 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+cik	1067983
+file	filed.rs	2018-12-31	income_statement	assets	liabilities	cash_flow_statement
+file	filed_holdings.rs	-	equity_securities_at_fair_value	equity_securities_at_cost	earnings_by_business
+file	filed_concentrations.rs	-	!concentrations.pl

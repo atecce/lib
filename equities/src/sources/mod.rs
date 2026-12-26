@@ -9,8 +9,40 @@ pub mod edinet;
 pub mod french;
 pub mod mops;
 pub mod sp500;
+pub mod stooq;
 pub mod fred;
 pub mod tiingo;
+pub mod yahoo;
+/// A company's news: Yahoo's headlines and its filings, as one list.
+pub mod news;
+pub mod sustainability;
+/// Remaining performance obligations: the backlog, and its named customers.
+pub mod backlog;
+mod backlog_filed;
+/// What results releases state that XBRL doesn't: power, run-rates, AI revenue.
+pub mod releases;
+mod releases_filed;
+/// The commitments companies announce in their 8-Ks.
+pub mod agreements;
+pub mod maturities;
+mod maturities_filed;
+pub mod model_sales;
+mod model_sales_filed;
+mod agreements_filed;
+/// Gross interest expense as filed in the companies' XBRL facts.
+pub mod interest;
+mod interest_filed;
+/// Every company lib knows, and its CIK (src/universe.txt).
+pub mod universe;
+/// Total revenue as filed in the companies' XBRL facts.
+pub mod revenue;
+mod revenue_filed;
+pub mod grid;
+mod grid_years;
+mod grid_sites_eia;
+pub mod utilities;
+mod utility_sales;
+mod utility_eia861;
 
 /// One HTTP header.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]

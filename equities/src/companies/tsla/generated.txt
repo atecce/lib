@@ -1,0 +1,15 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+cik	1318605
+file	filed.rs	-	balance_sheet	income_statement	cash_flow_statement
+file	filed_breakdowns.rs	-	revenues_by_source	revenues_by_region	segment_results
+file	inventories.rs	-	inventories
+file	warranty.rs	-	warranty
+file	stock_compensation.rs	-	stock_compensation
+file	filed_property.rs	-	property
+file	filed_vehicles.rs	-	production	deliveries	production.letter	deliveries.letter
+file	filed_vehicles_in_prose.rs	-	!vehicles_in_prose.pl
+file	earnings_per_share.rs	-	earnings_per_share
+file	effective_tax_rate.rs	-	effective_tax_rate
+file	filed_long_lived_assets.rs	-	long_lived_assets
+file	maturities.rs	-	debt_maturities	operating_lease_maturities	finance_lease_maturities
+file	filed_lease_receivables.rs	-	lease_receivables

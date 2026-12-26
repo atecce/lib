@@ -1,0 +1,4 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A focus company, read by element: the three statements.
+cik	1447669
+file	filed.rs	-	!elemental.pl	@statements

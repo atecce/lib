@@ -12,7 +12,7 @@ bible = { path = "bible" }
 daemon = { path = "daemon" }
 greece = { path = "greece" }
 name = { path = "name" }
-uniffi = { version = "0.31", features = ["cli"] }
+uniffi = { version = "0.33", features = ["cli"] }
 
 [workspace]
 resolver = "3" # TODO(atec): why 3
@@ -20,11 +20,32 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     # Companies' accounts, pure: the accounting, the valuation models, the
     # backtests' library (equities/README.md).
     "equities", "equities/valuation", "equities/backtest",
+    # Their vocabulary: periods, tickers, items, lines, characteristics as
+    # records, so the backtests and the generated filings need not build
+    # equities.
+    "equities/accounts",
+    # Mathematics, general: linear algebra (the inverse least squares uses).
+    "math",
     # Statistics, general: time series and least squares.
-    "stats"]
+    "stats",
+    # Perl's interpreter in a Rust process: lib's Perl modules called by name.
+    "perl",
+    # The glue's server: Rust's operations, and lib's Perl in the same
+    # process for the rest (equities/perl/Glue.pm).
+    "glue",
+    # Physics, general: vector calculus and electromagnetism (Feynman's
+    # fields first).
+    "physics"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse
 # whole filings in tests and examples). Workspace crates stay
 # at opt-level 0, so incremental builds remain fast.
 [profile.dev.package."*"]
 opt-level = 3
+
+# Line tables only: panics and backtraces keep their lines, and an
+# incremental rebuild of equities after a one-line edit takes 3.8 s rather
+# than 5.4 (measured 2026-12-24). One profile for every track: a changed
+# profile rebuilds every dependency.
+[profile.dev]
+debug = "line-tables-only"

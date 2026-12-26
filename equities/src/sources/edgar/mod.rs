@@ -53,6 +53,9 @@ pub struct Filing {
     pub form: String,
     pub report_date: NaiveDate,
     pub filing_date: NaiveDate,
+    /// The filing's main document ("aapl-20250927.htm"): the 10-K's text, the
+    /// proxy statement. Empty where EDGAR doesn't say.
+    pub primary_document: String,
 }
 
 impl Filing {
@@ -222,6 +225,17 @@ pub struct FilingColumns {
     pub report_date: Vec<String>,
     #[serde(rename = "filingDate")]
     pub filing_date: Vec<String>,
+    #[serde(rename = "primaryDocument", default)]
+    pub primary_document: Vec<String>,
+    /// When EDGAR accepted it ("2026-12-18T16:05:12.000Z"): a filing's
+    /// moment, for the news (sources::news).
+    #[serde(rename = "acceptanceDateTime", default)]
+    pub acceptance_date_time: Vec<String>,
+    /// An 8-K's items ("2.02,9.01").
+    #[serde(default)]
+    pub items: Vec<String>,
+    #[serde(rename = "primaryDocDescription", default)]
+    pub primary_doc_description: Vec<String>,
 }
 
 /// The given forms among a company's filings, oldest first: EDGAR lists
@@ -245,6 +259,7 @@ pub fn filings_of(cik: u64, pages: Vec<FilingColumns>, forms: &[&str]) -> Vec<Fi
                 form: page.form[i].clone(),
                 report_date,
                 filing_date,
+                primary_document: page.primary_document.get(i).cloned().unwrap_or_default(),
             });
         }
     }
@@ -269,7 +284,8 @@ mod tests {
     fn urls() {
         assert_eq!(submissions_url(320193), "https://data.sec.gov/submissions/CIK0000320193.json");
         let f = Filing { cik: 320193, accession: "0000320193-25-000079".into(), form: "10-K".into(),
-                         report_date: NaiveDate::from_ymd_opt(2025, 9, 27).unwrap(), filing_date: NaiveDate::from_ymd_opt(2025, 10, 31).unwrap() };
+                         report_date: NaiveDate::from_ymd_opt(2025, 9, 27).unwrap(), filing_date: NaiveDate::from_ymd_opt(2025, 10, 31).unwrap(),
+                         primary_document: "aapl-20250927.htm".into() };
         assert_eq!(filing_file_url(&f, "R2.htm"), "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/R2.htm");
     }
 

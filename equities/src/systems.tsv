@@ -1,0 +1,16 @@
+# The systems the accelerators come in, as their makers (or, where a maker
+# states none, the vendors building them) publish their power
+# (equities::hardware::System): the chip (hardware.tsv's model), how many,
+# and the whole system's power, kW: CPUs, networking, fans or pumps and
+# power conversion with the chips. Empty kW: unpublished. source: the
+# documents (documents.tsv ids); each figure's quote is in
+# hardware_evidence.tsv. Columns, tab-separated:
+# maker	system	chip	chips	year	kw	source	note
+#! columns=8 key=1,2 sorted
+AMD	Instinct MI355X platform	Instinct MI355X	8	2025		amd-mi355x-platform-brochure	AMD states no system power
+AWS	Trn3 UltraServer	Trainium3	144	2025		aws-trn3	no absolute power; 4x Trn2's performance a watt, AWS says
+Google	TPU v7 Ironwood pod	TPU v7 Ironwood	9216	2025	10000	google-ironwood	"nearly 10 MW": an upper bound on its power
+NVIDIA	DGX B200	B200 HGX	8	2024	14.3	nvidia-dgx-b200	~14.3 kW max
+NVIDIA	DGX H100	H100 SXM	8	2022	10.2	nvidia-h100 nvidia-superpod-h100-planning	10.2 kW max, NVIDIA's SuperPOD design guide
+NVIDIA	GB200 NVL72	GB200 NVL72	72	2025	120	nvidia-gb200-nvl72 nvidia-dgx-gb-hardware	NVIDIA's DGX GB user guide: "approximately 120kW"; 125 kW is the provisioned figure power capping brings down to 90 kW (NVIDIA's DSX MaxLPS blog)
+NVIDIA	GB300 NVL72	GB300 NVL72	72	2025	135	nvidia-gb300-nvl72 lenovo-gb300-nvl72	135 kW TDP, up to 155 kW peak, Lenovo's guide

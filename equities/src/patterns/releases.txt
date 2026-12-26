@@ -1,0 +1,108 @@
+# What results releases state that XBRL doesn't carry (perl/releases_rs.pl).
+# The layout, and what a pattern is: core.txt's head.
+
+# Power as a results release states it: a figure and its unit, megawatts
+# or gigawatts, written out or not ("1.7 GW", "590 megawatts"): the
+# figure, the unit (perl/releases_rs.pl).
+power	(?i)\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(GW|MW|gigawatts?|megawatts?)\b
++ approximately 1.7 GW of active power
++ 590 MW active
++ 4.6 gigawatts of contracted power
++ more than 1,000 megawatts
+- 1.7 GWh of storage
+- the GW Pharma acquisition
+
+# Money at a scale, as releases write it: "$4.0 billion", "$13.8bn",
+# "$590 million": the figure, the scale (perl/releases_rs.pl).
+money_scaled	(?i)\$\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(billion|million|bn|mm|m|b)\b
++ revenue backlog of $55.6 billion
++ ARR of $4.0bn
++ $590 million in revenue
+- 4.0 billion shares
+- $1,234
+
+# The measures a release states that filings' XBRL doesn't carry, each
+# by its words (perl/releases_rs.pl). Capacity energized and serving, as
+# the neoclouds say it ("active power"), and the miners and hosts:
+# billing megawatts, energized capacity, critical IT load in service.
+active_power	(?i)(\b(active|operational|energi[sz]ed) power\b|\benergi[sz]ed capacity\b|\bcurrently energi[sz]ed\b|\bbilling (for )?[0-9]|\bcritical IT load\b.*\bin service\b)
++ approximately 1.7 GW of active power
++ operational power of 590 MW
++ Billing for 485 MW of capacity as of September 30, 2026
++ with 1.9 GW of energized capacity today across nearly 20 sites
++ 86 MW of currently energized, grid-connected power
++ with all 133 MW of critical IT load under the Phase I lease in service by quarter end
+- contracted power
+- 910 megawatts of critical IT capacity
+
+# Capacity secured, to be delivered: contracted power, or a host's
+# contracted critical IT and capacity.
+contracted_power	(?i)\bcontracted (power|capacity|critical IT)\b
++ 4.6 GW of contracted power
++ 839 MW CONTRACTED CRITICAL IT
++ bringing total contracted capacity to 50 MW of critical IT
+- active power
+
+# Annualized run-rate revenue:
+run_rate	(?i)(annuali[sz]ed run[- ]rate( revenue)?|\bARR\b)
++ annualized run-rate revenue of $1.0 billion
++ contracted ARR of $4.0bn
+- array of products
+
+# Revenue contracted, not yet recognized:
+backlog	(?i)(revenue backlog|remaining performance obligations|\bbacklog\b|\bRPO\b)
++ revenue backlog of $55.6 billion
++ Remaining performance obligations were $638 billion
+- back to log
+
+# Revenue from AI, where a company names it (Broadcom's "AI revenue"):
+ai_revenue	(?i)\bAI (semiconductor )?revenue\b
++ AI revenue of $12.2 billion
++ AI semiconductor revenue grew
+- revenue from AI-enabled PCs
+
+# What a release says of the future, not the quarter: a target, guidance,
+# an expectation (a sentence matching it is forward-looking). A footnote's
+# digit may stick to the word before ("Contract1 Targeting").
+forward	(?i)(\b|\d)(expects?|expected|expecting|guidance|targets?|targeted|targeting|outlook|anticipat[a-z]*|plans? to|by year-end|at year-end|by 20\d\d|well on our way|path to|pipeline)\b
++ We continue to expect more than 1.85 gigawatts of active power at year-end.
++ 1.9 GW of energized capacity today, and a clear path to approximately 4.8 GW.
++ Secured for Microsoft Contract1 Targeting $3.4bn ARR
++ well on our way to more than 8 GW by 2030
++ raising our annualized run-rate revenue guidance to $20 billion
+- Revenue backlog was $132.5 billion as of September 30, 2026.
+
+# The words before a sentence's total, where it states a change and then
+# where it came to ("added 120 MW, bringing the total to approximately
+# 590 MW"): matched against the text just before a figure, so it ends there.
+to_total	(?i)\b(to|total(s|ing|ed)?|reach(es|ing|ed)?)\s+(reach\s+)?((over|approximately|about|more than|nearly|roughly|almost)\s+)?$
++ bringing the total to approximately 
++ to reach over 
++ increased total contracted power approximately 600 MW to 
+- Added approximately 
+
+# A site's figure, not the company's (perl/releases_rs.pl: kept, marked
+# with the site, left out of totals). In the sentence: a named facility,
+# campus or site, a site code ("COT1"), a phase, a capitalized heading run
+# into the sentence ("LAKE MARINER:"), or a place's own power ("Muskie
+# contracted power"). Its first group, or the whole match, names the site.
+site	(\b[A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*){0,3}\s+(?:Facility|Campus|Site|Data Center|Cryptomine|Building)\b|\bCOT\d+\b|\bPhase\s+(?:I{1,3}|IV|V|VI|\d+)\b|^[A-Z][A-Z' ]{3,}:|^[A-Z][a-z]+\s+(?:contracted|active|energi[sz]ed|operational)\s+(?:power|capacity))
++ Rhodium's 125 MW of previously contracted power capacity at our Rockdale Facility has now been repurposed
++ COT1 - (1) Operational Building totaling 50MW of energized capacity
++ Phase II Contracted Critical IT Load 260 MW
++ LAKE MARINER: CONTRACTED CAPACITY CONVERTING TO REVENUE Barker, NY | 438 MW contracted critical IT
++ Muskie contracted power expands to 1 GW;
+- Grew total contracted power more than 900 MW to over 4.6 GW
+- We ended the quarter with approximately 470 MW of active power
+- Added more than 200 MWs of active power to reach over 1.7 GW
+- Broadened our international footprint to more than 1.3 GW of contracted power
+
+# A heading that names a site: a place ("Washington, Georgia", "Barker,
+# NY") or a facility (perl/releases_rs.pl: a figure under it is the site's).
+site_heading	(?i:^[A-Z][A-Za-z.'’ -]+,\s+(?:[A-Z]{2}|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Quebec|Ontario|Alberta|Manitoba|British Columbia|Paraguay|Norway|Sweden|Finland|Iceland)\s*$)|\b(?:Facility|Campus|Site|Data Center)\s*$
++ Washington, Georgia
++ Barker, NY
++ Rockdale Facility
+- Third Quarter 2026 Highlights
+- Business Update
+- Financial Results

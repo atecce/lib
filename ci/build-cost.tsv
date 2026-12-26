@@ -1,0 +1,5 @@
+date	model	performance_cores	efficiency_cores	memory_gb	commit	limit_before	noop	leaf	generated	test_build	test_run	limit_after	note
+2026-12-26T04:39	MacBookAir10,1	4	4	8	379a6da	100	2.75	3.30	3.92	7.45	6.84	100	socrates
+2026-12-26T05:37	MacBookAir10,1	4	4	8	d819c2a	100	0.33	6.33	4.54	5.67	2.04	100	socrates; missing rerun paths fixed
+2026-12-26T05:37	MacBookAir10,1	4	4	8	d819c2a	100	0.11	3.52	4.83	6.50	1.74	100	socrates; again
+2026-12-26T06:34	MacBookPro18,4	8	2	64	e4ec158	100	0.13	2.64	2.65	2.83	0.72	100	rapture (old Mac), stable 1.101

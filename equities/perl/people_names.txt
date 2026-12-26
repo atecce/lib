@@ -1,0 +1,7 @@
+# A person's name in the script it's written in, the standard, with its
+# romanizations after (pinyin, Hepburn, the name they use in English):
+# the name crate's way (Ζεύς => ["Zeus"]). People.pm puts them before
+# the names their filings use. A line each:
+#     CIK<TAB>NAME IN ITS SCRIPT<TAB>ROMANIZATION; ROMANIZATION...
+# Only names known for certain.
+1197649	黃仁勳	Huáng Rénxūn; Jensen Huang

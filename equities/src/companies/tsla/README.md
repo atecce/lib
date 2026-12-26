@@ -149,3 +149,8 @@ cargo run --release -p load --example eras -- TSLA SPY 2010-06-29="IPO: the Road
 
 `mod.rs` is Tesla's statements as it presents them (`equities::tsla`),
 tested against the third quarter 2025 10-Q.
+
+The statement structs (`BalanceSheet`, `IncomeStatement`,
+`CashFlowStatement`) are generated from their specs into `filed.rs` since
+2026-12-26, their doc comments in the specs; the hand-written originals
+are at tag `archive/handwritten-statements`.

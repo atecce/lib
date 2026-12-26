@@ -1,0 +1,62 @@
+# Named regular expressions shared by lib's Perl (perl/Patterns.pm) and its
+# Rust (equities::patterns): what the readers match in filings' text,
+# declared once, here, as data, and used by name, not rewritten in each
+# script or ported by hand. One file a domain (src/patterns/*.txt: core,
+# xbrl, releases, agreements...), read in their names' order; a name is
+# one across them all, and a new domain is a new file.
+#
+# A pattern is a line "NAME<TAB>REGEX", the comments above it saying what
+# it is; then examples, "+ TEXT" that it matches and "- TEXT" that it
+# doesn't, which both languages' tests check. The regex is in the dialect
+# Perl and Rust's regex crate share: no lookaround, no backreferences, no
+# possessive quantifiers; flags inline, "(?i)". Text is UTF-8.
+#
+# Figures, dates, units and marks as filings print them.
+
+# A cell's figure as printed: "1,234", "(56)" (negative), "$ 17.01".
+figure	^\(?\$?\s*[\d,]+(?:\.\d+)?\)?$
++ 1,234
++ (56)
++ $ 17.01
+- Total assets
+
+# A cell that says nothing: a dash ("—", "–", "-").
+dash	^[—–-]$
++ —
++ -
+- 0
+
+# A percentage, as a management's discussion prints its tables.
+percent	^\(?-?[\d,]+(?:\.\d+)?\)?\s*%$
++ 12.5 %
++ (3)%
+- 12.5
+
+# A long date, "September 30, 2026": month, day, year.
+long_date	\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})\b
++ as of September 30, 2026
+- Sep. 30, 2026
+
+# A column heading's period in prose, "Nine Months Ended": its count of months.
+months_ended	(?i)\b(Three|Six|Nine|Twelve)\s+Months\s+Ended\b
++ Nine Months Ended
++ three months ended
+- Months
+
+# A statement's unit, "(in millions, except per share data)".
+unit	(?i)\(\s*(?:\$\s*)?in\s+(thousands|millions|billions)\b
++ (in millions, except per share data)
++ ($ in thousands)
+- in millions
+
+# An EDGAR accession number, with or without its dashes: its parts.
+accession	^(\d{10})-?(\d{2})-?(\d{6})$
++ 0001652044-26-000084
++ 000165204426000084
+- 0001652044-26
+
+# A footnote mark a label carries: "Total net revenue(a)", "Cash*".
+footnote	(?:\([a-z]\)|\*+)$
++ Total net revenue(a)
++ Cash*
+- Cash

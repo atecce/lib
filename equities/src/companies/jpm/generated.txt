@@ -1,0 +1,3 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+cik	19617
+file	filed.rs	2016-01-01	income_statement	balance_sheet	cash_flow_statement

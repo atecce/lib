@@ -1,0 +1,8 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element from 2024, the reorganized company's filings (its 2015 and
+# 2016 ones, before the 2016 buyout, are another company's books); its
+# revenue by kind (capacity, energy, derivatives, the nuclear tax credit),
+# from the revenue note's page, and by segment (PJM and the rest), from the
+# segment note's.
+cik	1622536
+file	filed.rs	2024	!elemental.pl	@statements	of (Components|Disaggregation) of Operating Revenues \(Details\)$|RevenueByKind|revenue_by_kind|quarter	Segments and Reconciliation \(Details\)$|SegmentRevenue|segment_revenue|quarter

@@ -230,11 +230,11 @@ impl Reader {
             .zip(&table.tags)
             .filter(|(row, _)| !row.iter().all(|c| matches!(c, Data::Empty)))
             .map(|(row, tag)| {
-                let item = row_item(self.issuer, tag.as_deref(), label(row)).filter(|(i, _)| i.is_cash_flow() == cash_flow);
+                let item = row_item_where(self.issuer, tag.as_deref(), label(row), |i| i.is_cash_flow() == cash_flow);
                 (row.as_slice(), (tag.as_deref(), item))
             })
             .unzip();
-        drop_segment_rows(self.issuer, &rows, &tags, &mut items);
+        drop_segment_rows(self.issuer, &rows, &tags, &mut items, |i| i.is_cash_flow() == cash_flow);
         let balance_sheet = sheet_type == SheetType::BalanceSheet;
         let sheet_info = new_sheet_info(&rows, sheet_type)?;
         if !sheet_info.skipped.is_empty() {
@@ -326,7 +326,7 @@ fn label<'a>(row: &'a [Data]) -> Option<&'a str> {
 /// element is the axis ("srt_ProductOrServiceAxis", labeled with the member,
 /// "Automotive Revenues"). Where the member names a part of an item
 /// (`Item::part_of`), only that item's rows report the part.
-fn drop_segment_rows(issuer: Issuer, rows: &[&[Data]], tags: &[Option<&str>], items: &mut [Option<(Item, usize)>]) {
+fn drop_segment_rows(issuer: Issuer, rows: &[&[Data]], tags: &[Option<&str>], items: &mut [Option<(Item, usize)>], keep: impl Fn(Item) -> bool) {
     use std::collections::{HashMap, HashSet};
     let mut segment: Vec<Option<usize>> = Vec::with_capacity(rows.len());
     let mut member_items: HashMap<usize, Item> = HashMap::new();
@@ -337,7 +337,10 @@ fn drop_segment_rows(issuer: Issuer, rows: &[&[Data]], tags: &[Option<&str>], it
             current = Some(r);
             // "[Member]", or "[member]" (Honda).
             let member = l.strip_suffix("[Member]").or_else(|| l.strip_suffix("[member]")).unwrap_or(l).trim();
-            if let Some(item) = super::labels::label_item(issuer, l).or_else(|| super::labels::label_item(issuer, member)) {
+            // The statement's own item of those the member can name (a
+            // segment "Others" is no cash flow statement's "Other").
+            let named = |l: &str| super::labels::label_items(issuer, l).into_iter().find(|&i| keep(i));
+            if let Some(item) = named(l).or_else(|| named(member)) {
                 member_items.insert(r, item);
             }
         }
@@ -554,7 +557,19 @@ fn is_extension(tag: &str) -> bool {
 /// Visible to the crate, so a company's module can test how its own rows
 /// read (gs).
 pub fn row_item(issuer: Issuer, tag: Option<&str>, label: Option<&str>) -> Option<(Item, usize)> {
-    let by_label = || label.and_then(|l| super::labels::label_item(issuer, l)).map(|i| (i, 0));
+    row_item_where(issuer, tag, label, |_| true)
+}
+
+/// A row's item among those `keep` takes (the statement's own): a label
+/// can be several items' ("Accounts payable"), the first kept is it. A
+/// company's own name for a row ranks with elements; a wording the items
+/// share ranks last, below any row an element names (an extension row
+/// mislabeled "Accounts payable" doesn't displace the us-gaap one).
+pub fn row_item_where(issuer: Issuer, tag: Option<&str>, label: Option<&str>, keep: impl Fn(Item) -> bool) -> Option<(Item, usize)> {
+    let by_label = || label.and_then(|l| match crate::company::label(issuer, l) {
+        Some(item) => Some((item, 0)).filter(|(i, _)| keep(*i)),
+        None => super::labels::items(l).into_iter().find(|&i| keep(i)).map(|i| (i, usize::MAX)),
+    });
     match tag {
         None => by_label(),
         Some("us-gaap_RevenueFromContractWithCustomerIncludingAssessedTax")
@@ -562,7 +577,7 @@ pub fn row_item(issuer: Issuer, tag: Option<&str>, label: Option<&str>) -> Optio
         // The company's own elements first (its module), and first in rank:
         // its own word on its own statements; then the shared.
         Some(tag) => match crate::company::item(issuer, tag).map(|i| (i, 0)).or_else(|| super::elements::element(tag)) {
-            Some(item) => Some(item),
+            Some(item) => Some(item).filter(|(i, _)| keep(*i)),
             None if is_extension(tag) || tag.ends_with("Axis") || tag.ends_with("Member") => by_label(),
             None => None,
         },

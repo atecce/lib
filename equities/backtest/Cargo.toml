@@ -9,6 +9,10 @@ edition = "2024"
 
 [dependencies]
 stats = { path = "../../stats" }
+# The inverse of X'X the Newey-West sandwich needs (math::matrix).
+math = { path = "../../math" }
 chrono = "0.4.44"
-# The factors the tests run against: equities::sources::french.
-equities = { path = ".." }
+# The factors the tests run against (French's, read by
+# equities::sources::french) and the characteristics they sort on, as
+# records.
+accounts = { path = "../accounts" }

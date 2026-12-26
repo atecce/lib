@@ -1,0 +1,144 @@
+# Each figure in hardware.tsv and systems.tsv, traced to the document it
+# comes from (documents.tsv) and quoted from it, whitespace as one space.
+# perl/provenance-check.pl checks the quote is in the archived document's
+# text, the value in the quote, and value·as in the table. Columns,
+# tab-separated:
+# table	key	field	value	document	quote	as
+#! columns=7 key=1,2,3 sorted
+hardware	AMD / Instinct MI250X	bandwidth_tbs	3.2	amd-mi250x	Peak Memory Bandwidth 3.2 TB/s	
+hardware	AMD / Instinct MI250X	bf16_tflops	383	amd-mi250x	Peak bfloat16 383 TFLOPs	
+hardware	AMD / Instinct MI250X	memory_gb	128	amd-mi250x	Dedicated Memory Size 128 GB	
+hardware	AMD / Instinct MI250X	scale_up	8	amd-mi250-acceptance	MI250X reference deployments commonly use an 8-OAM (16-GCD) node topology	
+hardware	AMD / Instinct MI250X	transistors_bn	58	amd-hc2022-cdna2	58B Transistors in 6nm	
+hardware	AMD / Instinct MI250X	watts	560	amd-mi250x	Thermal Design Power (TDP) 500W | 560W Peak	
+hardware	AMD / Instinct MI300X	bandwidth_tbs	5.3	amd-mi300x-ds	5.3 TB/s max. peak theoretical	
+hardware	AMD / Instinct MI300X	bf16_tflops	1,307.4	amd-cdna3-wp	BF16 | BF16 (SPARSITY) 980.6 TF | 1,961.2 1,307.4 TF	
+hardware	AMD / Instinct MI300X	fp8_tflops	2,614.9	amd-cdna3-wp	FP8 | FP8 (SPARSITY) 1,961.2 TF | 3,922.3 TF 2,614.9 TF	
+hardware	AMD / Instinct MI300X	memory_gb	192	amd-mi300x-ds	Up to 192 GB HBM3	
+hardware	AMD / Instinct MI300X	scale_up	eight	amd-mi300x-ds	seven AMD Infinity Fabric links for full connectivity between eight GPUs in a ring	
+hardware	AMD / Instinct MI300X	transistors_bn	153	amd-cdna3-wp	TRANSISTOR COUNT 146 Billion 153 Billion	
+hardware	AMD / Instinct MI300X	watts	750	amd-mi300x-ds	page avoidance 750W	
+hardware	AMD / Instinct MI325X	bandwidth_tbs	6	amd-mi325x-ds	6 TB/s max. peak theoretical	
+hardware	AMD / Instinct MI325X	bf16_tflops	1,307.4	amd-cdna3-wp	BF16 | BF16 (SPARSITY) 980.6 TF | 1,961.2 1,307.4 TF | 2,614.9 TF 1,307.4 TF	
+hardware	AMD / Instinct MI325X	fp8_tflops	2,614.9	amd-cdna3-wp	FP8 | FP8 (SPARSITY) 1,961.2 TF | 3,922.3 TF 2,614.9 TF | 5,229.8 TF 2,614.9 TF	
+hardware	AMD / Instinct MI325X	memory_gb	256	amd-mi325x-ds	Up to 256 GB HBM3E	
+hardware	AMD / Instinct MI325X	scale_up	eight	amd-mi325x-ds	seven AMD Infinity Fabric links for full connectivity between eight GPUs in a ring	
+hardware	AMD / Instinct MI325X	transistors_bn	153	amd-cdna3-wp	TRANSISTOR COUNT 146 Billion 153 Billion 153 Billion	
+hardware	AMD / Instinct MI325X	watts	1000	amd-mi325x-ds	page avoidance 1000W	
+hardware	AMD / Instinct MI355X	bandwidth_tbs	8	amd-mi355x-brochure	288 GB HBM3E 8 TB/s	
+hardware	AMD / Instinct MI355X	bf16_tflops	2.5166	amd-mi355x-brochure	BFLOAT16 (PFLOPS) INT8 MATRIX (POPS) MXFP8 (PFLOPS) OCP-FP8 (PFLOPS) MXFP6 (PFLOPS) 157.3000 2.5166 2.5166	*1000
+hardware	AMD / Instinct MI355X	fp4_tflops	10.0663	amd-mi355x-brochure	MXFP4 (PFLOPS) 10.0663	*1000
+hardware	AMD / Instinct MI355X	fp8_tflops	5.0332	amd-mi355x-brochure	OCP-FP8 (PFLOPS) MXFP6 (PFLOPS) 157.3000 2.5166 2.5166 5.0332 5.0332 5.0332	*1000
+hardware	AMD / Instinct MI355X	memory_gb	288	amd-mi355x-brochure	288 GB HBM3E 8 TB/s	
+hardware	AMD / Instinct MI355X	scale_up	eight	amd-mi355x-platform-brochure	MI355X Platform features eight GPUs on a Universal Base Board	
+hardware	AMD / Instinct MI355X	transistors_bn	185	amd-mi355x	Transistor Count 185 Billion	
+hardware	AMD / Instinct MI355X	watts	1400	amd-mi355x-brochure	page avoidance 1400W	
+hardware	AWS / Trainium2	bandwidth_tbs	2.9	aws-trainium	667 FP16 TFLOPs and 96GB of HBM with 2.9 TB/s of bandwidth	
+hardware	AWS / Trainium2	bf16_tflops	667	aws-trainium	667 FP16 TFLOPs and 96GB of HBM with 2.9 TB/s of bandwidth	
+hardware	AWS / Trainium2	fp8_tflops	20.8	aws-trn2	Trn2 instances feature 16 Trainium2 chips interconnected with NeuronLink to deliver up to 20.8 FP8 petaflops of compute	*1000/16
+hardware	AWS / Trainium2	memory_gb	96	aws-trainium	667 FP16 TFLOPs and 96GB of HBM with 2.9 TB/s of bandwidth	
+hardware	AWS / Trainium2	scale_up	64	aws-trn2	Trn2 UltraServers extend NeuronLink connectivity to 64 Trainium2 chips	
+hardware	AWS / Trainium3	bandwidth_tbs	4.9	aws-trn3	AWS Trainium3 delivers 144 GB of HBM3e and 4.9 TB/s of memory bandwidth	
+hardware	AWS / Trainium3	fp8_tflops	2.52	aws-trainium	2.52 MXFP8 TFLOPs and 144GB of HBM3e	*1000
+hardware	AWS / Trainium3	memory_gb	144	aws-trn3	AWS Trainium3 delivers 144 GB of HBM3e and 4.9 TB/s of memory bandwidth	
+hardware	AWS / Trainium3	scale_up	144	aws-trn3	Each Trn3 UltraServer scales up to 144 Trainium3 chips	
+hardware	Google / TPU v4	bandwidth_tbs	1200	google-tpu-v4	HBM2 capacity and bandwidth 32 GiB, 1200 GBps	/1000
+hardware	Google / TPU v4	bf16_tflops	275	google-tpu-v4	Peak compute per chip 275 teraflops (bf16 or int8)	
+hardware	Google / TPU v4	memory_gb	32	google-tpu-v4	HBM2 capacity and bandwidth 32 GiB, 1200 GBps	
+hardware	Google / TPU v4	scale_up	4096	google-tpu-v4	TPU Pod size 4096 chips	
+hardware	Google / TPU v4	watts	192	google-tpu-v4	Measured min/mean/max power 90/170/192 W	
+hardware	Google / TPU v5p	bandwidth_tbs	2765	google-tpu-v5p	HBM bandwidth per chip (GBps) 2765	/1000
+hardware	Google / TPU v5p	bf16_tflops	459	google-tpu-v5p	Peak compute per chip (BF16) (TFLOPs) 459	
+hardware	Google / TPU v5p	fp8_tflops	459	google-tpu-v5p	Peak compute per chip (FP8) (TFLOPs) 459	
+hardware	Google / TPU v5p	memory_gb	95	google-tpu-v5p	HBM capacity per chip (GiB) 95	
+hardware	Google / TPU v5p	scale_up	8960	google-tpu-v5p	Number of chips per pod 8960	
+hardware	Google / TPU v6e Trillium	bandwidth_tbs	1638	google-tpu-v6e	HBM bandwidth per chip 1638 GBps	/1000
+hardware	Google / TPU v6e Trillium	bf16_tflops	918	google-tpu-v6e	Peak compute per chip (bf16) 918 TFLOPs	
+hardware	Google / TPU v6e Trillium	memory_gb	32	google-tpu-v6e	HBM capacity per chip 32 GB	
+hardware	Google / TPU v6e Trillium	scale_up	256	google-tpu-v6e	TPU Pod size 256 chips	
+hardware	Google / TPU v7 Ironwood	bandwidth_tbs	7.37	google-ironwood	reaching 7.37 TB/s per chip	
+hardware	Google / TPU v7 Ironwood	fp8_tflops	4,614	google-ironwood	Each individual chip boasts peak compute of 4,614 TFLOPs	
+hardware	Google / TPU v7 Ironwood	memory_gb	192	google-ironwood	Ironwood offers 192 GB per chip	
+hardware	Google / TPU v7 Ironwood	scale_up	9,216	google-ironwood	When scaled to 9,216 chips per pod	
+hardware	Intel / Gaudi 2	bandwidth_tbs	2.46	intel-gaudi3-wp	HBM Bandwidth 2.46 TB/s 3.7 TB/s	
+hardware	Intel / Gaudi 2	bf16_tflops	432	intel-gaudi3-wp	BF16 MME TFLOPS 432 1678	
+hardware	Intel / Gaudi 2	fp8_tflops	865	intel-gaudi3-wp	FP8 MME TFLOPS 865 1678	
+hardware	Intel / Gaudi 2	memory_gb	96	intel-gaudi3-wp	HBM Capacity 96 GB 128 GB	
+hardware	Intel / Gaudi 2	scale_up	eight	intel-gaudi2-factsheet	In addition to the eight Gaudi2 cards, the HLS-Gaudi2 server features a dual-socket	
+hardware	Intel / Gaudi 2	watts	600	intel-gaudi3-wp	600 W 900 W PCIe PCIe Peak BW HBM HBM Capacity HBM Peak BW On-die-SRAM On-die-SRAM BW TDP	
+hardware	Intel / Gaudi 3	bandwidth_tbs	3.7	intel-gaudi3-wp	1.8 PFlops of FP8 and BF16 compute, 128 GB of HBM2e memory capacity, and 3.7 TB/s of HBM bandwidth	
+hardware	Intel / Gaudi 3	bf16_tflops	1678	intel-gaudi3-wp	BF16 MME TFLOPS 432 1678	
+hardware	Intel / Gaudi 3	fp8_tflops	1678	intel-gaudi3-wp	FP8 MME TFLOPS 865 1678	
+hardware	Intel / Gaudi 3	memory_gb	128	intel-gaudi3-wp	1.8 PFlops of FP8 and BF16 compute, 128 GB of HBM2e memory capacity, and 3.7 TB/s of HBM bandwidth	
+hardware	Intel / Gaudi 3	scale_up	eight	intel-gaudi3-wp	The HLB-325 supports eight Intel Gaudi 3 AI accelerator cards that are passively interconnected on its PCB in a non-blocking, all-to-all configuration	
+hardware	Intel / Gaudi 3	watts	900	intel-gaudi3-wp	supports up to 900W Total Device Power (TDP)	
+hardware	Meta / MTIA v2	bandwidth_tbs	204.8	meta-mtia-v2	Off-chip LPDDR5: 204.8 GB/s	/1000
+hardware	Meta / MTIA v2	bf16_tflops	177	meta-mtia-v2	177 TFLOPS/s (FP16/BF16)	
+hardware	Meta / MTIA v2	memory_gb	128	meta-mtia-v2	Off-chip LPDDR5: 128 GB	
+hardware	Meta / MTIA v2	watts	90	meta-mtia-v2	Voltage 0.85V TDP 90W	
+hardware	Microsoft / Maia 100	bandwidth_tbs	1.8	microsoft-maia-100	provide a total of 1.8 terabytes per second of bandwidth and 64 gigabytes of capacity	
+hardware	Microsoft / Maia 100	bf16_tflops	0.8	microsoft-maia-hc2024	Peak Dense Tensor POPS 6bit: 3 9bit: 1.5 BF16: 0.8	*1000
+hardware	Microsoft / Maia 100	memory_gb	64	microsoft-maia-100	provide a total of 1.8 terabytes per second of bandwidth and 64 gigabytes of capacity	
+hardware	Microsoft / Maia 100	watts	700	microsoft-maia-100	Designed to support up to 700W TDP but provisioned at 500W	
+hardware	NVIDIA / A100 SXM 80GB	bandwidth_tbs	2,039	nvidia-a100-ds	GPU Memory Bandwidth 1,555GB/s 1,935GB/s 1,555GB/s 2,039GB/s	/1000
+hardware	NVIDIA / A100 SXM 80GB	bf16_tflops	312	nvidia-a100-ds	BFLOAT16 Tensor Core 312 TFLOPS | 624 TFLOPS*	
+hardware	NVIDIA / A100 SXM 80GB	memory_gb	80	nvidia-a100-ds	GPU Memory 40GB HBM2 80GB HBM2e 40GB HBM2 80GB HBM2e	
+hardware	NVIDIA / A100 SXM 80GB	scale_up	8	nvidia-a100-ds	NVIDIA DGX™ A100 with 8 GPUs	
+hardware	NVIDIA / A100 SXM 80GB	transistors_bn	54.2	nvidia-ampere-blog	includes 54.2 billion transistors with a die size of 826 mm2	
+hardware	NVIDIA / A100 SXM 80GB	watts	400	nvidia-a100-ds	(TDP) 250W 300W 400W 400W	
+hardware	NVIDIA / B200 HGX	bandwidth_tbs	64	nvidia-dgx-b200	8x NVIDIA Blackwell GPUs GPU Memory 1,440 GB total, 64 TB/s HBM3e bandwidth	/8
+hardware	NVIDIA / B200 HGX	bf16_tflops	36	nvidia-hgx-b200-pcf	FP16/BF16 Tensor Core* 36 PFLOPS	*1000/8/2
+hardware	NVIDIA / B200 HGX	fp4_tflops	72	nvidia-dgx-b200	FP4 Tensor Core: 144 PFLOPS | 72 PFLOPS*	*1000/8
+hardware	NVIDIA / B200 HGX	fp8_tflops	72	nvidia-hgx-b200-pcf	FP8/FP6 Tensor Core* 72 PFLOPS	*1000/8/2
+hardware	NVIDIA / B200 HGX	memory_gb	1,440	nvidia-dgx-b200	8x NVIDIA Blackwell GPUs GPU Memory 1,440 GB total, 64 TB/s HBM3e bandwidth	/8
+hardware	NVIDIA / B200 HGX	scale_up	8	nvidia-hgx-b200-pcf	Form Factor 8x NVIDIA Blackwell SXM6	
+hardware	NVIDIA / B200 HGX	transistors_bn	208	nvidia-blackwell-arch	NVIDIA Blackwell-architecture GPUs pack 208 billion transistors	
+hardware	NVIDIA / B200 HGX	watts	1000	nvidia-hgx-b200-pcf	Max Thermal Design Power Per individual GPU: Configurable up to 1000 W	
+hardware	NVIDIA / GB200 NVL72	bandwidth_tbs	16	nvidia-gb200-nvl72	13.4 TB HBM3E | 576 TB/s 372 GB HBM3E | 16 TB/s	/2
+hardware	NVIDIA / GB200 NVL72	bf16_tflops	360	nvidia-gb200-nvl72	FP16/BF16 Tensor Core 2 360 PFLOPS	*1000/72/2
+hardware	NVIDIA / GB200 NVL72	fp4_tflops	1,440	nvidia-gb200-nvl72	NVFP4 Tensor Core 2 1,440 | 720 PFLOPS	*1000/72/2
+hardware	NVIDIA / GB200 NVL72	fp8_tflops	720	nvidia-gb200-nvl72	FP8/FP6 Tensor Core 2 720 PFLOPS	*1000/72/2
+hardware	NVIDIA / GB200 NVL72	memory_gb	372	nvidia-gb200-nvl72	13.4 TB HBM3E | 576 TB/s 372 GB HBM3E | 16 TB/s	/2
+hardware	NVIDIA / GB200 NVL72	scale_up	72	nvidia-gb200-nvl72	It boasts a 72-GPU NVIDIA NVLink™ domain	
+hardware	NVIDIA / GB200 NVL72	transistors_bn	208	nvidia-blackwell-arch	NVIDIA Blackwell-architecture GPUs pack 208 billion transistors	
+hardware	NVIDIA / GB200 NVL72	watts	1,200	wccftech-gb300	Max power (TGP) Up to 700W Up to 1,200W Up to 1,400W	
+hardware	NVIDIA / GB300 NVL72	bandwidth_tbs	8	nvidia-blackwell-ultra-blog	HBM3E memory capacity reaches 288 GB with 8 TB/s bandwidth	
+hardware	NVIDIA / GB300 NVL72	bf16_tflops	360	nvidia-gb300-nvl72	FP16/BF16 Tensor Core 360 PFLOPS	*1000/72/2
+hardware	NVIDIA / GB300 NVL72	fp4_tflops	15	nvidia-blackwell-ultra-blog	640 fifth-generation Tensor Cores with 15 PetaFLOPS dense NVFP4 compute	*1000
+hardware	NVIDIA / GB300 NVL72	fp8_tflops	720	nvidia-gb300-nvl72	FP8/FP6 Tensor Core 720 PFLOPS	*1000/72/2
+hardware	NVIDIA / GB300 NVL72	memory_gb	288	nvidia-blackwell-ultra-blog	HBM3E memory capacity reaches 288 GB with 8 TB/s bandwidth	
+hardware	NVIDIA / GB300 NVL72	scale_up	72	nvidia-gb300-nvl72	72 NVIDIA Blackwell Ultra GPUs, 36 NVIDIA Grace CPUs	
+hardware	NVIDIA / GB300 NVL72	transistors_bn	208	nvidia-blackwell-ultra-blog	208B transistors manufactured on TSMC 4NP	
+hardware	NVIDIA / GB300 NVL72	watts	1,400	tomshardware-b300-1400w	That performance increase comes at the cost of a massive 1,400W TDP, just 200W higher than the GB200	
+hardware	NVIDIA / H100 SXM	bandwidth_tbs	3.35	nvidia-h100	GPU Memory Bandwidth 3.35TB/s 3.9TB/s	
+hardware	NVIDIA / H100 SXM	bf16_tflops	1,979	nvidia-h100	BFLOAT16 Tensor Core * 1,979 teraFLOPS	/2
+hardware	NVIDIA / H100 SXM	fp8_tflops	3,958	nvidia-h100	FP8 Tensor Core * 3,958 teraFLOPS	/2
+hardware	NVIDIA / H100 SXM	memory_gb	80	nvidia-h100	GPU Memory 80GB 94GB	
+hardware	NVIDIA / H100 SXM	scale_up	8	nvidia-h100	NVIDIA DGX H100 with 8 GPUs	
+hardware	NVIDIA / H100 SXM	transistors_bn	80	nvidia-hopper-blog	with 80 billion transistors, a die size of 814 mm 2	
+hardware	NVIDIA / H100 SXM	watts	700	nvidia-h100	Max Thermal Design Power (TDP) Up to 700W (configurable)	
+hardware	NVIDIA / H200 SXM	bandwidth_tbs	4.8	nvidia-h200	GPU Memory Bandwidth 4.8TB/s 4.8TB/s	
+hardware	NVIDIA / H200 SXM	bf16_tflops	1,979	nvidia-h200	BFLOAT16 Tensor Core² 1,979 TFLOPS	/2
+hardware	NVIDIA / H200 SXM	fp8_tflops	3,958	nvidia-h200	FP8 Tensor Core² 3,958 TFLOPS	/2
+hardware	NVIDIA / H200 SXM	memory_gb	141	nvidia-h200	GPU Memory 141GB 141GB	
+hardware	NVIDIA / H200 SXM	scale_up	8	nvidia-h200	NVIDIA HGX™ H200 partner and NVIDIA-Certified Systems™ with 4 or 8 GPUs	
+hardware	NVIDIA / H200 SXM	transistors_bn	80	nvidia-hopper-blog	with 80 billion transistors, a die size of 814 mm 2	
+hardware	NVIDIA / H200 SXM	watts	700	nvidia-h200	Max Thermal Design Power (TDP) Up to 700W (configurable)	
+hardware	NVIDIA / V100 SXM2	bandwidth_tbs	900	nvidia-v100-ds	Memory Bandwidth 900 GB/sec 1134 GB/sec	/1000
+hardware	NVIDIA / V100 SXM2	bf16_tflops	125	nvidia-v100-ds	Tensor Performance 112 TFLOPS 125 TFLOPS	
+hardware	NVIDIA / V100 SXM2	memory_gb	32	nvidia-v100-ds	GPU Memory 32 GB /16 GB HBM2 32 GB HBM2	
+hardware	NVIDIA / V100 SXM2	scale_up	eight	nvidia-dgx1-v100-wp	a complex of eight Tesla V100 GPUs connected in the hybrid cube-mesh NVLink network topology	
+hardware	NVIDIA / V100 SXM2	transistors_bn	21.1	nvidia-volta-wp	The GV100 GPU includes 21.1 billion transistors	
+hardware	NVIDIA / V100 SXM2	watts	300	nvidia-v100-ds	Comsumption 250 W 300 W	
+systems	AMD / Instinct MI355X platform	chips	eight	amd-mi355x-platform-brochure	MI355X Platform features eight GPUs on a Universal Base Board	
+systems	AWS / Trn3 UltraServer	chips	144	aws-trn3	Each Trn3 UltraServer scales up to 144 Trainium3 chips	
+systems	Google / TPU v7 Ironwood pod	chips	9,216	google-ironwood	It scales up to 9,216 liquid cooled chips linked with breakthrough Inter-Chip Interconnect (ICI) networking spanning nearly 10 MW	
+systems	Google / TPU v7 Ironwood pod	kw	10	google-ironwood	It scales up to 9,216 liquid cooled chips linked with breakthrough Inter-Chip Interconnect (ICI) networking spanning nearly 10 MW	*1000
+systems	NVIDIA / DGX B200	chips	8	nvidia-dgx-b200	GPU 8x NVIDIA Blackwell GPUs	
+systems	NVIDIA / DGX B200	kw	14.3	nvidia-dgx-b200	System Power Usage ~14.3 kW max	
+systems	NVIDIA / DGX H100	chips	8	nvidia-h100	NVIDIA DGX H100 with 8 GPUs	
+systems	NVIDIA / DGX H100	kw	10.2	nvidia-superpod-h100-planning	System power consumption 10.2 kW max	
+systems	NVIDIA / GB200 NVL72	chips	72	nvidia-gb200-nvl72	connects 36 Grace CPUs and 72 Blackwell GPUs in a rack-scale, liquid-cooled design	
+systems	NVIDIA / GB200 NVL72	kw	120	nvidia-dgx-gb-hardware	The rack power consumption is approximately 120kW.	
+systems	NVIDIA / GB300 NVL72	chips	72	nvidia-gb300-nvl72	72 NVIDIA Blackwell Ultra GPUs, 36 NVIDIA Grace CPUs	
+systems	NVIDIA / GB300 NVL72	kw	135	lenovo-gb300-nvl72	Each rack consumes 135 kW TDP	

@@ -1,0 +1,5 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Read by element; its revenue by source (options, crypto, equities,
+# interest), a page fetch_reports.pl brings into the cache.
+cik	1783879
+file	filed.rs	-	!elemental.pl	@statements	disaggregated by revenue source|RevenueBySource|revenue_by_source|quarter

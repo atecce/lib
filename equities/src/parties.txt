@@ -1,0 +1,50 @@
+# The parties to the compute economy's commitments: each a line
+# "NAME<TAB>ROLE<TAB>ALIAS|ALIAS|...", the aliases as filings write them
+# (a regex alternation, matched whole-word, case as written). ROLE: lab (a
+# model developer, the buyer), cloud, neocloud (GPUs as a service), host
+# (powered shells and data halls), chips, power, landlord. Read by
+# perl/agreements_rs.pl, which reads 8-Ks for sentences naming one with an
+# amount, and by equities::commitments.
+# Not sorted: a name in a filing is the first party whose aliases match
+# (equities::commitments, perl/agreements_rs.pl), so the order is precedence.
+#! columns=3 key=1
+OpenAI	lab	OpenAI|Open AI
+Anthropic	lab	Anthropic
+xAI	lab	xAI|X\.AI|SpaceXAI|SpaceX\.AI
+Mistral	lab	Mistral AI|Mistral
+Poolside	lab	Poolside
+Meta	cloud	Meta Platforms|Meta
+Microsoft	cloud	Microsoft|Azure
+Google	cloud	Google|Alphabet|Google Cloud
+Amazon	cloud	Amazon Web Services|AWS|Amazon
+Oracle	cloud	Oracle Cloud Infrastructure|Oracle
+CoreWeave	neocloud	CoreWeave
+Nebius	neocloud	Nebius
+Fluidstack	neocloud	Fluidstack|FluidStack
+Lambda	neocloud	Lambda Labs|Lambda, Inc\.|Lambda
+Nscale	neocloud	Nscale
+Crusoe	neocloud	Crusoe
+Together AI	neocloud	Together AI
+IREN	host	IREN|Iris Energy
+Core Scientific	host	Core Scientific
+Cipher	host	Cipher Mining|Cipher Digital|Cipher
+TeraWulf	host	TeraWulf
+Applied Digital	host	Applied Digital
+Galaxy	host	Galaxy Digital|Galaxy
+Hut 8	host	Hut 8
+Riot	host	Riot Platforms|Riot
+Marathon	host	MARA Holdings|Marathon Digital|MARA
+CleanSpark	host	CleanSpark
+NVIDIA	chips	NVIDIA|Nvidia
+AMD	chips	Advanced Micro Devices|AMD
+Broadcom	chips	Broadcom
+Micron	chips	Micron
+Constellation	power	Constellation Energy|Constellation
+Talen	power	Talen Energy|Talen
+Vistra	power	Vistra
+GE Vernova	power	GE Vernova
+Bloom Energy	power	Bloom Energy
+Equinix	landlord	Equinix
+Digital Realty	landlord	Digital Realty
+Vertiv	power	Vertiv
+Eaton	power	Eaton Corporation|Eaton

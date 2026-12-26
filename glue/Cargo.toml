@@ -1,0 +1,13 @@
+[package]
+name = "glue"
+version = "0.1.0"
+edition = "2024"
+description = "The glue's server in Rust: some operations answered in Rust, the rest by lib's Perl in the same process."
+
+[[bin]]
+name = "glued"
+path = "src/main.rs"
+
+[dependencies]
+math = { path = "../math" }
+perl = { path = "../perl" }

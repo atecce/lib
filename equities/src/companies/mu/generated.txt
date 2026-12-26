@@ -1,0 +1,5 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A cloud supplier: the three statements, and its segments (cloud memory
+# since fiscal 2026).
+cik	723125
+file	filed.rs	-	!elemental.pl	@statements	^Segment and Other Information( - Results by Segment)? \(Details\)$|Segments|segments|quarter

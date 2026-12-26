@@ -1,0 +1,23 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# Its commitments note's schedule, by element: supply and capacity, cloud
+# service agreements, data center leases not yet commenced, equity
+# investments, capex.
+cik	1045810
+file	filed.rs	-	balance_sheet	income_statement	cash_flow_statement	accrued_liabilities	other_long_term_liabilities	deferred_revenue	other_income	notes
+file	filed_breakdowns.rs	-	revenue_by_market_platform	revenue_by_region	revenue_by_segment
+file	dividends.rs	2012	dividends	dividends_in_label
+file	inventories.rs	-	inventories
+file	warranty.rs	-	warranty
+file	stock_compensation.rs	-	stock_compensation
+file	filed_property.rs	-	property
+file	filed_commitments.rs	-	!elemental.pl	Commitments and Contingencies - Schedule of Future Commitments \(Details\)|FutureCommitments|future_commitments|pit
+file	earnings_per_share.rs	-	earnings_per_share
+file	liquidity.rs	2015-04-01	liquidity
+file	maturities.rs	-	lease_maturities	amortization
+file	intangibles.rs	-	intangibles
+file	awards.rs	2015-04-01	awards
+file	awards_combined.rs	-	awards_combined
+file	filed_segment_depreciation.rs	-	segment_depreciation
+file	options.rs	-	options_quarterly	options_annual	options_combined
+file	liquidity_early.rs	-	liquidity_early
+file	tax_provision.rs	-	tax_provision

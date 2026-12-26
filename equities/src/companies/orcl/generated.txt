@@ -1,0 +1,8 @@
+# perl/regenerate.pl's specs for this company (the format: perl/regenerate.pl).
+# A cloud provider: the three statements; cloud and license, hardware,
+# services (revenue and margin); its cloud's revenue by offering
+# (applications, OCI) and license support, by ecosystem until fiscal 2026;
+# its commitments beyond the balance sheet: leases not yet commenced, and
+# unconditional purchase obligations.
+cik	1341439
+file	filed.rs	-	!elemental.pl	@statements	^SEGMENT INFORMATION \(Details\)$|Segments|segments|quarter	REVENUES BY OFFERINGS|REVENUES BY ECOSYSTEMS?|RevenuesByOffering|revenues_by_offering|quarter	^LEASES AND OTHER COMMITMENTS Narrative \(Details\)$|LeaseCommitments|lease_commitments|pit	Unconditional Purchase and Certain Other Obligations \(Details\)|PurchaseObligations|purchase_obligations|pit

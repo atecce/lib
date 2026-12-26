@@ -1,0 +1,31 @@
+# The nameplates a maker's sales releases count (perl/model_sales_rs.pl):
+# ticker, the nameplate as lib names it, and the regex its releases write
+# it by. Sorted by ticker and nameplate; the reader tries the longer first
+# ("F-150 Lightning" before "F-Series").
+# Families ("Bronco family") and brands (Lincoln) aren't nameplates.
+#! columns=3 key=1,2 sorted
+F	Aviator	Aviator
+F	Bronco	Bronco(?! (?:Sport|family))
+F	Bronco Sport	Bronco Sport
+F	Corsair	Corsair
+F	E-Series	E-Series
+F	E-Transit	E-Transit
+F	Edge	Edge
+F	Escape	Escape
+F	Expedition	Expedition
+F	Explorer	Explorer
+F	F-150 Hybrid	F-150 [Hh]ybrid
+F	F-150 Lightning	F-150 Lightning|Lightning
+F	F-Series	F-Series
+F	Maverick	Maverick
+F	Maverick Hybrid	Maverick Hybrid
+F	Mustang	Mustang(?! Mach)
+F	Mustang Mach-E	Mach-E
+F	Nautilus	Nautilus
+F	Navigator	Navigator
+F	Ranger	Ranger
+F	Super Duty	Super Duty
+F	Total	Total sales(?=:)
+F	Transit	(?<!E-)Transit(?! Connect)
+TSLA	Model 3/Y	Model 3/Y
+TSLA	Other models	Other models

@@ -1,0 +1,56 @@
+# Each make in vehicles.tsv and who owns it (equities::vehicles): the
+# parent, its listing (a US ticker where there's one, its home exchange's
+# otherwise) and its home. Columns, tab-separated:
+# make	parent	listing	home
+#! columns=4 key=1 sorted
+Acura	Honda	HMC	Japan
+Alfa Romeo	Stellantis	STLA	Netherlands
+Aston Martin	Aston Martin Lagonda	AML.L	UK
+Audi	Volkswagen Group	VOW3.DE	Germany
+BMW	BMW Group	BMW.DE	Germany
+Bentley	Volkswagen Group	VOW3.DE	Germany
+Bugatti Rimac	Rimac Group		Croatia
+Buick	General Motors	GM	US
+Cadillac	General Motors	GM	US
+Chevrolet	General Motors	GM	US
+Chrysler	Stellantis	STLA	Netherlands
+Dodge	Stellantis	STLA	Netherlands
+Ferrari	Ferrari	RACE	Italy
+Fiat	Stellantis	STLA	Netherlands
+Ford	Ford	F	US
+GMC	General Motors	GM	US
+Genesis	Hyundai Motor Group	005380.KS	South Korea
+Honda	Honda	HMC	Japan
+Hyundai	Hyundai Motor Group	005380.KS	South Korea
+Ineos	INEOS		UK
+Infiniti	Nissan	7201.T	Japan
+Jaguar	Tata Motors (Jaguar Land Rover)	TATAMOTORS.NS	India
+Jeep	Stellantis	STLA	Netherlands
+Karma	Karma Automotive		US
+Kia	Hyundai Motor Group	000270.KS	South Korea
+Koenigsegg	Koenigsegg		Sweden
+Lamborghini	Volkswagen Group	VOW3.DE	Germany
+Land Rover	Tata Motors (Jaguar Land Rover)	TATAMOTORS.NS	India
+Lexus	Toyota	TM	Japan
+Lincoln	Ford	F	US
+Lotus	Geely	0175.HK	China
+Lucid	Lucid	LCID	US
+Maserati	Stellantis	STLA	Netherlands
+Mazda	Mazda	7261.T	Japan
+Mercedes-Benz	Mercedes-Benz Group	MBG.DE	Germany
+Mini	BMW Group	BMW.DE	Germany
+Mitsubishi	Mitsubishi Motors	7211.T	Japan
+Nissan	Nissan	7201.T	Japan
+Pagani	Pagani		Italy
+Polestar	Polestar	PSNY	Sweden
+Porsche	Porsche	P911.DE	Germany
+RAM	Stellantis	STLA	Netherlands
+Rivian	Rivian	RIVN	US
+Rolls-Royce	BMW Group	BMW.DE	Germany
+Subaru	Subaru	7270.T	Japan
+Tesla	Tesla	TSLA	US
+Toyota	Toyota	TM	Japan
+VinFast	VinFast	VFS	Vietnam
+Volkswagen	Volkswagen Group	VOW3.DE	Germany
+Volvo	Geely (Volvo Cars)	VOLCAR-B.ST	Sweden
+Zeekr	Geely	0175.HK	China
