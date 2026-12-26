@@ -1,6 +1,12 @@
 //! Mathematics, pure and general: dense matrices as rows (`Vec<Vec<f64>>`)
-//! and their inverse. The callers are small regressions (a few dozen
-//! columns): stats' least squares and backtest's standard errors share one
-//! inverse here rather than each keeping its own.
+//! and their inverse (`matrix`); vectors in three dimensions (`vector`);
+//! the calculus of fields, derivatives and integrals, numerically
+//! (`calculus`); integral curves of a vector field (`ode`); and a field
+//! sampled on a regular lattice (`lattice`). Nothing here knows what its
+//! numbers measure: units, if any, are the caller's.
 
+pub mod calculus;
+pub mod lattice;
 pub mod matrix;
+pub mod ode;
+pub mod vector;

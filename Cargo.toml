@@ -24,7 +24,8 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     # records, so the backtests and the generated filings need not build
     # equities.
     "equities/accounts",
-    # Mathematics, general: linear algebra (the inverse least squares uses).
+    # Mathematics, general: linear algebra, vectors, the calculus of
+    # fields, ODEs.
     "math",
     # Statistics, general and order-free: correlation, least squares, ratios.
     "math/stats",
@@ -35,8 +36,7 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     # The glue's server: Rust's operations, and lib's Perl in the same
     # process for the rest (equities/perl/Glue.pm).
     "glue",
-    # Physics, general: vector calculus and electromagnetism (Feynman's
-    # fields first).
+    # Physics, general: physical law (electromagnetism), built on math.
     "physics"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse

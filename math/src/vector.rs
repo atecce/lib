@@ -1,11 +1,10 @@
-//! Vectors in three dimensions: positions (m), fields (T, V/m, W/m²),
-//! whatever the caller's quantity, in a right-handed frame.
+//! Vectors in three dimensions, in a right-handed frame. What the
+//! components measure, and in what units, is the caller's.
 
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 
-/// A vector in three dimensions; its units are its quantity's (a position
-/// in metres, a magnetic field in teslas, an electric field in volts a
-/// metre).
+/// A vector in three dimensions: a point or a direction, a value of a
+/// vector field.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Vec3 {
     pub x: f64,
@@ -21,7 +20,7 @@ impl Vec3 {
 
     pub const fn new(x: f64, y: f64, z: f64) -> Vec3 { Vec3 { x, y, z } }
 
-    /// The dot product: |a| |b| cos θ, in the product of the two units.
+    /// The dot product: |a| |b| cos θ.
     pub fn dot(self, o: Vec3) -> f64 { self.x * o.x + self.y * o.y + self.z * o.z }
 
     /// The cross product, right-handed: X × Y = Z.
@@ -29,7 +28,7 @@ impl Vec3 {
         Vec3::new(self.y * o.z - self.z * o.y, self.z * o.x - self.x * o.z, self.x * o.y - self.y * o.x)
     }
 
-    /// The length, in the vector's units.
+    /// The length (Euclidean norm).
     pub fn norm(self) -> f64 { self.dot(self).sqrt() }
 
     pub fn norm_squared(self) -> f64 { self.dot(self) }
@@ -40,7 +39,7 @@ impl Vec3 {
         if n == 0.0 { Vec3::ZERO } else { self / n }
     }
 
-    /// The distance between two positions, metres.
+    /// The distance between two points.
     pub fn distance(self, o: Vec3) -> f64 { (self - o).norm() }
 
     /// The part of `self` along `axis` (any length).

@@ -1,13 +1,12 @@
 //! The calculus of fields, numerically: gradient, divergence, curl and the
 //! Laplacian by central differences; line, surface and volume integrals by
 //! Simpson's and midpoint rules. A field is any `Fn(Vec3) -> f64` (scalar)
-//! or `Fn(Vec3) -> Vec3` (vector), positions in metres; the derivatives'
-//! units are the field's a metre, the integrals' the field's times metres,
-//! square metres or cubic metres.
+//! or `Fn(Vec3) -> Vec3` (vector) on three-dimensional space; units, if
+//! any, are the caller's.
 
-use crate::Vec3;
+use crate::vector::Vec3;
 
-/// A scalar field: a value at each position (metres).
+/// A scalar field: a value at each point.
 pub trait ScalarField {
     fn at(&self, p: Vec3) -> f64;
 }
@@ -16,7 +15,7 @@ impl<F: Fn(Vec3) -> f64> ScalarField for F {
     fn at(&self, p: Vec3) -> f64 { self(p) }
 }
 
-/// A vector field: a vector at each position (metres).
+/// A vector field: a vector at each point.
 pub trait VectorField {
     fn at(&self, p: Vec3) -> Vec3;
 }
@@ -25,13 +24,13 @@ impl<F: Fn(Vec3) -> Vec3> VectorField for F {
     fn at(&self, p: Vec3) -> Vec3 { self(p) }
 }
 
-/// The step the derivatives take by default, metres: small against the
-/// fields' scale (centimetres for a tabletop model), large against f64's
+/// The step the derivatives take by default: small against a field that
+/// varies over lengths of order 10⁻² or more, large against f64's
 /// rounding.
 pub const H: f64 = 1e-5;
 
-/// ∇f at `p` by central differences of step `h` (metres): the field's
-/// units a metre, pointing up its steepest slope.
+/// ∇f at `p` by central differences of step `h`: pointing up its steepest
+/// slope.
 pub fn gradient(f: &impl ScalarField, p: Vec3, h: f64) -> Vec3 {
     let d = |i: usize| (f.at(p + Vec3::axis(i) * h) - f.at(p - Vec3::axis(i) * h)) / (2.0 * h);
     Vec3::new(d(0), d(1), d(2))
@@ -42,13 +41,12 @@ fn partial(f: &impl VectorField, p: Vec3, i: usize, j: usize, h: f64) -> f64 {
     (f.at(p + Vec3::axis(i) * h).get(j) - f.at(p - Vec3::axis(i) * h).get(j)) / (2.0 * h)
 }
 
-/// ∇·F at `p`: the field's units a metre, its outflow a unit volume.
+/// ∇·F at `p`: its outflow a unit volume.
 pub fn divergence(f: &impl VectorField, p: Vec3, h: f64) -> f64 {
     (0..3).map(|i| partial(f, p, i, i, h)).sum()
 }
 
-/// ∇×F at `p`: the field's units a metre, its circulation a unit area,
-/// right-handed.
+/// ∇×F at `p`: its circulation a unit area, right-handed.
 pub fn curl(f: &impl VectorField, p: Vec3, h: f64) -> Vec3 {
     Vec3::new(
         partial(f, p, 1, 2, h) - partial(f, p, 2, 1, h),
@@ -57,16 +55,15 @@ pub fn curl(f: &impl VectorField, p: Vec3, h: f64) -> Vec3 {
     )
 }
 
-/// ∇²f at `p`: the field's units a square metre.
+/// ∇²f at `p`: the sum of its unmixed second partials.
 pub fn laplacian(f: &impl ScalarField, p: Vec3, h: f64) -> f64 {
     let c = f.at(p);
     (0..3).map(|i| (f.at(p + Vec3::axis(i) * h) - 2.0 * c + f.at(p - Vec3::axis(i) * h)) / (h * h)).sum()
 }
 
-/// ∫ F · dr along a curve r(t), t from 0 to 1 (metres), in `n` steps, each
-/// by Simpson's rule on F · r′ (r′ by central differences inside the
-/// step): the field's units times metres. A closed curve gives the
-/// circulation.
+/// ∫ F · dr along a curve r(t), t from 0 to 1, in `n` steps, each by
+/// Simpson's rule on F · r′ (r′ by central differences inside the step).
+/// A closed curve gives the circulation.
 pub fn line_integral(f: &impl VectorField, curve: impl Fn(f64) -> Vec3, n: usize) -> f64 {
     let dt = 1.0 / n as f64;
     let integrand = |t: f64| {
@@ -80,7 +77,7 @@ pub fn line_integral(f: &impl VectorField, curve: impl Fn(f64) -> Vec3, n: usize
     }).sum()
 }
 
-/// ∫ F · dr along a polyline (metres), each segment by Simpson's rule.
+/// ∫ F · dr along a polyline, each segment by Simpson's rule.
 pub fn path_integral(f: &impl VectorField, path: &[Vec3]) -> f64 {
     path.windows(2).map(|w| {
         let (a, b) = (w[0], w[1]);
@@ -88,11 +85,10 @@ pub fn path_integral(f: &impl VectorField, path: &[Vec3]) -> f64 {
     }).sum()
 }
 
-/// ∬ F · dA over a surface r(u, v), u and v from 0 to 1 (metres), in an
-/// `nu` by `nv` mesh: each cell's vector area is half the cross product of
-/// its diagonals (exact for a flat quadrilateral), F taken at its centre.
-/// The normal is r_u × r_v: the flux through it, in the field's units
-/// times square metres.
+/// ∬ F · dA over a surface r(u, v), u and v from 0 to 1, in an `nu` by
+/// `nv` mesh: each cell's vector area is half the cross product of its
+/// diagonals (exact for a flat quadrilateral), F taken at its centre. The
+/// normal is r_u × r_v: the flux through it.
 pub fn flux(f: &impl VectorField, surface: impl Fn(f64, f64) -> Vec3, nu: usize, nv: usize) -> f64 {
     let (du, dv) = (1.0 / nu as f64, 1.0 / nv as f64);
     let mut total = 0.0;
@@ -107,8 +103,8 @@ pub fn flux(f: &impl VectorField, surface: impl Fn(f64, f64) -> Vec3, nu: usize,
     total
 }
 
-/// ∭ f dV over the box from `min` to `max` (metres), `n` cells a side, by
-/// the midpoint rule: the field's units times cubic metres.
+/// ∭ f dV over the box from `min` to `max`, `n` cells a side, by the
+/// midpoint rule.
 pub fn volume_integral(f: &impl ScalarField, min: Vec3, max: Vec3, n: usize) -> f64 {
     let d = (max - min) / n as f64;
     let cell = d.x * d.y * d.z;
@@ -123,8 +119,8 @@ pub fn volume_integral(f: &impl ScalarField, min: Vec3, max: Vec3, n: usize) -> 
     total * cell
 }
 
-/// The outward flux of F through the box from `min` to `max` (metres),
-/// its six faces `n` cells a side: the field's units times square metres.
+/// The outward flux of F through the box from `min` to `max`, its six
+/// faces `n` cells a side.
 pub fn box_flux(f: &impl VectorField, min: Vec3, max: Vec3, n: usize) -> f64 {
     let s = max - min;
     let mut total = 0.0;

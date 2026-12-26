@@ -3,8 +3,9 @@ name = "math"
 version = "0.1.0"
 edition = "2024"
 
-# Mathematics, pure and general: linear algebra first (the inverse that
-# least squares and its standard errors share). stats, backtest and physics
-# build on it; nothing here knows what its numbers mean.
+# Mathematics, pure and general, std only: linear algebra (a matrix's
+# inverse), vectors in three dimensions, the calculus of fields, ordinary
+# differential equations and lattices. Nothing here knows what its numbers
+# measure: particulars depend on it, never it on them.
 
 [dependencies]
