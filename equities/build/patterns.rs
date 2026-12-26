@@ -6,7 +6,9 @@
 use std::path::Path;
 
 pub fn generate() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/patterns");
+    // The manifest's folder as cargo gives it at run time: a build script
+    // compiled in another worktree (the cache shares them) still reads this one's.
+    let dir = Path::new(&std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR")).join("src/patterns");
     println!("cargo::rerun-if-changed={}", dir.display());
     let mut files: Vec<_> = std::fs::read_dir(&dir).expect("src/patterns").flatten().map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|e| e == "txt")).collect();
