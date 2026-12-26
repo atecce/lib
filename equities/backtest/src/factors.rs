@@ -7,8 +7,8 @@
 use std::collections::BTreeMap;
 
 use chrono::NaiveDate;
-use equities::characteristics::{Characteristic, Characteristics};
-use equities::sources::french::Factors;
+use accounts::characteristics::{Characteristic, Characteristics};
+use accounts::factors::Factors;
 
 use crate::mean;
 

@@ -17,7 +17,7 @@
 //! observations, from wherever. [`observations`] makes one from a month's
 //! [`Member`]s and the characteristics chosen.
 
-use equities::characteristics::Characteristic;
+use accounts::characteristics::Characteristic;
 
 use crate::factors::Member;
 
@@ -113,7 +113,7 @@ pub fn observations(members: &[Member], on: &[Characteristic]) -> Vec<(Vec<f64>,
 #[cfg(test)]
 mod tests {
     use super::*;
-    use equities::characteristics::Characteristics;
+    use accounts::characteristics::Characteristics;
 
     fn close(a: f64, b: f64) -> bool { (a - b).abs() < 1e-12 }
 
