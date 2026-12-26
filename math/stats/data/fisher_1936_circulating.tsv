@@ -1,0 +1,22 @@
+# Fisher (1936)'s Table I (fisher_1936.tsv, the canon) against two
+# circulating copies, fetched only to compare, 2026-12-26:
+#   uci: the UC Irvine repository's iris.data,
+#     https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data
+#     sha256 6f608b71a7317216319b4d27b4d9bc84e6abd734eda7872b71a458569e2656c0,
+#     150 rows in the printed order (setosa, versicolor, virginica).
+#   r: R's datasets::iris, from R's source,
+#     https://raw.githubusercontent.com/wch/r-source/trunk/src/library/datasets/data/iris.R
+#     sha256 01db9256592b48245768d827fa84b75a9eaa241715b2762fcff2820ffcf0c14b.
+#     It agrees with the printed table in all 600 values: no rows below.
+# Every differing value, one row each. UCI's own iris.names says the same
+# of its rows 35 and 38 ("The 35th sample should be: 4.9,3.1,1.5,0.2 ...
+# The 38th sample: 4.9,3.6,1.4,0.1"). Bezdek, Keller, Krishnapuram, Kuncheva
+# and Pal, "Will the Real Iris Data Please Stand Up?", IEEE Trans. Fuzzy
+# Systems 7(3) (1999), was not accessed (IEEE Xplore refused the fetch);
+# these are only the differences found here.
+# Columns, tab-separated:
+# copy	species	plant	column	printed	circulating
+#! columns=6 key=1,2,3,4
+uci	setosa	35	petal_width	0.2	0.1
+uci	setosa	38	sepal_width	3.6	3.1
+uci	setosa	38	petal_length	1.4	1.5

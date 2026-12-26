@@ -301,3 +301,132 @@ Fallacy of the Ratio Standard Revisited", *Journal of the Royal
 Statistical Society, Series A* 156 (1993). The delta method: any
 mathematical statistics text, e.g. Casella and Berger, *Statistical
 Inference* (2002), §5.5.4.
+
+## The linear discriminant: Fisher (1936)
+
+Of all linear compounds X = λ1 x1 + … + λp xp of several measurements,
+which one best separates two populations: the greatest difference of its
+means relative to its variation within them? R. A. Fisher, "The Use of
+Multiple Measurements in Taxonomic Problems", *Annals of Eugenics* 7
+(1936), 179–188, answers it on Edgar Anderson's irises. The paper comes
+first here, as printed; ours follows, marked as ours (`discriminant`).
+
+### The paper, as printed
+
+The copy: the University of Adelaide's scan of the paper as reproduced in
+Fisher's collected papers (no. 138, "with permission of Cambridge
+University Press"), the journal's pages photographed, archived by sha256
+(`data/documents.tsv`, `fisher-1936`). Wiley's own copy refused the fetch.
+The scan has no text layer, so everything used is transcribed by hand:
+Table I, Anderson's 150 flowers (setosa, versicolor, virginica, 50 each;
+sepal and petal length and width, cm), in `data/fisher_1936.tsv`, checked
+twice against the page images, row by row; every other figure, with its
+page and printed line, in `data/fisher_1936_figures.tsv`. Table I is the
+canon. Two circulating copies were fetched only to compare
+(`data/fisher_1936_circulating.tsv`): UCI's iris.data differs from it in
+three values (setosa 35, petal width 0·2 printed, 0.1 there; setosa 38,
+sepal width 3·6 and petal length 1·4 printed, 3.1 and 1.5 there); R's
+`iris` agrees in all 600. (Bezdek et al. 1999, which documents such
+differences, could not be fetched; these are only the ones found here.)
+
+His procedure (§II, pp. 179–182): d_p the differences of the specific
+means (Table II, versicolor − setosa), S_pq the sums of squares and
+products of deviations from the specific means, the two species together,
+98 degrees of freedom (Table III). The compound's difference is
+D = Σ λ_p d_p, its sum of squares within species S = Σ Σ λ_p λ_q S_pq, and
+maximizing D²/S gives equations (1),
+
+    S11 λ1 + S12 λ2 + S13 λ3 + S14 λ4 = d1,  …                (1)
+
+solved by the "matrix of multipliers reciprocal" to S (Table IV, s_pq):
+λ_p = Σ s_pq d_q. With sepal length's coefficient unity,
+X = x1 + 5·9037 x2 − 7·1299 x3 − 10·1036 x4. Then the analysis of variance
+of X between and within species (Table V: between 25D², 4 degrees of
+freedom, "three adjustable ratios" besides the means; within 95), the
+same for the crude λ (Table VI, where S = Σλd = D), the analogy of
+partial regression (§IV, Table VII: y = ±½ by species, regressed on the
+four measurements; R² = 25D/(1 + 25D)), and the test of significance (§V):
+z = ½ (log 95 − log 4 + log 25 + log D). §VI asks whether I. versicolor, a
+hexaploid, is a hybrid of the diploid setosa and the tetraploid virginica
+lying two-thirds of the way from one to the other: it compounds the means
+4vi + ve − 5se and the S's by 16, 1, 25 (Table VIII), finds the compound
+that best separates the three species, its means and variances (Table
+IX), and tests the 2 : 1 ratio of the differences by 2vi − 3ve + se.
+
+Printed against ours (the `canon` tests: from his own printed inputs,
+then from Table I):
+
+| | printed | from his figures | from Table I |
+|---|---|---|---|
+| Tables II, III, VIII (means, S's) | | | all agree, to every digit |
+| Table IV, s_pq | e.g. s44 0·8945506 | 0.8945524 | 0.8945524 |
+| λ1 … λ4 | −0·0311511, −0·1839075, +0·2221044, +0·3147370 | within 1 unit, 7th place | within 6 units, 7th place |
+| X's coefficients | 5·9037, −7·1299, −10·1036 | agree | 5.9038, −7.1300, −10.1036 |
+| multiplier 1/λ1 | −32·1018 | −32.1016 | −32.1020 |
+| X means, setosa, versicolor | 12·3345, −21·4815 | agree | 12.3347, −21.4816 |
+| row 1 of S λ | −29·8508 | −29.8548 | −29.8549 |
+| S | 1085·5522 | agrees (from his rows) | 1085.5721 |
+| variance, sd, ratio | 11·4269, 3·3804, 5·0018 | agree | 11.4271, 3.3804, 5.0018 |
+| frequency at 5·0018 | 2·79 per million | 2.79 by his interpolation | 0.284, exact normal tail |
+| Table V between | 28588·05 | agrees | 28588.64 |
+| Table VI between, D = S | 27·74160, 1·05341 | 27.74182 from 1·05341 | 27.74147, 1.05341 |
+| Table VII | 24·0854, 0·9146 | agree | agree |
+| z (§V) | 3·2183 | 3.2192 | 3.2192 |
+| §VI coefficients ×100 | −3·308998, −2·759132, 8·866048, 9·392551 | λ2 −2.759134 | the same |
+| Table IX means | 38·24827, 22·93888, −10·75042 | agree | agree |
+| Table IX SS, virginica, setosa | 923·7958, 292·8958 | 923.7498, 292.5958 | the same |
+| Table IX sd, setosa | 2·444 | √5·9775 = 2.4449 | 2.4436 |
+| 2vi − 3ve + se | 3·07052 | −3.07052 | −3.07052 |
+| its variance, se | 4·8365, 2·199 | 4.8366, 2.199 | 4.8364, 2.199 |
+| se dividing by 48 | 2·231 | 2.2220 | 2.2220 |
+
+What the differences are, as far as the paper shows. Table I reproduces
+his Tables II, III and VIII exactly, the strongest check of the
+transcription there is. His inversion of Table III (Table IV) is good to
+about the sixth place, and his λ's with it. Row 1 of his S λ is 0.004 off
+its own printed terms, and his S, built from his rows, carries it; from
+Table I S is 1085.5721. In Table VI he squared the unrounded D (λ'Sλ =
+1.053406 from his figures) and printed it rounded, 1·05341. His z, 3·2183,
+is 0.0009 under what his own formula gives from any of his tables; how he
+got it isn't shown. In Table IX setosa's sum of squares is 292·5958 by his
+coefficients and his Table VIII, printed 292·8958, and his mean square
+follows the printed figure while his standard deviation follows the right
+one. His standard error dividing by 48, 2·231, is 2.2220 by the rule he
+states. And the normal table: Statistical Methods' Table II is two-sided,
+so 4·89164 is exceeded once in a million either way, half that one way;
+he reads it as five in a million, and his 2·79 per million, by
+logarithmic interpolation, is ten times the 0.279 the one-sided
+frequencies give (the exact tail is 0.284 per million). His conclusion,
+"less than three per million", stands. Each is a note on its row of the
+figures table; no figure is changed. One more: in the scan, Table
+VIII's virginica S33, 14·9248, has its 2 overstruck by a stroke; Table I
+and the combined block both read it 2.
+
+### Ours: the matrix form
+
+Write the pooled within-species covariance S_W = S/(N − g) (N plants, g
+species: Table III is 98 S_W), μ1, μ2 the means. Equations (1) are
+S λ = d, so
+
+    w = S_W⁻¹ (μ1 − μ2) = (N − 2) λ
+
+the same direction (`direction`; the test checks w = 98 λ, and that
+nudging any coefficient lowers D²/S). Classifying a plant by the side of
+the midpoint of the two means on X puts all 100 setosa and versicolor
+plants right; the least setosa X is 18.4 cm above the greatest versicolor
+X. For the three species, each plant to the species nearest in
+Mahalanobis distance in the pooled covariance (linear discriminant
+analysis, equal priors; `nearest`) gets 147 of 150 right in sample
+(versicolor 21 and 34, virginica 34 wrong), and 147 leaving each plant out
+of its own fit. Fisher's single §VI compound, each plant to the species
+whose mean on it is nearest, gets 148. §IV's analogy is exact: least
+squares of y = ±½ on the four measurements and a constant gives
+coefficients 25λ/(1 + 25D), residual Table VII's remainder, R² =
+25D/(1 + 25D) (`partial_regression_analogy`).
+
+References: Fisher (1936), above. Fisher, *Statistical Methods for
+Research Workers*, Table II (the normal deviate for a two-sided P) and the
+z table. Anderson, "The irises of the Gaspé Peninsula", *Bull. Amer. Iris
+Soc.* 59 (1935), 2–5. Bezdek, Keller, Krishnapuram, Kuncheva and Pal,
+"Will the Real Iris Data Please Stand Up?", *IEEE Trans. Fuzzy Systems*
+7(3) (1999).
