@@ -107,14 +107,17 @@ sub months {
 }
 
 # A period's first day, from its last and its months ("2026-06-30", 3:
-# "2026-04-01").
+# "2026-04-01"). A period ending mid-month (a stub after an acquisition)
+# keeps its day, but no later than the month has ("2021-07-31", 1 month
+# back from the 31st: "2021-06-30").
 sub first_day {
     my ($end, $months) = @_;
     my ($y, $m, $d) = split /-/, $end;
     my @s = gmtime(timegm(0, 0, 0, $d, $m - 1, $y) + 86400);
     my ($sy, $sm) = ($s[5] + 1900, $s[4] + 1 - $months);
     while ($sm < 1) { $sm += 12; $sy-- }
-    return sprintf '%04d-%02d-%02d', $sy, $sm, $s[3];
+    my $last = (gmtime(timegm(0, 0, 0, 1, $sm % 12, $sy + ($sm == 12)) - 86400))[3];
+    return sprintf '%04d-%02d-%02d', $sy, $sm, $s[3] > $last ? $last : $s[3];
 }
 
 # The day before a period's first: its opening balance's instant.
