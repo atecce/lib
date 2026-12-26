@@ -8,7 +8,7 @@
 # Columns, tab-separated:
 # maker	model	kind	year	process	transistors_bn	memory	memory_gb	bandwidth_tbs	bf16_tflops	fp8_tflops	fp4_tflops	watts	scale_up	source	note
 #! columns=16 key=1,2 sorted
-AMD	Instinct MI250X	gpu	2021	TSMC N6	58	HBM2e	128	3.2	383			560	0	amd-mi250x amd-hc2022-cdna2	two dies; 560 W peak, the figure AMD ties to its 383 TFLOPS; no FP8; AMD's archived pages state no GPUs per node, so scale-up 0
+AMD	Instinct MI250X	gpu	2021	TSMC N6	58	HBM2e	128	3.2	383			560	8	amd-mi250x amd-hc2022-cdna2 amd-mi250-acceptance	two dies; 560 W peak, the figure AMD ties to its 383 TFLOPS; no FP8; scale-up AMD's 8-OAM reference node (Frontier's nodes hold four)
 AMD	Instinct MI300X	gpu	2023	TSMC N5 + N6	153	HBM3	192	5.3	1307	2615		750	8	amd-mi300x-ds amd-cdna3-wp	eight on AMD's base board
 AMD	Instinct MI325X	gpu	2024	TSMC N5 + N6	153	HBM3e	256	6.0	1307	2615		1000	8	amd-mi325x-ds amd-cdna3-wp	MI300X's chip, more memory
 AMD	Instinct MI355X	gpu	2025	TSMC N3P + N6	185	HBM3e	288	8.0	2516	5033	10066	1400	8	amd-mi355x-brochure amd-mi355x amd-mi355x-platform-brochure	AMD's datasheet: 2.5166 BF16, 5.0332 OCP-FP8, 10.0663 MXFP4 PFLOPS
@@ -18,7 +18,7 @@ Google	TPU v4	tpu	2021			HBM2	32	1.2	275			192	4096	google-tpu-v4	watts: Google'
 Google	TPU v5p	tpu	2023			HBM2e	95	2.765	459	459			8960	google-tpu-v5p	95 GiB usable of 96 physical
 Google	TPU v6e Trillium	tpu	2024			HBM	32	1.638	918				256	google-tpu-v6e	1,836 TOPS int8
 Google	TPU v7 Ironwood	tpu	2025			HBM3e	192	7.37		4614			9216	google-ironwood	twice Trillium's performance a watt, Google says
-Intel	Gaudi 2	asic	2022	TSMC N7		HBM2e	96	2.46	432	865		600	0	intel-gaudi3-wp	figures from the Gaudi 3 white paper's comparison tables; no node size stated there, so scale-up 0
+Intel	Gaudi 2	asic	2022	TSMC N7		HBM2e	96	2.46	432	865		600	8	intel-gaudi3-wp intel-gaudi2-factsheet	figures from the Gaudi 3 white paper's comparison tables; scale-up the 8-card HLS-Gaudi2 server
 Intel	Gaudi 3	asic	2024	TSMC N5		HBM2e	128	3.7	1678	1678		900	8	intel-gaudi3-wp	the white paper's 1,678 TFLOPS (Hot Chips 2024 gave 1,835)
 Meta	MTIA v2	asic	2024	TSMC N5		LPDDR5	128	0.2048	177			90	0	meta-mtia-v2	inference only; scale-up unpublished (0)
 Microsoft	Maia 100	asic	2023	TSMC N5		HBM2e	64	1.8	800			700	0	microsoft-maia-100 microsoft-maia-hc2024	scale-up unpublished (0); 700 W design TDP, 500 W provisioned; MX formats: 1.5 POPS 9-bit, 3 POPS 6-bit
@@ -28,4 +28,4 @@ NVIDIA	GB200 NVL72	gpu	2025	TSMC 4NP	208	HBM3e	186	8.0	2500	5000	10000	1200	72	n
 NVIDIA	GB300 NVL72	gpu	2025	TSMC 4NP	208	HBM3e	288	8.0	2500	5000	15000	1400	72	nvidia-gb300-nvl72 nvidia-blackwell-ultra-blog tomshardware-b300-1400w	per GPU; watts from the press (NVIDIA's archived pages state none)
 NVIDIA	H100 SXM	gpu	2022	TSMC 4N	80	HBM3	80	3.35	989	1979		700	8	nvidia-h100 nvidia-hopper-blog	dense: half NVIDIA's sparse figures
 NVIDIA	H200 SXM	gpu	2024	TSMC 4N	80	HBM3e	141	4.8	989	1979		700	8	nvidia-h200 nvidia-hopper-blog	H100's chip, more and faster memory
-NVIDIA	V100 SXM2	gpu	2017	TSMC 12FFN	21.1	HBM2	32	0.9	125			300	0	nvidia-v100-ds nvidia-volta-wp	FP16 tensor in the BF16 column: Volta has no BF16; the datasheet states no node size, so scale-up 0
+NVIDIA	V100 SXM2	gpu	2017	TSMC 12FFN	21.1	HBM2	32	0.9	125			300	8	nvidia-v100-ds nvidia-volta-wp nvidia-dgx1-v100-wp	FP16 tensor in the BF16 column: Volta has no BF16; scale-up DGX-1's eight-GPU NVLink cube mesh

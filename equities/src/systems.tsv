@@ -12,5 +12,5 @@ AWS	Trn3 UltraServer	Trainium3	144	2025		aws-trn3	no absolute power; 4x Trn2's p
 Google	TPU v7 Ironwood pod	TPU v7 Ironwood	9216	2025	10000	google-ironwood	"nearly 10 MW": an upper bound on its power
 NVIDIA	DGX B200	B200 HGX	8	2024	14.3	nvidia-dgx-b200	~14.3 kW max
 NVIDIA	DGX H100	H100 SXM	8	2022	10.2	nvidia-h100 nvidia-superpod-h100-planning	10.2 kW max, NVIDIA's SuperPOD design guide
-NVIDIA	GB200 NVL72	GB200 NVL72	72	2025	120	nvidia-gb200-nvl72 nvidia-gb200-ocp-blog	the rack's 120 kW cooling capacity, NVIDIA's OCP contribution
+NVIDIA	GB200 NVL72	GB200 NVL72	72	2025	120	nvidia-gb200-nvl72 nvidia-dgx-gb-hardware	NVIDIA's DGX GB user guide: "approximately 120kW"; 125 kW is the provisioned figure power capping brings down to 90 kW (NVIDIA's DSX MaxLPS blog)
 NVIDIA	GB300 NVL72	GB300 NVL72	72	2025	135	nvidia-gb300-nvl72 lenovo-gb300-nvl72	135 kW TDP, up to 155 kW peak, Lenovo's guide

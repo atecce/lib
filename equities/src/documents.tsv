@@ -6,6 +6,7 @@
 #! columns=7 key=1 sorted
 amd-cdna3-wp	https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf	2026-12-26	a0811d04f101f9127bd183d6e228f462b6fd988b0e0e6d263a25e4bed712f593	pdf	AMD	AMD CDNA 3 architecture white paper
 amd-hc2022-cdna2	https://hc34.hotchips.org/assets/program/conference/day1/GPU%20HPC/HC2022.AMD.AlanSmith.v14.Final.20220820.pdf	2026-12-26	a3f48e4a2ed511efa6a49e3de3971d28a2a25bce3a81fadd665f170c21456368	pdf	AMD	AMD Instinct MI200 series (Hot Chips 2022)
+amd-mi250-acceptance	https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi250.html	2026-12-26	cedac04b25f06d5c652a0f2c4ba9e4f66d360e5b756aa70ed799df9ff170ec15	html	AMD	AMD Instinct MI250 / MI250X: Customer Acceptance Guide
 amd-mi250x	https://www.amd.com/en/products/accelerators/instinct/mi200/mi250x.html	2026-12-26	6c608d089da0973e0a9722f0593ba0b1d2056b26d44e813077cc69c9c1b03011	html	AMD	AMD Instinct MI250X Accelerator
 amd-mi300x-ds	https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/data-sheets/amd-instinct-mi300x-data-sheet.pdf	2026-12-26	60d78bc2849cd7c3a34aa17fdbcd263c44c0447d597895ab41d2832ab740c7ab	pdf	AMD	AMD Instinct MI300X Accelerator data sheet
 amd-mi325x-ds	https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/product-briefs/instinct-mi325x-datasheet.pdf	2026-12-26	f31a2e3c4b9f8327272ba6c9f13e998857ef5f2456d504fc31d295df4e927e33	pdf	AMD	AMD Instinct MI325X Accelerator data sheet
@@ -31,6 +32,7 @@ hmg-kia-fy2025	https://www.hyundaimotorgroup.com/en/news/kia-announces-2025-annu
 honda-report-2025	https://global.honda/en/sustainability/integratedreport/pdf/Honda_Report_2025-en-all.pdf	2026-12-26	6f6dee2d8cc4e06894b433bdf359935f112f3944c7413f8cefda1b542155e78d	pdf	Honda	Honda Report 2025
 hyundai-fy2025	https://www.hyundai.com/worldwide/en/newsroom/detail/hyundai-motor-reports-2025-global-retail-sales-results-0000001111	2026-12-26	f9dda947bce7ca0299bb97e1efa0f3d4c2fd8466aadc1362049b1ae55f1df48a	html	Hyundai Motor Group	Hyundai Motor Reports 2025 Global Retail Sales Results
 ineos-automotive	https://www.ineos.com/businesses/ineos-automotive/	2026-12-26	7ba9a97b08b160403cbc028d0c20e2bc64d890cd1907f1edf5d75d6814627ad0	html	INEOS	INEOS Automotive (INEOS Group)
+intel-gaudi2-factsheet	https://download.intel.com/newsroom/2022/corporate/vision/Habana-Gaudi2-Launch-Fact-Sheet.pdf	2026-12-26	8d34a1ededca60c5990cd79f97009a673d6d4cf663472ec0d396be7fb20ae72c	pdf	Intel	Habana Labs Launches Gaudi2 Deep Learning Training Processor (fact sheet)
 intel-gaudi3-wp	https://cdrdv2-public.intel.com/817486/gaudi-3-ai-accelerator-white-paper.pdf	2026-12-26	cecab8cf5e553e81a11c06256e949570625ef3b1a5f440765ee8b3a847d5816e	pdf	Intel	Intel Gaudi 3 AI Accelerator white paper
 karma-home	https://www.karmaautomotive.com/	2026-12-26	1db8e73c2e009679d722d4c0cbee7254df1092bbab5d05ee42a6d0d419d5dc00	html	Karma Automotive	Karma Automotive
 koenigsegg	https://www.koenigsegg.com/about	2026-12-26	140a1b431cd743171edb9a82f4ba4d6e6059352631a6e12d20fd4ce38b093a87	html	Koenigsegg	Koenigsegg: about
@@ -48,8 +50,9 @@ nvidia-ampere-blog	https://developer.nvidia.com/blog/nvidia-ampere-architecture-
 nvidia-blackwell-arch	https://www.nvidia.com/en-us/data-center/technologies/blackwell-architecture/	2026-12-26	40e72db3e61205044de44a7373e79fe152a36b9db21ab7e2b703f50254ffbe16	html	NVIDIA	NVIDIA Blackwell Architecture
 nvidia-blackwell-ultra-blog	https://developer.nvidia.com/blog/inside-nvidia-blackwell-ultra-the-chip-powering-the-ai-factory-era/	2026-12-26	e42f1b85393cf9dfcf7df80d076697f3de45af09f7d3915ed950112216c4307f	html	NVIDIA	Inside NVIDIA Blackwell Ultra: The Chip Powering the AI Factory Era
 nvidia-dgx-b200	https://www.nvidia.com/en-us/data-center/dgx-b200/	2026-12-26	c50def116a54b2e90a337a1a0c3691bcc04d4f317b4d1d157f56468d2f5b7c43	html	NVIDIA	NVIDIA DGX B200
+nvidia-dgx-gb-hardware	https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html	2026-12-26	97dbc45676abec7422faf8573335a6795bc46931759efce45269f9b4c418957b	html	NVIDIA	DGX GB Rack Scale Systems User Guide: Hardware
+nvidia-dgx1-v100-wp	https://images.nvidia.com/content/pdf/dgx1-v100-system-architecture-whitepaper.pdf	2026-12-26	a5bedaad9aa6c3557f9658125027aa0a09fa1319c39c17b22fb88e68d9189ef9	pdf	NVIDIA	NVIDIA DGX-1 with Tesla V100 System Architecture
 nvidia-gb200-nvl72	https://www.nvidia.com/en-us/data-center/gb200-nvl72/	2026-12-26	7cb6d23fcd9322259e5720bdd54ed0eac4a0a09f0c97b0f59f39e97ddff67bfc	html	NVIDIA	NVIDIA GB200 NVL72
-nvidia-gb200-ocp-blog	https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project/	2026-12-26	c10f10ce2c62e0965ac961d07f70dc9c018c1f3ffc3ea691948a1278dfe29d7a	html	NVIDIA	NVIDIA Contributes NVIDIA GB200 NVL72 Designs to Open Compute Project
 nvidia-gb300-nvl72	https://www.nvidia.com/en-us/data-center/gb300-nvl72/	2026-12-26	0522848feaa91cfd386e0f1388d043e767e884d27ce3b03a914b5f9f5416ec71	html	NVIDIA	NVIDIA GB300 NVL72
 nvidia-h100	https://www.nvidia.com/en-us/data-center/h100/	2026-12-26	06e66f1e618e1d24bec82df7f50f6ca1b65e81a1168487694e55d11ef81ca332	html	NVIDIA	NVIDIA H100 Tensor Core GPU
 nvidia-h200	https://www.nvidia.com/en-us/data-center/h200/	2026-12-26	9d96a0e9acc472ec13ac9aac5b130fe64a033989272e436c2febb362875dee29	html	NVIDIA	NVIDIA H200 Tensor Core GPU
