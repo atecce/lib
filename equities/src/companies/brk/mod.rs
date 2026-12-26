@@ -32,7 +32,8 @@ pub mod filed;
 /// Its statements as filed, composed into its segments, and checked;
 /// its assets and float by kind.
 pub mod statements;
-pub use statements::{AssetsAsFiled, CashFlowsAsFiled, IncomeStatementAsFiled, LiabilitiesAsFiled};
+/// The statements' structs as filed, generated from their specs (filed.rs).
+pub use filed::{AssetsAsFiled, CashFlowsAsFiled, IncomeStatementAsFiled, LiabilitiesAsFiled};
 /// Its holdings and its businesses' earnings, typed (holdings.rs).
 pub mod holdings;
 pub use holdings::{Basis, EarningsByBusiness, EquitySecurities, LargestHoldings};

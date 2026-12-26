@@ -2,7 +2,124 @@
 //! from the filings' text by lib's perl/literals.pl and this company's
 //! specs. Generated: regenerate rather than edit.
 
-use super::{BalanceSheet, IncomeStatement, CashFlowStatement};
+/// The consolidated statement of financial condition (balance sheet), in
+/// Goldman's order: assets by liquidity, no current/non-current split.
+pub struct BalanceSheet {
+    pub date: chrono::NaiveDate,
+
+    pub cash_and_cash_equivalents: f64,
+    pub securities_purchased_under_agreements_to_resell: f64,
+    pub securities_borrowed: f64,
+    pub customer_and_other_receivables: f64,
+    pub trading_assets: Option<f64>,
+    pub available_for_sale_securities: Option<f64>,
+    pub held_to_maturity_securities: Option<f64>,
+    pub other_investments: Option<f64>,
+    pub loans: f64,
+    pub other_assets: f64,
+
+    pub deposits: f64,
+    pub securities_sold_under_agreements_to_repurchase: f64,
+    pub securities_loaned: f64,
+    pub other_secured_financings: f64,
+    pub customer_and_other_payables: f64,
+    pub trading_liabilities: Option<f64>,
+    pub unsecured_short_term_borrowings: f64,
+    pub unsecured_long_term_borrowings: f64,
+    pub other_liabilities: f64,
+
+    pub preferred_stock: f64,
+    pub common_stock: f64,
+    pub share_based_awards: f64,
+    pub additional_paid_in_capital: f64,
+    pub retained_earnings: f64,
+    pub accumulated_other_comprehensive_loss: Option<f64>,
+    pub stock_held_in_treasury: f64,
+    pub common_shares_outstanding: f64,
+}
+
+/// The consolidated statement of earnings: revenues by business, then net
+/// interest income, then expenses by kind.
+pub struct IncomeStatement {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+
+    pub investment_banking: f64,
+    pub investment_management: f64,
+    pub commissions_and_fees: f64,
+    pub market_making: f64,
+    pub other_principal_transactions: f64,
+    pub interest_income: f64,
+    pub interest_expense: f64,
+    pub provision_for_credit_losses: f64,
+
+    pub compensation_and_benefits: f64,
+    /// The U.K. bank payroll tax on 2009 bonuses (2010 alone).
+    pub uk_bank_payroll_tax: Option<f64>,
+    pub transaction_based: f64,
+    pub market_development: f64,
+    pub communications_and_technology: f64,
+    pub depreciation_and_amortization: f64,
+    pub occupancy: f64,
+    pub professional_fees: f64,
+    pub other_expenses: f64,
+    /// Its reinsurance business's reserves (to 2013).
+    pub insurance_reserves: Option<f64>,
+
+    pub provision_for_taxes: f64,
+    pub preferred_stock_dividends: f64,
+    pub diluted_average_common_shares: f64,
+}
+
+/// The consolidated statement of cash flows. A dealer's operating cash flow
+/// is mostly the change in its trading book and is not a measure of
+/// earnings: in 2025 it was −$45 billion on net earnings of $17 billion.
+pub struct CashFlowStatement {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+
+    pub net_earnings: f64,
+    pub depreciation_and_amortization: f64,
+    pub deferred_income_taxes: Option<f64>,
+    pub share_based_compensation: f64,
+    pub provision_for_credit_losses: f64,
+    pub customer_and_other_receivables_and_payables_net: f64,
+    pub collateralized_transactions_net: f64,
+    pub trading_assets: f64,
+    pub trading_liabilities: f64,
+    pub loans_held_for_sale_net: f64,
+    pub other_operating_net: f64,
+
+    pub purchase_of_property_leasehold_improvements_and_equipment: f64,
+    pub proceeds_from_sales_of_property_leasehold_improvements_and_equipment: f64,
+    pub net_cash_received_from_business_dispositions: Option<f64>,
+    pub available_for_sale_purchases: Option<f64>,
+    pub available_for_sale_proceeds_from_sales: Option<f64>,
+    pub available_for_sale_proceeds_from_paydowns_and_maturities: Option<f64>,
+    pub held_to_maturity_purchases: Option<f64>,
+    pub held_to_maturity_proceeds_from_paydowns_and_maturities: Option<f64>,
+    pub other_investments_purchases: Option<f64>,
+    pub other_investments_proceeds: Option<f64>,
+    pub loans_net: f64,
+
+    pub unsecured_short_term_borrowings_net: f64,
+    pub other_secured_financings_short_term_net: f64,
+    pub proceeds_from_other_secured_financings_long_term: f64,
+    pub repayment_of_other_secured_financings_long_term: f64,
+    pub proceeds_from_unsecured_long_term_borrowings: f64,
+    pub repayment_of_unsecured_long_term_borrowings: f64,
+    pub derivative_contracts_with_a_financing_element_net: f64,
+    pub deposits_net: f64,
+    pub preferred_stock_redemption: Option<f64>,
+    pub common_stock_repurchased: f64,
+    pub settlement_of_share_based_awards_for_withholding_tax: f64,
+    pub dividends_paid: f64,
+    pub proceeds_from_issuance_of_preferred_stock: Option<f64>,
+    pub other_financing_net: f64,
+
+    /// From 2023 (before, no line).
+    pub effect_of_exchange_rate_changes: Option<f64>,
+}
 
 /// Each filing's BalanceSheet, oldest first: a static, in the binary's
 /// read-only data.

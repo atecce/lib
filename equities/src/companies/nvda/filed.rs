@@ -2,7 +2,222 @@
 //! from the filings' text by lib's perl/literals.pl and this company's
 //! specs. Generated: regenerate rather than edit.
 
-use super::{BalanceSheet, IncomeStatement, CashFlowStatement, AccruedAndOtherCurrentLiabilities, OtherLongTermLiabilities, OtherIncome};
+pub struct BalanceSheet {
+    pub date: chrono::NaiveDate,
+
+    pub cash_and_cash_equivalents: f64,
+    pub marketable_securities: f64,
+    pub accounts_receivable_net: f64,
+    pub inventories: f64,
+    pub prepaid_expenses_and_other_current_assets: f64,
+
+    pub property_and_equipment_net: f64,
+    pub operating_lease_assets: Option<f64>,
+    pub goodwill: f64,
+    pub intangible_assets_net: Option<f64>,
+    pub deferred_income_tax_assets: Option<f64>,
+    pub other_assets: f64,
+
+    pub accounts_payable: f64,
+    pub accrued_and_other_current_liabilities: f64,
+    pub short_term_debt: Option<f64>,
+
+    pub long_term_debt: Option<f64>,
+    pub long_term_operating_lease_liabilities: Option<f64>,
+    pub other_long_term_liabilities: Option<f64>,
+
+    /// Total shareholders' equity, as filed: with the liabilities, what
+    /// the assets come to (a test).
+    pub shareholders_equity: f64,
+
+    // Lines a filing shows apart, or doesn't have (None): the marketable
+    // equity securities and the non-marketable ones NVIDIA's balance sheet
+    // shows on lines of their own from fiscal 2026.
+    pub marketable_equity_securities: Option<f64>,
+    pub non_marketable_securities: Option<f64>,
+    /// Capital lease obligations due after a year (fiscal 2009-2016: its
+    /// Santa Clara buildings; us-gaap's CapitalLeaseObligationsNoncurrent).
+    pub capital_lease_obligations_long_term: Option<f64>,
+    /// The convertible notes' conversion obligation, between liabilities
+    /// and equity (fiscal 2016-2019: temporary equity, us-gaap's
+    /// TemporaryEquityCarryingAmountAttributableToParent).
+    pub convertible_debt_conversion_obligation: Option<f64>,
+}
+
+pub struct IncomeStatement {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+    pub ticker: crate::Ticker,
+
+    pub revenue: f64,
+    pub cost_of_revenue: f64,
+
+    pub research_and_development: f64,
+    pub sales_general_and_administrative: f64,
+
+    pub interest_income: Option<f64>,
+    pub interest_expense: Option<f64>,
+    pub other_income_net: f64,
+    /// A non-operating charge on a line of its own: the convertible
+    /// debentures' redemption expense (fiscal 2004).
+    pub other_non_operating_charges: Option<f64>,
+
+    pub income_tax_expense: Option<f64>,
+
+    /// An operating expense of one quarter's (None where a filing has no
+    /// such line): the Arm acquisition's termination cost, in fiscal 2023.
+    pub acquisition_termination_cost: Option<f64>,
+    /// The other one-off operating lines a filing has, added: restructuring,
+    /// goodwill's amortization (to fiscal 2004), acquisition charges,
+    /// settlements, in-process R&D, a stock option exchange.
+    pub other_operating_charges: Option<f64>,
+    /// The cumulative effect of a change in accounting principle, net of
+    /// tax (fiscal 2007), after income tax.
+    pub cumulative_effect_of_accounting_change: Option<f64>,
+}
+
+pub struct CashFlowStatement {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+    pub ticker: crate::Ticker,
+
+    pub net_income: f64,
+
+    pub stock_based_compensation_expense: f64,
+    pub depreciation_and_amoritization: f64,
+    pub deferred_income_taxes: Option<f64>,
+    pub gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net: Option<f64>,
+    pub other: Option<f64>,
+
+    pub accounts_receivable: f64,
+    pub inventories: f64,
+    pub prepaid_expenses_and_other_assets: f64,
+    pub accounts_payable: f64,
+    pub accrued_and_other_current_liabilities: f64,
+    pub other_long_term_liabilities: Option<f64>,
+
+    pub proceeds_from_maturities_of_marketable_securities: f64,
+    pub proceeds_from_sales_of_marketable_securities: Option<f64>,
+    pub proceeds_from_sales_of_non_marketable_equity_securities: Option<f64>,
+    pub purchases_of_marketable_securities: f64,
+    pub purchases_related_to_property_and_equipment_and_intangible_assets: f64,
+    pub purchases_of_non_marketable_equity_securities: Option<f64>,
+    pub acquisitions_net_of_cash_acquired: Option<f64>,
+
+    pub proceeds_related_to_employee_stock_plans: f64,
+    pub payments_related_to_repurchases_of_common_stock: Option<f64>,
+    pub payments_related_to_employee_stock_plan_taxes: Option<f64>,
+    pub dividends_paid: Option<f64>,
+    pub principal_payments_on_property_and_equipment_and_intangible_assets: Option<f64>,
+    pub repayment_of_debt: Option<f64>,
+
+    pub cash_and_cash_equivalents_at_beginning_of_period: f64,
+
+    pub cash_paid_for_income_taxes_net: Option<f64>,
+    /// Cash at the period's end as the statement prints it.
+    pub filed_cash_end_of_period: f64,
+
+    // Lines of some years only, each in its section (None in the others).
+    // Operating: a year's lesser non-cash lines (bad debts, in-process
+    // R&D, debt discounts' amortization, gains and losses on disposals
+    // and investments, impairments, restructuring, the Arm acquisition's
+    // termination cost...); the tax benefits of stock compensation
+    // (2002-2016).
+    pub other_non_cash_items: Option<f64>,
+    pub tax_benefits_from_stock_based_compensation: Option<f64>,
+    // Investing: restricted cash deposited and released (2002); long-lived
+    // assets and investments sold (2014-2018); payments under a patent
+    // licensing arrangement (2008-2011); the headquarters' development
+    // costs the banks reimbursed (2016).
+    pub changes_in_restricted_cash: Option<f64>,
+    pub proceeds_from_sales_of_long_lived_assets_and_investments: Option<f64>,
+    pub payments_under_patent_licensing_arrangement: Option<f64>,
+    pub reimbursement_of_headquarters_building_costs: Option<f64>,
+    // Financing: debt issued and its costs; stock options bought back
+    // (2009); warrants sold (2014); common stock sold (2002); lease
+    // financings (2002-2003); stock compensation's excess tax benefits
+    // (2006-2013).
+    pub proceeds_from_issuance_of_debt: Option<f64>,
+    pub payments_for_debt_issuance_costs: Option<f64>,
+    pub payments_related_to_stock_option_purchase: Option<f64>,
+    pub proceeds_from_sale_of_common_stock_warrants: Option<f64>,
+    pub proceeds_from_sale_of_common_stock: Option<f64>,
+    pub lease_financing: Option<f64>,
+    pub excess_tax_benefits_from_stock_based_compensation: Option<f64>,
+    // And financing's own "Other" line, the second "Other" in a statement
+    // (the first is operating's); convertible note hedges bought (2014).
+    pub other_financing: Option<f64>,
+    /// Investing's own "Other" line, where all three sections have one.
+    pub other_investing: Option<f64>,
+    pub purchases_of_convertible_note_hedges: Option<f64>,
+}
+
+/// Accrued and other current liabilities by kind, at a day, as filed from
+/// fiscal 2019: the kinds named changed over the years, so each is an
+/// Option but the four always shown.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AccruedAndOtherCurrentLiabilities {
+    pub date: chrono::NaiveDate,
+    pub customer_program_accruals: f64,
+    pub excess_inventory_purchase_obligations: Option<f64>,
+    pub deferred_revenue: f64,
+    pub accrued_payroll_and_related_expenses: f64,
+    pub taxes_payable: Option<f64>,
+    pub product_warranty_and_return_provisions: Option<f64>,
+    pub product_warranty: Option<f64>,
+    pub warranty_accrual: Option<f64>,
+    pub licenses_and_royalties: Option<f64>,
+    pub accrued_royalties: Option<f64>,
+    pub licenses_payable: Option<f64>,
+    pub operating_leases: Option<f64>,
+    pub unsettled_share_repurchases: Option<f64>,
+    pub accrued_purchase_consideration: Option<f64>,
+    pub professional_service_fees: Option<f64>,
+    pub coupon_interest_on_debt_obligations: Option<f64>,
+    pub accrued_legal_settlement_costs: Option<f64>,
+    pub payables_to_brokers_for_unsettled_investment_trades: Option<f64>,
+    pub other: f64,
+    pub total: f64,
+}
+
+/// Other long-term liabilities by kind, at a day, as filed from fiscal
+/// 2009: each an Option but the income tax payable and the rest.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OtherLongTermLiabilities {
+    pub date: chrono::NaiveDate,
+    pub income_tax_payable: f64,
+    pub deferred_income_tax: Option<f64>,
+    /// Deferred revenue (from Intel's cross license agreement, fiscal
+    /// 2011-13).
+    pub deferred_revenue: Option<f64>,
+    pub licenses_payable: Option<f64>,
+    pub employee_benefits: Option<f64>,
+    pub asset_retirement_obligations: Option<f64>,
+    pub contributions_payable: Option<f64>,
+    pub deferred_rent: Option<f64>,
+    pub interest_rate_swap: Option<f64>,
+    pub other: f64,
+    pub total: f64,
+}
+
+/// Other income and expense over a period (a 10-Q's quarter, a 10-K's
+/// year), as filed from fiscal 2004: interest earned and paid (negative)
+/// and the rest, which from fiscal 2027 it splits into gains from equity
+/// securities and other (the income statement shows only their total).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OtherIncome {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+    pub interest_income: f64,
+    pub interest_expense: f64,
+    pub gains_from_equity_securities: Option<f64>,
+    /// "Other, net" (fiscal 2021-25).
+    pub other_net: Option<f64>,
+    /// "Other" (from fiscal 2027).
+    pub other: Option<f64>,
+    /// Its total: "Other income (expense), net", or "Other income, net".
+    pub other_income_net: f64,
+}
 
 /// Each filing's BalanceSheet, oldest first: a static, in the binary's
 /// read-only data.

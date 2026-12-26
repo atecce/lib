@@ -10,7 +10,8 @@ pub const BUSINESS: crate::company::Business = crate::company::Business::AssetMa
 
 /// Its statements, typed: its revenue and its assets by kind.
 pub mod statements;
-pub use statements::{BalanceSheet, CashFlowStatement, IncomeStatement};
+/// The statements' structs, generated from their specs (filed.rs).
+pub use filed::{BalanceSheet, CashFlowStatement, IncomeStatement};
 
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).

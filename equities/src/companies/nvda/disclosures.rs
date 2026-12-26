@@ -4,37 +4,7 @@
 //! beyond its statements' lines. Its notes outstanding, deferred revenue
 //! and dividends are lib's shared disclosures (crate::disclosures).
 
-use chrono::NaiveDate;
-
-use crate::Period;
-
-/// Accrued and other current liabilities by kind, at a day, as filed from
-/// fiscal 2019: the kinds named changed over the years, so each is an
-/// Option but the four always shown.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct AccruedAndOtherCurrentLiabilities {
-    pub date: NaiveDate,
-    pub customer_program_accruals: f64,
-    pub excess_inventory_purchase_obligations: Option<f64>,
-    pub deferred_revenue: f64,
-    pub accrued_payroll_and_related_expenses: f64,
-    pub taxes_payable: Option<f64>,
-    pub product_warranty_and_return_provisions: Option<f64>,
-    pub product_warranty: Option<f64>,
-    pub warranty_accrual: Option<f64>,
-    pub licenses_and_royalties: Option<f64>,
-    pub accrued_royalties: Option<f64>,
-    pub licenses_payable: Option<f64>,
-    pub operating_leases: Option<f64>,
-    pub unsettled_share_repurchases: Option<f64>,
-    pub accrued_purchase_consideration: Option<f64>,
-    pub professional_service_fees: Option<f64>,
-    pub coupon_interest_on_debt_obligations: Option<f64>,
-    pub accrued_legal_settlement_costs: Option<f64>,
-    pub payables_to_brokers_for_unsettled_investment_trades: Option<f64>,
-    pub other: f64,
-    pub total: f64,
-}
+use super::{AccruedAndOtherCurrentLiabilities, OtherIncome, OtherLongTermLiabilities};
 
 impl AccruedAndOtherCurrentLiabilities {
     /// The kinds' sum, as the lines add to the total.
@@ -49,26 +19,6 @@ impl AccruedAndOtherCurrentLiabilities {
     }
 }
 
-/// Other long-term liabilities by kind, at a day, as filed from fiscal
-/// 2009: each an Option but the income tax payable and the rest.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct OtherLongTermLiabilities {
-    pub date: NaiveDate,
-    pub income_tax_payable: f64,
-    pub deferred_income_tax: Option<f64>,
-    /// Deferred revenue (from Intel's cross license agreement, fiscal
-    /// 2011-13).
-    pub deferred_revenue: Option<f64>,
-    pub licenses_payable: Option<f64>,
-    pub employee_benefits: Option<f64>,
-    pub asset_retirement_obligations: Option<f64>,
-    pub contributions_payable: Option<f64>,
-    pub deferred_rent: Option<f64>,
-    pub interest_rate_swap: Option<f64>,
-    pub other: f64,
-    pub total: f64,
-}
-
 impl OtherLongTermLiabilities {
     /// The kinds' sum, as the lines add to the total.
     pub fn kinds(&self) -> f64 {
@@ -77,25 +27,6 @@ impl OtherLongTermLiabilities {
             .iter().flatten().sum::<f64>()
             + self.income_tax_payable + self.other
     }
-}
-
-/// Other income and expense over a period (a 10-Q's quarter, a 10-K's
-/// year), as filed from fiscal 2004: interest earned and paid (negative)
-/// and the rest, which from fiscal 2027 it splits into gains from equity
-/// securities and other (the income statement shows only their total).
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct OtherIncome {
-    pub date: NaiveDate,
-    pub p: Period,
-    pub interest_income: f64,
-    pub interest_expense: f64,
-    pub gains_from_equity_securities: Option<f64>,
-    /// "Other, net" (fiscal 2021-25).
-    pub other_net: Option<f64>,
-    /// "Other" (from fiscal 2027).
-    pub other: Option<f64>,
-    /// Its total: "Other income (expense), net", or "Other income, net".
-    pub other_income_net: f64,
 }
 
 impl OtherIncome {

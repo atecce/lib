@@ -2,7 +2,140 @@
 //! from the filings' text by lib's perl/literals.pl and this company's
 //! specs. Generated: regenerate rather than edit.
 
-use super::{IncomeStatement, BalanceSheet, CashFlowStatement};
+/// Its consolidated statement of income over a period (a 10-Q's quarter,
+/// a 10-K's year). Asset management fees were one line with commissions
+/// to 2022, two since.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct IncomeStatement {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+    pub investment_banking_fees: f64,
+    pub principal_transactions: f64,
+    pub lending_and_deposit_related_fees: f64,
+    pub asset_management_administration_and_commissions: Option<f64>,
+    pub asset_management_fees: Option<f64>,
+    pub commissions_and_other_fees: Option<f64>,
+    /// Gains, or losses (negative), on its investment securities.
+    pub investment_securities_gains: f64,
+    pub mortgage_fees_and_related_income: f64,
+    pub card_income: f64,
+    pub other_income: f64,
+    pub noninterest_revenue: f64,
+    pub interest_income: f64,
+    pub interest_expense: f64,
+    pub net_interest_income: f64,
+    pub total_net_revenue: f64,
+    pub provision_for_credit_losses: f64,
+    pub compensation_expense: f64,
+    pub occupancy_expense: f64,
+    pub technology_communications_and_equipment: f64,
+    pub professional_and_outside_services: f64,
+    pub marketing: f64,
+    pub other_expense: f64,
+    pub total_noninterest_expense: f64,
+    pub income_before_income_tax_expense: f64,
+    pub income_tax_expense: f64,
+    pub net_income: f64,
+}
+
+/// Its consolidated balance sheet at a day. Investment securities are one
+/// line to 2019; from 2020, available-for-sale and held-to-maturity, and
+/// `investment_securities` their subtotal. What reduces a total (the
+/// allowance for loan losses, treasury stock, the RSU trust's shares), as
+/// filed, negative.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BalanceSheet {
+    pub date: chrono::NaiveDate,
+    pub cash_and_due_from_banks: f64,
+    pub deposits_with_banks: f64,
+    pub federal_funds_sold_and_resale_agreements: f64,
+    pub securities_borrowed: f64,
+    pub trading_assets: f64,
+    pub available_for_sale_securities: Option<f64>,
+    pub held_to_maturity_securities: Option<f64>,
+    pub investment_securities: f64,
+    pub loans: f64,
+    pub allowance_for_loan_losses: f64,
+    pub loans_net: f64,
+    pub accrued_interest_and_accounts_receivable: f64,
+    pub premises_and_equipment: f64,
+    pub goodwill_msrs_and_other_intangibles: f64,
+    pub other_assets: f64,
+    pub total_assets: f64,
+    pub deposits: f64,
+    pub federal_funds_purchased_and_repurchase_agreements: f64,
+    pub short_term_borrowings: f64,
+    pub trading_liabilities: f64,
+    pub accounts_payable_and_other_liabilities: f64,
+    pub beneficial_interests_issued_by_consolidated_vies: f64,
+    pub long_term_debt: f64,
+    pub total_liabilities: f64,
+    pub preferred_stock: f64,
+    pub common_stock: f64,
+    pub additional_paid_in_capital: f64,
+    pub retained_earnings: f64,
+    pub accumulated_other_comprehensive_income: f64,
+    pub shares_held_in_rsu_trust: Option<f64>,
+    pub treasury_stock: f64,
+    pub total_stockholders_equity: f64,
+    pub total_liabilities_and_stockholders_equity: f64,
+}
+
+/// Its consolidated statement of cash flows over the year to date, each
+/// line as filed: what uses cash negative. Held-to-maturity and
+/// available-for-sale securities apart; First Republic's acquisition
+/// (2023-24), the Visa share exchange (from 2024) and the Fed's money
+/// market facility (2020), where filed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CashFlowStatement {
+    pub date: chrono::NaiveDate,
+    pub p: crate::Period,
+    pub net_income: f64,
+    pub provision_for_credit_losses: f64,
+    pub depreciation_and_amortization: f64,
+    pub deferred_tax: f64,
+    pub bargain_purchase_gain: Option<f64>,
+    pub visa_share_exchange_gain: Option<f64>,
+    pub other_adjustments: f64,
+    pub originations_of_loans_held_for_sale: f64,
+    pub proceeds_from_loans_held_for_sale: f64,
+    pub trading_assets: f64,
+    pub securities_borrowed: f64,
+    pub accrued_interest_and_accounts_receivable: f64,
+    pub other_assets: f64,
+    pub trading_liabilities: f64,
+    pub accounts_payable_and_other_liabilities: f64,
+    pub other_operating_adjustments: f64,
+    pub net_cash_from_operating_activities: f64,
+    pub federal_funds_sold_and_resale_agreements: f64,
+    pub held_to_maturity_paydowns_and_maturities: f64,
+    pub held_to_maturity_purchases: f64,
+    pub available_for_sale_paydowns_and_maturities: f64,
+    pub available_for_sale_sales: f64,
+    pub available_for_sale_purchases: f64,
+    pub sales_of_loans_held_for_investment: f64,
+    pub other_changes_in_loans: f64,
+    pub first_republic_acquisition: Option<f64>,
+    pub money_market_facility_purchases: Option<f64>,
+    pub all_other_investing: f64,
+    pub net_cash_from_investing_activities: f64,
+    pub deposits: f64,
+    pub federal_funds_purchased_and_repurchase_agreements: f64,
+    pub short_term_borrowings: f64,
+    pub beneficial_interests_issued_by_consolidated_vies: f64,
+    pub proceeds_from_long_term_borrowings: f64,
+    pub payments_of_long_term_borrowings: f64,
+    pub proceeds_from_preferred_stock: Option<f64>,
+    pub redemption_of_preferred_stock: Option<f64>,
+    pub treasury_stock_repurchased: f64,
+    pub dividends_paid: f64,
+    pub all_other_financing: f64,
+    pub net_cash_from_financing_activities: f64,
+    pub effect_of_exchange_rate_changes: f64,
+    pub net_change_in_cash: f64,
+    pub cash_at_beginning: f64,
+    pub cash_at_end: f64,
+}
 
 /// Each filing's IncomeStatement, oldest first: a static, in the binary's
 /// read-only data.

@@ -18,6 +18,8 @@ use chrono::NaiveDate;
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
+/// The statements' structs, generated from their specs.
+pub use filed::{BalanceSheet, CashFlowStatement, IncomeStatement};
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
@@ -106,50 +108,6 @@ pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(320193)];
 /// It designs and sells devices and the services on them.
 pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
-pub struct BalanceSheet {
-    pub date: NaiveDate,
-
-    pub cash_and_cash_equivalents: f64,
-    pub marketable_securities: f64,
-    pub accounts_receivable_net: f64,
-    /// Amounts Apple's contract manufacturers owe it for components it
-    /// sold them: Apple buys parts in bulk and resells them to the
-    /// assemblers, a line peculiar to it.
-    pub vendor_non_trade_receivables: Option<f64>,
-    pub inventories: f64,
-    /// Deferred tax assets, current (to fiscal 2015, when they became
-    /// non-current).
-    pub deferred_tax_assets: Option<f64>,
-    pub other_current_assets: f64,
-
-    /// Long-term marketable securities (from fiscal 2007).
-    pub non_current_marketable_securities: Option<f64>,
-    pub property_plant_and_equipment_net: f64,
-    /// Goodwill, apart to fiscal 2017.
-    pub goodwill: Option<f64>,
-    pub intangible_assets_net: Option<f64>,
-    pub other_non_current_assets: f64,
-
-    pub accounts_payable: f64,
-    pub other_current_liabilities: f64,
-    /// Deferred revenue, current (from fiscal 2008; in accrued expenses before).
-    pub deferred_revenue: Option<f64>,
-    /// Commercial paper and term debt (from fiscal 2013; none before).
-    pub commercial_paper: Option<f64>,
-    pub term_debt: Option<f64>,
-
-    pub non_current_term_debt: Option<f64>,
-    /// Deferred revenue, non-current (fiscal 2008-18).
-    pub deferred_revenue_non_current: Option<f64>,
-    pub other_non_current_liabilities: f64,
-
-    pub common_stock_and_additional_paid_in_capital: f64,
-    pub retained_earnings: f64,
-    pub accumulated_other_comprehensive_income: f64,
-    /// Deferred stock compensation, a contra-equity line (to fiscal 2005).
-    pub deferred_stock_compensation: Option<f64>,
-}
-
 impl Statement for BalanceSheet {
     fn ticker(&self) -> Ticker {
         Ticker::new("AAPL")
@@ -209,43 +167,6 @@ impl BalanceSheet {
     pub fn imbalance(&self) -> f64 {
         self.total_assets() - self.total_liabilities() - self.total_shareholders_equity()
     }
-}
-
-pub struct IncomeStatement {
-    pub date: NaiveDate,
-    pub p: Period,
-
-    pub net_sales: f64,
-    pub cost_of_sales: f64,
-
-    pub research_and_development: f64,
-    pub selling_general_and_administrative: f64,
-
-    /// One line in Apple's statement: interest and dividend income, interest
-    /// expense and the rest, net.
-    pub other_income_expense_net: f64,
-
-    pub provision_for_income_taxes: f64,
-
-    /// Lines only some years' filings have (None where a filing hasn't):
-    /// restructuring costs (to fiscal 2004), an operating expense; gains
-    /// (losses) on non-current investments (fiscal 2003 and 2004), other
-    /// income.
-    pub restructuring_costs: Option<f64>,
-    pub gains_on_non_current_investments: Option<f64>,
-    /// Special charges (fiscal 2001-02): purchased in-process research and
-    /// development, an executive's bonus (fiscal 2000's: the CEO's).
-    pub purchased_in_process_research_and_development: Option<f64>,
-    pub executive_bonus: Option<f64>,
-    /// Fiscal 2001's: an unrealized loss on convertible securities (other
-    /// income, negative), and an accounting change's cumulative effect, net
-    /// of taxes (SFAS 133's).
-    pub unrealized_loss_on_convertible_securities: Option<f64>,
-    pub cumulative_effect_of_accounting_change: Option<f64>,
-    /// Net income as printed, where read: the cumulative effect's sign is
-    /// the printed net income's difference from the income before it (the
-    /// effect's own figure is printed unsigned in fiscal 2003).
-    pub filed_net_income: Option<f64>,
 }
 
 impl Statement for IncomeStatement {
@@ -464,86 +385,6 @@ pub const BEFORE_XBRL: [Annual; 20] = [
     year(2009, 9, 26, 5704.0, 27832.0, Some(21030.0), 900.678473, "0001193125-09-214859"),
     year(2010, 9, 25, 14013.0, 47791.0, Some(31640.0), 917.307099, "0001193125-10-238044"),
 ];
-
-/// Apple's consolidated statement of cash flows, each line as filed (from
-/// its 10-Qs' and 10-Ks' text: companies/aapl/filed.rs), its sections'
-/// totals with it, so that each filing's lines are checked against its own
-/// totals. Lines only some years' filings show are Options.
-pub struct CashFlowStatement {
-    pub date: NaiveDate,
-    pub p: Period,
-
-    pub cash_cash_equivalents_and_restricted_cash_beginning_balances: f64,
-
-    pub net_income: f64,
-    pub depreciation_and_amortization: f64,
-    /// From fiscal 2006 (before, no line).
-    pub share_based_compensation_expense: Option<f64>,
-    pub deferred_income_tax_expense_benefit: Option<f64>,
-    pub loss_on_disposition_of_property_plant_and_equipment: Option<f64>,
-    /// The tax benefit of equity awards beyond their expense: subtracted in
-    /// the operating section and added in financing (fiscal 2006 to 2017).
-    pub excess_tax_benefits_operating: Option<f64>,
-    pub other_operating: Option<f64>,
-    /// Lines of its first years (to about 2010), where filed: an accounting
-    /// change's cumulative effect, non-cash restructuring, gains on
-    /// investments sold (negative), fiscal 2001-02's in-process R&D and
-    /// unrealized loss, the PowerSchool sale's gain (2007), a forward
-    /// purchase agreement's gain, and the stock options' tax benefit (before
-    /// fiscal 2006's excess tax benefits).
-    pub cumulative_effect_of_accounting_change: Option<f64>,
-    pub non_cash_restructuring: Option<f64>,
-    pub gains_on_investments: Option<f64>,
-    pub gains_on_non_current_investments: Option<f64>,
-    pub purchased_in_process_research_and_development: Option<f64>,
-    pub unrealized_loss_on_convertible_securities: Option<f64>,
-    pub gain_on_sale_of_powerschool: Option<f64>,
-    pub gain_on_forward_purchase_agreement: Option<f64>,
-    pub tax_benefit_from_stock_options: Option<f64>,
-    pub accounts_receivable_net: f64,
-    pub inventories: f64,
-    pub vendor_non_trade_receivables: Option<f64>,
-    pub other_current_and_non_current_assets: f64,
-    pub accounts_payable: f64,
-    pub deferred_revenue: Option<f64>,
-    pub other_current_and_non_current_liabilities: f64,
-    pub cash_generated_by_operating_activities: f64,
-
-    pub purchases_of_marketable_securities: f64,
-    pub proceeds_from_maturities_of_marketable_securities: f64,
-    pub proceeds_from_sales_of_marketable_securities: Option<f64>,
-    pub payments_for_acquisition_of_property_plant_and_equipment: f64,
-    pub payments_made_in_connection_with_business_acquisitions_net: Option<f64>,
-    pub payments_for_acquisition_of_intangible_assets: Option<f64>,
-    pub purchases_of_non_marketable_securities: Option<f64>,
-    pub proceeds_from_non_marketable_securities: Option<f64>,
-    /// Its first years' investing lines, where filed: long-term and
-    /// non-current investments bought and sold, strategic investments,
-    /// PowerSchool's proceeds (2007), property sold.
-    pub purchases_of_long_term_investments: Option<f64>,
-    pub proceeds_from_sales_of_long_term_investments: Option<f64>,
-    pub payments_for_strategic_investments: Option<f64>,
-    pub proceeds_from_sale_of_powerschool: Option<f64>,
-    pub proceeds_from_sale_of_property_plant_and_equipment: Option<f64>,
-    pub other_investing: Option<f64>,
-    pub cash_from_investing_activities: f64,
-
-    pub proceeds_from_issuance_of_common_stock: Option<f64>,
-    pub excess_tax_benefits_financing: Option<f64>,
-    /// Each where filed (dividends from fiscal 2012; none 1996-2012).
-    pub payments_for_taxes_related_to_net_share_settlement_of_equity_awards: Option<f64>,
-    pub payments_for_dividends_and_dividend_equivalents: Option<f64>,
-    pub repurchases_of_common_stock: Option<f64>,
-    pub proceeds_from_issuance_of_term_debt_net: Option<f64>,
-    pub repayments_of_term_debt: Option<f64>,
-    pub commercial_paper_net: Option<f64>,
-    pub proceeds_from_repurchase_agreement: Option<f64>,
-    pub other_financing: Option<f64>,
-    pub cash_from_financing_activities: f64,
-    /// The cash it prints at the period's end: what its lines, from its
-    /// opening cash, come to (a test).
-    pub filed_cash_end_of_period: f64,
-}
 
 impl Statement for CashFlowStatement {
     fn ticker(&self) -> Ticker {

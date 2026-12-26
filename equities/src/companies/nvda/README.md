@@ -163,3 +163,9 @@ cargo run --release -p load --example eras -- NVDA SPY 1999-01-22="IPO, GeForce 
 a classified balance sheet and a multi-step income statement, with the
 totals computed from their parts, tested against the fiscal 2026 Q3 10-Q,
 and `BEFORE_XBRL`, the table above's first twelve rows.
+
+The statement structs (`BalanceSheet`, `IncomeStatement`,
+`CashFlowStatement`, and its notes' `AccruedAndOtherCurrentLiabilities`,
+`OtherLongTermLiabilities`, `OtherIncome`) are generated from their specs
+into `filed.rs` since 2026-12-26, their doc comments in the specs; the
+hand-written originals are at tag `archive/handwritten-statements`.

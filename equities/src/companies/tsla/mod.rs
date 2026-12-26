@@ -13,6 +13,8 @@ use chrono::NaiveDate;
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
+/// The statements' structs, generated from their specs.
+pub use filed::{BalanceSheet, CashFlowStatement, IncomeStatement};
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
@@ -99,72 +101,6 @@ pub fn actual_closes() -> Vec<(i32, f64)> {
 pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1318605)];
 /// It makes and sells cars and energy storage.
 pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
-
-pub struct BalanceSheet {
-    pub date: NaiveDate,
-
-    pub cash_and_cash_equivalents: f64,
-    pub marketable_securities: Option<f64>,
-    pub accounts_receivable_net: f64,
-    pub inventories: f64,
-    pub prepaid_expenses_and_other_current_assets: f64,
-
-    pub operating_lease_vehicles_net: Option<f64>,
-    pub solar_energy_systems_net: Option<f64>,
-
-    pub property_and_equipment_net: f64,
-    pub operating_lease_assets: Option<f64>,
-    pub digital_assets: Option<f64>,
-    pub intangible_assets_net: Option<f64>,
-    pub goodwill: Option<f64>,
-    pub deferred_income_tax_assets: Option<f64>,
-    pub other_assets: f64,
-
-    pub accounts_payable: f64,
-    pub accrued_and_other_current_liabilities: f64,
-    pub deferred_revenue: f64,
-    pub customer_deposits: Option<f64>,
-    pub current_portion_of_debt_and_finance_leases: f64,
-
-    pub debt_and_finance_leases_net_of_current_portion: f64,
-    pub deferred_revenue_net_of_current_portion: f64,
-    pub other_long_term_liabilities: f64,
-
-    pub stockholders_equity: f64,
-
-    // Lines a filing shows apart, or folds into another (None): restricted
-    // cash, MyPower notes and resale value guarantees stood alone through
-    // the 2019 10-K; from 2020 they're in prepaid expenses, other assets,
-    // accrued liabilities and other long-term liabilities, and the 2020
-    // filings restate 2019's year-end so. A sheet says what its filing
-    // said; the folded_* methods give the later presentation for any.
-    pub restricted_cash: Option<f64>,
-    pub mypower_customer_notes_receivable_net_of_current_portion: Option<f64>,
-    pub restricted_cash_net_of_current_portion: Option<f64>,
-    pub resale_value_guarantees: Option<f64>,
-    pub resale_value_guarantees_net_of_current_portion: Option<f64>,
-
-    // Lines of some years only (None in the others). Liabilities: the
-    // warrants' liability (the convertible preferred's in 2010, the common's
-    // to 2013, us-gaap's DerivativeLiabilitiesNoncurrent), SolarCity's
-    // solar bonds and notes to related parties (2016-2018,
-    // NotesPayableRelatedParties*).
-    pub warrant_liability: Option<f64>,
-    pub current_portion_of_solar_bonds_and_notes_to_related_parties: Option<f64>,
-    pub solar_bonds_to_related_parties_net_of_current_portion: Option<f64>,
-    pub convertible_senior_notes_to_related_parties: Option<f64>,
-    // Between liabilities and equity (temporary equity): convertible notes
-    // redeemable for cash (2013-2019, TemporaryEquityCarryingAmount...),
-    // the redeemable noncontrolling interests (2016 on,
-    // RedeemableNoncontrollingInterestEquityCarryingAmount), and before
-    // the IPO the convertible preferred stock (2010,
-    // TemporaryEquityCarryingAmountAttributableToParent).
-    pub convertible_senior_notes_in_temporary_equity: Option<f64>,
-    pub redeemable_noncontrolling_interests: Option<f64>,
-    pub convertible_preferred_stock: Option<f64>,
-    // In equity, beside the stockholders' (2016 on, MinorityInterest).
-    pub noncontrolling_interests: Option<f64>,
-}
 
 impl BalanceSheet {
     /// Prepaid expenses and other current assets, restricted cash in them.
@@ -258,43 +194,6 @@ impl CBS for BalanceSheet {
     }
 }
 
-pub struct IncomeStatement {
-    pub date: NaiveDate,
-    pub period: Period,
-
-    pub automotive_sales_revenue: f64,
-    pub automotive_regulatory_credits: Option<f64>,
-    pub automotive_leasing_revenue: Option<f64>,
-
-    pub energy_generation_and_storage_revenue: Option<f64>,
-    pub services_and_other_revenue: Option<f64>,
-
-    pub automotive_sales_cost_of_revenue: f64,
-    pub automotive_leasing_cost_of_revenue: Option<f64>,
-
-    pub energy_generation_and_storage_cost_of_revenue: Option<f64>,
-    pub services_and_other_cost_of_revenue: Option<f64>,
-
-    pub research_and_development: f64,
-    pub selling_general_and_administrative: f64,
-    pub restructuring_and_other: Option<f64>,
-
-    pub interest_income: f64,
-    pub interest_expense: f64,
-    pub other_expense_income_net: f64,
-
-    pub provision_for_income_taxes: Option<f64>,
-    /// Net income of minority holders in subsidiaries (and redeemable
-    /// ones), which the parent's net income excludes.
-    pub net_income_attributable_to_noncontrolling_interests: Option<f64>,
-
-    /// Development services, 2010-2014: the powertrains and battery packs
-    /// Tesla developed for Daimler and Toyota, their revenue and its cost
-    /// (None after).
-    pub development_services_revenue: Option<f64>,
-    pub development_services_cost_of_revenue: Option<f64>,
-}
-
 impl Statement for IncomeStatement {
     fn ticker(&self) -> Ticker {
         Ticker::new("TSLA")
@@ -363,100 +262,6 @@ impl IncomeStatement {
             + self.services_and_other_cost_of_revenue.unwrap_or(0.0)
             + self.development_services_cost_of_revenue.unwrap_or(0.0)
     }
-}
-
-pub struct CashFlowStatement {
-    pub date: NaiveDate,
-    pub period: Period,
-
-    pub net_income: f64,
-
-    pub depreciation_amortization_and_impairment: f64,
-    pub stock_based_compensation: f64,
-    pub inventory_and_purchase_commitments_write_downs: f64,
-    pub foreign_currency_transaction_net_unrealized_loss: Option<f64>,
-    pub deferred_income_taxes: Option<f64>,
-    pub non_cash_interest_and_other_operating_activities: Option<f64>,
-    pub digital_assets_gain_net: Option<f64>,
-
-    pub changes_in_accounts_receivable: f64,
-    pub changes_in_inventory: f64,
-    pub changes_in_operating_lease_vehicles: Option<f64>,
-    pub changes_in_prepaid_expenses_and_other_assets: f64,
-    pub changes_in_accounts_payable_accrued_and_other_liabilities: f64,
-    pub changes_in_deferred_revenue: f64,
-
-    pub purchases_of_property_and_equipment_excluding_finance_leases_net_of_sales: f64,
-    pub purchases_of_investments: Option<f64>,
-    pub proceeds_from_maturities_of_investments: Option<f64>,
-    pub proceeds_from_sales_of_investments: Option<f64>,
-
-    pub proceeds_from_issuances_of_debt: Option<f64>,
-    pub repayments_of_debt: Option<f64>,
-    pub proceeds_from_exercises_of_stock_options_and_other_stock_issuances: f64,
-    pub principal_payments_on_finance_leases: f64,
-    pub proceeds_received_from_directors_in_shareholder_settlement: Option<f64>,
-    pub payment_of_legal_fees_associated_with_shareholder_settlement: Option<f64>,
-    pub debt_issuance_costs: Option<f64>,
-    pub distributions_paid_to_noncontrolling_interests_in_subsidiaries: Option<f64>,
-    pub payments_for_buy_outs_of_noncontrolling_interests_in_subsidiaries: Option<f64>,
-
-    pub effect_of_exchange_rate_changes_on_cash_and_cash_equivalents_and_restricted_cash: Option<f64>,
-
-    pub cash_and_cash_equivalents_and_restricted_cash_beginning_of_period: f64,
-
-    pub acquisitions_of_property_and_equipment_included_in_liabilities: Option<f64>,
-    pub leased_assets_obtained_in_exchange_for_finance_lease_liabilities: Option<f64>,
-    pub leased_assets_obtained_in_exchange_for_operating_lease_liabilities: Option<f64>,
-    /// Cash at the period's end as the statement prints it: what its lines
-    /// add to (cash_and_cash_equivalents_and_restricted_cash_end_of_period),
-    /// held to it in a test.
-    pub filed_cash_end_of_period: f64,
-
-    // Lines of some years only, each in its section (None in the others).
-    // Operating: the warrants' fair value (2010-2013); the amortization of
-    // debt discounts and issuance costs (2013-2020); fixed assets' losses
-    // on disposal; the lesser non-cash lines of a year (2010's deferred
-    // development compensation, the DOE loan costs written off, the loss
-    // on acquiring SolarCity, a discounted convertible's repaid interest);
-    // the SpaceX stake's unrealized gain (2026); and the changes in
-    // customer deposits (once "reservation payments"), resale value
-    // guarantees and other long-term liabilities.
-    pub change_in_fair_value_of_warrant_liabilities: Option<f64>,
-    pub amortization_of_debt_discounts_and_issuance_costs: Option<f64>,
-    pub loss_on_disposals_of_fixed_assets: Option<f64>,
-    pub other_non_cash_operating_activities: Option<f64>,
-    pub spacex_equity_investment_unrealized_gain: Option<f64>,
-    pub changes_in_customer_deposits: Option<f64>,
-    pub changes_in_resale_value_guarantees: Option<f64>,
-    pub changes_in_other_long_term_liabilities: Option<f64>,
-    // Investing: solar energy systems bought (2017-2024); business
-    // combinations, net of their cash; intangible assets; government
-    // grants received; digital assets bought and sold (2021-2022); the
-    // SpaceX stake (2026); the restricted cash and the DOE loan's
-    // dedicated accounts (2010-2017); the Fremont factory (2010).
-    pub purchases_of_solar_energy_systems: Option<f64>,
-    pub business_combinations_net_of_cash_acquired: Option<f64>,
-    pub purchases_of_intangible_assets: Option<f64>,
-    pub receipt_of_government_grants: Option<f64>,
-    pub purchases_of_digital_assets: Option<f64>,
-    pub proceeds_from_sales_of_digital_assets: Option<f64>,
-    pub purchase_of_spacex_equity_investment: Option<f64>,
-    pub changes_in_restricted_cash_and_doe_accounts: Option<f64>,
-    pub payments_for_fremont_factory: Option<f64>,
-    // Financing: common stock sold in offerings and placements; the
-    // collateralized lease borrowings (2014-2021); warrants sold and
-    // settled, convertible note hedges bought and settled (2013-2019);
-    // noncontrolling interests' investments (2016-2021); stock
-    // compensation's excess tax benefits (2010).
-    pub proceeds_from_issuances_of_common_stock: Option<f64>,
-    pub collateralized_lease_borrowings: Option<f64>,
-    pub proceeds_from_issuances_of_warrants: Option<f64>,
-    pub payments_for_settlements_of_warrants: Option<f64>,
-    pub purchases_of_convertible_note_hedges: Option<f64>,
-    pub proceeds_from_settlements_of_convertible_note_hedges: Option<f64>,
-    pub proceeds_from_investments_by_noncontrolling_interests: Option<f64>,
-    pub excess_tax_benefits_from_stock_based_compensation: Option<f64>,
 }
 
 /// The sum of a statement's lines of some years only.

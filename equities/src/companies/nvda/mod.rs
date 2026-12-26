@@ -13,6 +13,10 @@ use chrono::NaiveDate;
 /// Every 10-Q's and 10-K's statements as filed, synthesized from the
 /// filings' text (perl/literals.pl and this module's specs).
 pub mod filed;
+/// The statements' structs, and its notes' (disclosures.rs), generated
+/// from their specs.
+pub use filed::{AccruedAndOtherCurrentLiabilities, BalanceSheet, CashFlowStatement, IncomeStatement, OtherIncome,
+                OtherLongTermLiabilities};
 /// Each filing's earnings per share and the shares behind them
 /// (earnings_per_share.spec): generated.
 pub mod earnings_per_share;
@@ -145,7 +149,6 @@ pub mod dividends;
 /// Its own notes' tables, typed: accrued and other current liabilities,
 /// other long-term liabilities and other income by kind.
 pub mod disclosures;
-pub use disclosures::{AccruedAndOtherCurrentLiabilities, OtherIncome, OtherLongTermLiabilities};
 
 /// Revenue by market platform, by region and by segment, each filing's,
 /// typed (crate::breakdown::Breakdown).
@@ -199,48 +202,6 @@ pub const ISSUERS: &[crate::Issuer] = &[crate::Issuer::Sec(1045810)];
 /// It designs and sells chips and the systems built of them.
 pub const BUSINESS: crate::company::Business = crate::company::Business::Operator;
 
-pub struct BalanceSheet {
-    pub date: NaiveDate,
-
-    pub cash_and_cash_equivalents: f64,
-    pub marketable_securities: f64,
-    pub accounts_receivable_net: f64,
-    pub inventories: f64,
-    pub prepaid_expenses_and_other_current_assets: f64,
-
-    pub property_and_equipment_net: f64,
-    pub operating_lease_assets: Option<f64>,
-    pub goodwill: f64,
-    pub intangible_assets_net: Option<f64>,
-    pub deferred_income_tax_assets: Option<f64>,
-    pub other_assets: f64,
-
-    pub accounts_payable: f64,
-    pub accrued_and_other_current_liabilities: f64,
-    pub short_term_debt: Option<f64>,
-
-    pub long_term_debt: Option<f64>,
-    pub long_term_operating_lease_liabilities: Option<f64>,
-    pub other_long_term_liabilities: Option<f64>,
-
-    // Lines a filing shows apart, or doesn't have (None): the marketable
-    // equity securities and the non-marketable ones NVIDIA's balance sheet
-    // shows on lines of their own from fiscal 2026.
-    pub marketable_equity_securities: Option<f64>,
-    pub non_marketable_securities: Option<f64>,
-    /// Capital lease obligations due after a year (fiscal 2009-2016: its
-    /// Santa Clara buildings; us-gaap's CapitalLeaseObligationsNoncurrent).
-    pub capital_lease_obligations_long_term: Option<f64>,
-    /// The convertible notes' conversion obligation, between liabilities
-    /// and equity (fiscal 2016-2019: temporary equity, us-gaap's
-    /// TemporaryEquityCarryingAmountAttributableToParent).
-    pub convertible_debt_conversion_obligation: Option<f64>,
-
-    /// Total shareholders' equity, as filed: with the liabilities, what
-    /// the assets come to (a test).
-    pub shareholders_equity: f64,
-}
-
 impl BalanceSheet {
     /// The sheet's other side: liabilities and shareholders' equity.
     pub fn total_liabilities_and_equity(&self) -> f64 {
@@ -293,38 +254,6 @@ impl CBS for BalanceSheet {
     }
 }
 
-pub struct IncomeStatement {
-    pub ticker: Ticker,
-    pub date: NaiveDate,
-    pub p: Period,
-
-    pub revenue: f64,
-    pub cost_of_revenue: f64,
-
-    pub research_and_development: f64,
-    pub sales_general_and_administrative: f64,
-
-    pub interest_income: Option<f64>,
-    pub interest_expense: Option<f64>,
-    pub other_income_net: f64,
-
-    pub income_tax_expense: Option<f64>,
-
-    /// An operating expense of one quarter's (None where a filing has no
-    /// such line): the Arm acquisition's termination cost, in fiscal 2023.
-    pub acquisition_termination_cost: Option<f64>,
-    /// The other one-off operating lines a filing has, added: restructuring,
-    /// goodwill's amortization (to fiscal 2004), acquisition charges,
-    /// settlements, in-process R&D, a stock option exchange.
-    pub other_operating_charges: Option<f64>,
-    /// The cumulative effect of a change in accounting principle, net of
-    /// tax (fiscal 2007), after income tax.
-    pub cumulative_effect_of_accounting_change: Option<f64>,
-    /// A non-operating charge on a line of its own: the convertible
-    /// debentures' redemption expense (fiscal 2004).
-    pub other_non_operating_charges: Option<f64>,
-}
-
 impl Statement for IncomeStatement {
     fn ticker(&self) -> Ticker {
         self.ticker
@@ -364,82 +293,6 @@ impl IncomeStatement {
     pub fn total_other_income_net(&self) -> f64 {
         self.interest_income.unwrap_or(0.0) + self.interest_expense.unwrap_or(0.0) + self.other_income_net + self.other_non_operating_charges.unwrap_or(0.0)
     }
-}
-
-pub struct CashFlowStatement {
-    pub ticker: Ticker,
-    pub date: NaiveDate,
-    pub p: Period,
-
-    pub net_income: f64,
-
-    pub stock_based_compensation_expense: f64,
-    pub depreciation_and_amoritization: f64,
-    pub deferred_income_taxes: Option<f64>,
-    pub gains_on_non_marketable_equity_securities_and_publicly_held_equity_securities_net: Option<f64>,
-    pub other: Option<f64>,
-
-    pub accounts_receivable: f64,
-    pub inventories: f64,
-    pub prepaid_expenses_and_other_assets:f64,
-    pub accounts_payable: f64,
-    pub accrued_and_other_current_liabilities: f64,
-    pub other_long_term_liabilities: Option<f64>,
-
-    pub proceeds_from_maturities_of_marketable_securities: f64,
-    pub proceeds_from_sales_of_marketable_securities: Option<f64>,
-    pub proceeds_from_sales_of_non_marketable_equity_securities: Option<f64>,
-    pub purchases_of_marketable_securities: f64,
-    pub purchases_related_to_property_and_equipment_and_intangible_assets: f64,
-    pub purchases_of_non_marketable_equity_securities: Option<f64>,
-    pub acquisitions_net_of_cash_acquired: Option<f64>,
-
-    pub proceeds_related_to_employee_stock_plans: f64,
-    pub payments_related_to_repurchases_of_common_stock: Option<f64>,
-    pub payments_related_to_employee_stock_plan_taxes: Option<f64>,
-    pub dividends_paid: Option<f64>,
-    pub principal_payments_on_property_and_equipment_and_intangible_assets: Option<f64>,
-    pub repayment_of_debt: Option<f64>,
-
-    pub cash_and_cash_equivalents_at_beginning_of_period: f64,
-
-    pub cash_paid_for_income_taxes_net: Option<f64>,
-    /// Cash at the period's end as the statement prints it.
-    pub filed_cash_end_of_period: f64,
-
-    // Lines of some years only, each in its section (None in the others).
-    // Operating: a year's lesser non-cash lines (bad debts, in-process
-    // R&D, debt discounts' amortization, gains and losses on disposals
-    // and investments, impairments, restructuring, the Arm acquisition's
-    // termination cost...); the tax benefits of stock compensation
-    // (2002-2016).
-    pub other_non_cash_items: Option<f64>,
-    pub tax_benefits_from_stock_based_compensation: Option<f64>,
-    // Investing: restricted cash deposited and released (2002); long-lived
-    // assets and investments sold (2014-2018); payments under a patent
-    // licensing arrangement (2008-2011); the headquarters' development
-    // costs the banks reimbursed (2016).
-    pub changes_in_restricted_cash: Option<f64>,
-    pub proceeds_from_sales_of_long_lived_assets_and_investments: Option<f64>,
-    pub payments_under_patent_licensing_arrangement: Option<f64>,
-    pub reimbursement_of_headquarters_building_costs: Option<f64>,
-    // Financing: debt issued and its costs; stock options bought back
-    // (2009); warrants sold (2014); common stock sold (2002); lease
-    // financings (2002-2003); stock compensation's excess tax benefits
-    // (2006-2013).
-    pub proceeds_from_issuance_of_debt: Option<f64>,
-    pub payments_for_debt_issuance_costs: Option<f64>,
-    pub payments_related_to_stock_option_purchase: Option<f64>,
-    pub proceeds_from_sale_of_common_stock_warrants: Option<f64>,
-    pub proceeds_from_sale_of_common_stock: Option<f64>,
-    pub lease_financing: Option<f64>,
-    pub excess_tax_benefits_from_stock_based_compensation: Option<f64>,
-    // And financing's own "Other" line, the second "Other" in a statement
-    // (the first is operating's); convertible note hedges bought (2014).
-    pub other_financing: Option<f64>,
-    /// Investing's own "Other" line, where all three sections have one.
-    pub other_investing: Option<f64>,
-    pub purchases_of_convertible_note_hedges: Option<f64>,
 }
 
 /// The sum of a statement's lines of some years only.

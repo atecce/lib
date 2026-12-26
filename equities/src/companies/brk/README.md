@@ -487,7 +487,11 @@ companies.
 ## The statements, in code
 
 `mod.rs` has Berkshire's 2025 statements as it presents them, implementing
-the generic traits, and tests that every total equals the 10-K's:
+the generic traits, and tests that every total equals the 10-K's. The
+statements as filed (`IncomeStatementAsFiled`, `AssetsAsFiled`,
+`LiabilitiesAsFiled`, `CashFlowsAsFiled`) are generated from their specs
+into `filed.rs` since 2026-12-26, their doc comments in the specs; the
+hand-written originals are at tag `archive/handwritten-statements`.
 
 - **Two segments**, each a struct with its own assets, liabilities,
   revenues and costs: *Insurance and Other* (the insurers, the portfolio

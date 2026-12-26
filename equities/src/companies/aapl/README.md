@@ -383,3 +383,8 @@ non-trade receivables, with the totals computed from their parts through the
 generic `BalanceSheet` and `IncomeStatement` traits. Its tests check the
 computed totals against the 10-Q's (fiscal Q2 2026), and that the generic
 reader reads all 34 items of the same filing identically.
+
+The statement structs (`BalanceSheet`, `IncomeStatement`,
+`CashFlowStatement`) are generated from their specs into `filed.rs` since
+2026-12-26, their doc comments in the specs; the hand-written originals
+are at tag `archive/handwritten-statements`.
