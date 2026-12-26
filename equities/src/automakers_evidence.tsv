@@ -1,0 +1,58 @@
+# Each make in automakers.tsv traced to its parent: a document the parent
+# published (documents.tsv: an annual report, a filing, its own site)
+# naming the make, quoted, whitespace as one space. as "publisher": the
+# table's parent is the document's publisher (perl/provenance-check.pl).
+# Columns, tab-separated:
+# table	key	field	value	document	quote	as
+#! columns=7 key=1,2,3 sorted
+automakers	Acura	parent	Acura	honda-report-2025	For the Acura brand, we will expand our customer base	publisher
+automakers	Alfa Romeo	parent	Alfa Romeo	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Aston Martin	parent	Aston Martin	astonmartin-ir	Corporate | Aston Martin	publisher
+automakers	Audi	parent	Audi	vw-ar2025-divisions	Unit sales at the Progressive brand group (Audi, Bentley, Lamborghini, Ducati)	publisher
+automakers	BMW	parent	BMW	bmw-mr2025	Its BMW, MINI, Rolls-Royce and BMW Motorrad brands are among the best known in the world.	publisher
+automakers	Bentley	parent	Bentley	vw-ar2025-divisions	Unit sales at the Progressive brand group (Audi, Bentley, Lamborghini, Ducati)	publisher
+automakers	Bugatti Rimac	parent	Bugatti Rimac	rimac-group	Rimac Automobili and Bugatti Automobiles unite under a new company, Bugatti Rimac.	publisher
+automakers	Buick	parent	Buick	gm-10k-2025	vehicles developed, manufactured, and/or marketed under the Buick, Cadillac, Chevrolet, and GMC brands.	publisher
+automakers	Cadillac	parent	Cadillac	gm-10k-2025	vehicles developed, manufactured, and/or marketed under the Buick, Cadillac, Chevrolet, and GMC brands.	publisher
+automakers	Chevrolet	parent	Chevrolet	gm-10k-2025	vehicles developed, manufactured, and/or marketed under the Buick, Cadillac, Chevrolet, and GMC brands.	publisher
+automakers	Chrysler	parent	Chrysler	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Dodge	parent	Dodge	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Ferrari	parent	Ferrari	ferrari-6k-2026-12-17	FERRARI N.V.: COMPLETION OF THE THIRD TRANCHE	publisher
+automakers	Fiat	parent	FIAT	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Ford	parent	Ford	ford-10k-2025	Ford Blue primarily includes the sale of Ford and Lincoln internal combustion engine	publisher
+automakers	GMC	parent	GMC	gm-10k-2025	vehicles developed, manufactured, and/or marketed under the Buick, Cadillac, Chevrolet, and GMC brands.	publisher
+automakers	Genesis	parent	Genesis	hyundai-fy2025	Genesis sold 221,482 retail units globally	publisher
+automakers	Honda	parent	Honda	honda-report-2025	“Honda 0 Series,” scheduled to be launched in 2026, is an entirely new EV series	publisher
+automakers	Hyundai	parent	Hyundai	hyundai-fy2025	Hyundai Motor Reports 2025 Global Retail Sales Results	publisher
+automakers	Ineos	parent	INEOS	ineos-automotive	INEOS Group Businesses INEOS Automotive INEOS Automotive An uncompromising 4x4	publisher
+automakers	Infiniti	parent	INFINITI	nissan-profile	INFINITI Our Brands	publisher
+automakers	Jaguar	parent	Jaguar	tata-iar-2025	Tata Commercial Vehicles (Tata CV), Tata Passenger Vehicles (Tata PV) and Jaguar Land Rover (JLR)	publisher
+automakers	Jeep	parent	Jeep	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Karma	parent	Karma	karma-home	Karma Automotive |	publisher
+automakers	Kia	parent	Kia	hmg-kia-fy2025	Kia Announces 2025 Annual and Fourth Quarter Business Results | News | Hyundai Motor Group	publisher
+automakers	Koenigsegg	parent	Koenigsegg	koenigsegg	Christian and Koenigsegg Automotive AB have introduced and patented multiple new technologies	publisher
+automakers	Lamborghini	parent	Lamborghini	vw-ar2025-divisions	Unit sales at the Progressive brand group (Audi, Bentley, Lamborghini, Ducati)	publisher
+automakers	Land Rover	parent	Land Rover	tata-iar-2025	Tata Commercial Vehicles (Tata CV), Tata Passenger Vehicles (Tata PV) and Jaguar Land Rover (JLR)	publisher
+automakers	Lexus	parent	Lexus	toyota-ir-2025	that flavor unique to Toyota and Lexus cars	publisher
+automakers	Lincoln	parent	Lincoln	ford-10k-2025	Ford Blue primarily includes the sale of Ford and Lincoln internal combustion engine	publisher
+automakers	Lotus	parent	Lotus	zgh-home	Lotus Group Lotus Cars	publisher
+automakers	Lucid	parent	Lucid	lucid-10k-2025	The company’s award-winning Lucid Air and Lucid Gravity	publisher
+automakers	Maserati	parent	Maserati	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Mazda	parent	MAZDA	mazda-company	ABOUT MAZDA | MAZDA MOTOR CORPORATION	publisher
+automakers	Mercedes-Benz	parent	Mercedes-Benz	mercedes-group	Mercedes-Benz Group AG. We are one of the world's most successful automotive companies.	publisher
+automakers	Mini	parent	MINI	bmw-mr2025	Its BMW, MINI, Rolls-Royce and BMW Motorrad brands are among the best known in the world.	publisher
+automakers	Mitsubishi	parent	MITSUBISHI	mitsubishi-profile	Name MITSUBISHI MOTORS CORPORATION	publisher
+automakers	Nissan	parent	Nissan	nissan-profile	Company Name Nissan Motor Co., Ltd.	publisher
+automakers	Pagani	parent	Pagani	pagani	How did the myth of Pagani Automobili come to life	publisher
+automakers	Polestar	parent	Polestar	polestar-about	About Polestar | Polestar US	publisher
+automakers	Porsche	parent	Porsche	porsche-ag	Investor Relations | Porsche AG	publisher
+automakers	RAM	parent	Ram	stellantis-6k-2026-12-17	Its unique portfolio of iconic and innovative brands includes Abarth, Alfa Romeo, Chrysler, Citroën, Dodge, DS Automobiles, FIAT, Jeep ® , Lancia, Maserati, Opel, Peugeot, Ram, Vauxhall, Free2move and Leasys.	publisher
+automakers	Rivian	parent	Rivian	rivian-10k-2025	Rivian Automotive, Inc. (Exact name of registrant as specified in its charter)	publisher
+automakers	Rolls-Royce	parent	Rolls-Royce	bmw-mr2025	Its BMW, MINI, Rolls-Royce and BMW Motorrad brands are among the best known in the world.	publisher
+automakers	Subaru	parent	Subaru	subaru-media	Subaru of America, Inc.	publisher
+automakers	Tesla	parent	Tesla	tesla-10k-2025	Tesla, Inc.	publisher
+automakers	Toyota	parent	Toyota	toyota-ir-2025	that flavor unique to Toyota and Lexus cars	publisher
+automakers	VinFast	parent	VinFast	vinfast-6k-ex99	VinFast Auto Ltd. (“VinFast” or the “Company”) (NASDAQ: VFS), a pure-play electric vehicle	publisher
+automakers	Volkswagen	parent	Volkswagen	vw-ar2025-divisions	Unit sales for the Volkswagen Passenger Cars brand in the reporting year	publisher
+automakers	Volvo	parent	Volvo	volvo-cars-asr2025	The largest owner, holding 78.65 per cent of shares and capital, is Geely Sweden Holdings AB, owned by Shanghai Geely Zhaoyuan International Investment Co., Ltd., registered in Shanghai, China, and ultimately owned by Zhejiang Geely Holding Group Ltd., registered in Hangzhou, China. Volvo Car AB (publ.) holds shares in its subsidiary Volvo Car Corporation	publisher
+automakers	Zeekr	parent	ZEEKR	geely-ar2025	ZEEKR, the luxury new energy brand of the Group	publisher

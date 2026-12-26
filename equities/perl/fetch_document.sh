@@ -1,5 +1,5 @@
 #!/bin/zsh
-# fetch_document.sh ID URL PUBLISHER TITLE: archive a source document that
+# [FROM=PATH] fetch_document.sh ID URL PUBLISHER TITLE: archive a source document that
 # a hand-kept table cites (src/documents.tsv). The bytes go to
 # $DOCUMENTS (default ~/optimates/data/documents) as <sha256>.<ext>, its
 # text beside them as <sha256>.txt (HTML: tags stripped, entities decoded;
@@ -18,8 +18,15 @@ docs=${DOCUMENTS:-$HOME/optimates/data/documents}
 mkdir -p $docs
 dl=$(mktemp -d)
 trap 'rm -rf $dl' EXIT
+if [[ -n ${FROM:-} ]]; then
+  # FROM=PATH: a copy already fetched (an EDGAR cache's filing, fetched by
+  # fetch_filing.sh from URL), archived as is.
+  cp $FROM $dl/doc || exit 1
+  code="200 $(file -b --mime-type $FROM)"
+else
 code=$(curl -sSL --compressed --max-time 120 -A 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15' \
   -H 'Accept-Language: en-US,en;q=0.9' -o $dl/doc -w '%{http_code} %{content_type}' "$url") || { echo "$id: curl failed: $url" >&2; exit 1 }
+fi
 http=${code%% *} type=${code#* }
 [[ $http == 2* ]] || { echo "$id: HTTP $http: $url" >&2; exit 1 }
 case "$type:$(head -c 5 $dl/doc)" in

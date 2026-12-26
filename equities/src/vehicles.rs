@@ -222,6 +222,18 @@ mod tests {
         }
     }
 
+    /// Every make's parent quoted from a document the parent published
+    /// (automakers_evidence.tsv; perl/provenance-check.pl checks the quotes).
+    #[test]
+    fn every_parent_has_evidence() {
+        let evidenced: Vec<&str> = include_str!("automakers_evidence.tsv").lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| { let f: Vec<&str> = l.split('\t').collect(); (f[0] == "automakers" && f[2] == "parent").then_some(f[1]) }).collect();
+        for l in include_str!("automakers.tsv").lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()) {
+            let make = l.split('\t').next().unwrap();
+            assert!(evidenced.contains(&make), "{make}: its parent has no evidence");
+        }
+    }
+
     #[test]
     fn every_make_has_a_parent() {
         assert!(vehicles().len() > 1000);

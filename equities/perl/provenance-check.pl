@@ -11,7 +11,9 @@
 #   quote     the document's own words, containing the value
 #   as        arithmetic taking value to the table's units ("/1000",
 #             "*1000/8/2": a system's total, sparse, to one chip's dense);
-#             empty: the value is the table's
+#             empty: the value is the table's; "publisher": the value is
+#             the row's own name (a make), quoted from a document its
+#             table value (the make's parent) published
 #
 # Checked: each document is in documents.tsv; each value occurs in its
 # quote (as a number, with or without thousands separators, or a number
@@ -39,6 +41,7 @@ sub problem { print "@_\n"; $bad = 1 }
 my %figures = (
     hardware   => [qw(transistors_bn memory_gb bandwidth_tbs bf16_tflops fp8_tflops fp4_tflops watts scale_up)],
     systems    => [qw(chips kw)],
+    automakers => [qw(parent)],
 );
 my %zero_is_none = (scale_up => 1);
 
@@ -108,7 +111,16 @@ for my $file (sort glob "$src/*_evidence.tsv") {
             problem("$where: the table has \"$table\", the document $want") unless defined $n && abs($n - $want) <= 0.001 * abs($want);
         } else {
             problem("$where: \"$e->{value}\" isn't in its quote") unless index(lc $e->{quote}, lc $e->{value}) >= 0;
-            problem("$where: the table has \"$table\", the document \"$e->{value}\"") unless $table eq $e->{value};
+            if ($e->{as} eq 'publisher') {
+                # The make named in its parent's own document: the table's
+                # parent is the document's publisher (one name within the
+                # other: "Ford" and "Ford Motor Company").
+                my ($p, $t) = (lc $doc{ $e->{document} }{publisher}, lc $table);
+                problem("$where: the table's parent \"$table\" didn't publish $e->{document} ($doc{ $e->{document} }{publisher})")
+                    unless length $t && (index($p, $t) >= 0 || index($t, $p) >= 0);
+            } else {
+                problem("$where: the table has \"$table\", the document \"$e->{value}\"") unless $table eq $e->{value};
+            }
         }
         if ($have) {
             my $t = text($e->{document});
