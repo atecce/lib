@@ -684,3 +684,7 @@ mod balance_tests {
         assert!(off.is_empty(), "{}", off.join("\n"));
     }
 }
+
+/// Each 10-K's provision for income taxes by jurisdiction and kind
+/// (tax_provision.spec): generated.
+pub mod tax_provision;

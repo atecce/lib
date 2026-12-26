@@ -417,6 +417,33 @@ impl GrossMarginPercentByKind {
     }
 }
 
+/// The provision for income taxes over a year by jurisdiction and kind (the
+/// income tax note's components): federal, state and foreign, each current
+/// and deferred, as filed (a benefit negative); anything else the table
+/// adds (NVIDIA's charge in lieu of taxes for stock option plans); the
+/// total provision.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TaxProvision {
+    pub date: NaiveDate,
+    pub period: crate::Period,
+    pub federal_current: f64,
+    pub federal_deferred: f64,
+    pub state_current: f64,
+    pub state_deferred: f64,
+    pub foreign_current: f64,
+    pub foreign_deferred: f64,
+    pub other: f64,
+    pub total: f64,
+}
+
+impl TaxProvision {
+    pub fn current(&self) -> f64 { self.federal_current + self.state_current + self.foreign_current }
+    pub fn deferred(&self) -> f64 { self.federal_deferred + self.state_deferred + self.foreign_deferred }
+    /// Whether its parts come to its total, within a million a part (a
+    /// table in millions rounds each).
+    pub fn adds_up(&self) -> bool { (self.current() + self.deferred() + self.other - self.total).abs() <= 7e6 }
+}
+
 /// Stock options over a period (a note's roll forward): options outstanding
 /// at its start, granted, exercised and cancelled (negative, as filed),
 /// outstanding at its end, each with its weighted-average exercise price
@@ -786,6 +813,29 @@ mod tests {
         assert_eq!((o.total, o.imputed_interest, o.present_value), (7_714e6, Some(1_371e6), Some(6_343e6)));
         let f = at(tsla::maturities::finance_lease_maturities(), 2025, 12, 31);
         assert_eq!((f.total, f.imputed_interest, f.present_value), (246e6, Some(23e6), Some(223e6)));
+    }
+
+    /// The income tax provision's components, Apple's and NVIDIA's: most
+    /// years' parts add up to the provision; Apple's fiscal 2026 and
+    /// NVIDIA's fiscal 2016 as filed.
+    #[test]
+    fn tax_provisions() {
+        use crate::companies::{aapl, nvda};
+        for (name, all, least) in [("aapl", aapl::tax_provision::tax_provision(), 24), ("nvda", nvda::tax_provision::tax_provision(), 17)] {
+            assert!(all.len() >= least, "{name}: {}", all.len());
+            let adding = all.iter().filter(|t| t.adds_up()).count();
+            assert!(adding * 10 >= all.len() * 9, "{name}: {adding} of {}", all.len());
+        }
+        let at = |ts: &'static [TaxProvision], y, m, d| *ts.iter().find(|t| t.date == NaiveDate::from_ymd_opt(y, m, d).unwrap()).unwrap();
+        // Apple's fiscal 2026, as filed (millions).
+        let a = at(aapl::tax_provision::tax_provision(), 2026, 9, 26);
+        assert_eq!((a.federal_current, a.federal_deferred, a.state_current, a.state_deferred, a.foreign_current, a.foreign_deferred, a.total),
+                   (11_307e6, 594e6, 2_409e6, -36e6, 12_625e6, 163e6, 27_062e6));
+        // NVIDIA's fiscal 2016: a federal current benefit, the charge in lieu
+        // of taxes for its option plans.
+        let n = at(nvda::tax_provision::tax_provision(), 2016, 1, 31);
+        assert_eq!((n.federal_current, n.state_current, n.foreign_current, n.federal_deferred, n.other, n.total),
+                   (-43e6, 1e6, 25e6, 134e6, 12e6, 129e6));
     }
 
     /// Apple's two untitled ladders, told apart by the table before each

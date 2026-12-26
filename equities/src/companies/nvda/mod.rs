@@ -814,3 +814,7 @@ mod liquidity_tests {
         assert_eq!((y.cash_and_cash_equivalents, y.marketable_securities, y.total), (447.2e6, 1_281.0e6, 1_728.2e6));
     }
 }
+
+/// Each 10-K's provision for income taxes by jurisdiction and kind
+/// (tax_provision.spec): generated.
+pub mod tax_provision;
