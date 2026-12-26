@@ -2,7 +2,7 @@
 # fetch_progress.pl [CIK...]: how far fetch_periodic.pl has got, a bar per
 # company in the EDGAR cache (EDGAR_CACHE, else ~/optimates's or
 # ~/.cache/edgar, whichever is there): its periodic reports with XBRL since
-# 2009 (submissions.json's recent page) against the filings begun in the
+# 2009 (submissions.json and its older pages) against the filings begun in the
 # cache, and the report pages so far. The last run's queue (queue.txt,
 # fetch_periodic.pl's) puts its companies first, in order, those not begun
 # as waiting, and a line of the whole: companies done, filings so far.
@@ -27,10 +27,14 @@ sub json {
 sub company {
     my ($dir) = @_;
     my $j = json("$dir/submissions.json") or return;
-    my $r = $j->{filings}{recent};
-    my %want = map { (my $a = $r->{accessionNumber}[$_]) =~ s/-//g; ($a => 1) }
-        grep { $r->{form}[$_] =~ m{^10-[KQ](/A)?$} && $r->{isXBRL}[$_] && ($r->{reportDate}[$_] || '') ge '2009-01-01' }
-        0 .. $#{$r->{form}};
+    # The recent page and every older page fetched beside it: a company
+    # with many filings (Form 4s) keeps its earlier reports there.
+    my %want;
+    for my $r ($j->{filings}{recent}, map { json($_) // () } glob "$dir/CIK*-submissions-*.json") {
+        $want{$_} = 1 for map { (my $a = $r->{accessionNumber}[$_]) =~ s/-//g; $a }
+            grep { $r->{form}[$_] =~ m{^10-[KQ](/A)?$} && $r->{isXBRL}[$_] && ($r->{reportDate}[$_] || '') ge '2009-01-01' }
+            0 .. $#{$r->{form} // []};
+    }
     my @begun = grep { $want{(split m{/}, $_)[-1]} } glob "$dir/0*";
     my $pages = () = map { glob "$_/R*.htm" } @begun;
     return [$j->{tickers}[0] // (split m{/}, $dir)[-1], scalar @begun, scalar keys %want, $pages];
