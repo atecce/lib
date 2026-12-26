@@ -3,6 +3,16 @@
 version = 4
 
 [[package]]
+name = "accounts"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "regex",
+ "serde",
+ "uniffi",
+]
+
+[[package]]
 name = "adler2"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -158,8 +168,8 @@ dependencies = [
 name = "backtest"
 version = "0.1.0"
 dependencies = [
+ "accounts",
  "chrono",
- "equities",
  "math",
  "stats",
 ]
@@ -630,6 +640,7 @@ dependencies = [
 name = "equities"
 version = "0.1.0"
 dependencies = [
+ "accounts",
  "async-trait",
  "calamine",
  "chrono",
