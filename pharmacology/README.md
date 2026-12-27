@@ -31,3 +31,6 @@ the effect follows from which channels and enzymes the molecule touches.
   the smoke it comes in; how vaping differs.
 - [Cannabis](CANNABIS.md): THC, a borrowed volume control turned down
   everywhere at once.
+- [Addiction](ADDICTION.md): what learning makes of them: Skinner's
+  schedules, dopamine as reinforcement learning's prediction error, the
+  opponent process, context; what reverses and what doesn't.

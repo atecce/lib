@@ -65,6 +65,27 @@ Wernicke–Korsakoff syndrome, confusion and lasting memory loss.
 Sleep: faster to fall asleep, REM suppressed; as it wears off the brain
 rebounds into overexcitation, and the second half of the night is broken.
 
+## Heavy use over years, and what comes back
+
+| Harm | Course | Reversible? |
+|---|---|---|
+| Fatty liver | weeks of heavy drinking | yes, within weeks of stopping |
+| Alcoholic hepatitis | inflammation, sometimes fatal | partly; the liver regenerates if the scarring is slight |
+| Cirrhosis | scar replacing liver | no; stopping halts it and improves survival |
+| Brain volume | cortex and white matter shrink, ventricles widen | largely: much regained within months of abstinence, most in the first weeks |
+| Wernicke's encephalopathy | thiamine-starved neurons | yes, if thiamine is given quickly |
+| Korsakoff's syndrome | memory lost (mammillary bodies, thalamus) | mostly not |
+| Cerebellar degeneration, neuropathy | gait, numb feet | partly |
+| Cardiomyopathy, arrhythmia, hypertension | heart muscle weakened | often improves with abstinence |
+| Pancreatitis | chronic when repeated | the damage stays |
+| Cancers: mouth, throat, oesophagus, larynx, liver, colorectum, breast | acetaldehyde's DNA damage (ethanol is a group 1 carcinogen) | the risk falls slowly over decades after stopping |
+| Receptors (GABA-A, NMDA) | tolerance | over weeks to months; sleep last, sometimes a year |
+
+What reverses is what the body rebuilds (liver cells, synapses,
+receptors); what doesn't is what it replaces with scar (cirrhosis) or
+loses outright (the neurons of Korsakoff's). The craving can outlast all
+of it: see [Addiction](ADDICTION.md).
+
 In circuit terms: a bias toward stillness across the whole network, the
 network recalibrating its gain against it, and mis-tuned whenever the bias
 is gone.

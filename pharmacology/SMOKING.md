@@ -126,6 +126,27 @@ mouth, throat and oesophagus: ethanol dissolves the smoke's carcinogens and
 carries them into tissue, and acetaldehyde damages DNA the tars have
 already marked.
 
+## Heavy use over years, and what comes back
+
+After the last cigarette, in order:
+
+- **Hours:** carbon monoxide clears (its half-life in room air is a few
+  hours); oxygen delivery recovers within a day.
+- **Weeks to months:** cilia regrow and the airways clear (the cough often
+  worsens first); circulation and lung function improve somewhat;
+  the extra α4β2 receptors return to a non-smoker's count over about
+  six to twelve weeks, seen in brain imaging.
+- **About a year:** the excess risk of heart disease roughly halves; over
+  about fifteen years it approaches a non-smoker's.
+- **About ten years:** the risk of lung cancer roughly halves; it never
+  quite reaches a never-smoker's, since mutations already made stay.
+- **Never:** emphysema's lost alveolar walls don't regrow; stopping returns
+  the yearly decline in lung function to the normal rate, but the lost
+  capacity stays lost.
+
+Vaping's long-term course is unknown: too few years and too many changing
+devices to tell.
+
 ## The whole
 
 Richard Doll and Richard Peto's fifty-year study of British doctors (1951 to

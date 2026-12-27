@@ -93,6 +93,21 @@ already predisposed; whether and how much is cause rather than shared risk
 is still argued, though the dose-response and genetic studies lean toward
 some cause.
 
+## Heavy use over years, and what comes back
+
+- **Dependence:** about one in ten who use it becomes dependent; nearer
+  one in six of those who start in adolescence, more among daily users.
+- **Memory and attention:** impaired while using daily; in adults most of
+  it returns within weeks of stopping, as the CB1 receptors do (about four
+  weeks). Starting young and using heavily into adulthood is associated
+  with lasting losses (the Dunedin cohort reported a fall in IQ; how much
+  is cannabis and how much what goes with it is still argued).
+- **Psychosis:** an episode can resolve on stopping; a schizophrenia it
+  helped bring on does not.
+- **Lungs:** bronchitis from smoking clears when smoking stops.
+- **Motivation:** the "amotivational syndrome" holds up poorly in studies
+  beyond what intoxication and dependence themselves explain.
+
 ## Smoked cannabis
 
 The smoke is smoke: burning leaf makes much the same tars, carbon monoxide
