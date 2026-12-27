@@ -51,6 +51,37 @@ liver's making of glucose (low blood sugar) and favours making fat (fatty
 liver). Ethanol suppresses vasopressin: the kidneys pass more water than
 was drunk.
 
+## Populations: genes and cultures
+
+**Where it's the enzymes.** ALDH2\*2, common in East Asia, barely clears
+acetaldehyde: flushing, a racing heart, nausea after a drink, and strong
+protection against alcoholism (with a much higher risk of oesophageal
+cancer in those who drink through it). ADH1B\*2, a fast first enzyme,
+common in East Asia and parts of the Middle East and among Jewish
+populations, does the same more mildly. Most Europeans carry neither;
+across Europe the inherited risk (about half of it, in twin studies) is
+spread over hundreds of small variants, distributed much alike.
+
+**Where it isn't.** Mid-century American studies found far more
+alcoholism among Irish-Americans than Italian-Americans (Bales 1946,
+Lolli 1958, Vaillant's lifelong cohort of Boston men) without any enzyme
+to explain it. The difference was how drinking was woven into life:
+southern Italian wine with meals, daily, in families, drunkenness a
+failure of manners; Irish spirits and beer apart from food, in bouts,
+among men, drunkenness half-honoured, beside a strong tradition of total
+abstinence. The culture works through the pharmacology: food holds
+alcohol in the stomach, where gastric alcohol dehydrogenase takes a share
+before absorption, and slows its arrival (a lower, later, flatter peak);
+the same weekly amount in daily glasses or in binges drives the opponent
+processes very differently; and drinking learned as part of a meal makes
+moderation the habit, drinking learned as relief makes stress the cue
+([Addiction](ADDICTION.md)).
+
+**Iron.** Hereditary haemochromatosis (HFE C282Y), commonest in Ireland
+(about one in 83 there carries two copies), overloads the liver with iron;
+alcohol raises iron absorption and injures the liver by another road, and
+together they scar it far faster than either alone.
+
 ## Adaptation
 
 The brain restores its balance: fewer or reshaped GABA-A receptors, more
