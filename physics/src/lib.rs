@@ -19,11 +19,16 @@
 //! stationary action and Hamilton's canonical equations, keyed to his two
 //! Essays on a General Method in Dynamics (1834, 1835), transcribed in
 //! data/; the motion by `math::variation` and `math::ode`.
+//!
+//! A building's branch circuits (`wiring`): a run's resistance and voltage
+//! drop, a circuit's load against its breaker and ampacity, the field
+//! beside a cable; for modelling and seeing wiring, not working on it.
 
 pub mod em;
 pub mod heaviside;
 pub mod maxwell_1865;
 pub mod mechanics;
+pub mod wiring;
 
 pub use math::calculus;
 pub use math::vector::Vec3;
