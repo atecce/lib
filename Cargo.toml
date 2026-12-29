@@ -17,13 +17,9 @@ uniffi = { version = "0.33", features = ["cli"] }
 [workspace]
 resolver = "3" # TODO(atec): why 3
 members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespeare",
-    # Companies' accounts, pure: the accounting, the valuation models, the
-    # backtests' library (equities/README.md).
-    "equities", "equities/valuation", "equities/backtest",
-    # Their vocabulary: periods, tickers, items, lines, characteristics as
-    # records, so the backtests and the generated filings need not build
-    # equities.
-    "equities/accounts",
+    # (Companies' accounts, equities, moved to Mercury in December 2026,
+    # with their history: they're mercantile; this library is for higher
+    # things.)
     # Mathematics, general: linear algebra, vectors, the calculus of
     # fields, ODEs.
     "math",
@@ -35,13 +31,16 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
     "math/bench",
     # Time series, general: values in time order, by calendar day.
     "series",
-    # Perl's interpreter in a Rust process: lib's Perl modules called by name.
+    # Perl's interpreter in a Rust process: a crate's Perl modules called by
+    # name.
     "perl",
-    # The glue's server: Rust's operations, and lib's Perl in the same
-    # process for the rest (equities/perl/Glue.pm).
-    "glue",
     # Physics, general: physical law (electromagnetism), built on math.
     "physics"]
+# What `cargo build` and `cargo test` build without -p: everything but
+# math/bench, whose 58 third-party crates (faer's generated SIMD kernels)
+# cost minutes and serve only the comparison (cargo test -p math-bench).
+default-members = [".", "bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespeare",
+    "math", "math/stats", "series", "perl", "physics"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse
 # whole filings in tests and examples). Workspace crates stay

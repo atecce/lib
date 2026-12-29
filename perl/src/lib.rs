@@ -1,5 +1,5 @@
-//! Perl's interpreter in a Rust process: lib's Perl modules (equities/perl)
-//! loaded once and their subs called by name, in the process, without a
+//! Perl's interpreter in a Rust process: a crate's Perl modules (Mercury's
+//! crates/equities/perl, the glue's) loaded once and their subs called by name, in the process, without a
 //! fork and a pipe a call. An [`Interpreter`] belongs to the thread that
 //! made it; a [`Perl`] keeps one on a thread of its own and takes calls
 //! from any thread.
@@ -157,29 +157,25 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    /// lib's Perl: equities/perl.
+    /// The crate's own test module (perl/modules/Words.pm).
     fn modules() -> PathBuf {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../equities/perl")
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("modules")
     }
 
     #[test]
     fn calls_a_declared_pattern() {
         let perl = Interpreter::new(&modules()).unwrap();
-        perl.require("Patterns").unwrap();
-        assert_eq!(perl.call("Patterns::first", &["figure", "(1,234)"]).unwrap().as_deref(), Some("(1,234)"));
-        assert_eq!(perl.call("Patterns::first", &["figure", "Total assets"]).unwrap(), None);
-        assert_eq!(
-            perl.call("Patterns::first", &["long_date", "As of September 30, 2026 and December 31, 2025"]).unwrap().as_deref(),
-            Some("September\t30\t2026")
-        );
-        assert_eq!(perl.call("Patterns::all", &["unit", "(in millions) ... (in thousands)"]).unwrap().as_deref(), Some("millions\nthousands"));
+        perl.require("Words").unwrap();
+        assert_eq!(perl.call("Words::first", &["figure", "(1,234)"]).unwrap().as_deref(), Some("(1,234)"));
+        assert_eq!(perl.call("Words::first", &["figure", "Total assets"]).unwrap(), None);
+        assert_eq!(perl.call("Words::all", &["unit", "(in millions) ... (in thousands)"]).unwrap().as_deref(), Some("millions\nthousands"));
     }
 
     #[test]
     fn a_death_is_an_error() {
         let perl = Interpreter::new(&modules()).unwrap();
-        perl.require("Patterns").unwrap();
-        assert!(matches!(perl.call("Patterns::first", &["no such pattern", "x"]), Err(Error::Died(m)) if m.contains("no pattern")));
+        perl.require("Words").unwrap();
+        assert!(matches!(perl.call("Words::first", &["no such pattern", "x"]), Err(Error::Died(m)) if m.contains("no pattern")));
         assert!(matches!(perl.require("NoSuchModule"), Err(Error::Died(_))));
     }
 
@@ -194,11 +190,11 @@ mod tests {
 
     #[test]
     fn one_interpreter_serves_threads() {
-        let perl = Perl::spawn(&modules(), &["Patterns"]).unwrap();
+        let perl = Perl::spawn(&modules(), &["Words"]).unwrap();
         let handles: Vec<_> = (0..4)
             .map(|i| {
                 let perl = perl.clone();
-                std::thread::spawn(move || perl.call("Patterns::first", &["accession", &format!("0001628280-26-06952{i}")]).unwrap())
+                std::thread::spawn(move || perl.call("Words::first", &["accession", &format!("0001628280-26-06952{i}")]).unwrap())
             })
             .collect();
         for (i, h) in handles.into_iter().enumerate() {
