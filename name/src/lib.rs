@@ -72,6 +72,13 @@ names! {
         Φίλιππος => ["Phillip"],
         Ἀλέξανδρος => ["Alexander", "Alessandro"],
 
+        // his historians: Arrian (the Anabasis), Plutarch (the Life),
+        // Diodorus (the Library, book 17), Quintus Curtius Rufus (Latin)
+        Ἀρριανός => ["Arrian"],
+        Πλούταρχος => ["Plutarch"],
+        Διόδωρος => ["Diodorus"],
+        Curtius => ["Quintus Curtius Rufus"],
+
         // persia
         Cyrus,
 
