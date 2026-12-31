@@ -142,6 +142,7 @@ pub const GAUGAMELA: Deed = deed("1 October: at Gaugamela Darius flees again; th
 pub const ARBELA: Deed = deed("At Arbela he takes Darius's baggage and treasure", &[Source::arrian(3, 15)]);
 pub const BABYLON: Deed = deed("Babylon opens its gates; a month's rest", &[Source::arrian(3, 16), Source::curtius(5, 1)]);
 pub const SUSA: Deed = deed("At Susa, fifty thousand talents of silver", &[Source::arrian(3, 16)]);
+pub const THE_UXIANS: Deed = deed("The Uxians ask the Great King's toll; he takes their defile first and they pay him in sheep", &[Source::arrian(3, 17)]);
 pub const THE_PERSIAN_GATES: Deed = deed("Ariobarzanes holds the Persian Gates until a herdsman shows him a way round", &[Source::arrian(3, 18), Source::curtius(5, 4)]);
 pub const PERSEPOLIS: Deed = deed("He takes the treasury of Persepolis; months later the palace burns", &[Source::arrian(3, 18), Source::plutarch(38)]);
 pub const PASARGADAE: Deed = deed("Cyrus's tomb at Pasargadae, and more treasure", &[Source::arrian(3, 18)]);
@@ -211,7 +212,7 @@ pub const DEEDS: &[Deed] = &[
     THE_HELLESPONT, ACHILLES_TOMB, THE_GRANICUS, SARDIS, EPHESUS, MILETUS, HALICARNASSUS, LYCIA, MOUNT_CLIMAX,
     PERGE, ASPENDOS, SIDE, SAGALASSOS, CELAENAE, THE_KNOT, ANCYRA, THE_CILICIAN_GATES, THE_CYDNUS, SOLI, ISSUS, THE_CASKET,
     TERMS_REFUSED, BYBLOS, THE_GARDENER, TYRE, GAZA, PELUSIUM, PHARAOH, ALEXANDRIA, INTO_THE_DESERT, AMMON, EGYPT_SETTLED, TYRE_GAMES,
-    THE_EUPHRATES, GAUGAMELA, ARBELA, BABYLON, SUSA, THE_PERSIAN_GATES, PERSEPOLIS, PASARGADAE,
+    THE_EUPHRATES, GAUGAMELA, ARBELA, BABYLON, SUSA, THE_UXIANS, THE_PERSIAN_GATES, PERSEPOLIS, PASARGADAE,
     ECBATANA, RHAGAE, BESSUS_SEIZES, DARIUS_DIES, HYRCANIA, SATIBARZANES, ARTACOANA, PHILOTAS, ARACHOSIA, THROUGH_THE_SNOW, CAUCASUS, THE_HINDU_KUSH,
     DRAPSAKA, AORNOS_BACTRIA, BACTRA, THE_OXUS, MARACANDA, CYROPOLIS, THE_FARTHEST, CLEITUS, NAUTAKA, THE_SOGDIAN_ROCK, CHORIENES, ROXANA,
     TOWARD_INDIA, THE_ARMY_DIVIDED, MASSAGA, BAZIRA, ORA, AORNOS, THE_INDUS, TAXILA, THE_HYDASPES, THE_ACESINES, SANGALA, THE_HYPHASIS,
