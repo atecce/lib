@@ -68,6 +68,7 @@ names! {
         Ἀθηνᾶ => ["Athena"],
         Ἡρακλῆς => ["Heracles", "Hercules"],
         Ἄμμων => ["Ammon"],
+        Ἑκάτη => ["Hecate"],
 
         Ἀχιλλεύς => ["Achilles"],
         Πρωτεσίλαος => ["Protesilaus"],

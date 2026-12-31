@@ -27,7 +27,7 @@
 //! is what the Sonnet shows.
 
 use daemon::{Daemon, Deed, NONE};
-use greece::ΚΡΌΝΟΣ;
+use greece::{ΑΠΟΛΛΩΝ, ΕΚΑΤΗ, ΚΡΌΝΟΣ};
 use name::Name;
 
 use crate::plays::{Play, PLAYS};
@@ -174,7 +174,17 @@ pub const LAERTES: &Daemon = &daemon(&[Name::Laertes], &[at(HAM, 4, 7, 201), at(
 pub static LEAR: Daemon = daemon(
     &[Name::Lear],
     &[at(LR, 1, 1, 41), at(LR, 1, 1, 82), at(LR, 1, 4, 263), at(LR, 3, 2, 3), at(LR, 5, 3, 322), at(LR, 5, 3, 361)],
-    &[Deed { desc: "Divides his kingdom among the daughters who say they love him most", srcs: &[at(LR, 1, 1, 41)], daemons: &[&GONERIL, &REGAN, &CORDELIA] }],
+    &[
+        Deed { desc: "Divides his kingdom among the daughters who say they love him most", srcs: &[at(LR, 1, 1, 41)], daemons: &[&GONERIL, &REGAN, &CORDELIA] },
+        // A pagan king's oaths: by the sun, Hecate and the night he
+        // disowns Cordelia; by Apollo he would strike Kent, who answers,
+        // "thou swear'st thy gods in vain".
+        Deed {
+            desc: "Disowns Cordelia, swearing by the sun, the mysteries of Hecate and the night; swears by Apollo at Kent",
+            srcs: &[run(LR, 1, 1, 103, 104), run(LR, 1, 1, 158, 159)],
+            daemons: &[&CORDELIA, ΕΚΑΤΗ, ΑΠΟΛΛΩΝ],
+        },
+    ],
     None,
     None,
     None,

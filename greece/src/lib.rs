@@ -178,6 +178,9 @@ pub const ΑΘΗΝΑ: &Daemon = &god(&[name::Name::Ἀθηνᾶ], Some(ΖΕΥΣ)
 /// From whom the Argead kings, Alexander among them, claimed descent
 /// (Arrian 3.3).
 pub const ΗΡΑΚΛΗΣ: &Daemon = &god(&[name::Name::Ἡρακλῆς], Some(ΖΕΥΣ));
+/// Goddess of crossroads, night and witchcraft; Lear swears by her
+/// mysteries (King Lear 1.1), and she rules the witches in Macbeth.
+pub const ΕΚΑΤΗ: &Daemon = &god(&[name::Name::Ἑκάτη], None);
 /// The god of the oracle at Siwa, whom the Greeks took for Zeus.
 pub const ΑΜΜΩΝ: &Daemon = &god(&[name::Name::Ἄμμων], None);
 
