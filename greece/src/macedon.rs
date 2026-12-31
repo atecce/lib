@@ -61,6 +61,16 @@ pub const THE_DANUBE: Deed = deed("He crosses the Danube by night on hide floats
 pub const PELIUM: Deed = deed("He breaks the Illyrians at a mountain fortress", &[Source::arrian(1, 5), Source::arrian(1, 6)]);
 pub const THEBES: Deed = deed("Thebes revolts on a rumour of his death; he razes it, sparing Pindar's house", &[Source::arrian(1, 9), Source::plutarch(11)]);
 
+// Before setting out for Asia, the Macedonian Olympia, the festival
+// Archelaus founded: sacrifice to Olympian Zeus and the contests (Arrian
+// places them at Aegae; Diodorus at Dium, beneath Olympus, nine days of
+// them, one for each Muse).
+pub const THE_OLYMPIA: Deed = rite(
+    "At Dium, beneath Olympus, he sacrifices to Olympian Zeus and holds the Macedonian Olympia",
+    &[Source::arrian(1, 11), Source::diodorus(17, 16)],
+    &[ΖΕΥΣ],
+);
+
 // Asia Minor, 334–333 BC.
 // Before setting out, the sacrifice to Olympian Zeus; at Elaeus to
 // Protesilaus; mid-strait a bull to Poseidon and the Nereids; ashore,
@@ -193,7 +203,7 @@ pub const DEATH: Deed = deed("He dies at Babylon in Nebuchadnezzar's palace in J
 
 /// Every deed, in the order he did them.
 pub const DEEDS: &[Deed] = &[
-    ACCESSION, THE_THRONE, HEGEMON, NORTH, THE_WAGONS, THE_DANUBE, PELIUM, THEBES,
+    ACCESSION, THE_THRONE, HEGEMON, NORTH, THE_WAGONS, THE_DANUBE, PELIUM, THEBES, THE_OLYMPIA,
     THE_HELLESPONT, ACHILLES_TOMB, THE_GRANICUS, SARDIS, EPHESUS, MILETUS, HALICARNASSUS, LYCIA, MOUNT_CLIMAX,
     PERGE, ASPENDOS, SIDE, SAGALASSOS, CELAENAE, THE_KNOT, ANCYRA, THE_CILICIAN_GATES, THE_CYDNUS, SOLI, ISSUS, THE_CASKET,
     TERMS_REFUSED, BYBLOS, THE_GARDENER, TYRE, GAZA, PELUSIUM, PHARAOH, ALEXANDRIA, INTO_THE_DESERT, AMMON, EGYPT_SETTLED, TYRE_GAMES,
@@ -206,6 +216,10 @@ pub const DEEDS: &[Deed] = &[
 
 /// What he said, each where it's told, in order of when.
 pub const WORDS: &dyn Citations = &[
+    // As a boy, asked by his friends whether he would run in the stadium
+    // race at Olympia, being swift of foot (Philip boasted of his own
+    // Olympic chariot wins).
+    Source::plutarch(4).said("Yes, if I had kings to run against"),
     // At Corinth, 336, to those who wondered at his admiring the Cynic
     // who had asked him only to stand out of his sun.
     Source::plutarch(14).said("Were I not Alexander, I would be Diogenes"),
