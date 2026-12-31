@@ -1,142 +1,88 @@
 uniffi::setup_scaffolding!();
 
-use std::clone::Clone;
 use std::sync::Arc;
 
+pub use citation::{Citation, Citations, NONE};
 use name::Name;
 
+/// A being judged by its words and its deeds: a god, a hero, a man. Its
+/// words and deeds cite any tradition ([`Citation`]s behind one trait),
+/// so Alexander can cite Arrian and Homer, and a deed can name gods of
+/// one tradition and men of another.
 #[derive(Clone, Copy, Debug)]
-pub struct Daemon<'a, D> {
+pub struct Daemon<'a> {
     pub names: &'a [Name],
-    pub words: &'a [D],
-    pub deeds: &'a [Deed<'a, D>],
+    pub words: &'a dyn Citations,
+    pub deeds: &'a [Deed<'a>],
 
-    pub father: Option<&'a Daemon<'a, D>>,
-    pub mother: Option<&'a Daemon<'a, D>>,
-    pub teacher: Option<&'a Daemon<'a, D>>,
+    pub father: Option<&'a Daemon<'a>>,
+    pub mother: Option<&'a Daemon<'a>>,
+    pub teacher: Option<&'a Daemon<'a>>,
 
-    pub predecessor: Option<&'a Daemon<'a, D>>,
-}
-
-impl<D: std::fmt::Display> Daemon<'_, D> {
-    pub fn new_arc(&self) -> Option<Arc<ArcDaemon>> {
-        Some(Arc::new(ArcDaemon {
-            names: self.names.to_vec(),
-            words: self.words.into_iter().map(|word| word.to_string()).collect(),
-//            deeds: self.deeds.to_vec(),
-            father: self.arc_father(),
-            mother: self.arc_mother(),
-            teacher: self.arc_teacher(),
-            predecessor: self.arc_predecessor(),
-        }))
-    }
-
-    pub fn new_box(&self) -> Option<Box<BoxDaemon>> {
-        Some(Box::new(BoxDaemon {
-            names: self.names.to_vec(),
-            words: self.words.into_iter().map(|word| word.to_string()).collect(),
-//            deeds: self.deeds.to_vec(),
-            father: self.box_father(),
-            mother: self.box_mother(),
-            teacher: self.box_teacher(),
-            predecessor: self.box_predecessor(),
-        }))
-    }
-
-    fn arc_father(&self) -> Option<Arc<ArcDaemon>> {
-        self.father.and_then(|f| f.new_arc())
-    }
-
-    fn arc_mother(&self) -> Option<Arc<ArcDaemon>> {
-        self.mother.and_then(|m| m.new_arc())
-    }
-
-    fn arc_teacher(&self) -> Option<Arc<ArcDaemon>> {
-        self.teacher.and_then(|t| t.new_arc())
-    }
-
-    fn arc_predecessor(&self) -> Option<Arc<ArcDaemon>> {
-        self.predecessor.and_then(|p| p.new_arc())
-    }
-
-    fn box_father(&self) -> Option<Box<BoxDaemon>> {
-        self.father.and_then(|f| f.new_box())
-    }
-
-    fn box_mother(&self) -> Option<Box<BoxDaemon>> {
-        self.mother.and_then(|m| m.new_box())
-    }
-
-    fn box_teacher(&self) -> Option<Box<BoxDaemon>> {
-        self.teacher.and_then(|t| t.new_box())
-    }
-
-    fn box_predecessor(&self) -> Option<Box<BoxDaemon>> {
-        self.predecessor.and_then(|p| p.new_box())
-    }
-}
-
-#[derive(Clone, Debug, uniffi::Object)]
-pub struct ArcDaemon {
-    pub names: Vec<Name>,
-    pub words: Vec<String>,
-//    pub deeds: Vec<Deed<C>>,
-
-    pub father: Option<Arc<ArcDaemon>>,
-    pub mother: Option<Arc<ArcDaemon>>,
-    pub teacher: Option<Arc<ArcDaemon>>,
-
-    pub predecessor: Option<Arc<ArcDaemon>>,
-}
-
-#[uniffi::export]
-impl ArcDaemon {
-    fn father(&self) -> Option<Arc<ArcDaemon>> {
-        self.father.clone()
-    }
-    pub fn names(&self) -> Vec<Name> {
-        self.names.clone()
-    }
-    pub fn words(&self) -> Vec<String> {
-        self.words.clone()
-    }
-//    pub fn deeds(&self) -> Vec<Deed<C>> {
-//        self.deeds.clone()
-//    }
-}
-
-#[derive(Clone, Debug, uniffi::Object)]
-pub struct BoxDaemon {
-    pub names: Vec<Name>,
-    pub words: Vec<String>,
-//    pub deeds: Vec<Deed<'_, C>>,
-
-    pub father: Option<Box<BoxDaemon>>,
-    pub mother: Option<Box<BoxDaemon>>,
-    pub teacher: Option<Box<BoxDaemon>>,
-
-    pub predecessor: Option<Box<BoxDaemon>>,
-}
-
-#[uniffi::export]
-impl BoxDaemon {
-    pub fn names(&self) -> Vec<Name> {
-        self.names.clone()
-    }
-    pub fn words(&self) -> Vec<String> {
-        self.words.clone()
-    }
-//    pub fn deeds(&self) -> Vec<Deed<C>> {
-//        self.deeds.clone()
-//    }
+    pub predecessor: Option<&'a Daemon<'a>>,
 }
 
 /// Something done, as the sources tell it, and the other daemons it
 /// touched: the gods sacrificed to, the heroes honoured (Alexander's bull
 /// to Poseidon mid-Hellespont, his garland on Achilles' tomb).
 #[derive(Clone, Copy, Debug)]
-pub struct Deed<'a, C> {
+pub struct Deed<'a> {
     pub desc: &'a str,
-    pub srcs: &'a [C],
-    pub daemons: &'a [&'a Daemon<'a, C>],
+    pub srcs: &'a dyn Citations,
+    pub daemons: &'a [&'a Daemon<'a>],
+}
+
+/// A daemon as Swift (or any uniffi language) sees it: a handle into the
+/// constant graph, not a copy of it. Its father, its deeds' daemons are
+/// handles too, made as they're asked for; one daemon reached two ways
+/// (Zeus, Athena's father and Heracles') is the same daemon.
+#[derive(Debug, uniffi::Object)]
+pub struct DaemonRef(pub &'static Daemon<'static>);
+
+/// A deed, for Swift: what was done, where it's told, whom it touched.
+#[derive(Debug, uniffi::Record)]
+pub struct DeedRecord {
+    pub desc: String,
+    pub srcs: Vec<String>,
+    pub daemons: Vec<Arc<DaemonRef>>,
+}
+
+impl Daemon<'static> {
+    pub fn handle(&'static self) -> Arc<DaemonRef> {
+        Arc::new(DaemonRef(self))
+    }
+}
+
+fn cites(c: &dyn Citations) -> Vec<String> {
+    c.each().iter().map(|c| c.to_string()).collect()
+}
+
+#[uniffi::export]
+impl DaemonRef {
+    pub fn names(&self) -> Vec<Name> {
+        self.0.names.to_vec()
+    }
+    /// What was said, each with where.
+    pub fn words(&self) -> Vec<String> {
+        cites(self.0.words)
+    }
+    pub fn deeds(&self) -> Vec<DeedRecord> {
+        self.0
+            .deeds
+            .iter()
+            .map(|d| DeedRecord { desc: d.desc.to_string(), srcs: cites(d.srcs), daemons: d.daemons.iter().map(|&x| x.handle()).collect() })
+            .collect()
+    }
+    pub fn father(&self) -> Option<Arc<DaemonRef>> {
+        self.0.father.map(Daemon::handle)
+    }
+    pub fn mother(&self) -> Option<Arc<DaemonRef>> {
+        self.0.mother.map(Daemon::handle)
+    }
+    pub fn teacher(&self) -> Option<Arc<DaemonRef>> {
+        self.0.teacher.map(Daemon::handle)
+    }
+    pub fn predecessor(&self) -> Option<Arc<DaemonRef>> {
+        self.0.predecessor.map(Daemon::handle)
+    }
 }

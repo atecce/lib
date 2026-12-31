@@ -16,7 +16,7 @@ uniffi = { version = "0.33", features = ["cli"] }
 
 [workspace]
 resolver = "3" # TODO(atec): why 3
-members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespeare",
+members = ["bible", "citation", "daemon", "greece", "gutenberg", "homer", "kjv", "name", "scrape", "shakespeare",
     # (Companies' accounts, equities, moved to Mercury in December 2026,
     # with their history: they're mercantile; this library is for higher
     # things.)
@@ -39,7 +39,7 @@ members = ["bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespe
 # What `cargo build` and `cargo test` build without -p: everything but
 # math/bench, whose 58 third-party crates (faer's generated SIMD kernels)
 # cost minutes and serve only the comparison (cargo test -p math-bench).
-default-members = [".", "bible", "daemon", "greece", "gutenberg", "name", "scrape", "shakespeare",
+default-members = [".", "bible", "citation", "daemon", "greece", "gutenberg", "homer", "kjv", "name", "scrape", "shakespeare",
     "math", "math/stats", "series", "perl", "physics"]
 
 # Optimize dependencies in dev/test builds (calamine, scraper, regex parse

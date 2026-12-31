@@ -5,5 +5,6 @@ edition = "2024"
 
 [dependencies]
 daemon = { path = "../daemon" }
+homer = { path = "../homer" }
 name = { path = "../name" }
 uniffi = "0.33"

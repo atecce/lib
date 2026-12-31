@@ -3,13 +3,12 @@ use name::Name::Caesar;
 use name::Name::Cicero;
 use name::Name::Remus;
 use name::Name::Romulus;
-use bible::Source;
 
 use bible::genealogy::יֵשׁוּ;
 
-pub const JUPITER: &Daemon<Source> = &Daemon {
+pub const JUPITER: &Daemon = &Daemon {
     names: &[name::Name::Jupiter],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -19,9 +18,9 @@ pub const JUPITER: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const JUNO: &Daemon<Source> = &Daemon {
+pub const JUNO: &Daemon = &Daemon {
     names: &[name::Name::Juno],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -31,9 +30,9 @@ pub const JUNO: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const MARS: &Daemon<Source> = &Daemon {
+pub const MARS: &Daemon = &Daemon {
     names: &[name::Name::Mars],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JUPITER),
@@ -44,9 +43,9 @@ pub const MARS: &Daemon<Source> = &Daemon {
 };
 
 // 753 - 716
-pub const ROMULUS: &Daemon<Source> = &Daemon {
+pub const ROMULUS: &Daemon = &Daemon {
     names: &[Romulus],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MARS),
@@ -56,9 +55,9 @@ pub const ROMULUS: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const REMUS: &Daemon<Source> = &Daemon {
+pub const REMUS: &Daemon = &Daemon {
     names: &[Remus],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MARS),
@@ -68,9 +67,9 @@ pub const REMUS: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const CICERO: &Daemon<Source> = &Daemon {
+pub const CICERO: &Daemon = &Daemon {
     names: &[Cicero],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -81,9 +80,9 @@ pub const CICERO: &Daemon<Source> = &Daemon {
 };
 
 // 715 - 672
-pub const NUMA_POMPILIUS: &Daemon<Source> = &Daemon {
+pub const NUMA_POMPILIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -94,9 +93,9 @@ pub const NUMA_POMPILIUS: &Daemon<Source> = &Daemon {
 };
 
 // 672 - 640
-pub const TULLUS_HOSTILIUS: &Daemon<Source> = &Daemon {
+pub const TULLUS_HOSTILIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -107,9 +106,9 @@ pub const TULLUS_HOSTILIUS: &Daemon<Source> = &Daemon {
 };
 
 // 640 - 616
-pub const ANCUS_MARCIUS: &Daemon<Source> = &Daemon {
+pub const ANCUS_MARCIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -120,9 +119,9 @@ pub const ANCUS_MARCIUS: &Daemon<Source> = &Daemon {
 };
 
 // 616 - 578
-pub const TARQUINIUS_PRISCUS: &Daemon<Source> = &Daemon {
+pub const TARQUINIUS_PRISCUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -133,9 +132,9 @@ pub const TARQUINIUS_PRISCUS: &Daemon<Source> = &Daemon {
 };
 
 // 578 - 534
-pub const SERVIUS_TULLIUS: &Daemon<Source> = &Daemon {
+pub const SERVIUS_TULLIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -146,9 +145,9 @@ pub const SERVIUS_TULLIUS: &Daemon<Source> = &Daemon {
 };
 
 // 534 -509
-pub const TARQUINIUS_SUPERBUS: &Daemon<Source> = &Daemon {
+pub const TARQUINIUS_SUPERBUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -158,9 +157,9 @@ pub const TARQUINIUS_SUPERBUS: &Daemon<Source> = &Daemon {
     predecessor: Some(SERVIUS_TULLIUS),
 };
 
-pub const CAESAR: &Daemon<Source> = &Daemon {
+pub const CAESAR: &Daemon = &Daemon {
     names: &[Caesar],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -172,9 +171,9 @@ pub const CAESAR: &Daemon<Source> = &Daemon {
 
 // // Julio-Claudian dynasty
 // Causar Augustus, "Augustus"; 16 January 27 BC - 19 August AD 14
-pub const AUGUSTUS: &Daemon<Source> = &Daemon {
+pub const AUGUSTUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -185,9 +184,9 @@ pub const AUGUSTUS: &Daemon<Source> = &Daemon {
 };
 
 // Tiberius Caesar Augustus, "Tiberius"; 17 September 14 - 16 March 37
-pub const TIBERIUS: &Daemon<Source> = &Daemon {
+pub const TIBERIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -198,9 +197,9 @@ pub const TIBERIUS: &Daemon<Source> = &Daemon {
 };
 
 // Gaius Caesar Augustus Germanicus, "Caligula"; 18 March 37 - 24 January 41
-pub const CALIGULA: &Daemon<Source> = &Daemon {
+pub const CALIGULA: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -211,9 +210,9 @@ pub const CALIGULA: &Daemon<Source> = &Daemon {
 };
 
 // Tiberius Claudius Caesar Augustus Germanicus, "Claudius"; 24 January 31 - 13 October 54
-pub const CLAUDIUS: &Daemon<Source> = &Daemon {
+pub const CLAUDIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -224,9 +223,9 @@ pub const CLAUDIUS: &Daemon<Source> = &Daemon {
 };
 
 // Nero Claudius Caesar Augustus Germanicus, "Nero"; 13 October 54 - 9 June 68
-pub const NERO: &Daemon<Source> = &Daemon {
+pub const NERO: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -238,9 +237,9 @@ pub const NERO: &Daemon<Source> = &Daemon {
 
 // // Year of the Four Emperors
 // Servius Galba Caesar Augustus, "Galba"; 8 June 68 - 15 January 69
-pub const GALBA: &Daemon<Source> = &Daemon {
+pub const GALBA: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -251,9 +250,9 @@ pub const GALBA: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Otho Caesar Augustus, "Otho", 15 January - 16 April 69
-pub const OTHO: &Daemon<Source> = &Daemon {
+pub const OTHO: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -264,9 +263,9 @@ pub const OTHO: &Daemon<Source> = &Daemon {
 };
 
 // Aulus Vitellius Germanicus Augustus, "Vitellius"; 19 April - 20 December 69
-pub const VITELLIUS: &Daemon<Source> = &Daemon {
+pub const VITELLIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -278,9 +277,9 @@ pub const VITELLIUS: &Daemon<Source> = &Daemon {
 
 // // Flavian dynasty
 // Caesar Vespasianus Augustus, "Vespasian"; 1 July 69 - 23 June 79
-pub const VESPASIAN: &Daemon<Source> = &Daemon {
+pub const VESPASIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -291,9 +290,9 @@ pub const VESPASIAN: &Daemon<Source> = &Daemon {
 };
 
 // Caesar Domitianus Augustus, "Domitian"; 14 September 81 - 18 September 96
-pub const DOMITIAN: &Daemon<Source> = &Daemon {
+pub const DOMITIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -305,9 +304,9 @@ pub const DOMITIAN: &Daemon<Source> = &Daemon {
 
 // // Nerva-Antonine dynasty
 // Nerva Caesar Augustus, "Nerva"; 18 September 96 - 27 January 98
-pub const NERVA: &Daemon<Source> = &Daemon {
+pub const NERVA: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -318,9 +317,9 @@ pub const NERVA: &Daemon<Source> = &Daemon {
 };
 
 // Caesar Nerva Traianus Augustus, "Trajan"; 28 January 98 - 9 August (?) 117
-pub const TRAJAN: &Daemon<Source> = &Daemon {
+pub const TRAJAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -331,9 +330,9 @@ pub const TRAJAN: &Daemon<Source> = &Daemon {
 };
 
 // Caesar Traianus Hadrianus Augustus, "Hadrian"; 11 August 117 - 10 July 138
-pub const HADRIAN: &Daemon<Source> = &Daemon {
+pub const HADRIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -344,9 +343,9 @@ pub const HADRIAN: &Daemon<Source> = &Daemon {
 };
 
 // Titus Aelius Hadrianus Antoninus Pius, "Antoninus Pius"; 10 July 138 - 7 March 161
-pub const ANTONINUS_PIUS: &Daemon<Source> = &Daemon {
+pub const ANTONINUS_PIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -357,9 +356,9 @@ pub const ANTONINUS_PIUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Antoninus, "Marcus Aurelius"; 7 March 161 - 17 March 180
-pub const MARCUS_AURELIUS: &Daemon<Source> = &Daemon {
+pub const MARCUS_AURELIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -370,9 +369,9 @@ pub const MARCUS_AURELIUS: &Daemon<Source> = &Daemon {
 };
 
 // Lucius Aurelius Verus, "Lucius Verus"; 7 March 161 - January/February 169
-pub const LUCIUS_VERUS: &Daemon<Source> = &Daemon {
+pub const LUCIUS_VERUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -384,9 +383,9 @@ pub const LUCIUS_VERUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Commodus Antoninus / Lucius Aelius Aurelius Commodus, "Commodus"; 17 March 180 - 31 December 192
-pub const COMMODUS: &Daemon<Source> = &Daemon {
+pub const COMMODUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -398,9 +397,9 @@ pub const COMMODUS: &Daemon<Source> = &Daemon {
 
 // // Year of the Five Emperors
 // Publius Helvius Pertinax, "Pertinax"; 1 January - 28 March 193
-pub const PERTINAX: &Daemon<Source> = &Daemon {
+pub const PERTINAX: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -411,9 +410,9 @@ pub const PERTINAX: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Didius Severus Julianus, "Didius Julianus"; 28 March - 1 June 193
-pub const DIDIUS_JULIANUS: &Daemon<Source> = &Daemon {
+pub const DIDIUS_JULIANUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -425,9 +424,9 @@ pub const DIDIUS_JULIANUS: &Daemon<Source> = &Daemon {
 
 // // Severan dynasty
 // Lucius Septimius Severus Pertinax, "Septimius Severus"; 9 April 193 - 4 February 211
-pub const SEPTIMIUS_SEVERUS: &Daemon<Source> = &Daemon {
+pub const SEPTIMIUS_SEVERUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -438,9 +437,9 @@ pub const SEPTIMIUS_SEVERUS: &Daemon<Source> = &Daemon {
 };
 
 // Publius Septimius Geta, "Geta"; 4 February 211 - 26 December 211
-pub const GETA: &Daemon<Source> = &Daemon {
+pub const GETA: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -451,9 +450,9 @@ pub const GETA: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Antoninus, "Caracalla"; 4 February 211 - 8 April 217
-pub const CARACALLA: &Daemon<Source> = &Daemon {
+pub const CARACALLA: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -464,9 +463,9 @@ pub const CARACALLA: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Opelius Severus Macrinus, "Macrinus"; 11 April 217 - 8 June 218
-pub const MACRINUS: &Daemon<Source> = &Daemon {
+pub const MACRINUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -477,9 +476,9 @@ pub const MACRINUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Opelius Antoninus Diadumenianus, "Diadumenian"; Late May - June 218
-pub const DIADUMENIAN: &Daemon<Source> = &Daemon {
+pub const DIADUMENIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -490,9 +489,9 @@ pub const DIADUMENIAN: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Antoninus, "Elegabalus"; 16 May 218 - 13 March 222
-pub const ELEGABALUS: &Daemon<Source> = &Daemon {
+pub const ELEGABALUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -503,9 +502,9 @@ pub const ELEGABALUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Severus Alexander, "Severus Alexander"; 14 March 222 - March 235
-pub const SEVERUS_ALEXANDER: &Daemon<Source> = &Daemon {
+pub const SEVERUS_ALEXANDER: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -517,9 +516,9 @@ pub const SEVERUS_ALEXANDER: &Daemon<Source> = &Daemon {
 
 // // Crisis of the Third Century
 // Gaius Julius Verus Maximinus, "Maximinus I (Thrax)"; March 235 - June 238
-pub const MAXIMUS_I_THRAX: &Daemon<Source> = &Daemon {
+pub const MAXIMUS_I_THRAX: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -530,9 +529,9 @@ pub const MAXIMUS_I_THRAX: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Antonius Gordianus Sempronianus Romanus, "Gordian I"; April - May 238
-pub const GORDIAN_I: &Daemon<Source> = &Daemon {
+pub const GORDIAN_I: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -543,9 +542,9 @@ pub const GORDIAN_I: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Antonius Gordianus Sempronianus Romanus, "Gordian II"; April - May 238
-pub const GORDIAN_II: &Daemon<Source> = &Daemon {
+pub const GORDIAN_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -557,9 +556,9 @@ pub const GORDIAN_II: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Clodius Pupienus Maximus, "Pupienus"; May - August 238
-pub const PUPIENUS: &Daemon<Source> = &Daemon {
+pub const PUPIENUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -571,9 +570,9 @@ pub const PUPIENUS: &Daemon<Source> = &Daemon {
 };
 
 // Decimus Caelius Calvinus Balbinus, "Balbinus"; May - August 238
-pub const BALBINUS: &Daemon<Source> = &Daemon {
+pub const BALBINUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -585,9 +584,9 @@ pub const BALBINUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Antonius Gordianus, "Gordian III"; August 238 - February 244
-pub const GORDIAN_III: &Daemon<Source> = &Daemon {
+pub const GORDIAN_III: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -599,9 +598,9 @@ pub const GORDIAN_III: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Julius Philippus, "Philip I (the Arab)"; February 244 - September/October 249
-pub const PHILIP_I_THE_ARAB: &Daemon<Source> = &Daemon {
+pub const PHILIP_I_THE_ARAB: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -613,9 +612,9 @@ pub const PHILIP_I_THE_ARAB: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Julius Severus Philippus, "Philip II (the Younger)"; July/August 247 - September/October 249
-pub const PHILIP_II_THE_YOUNGER: &Daemon<Source> = &Daemon {
+pub const PHILIP_II_THE_YOUNGER: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -627,9 +626,9 @@ pub const PHILIP_II_THE_YOUNGER: &Daemon<Source> = &Daemon {
 };
 
 // Gaius Messius Quintus Traianus Decius, "Decius"; September/October 249 - June 251
-pub const DECIUS: &Daemon<Source> = &Daemon {
+pub const DECIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -641,9 +640,9 @@ pub const DECIUS: &Daemon<Source> = &Daemon {
 };
 
 // Quintus Herennius Etruscus Messius Decius, "Herennius Etruscus"; May/June - June 251
-pub const HERENNIUS_ETRUSCUS: &Daemon<Source> = &Daemon {
+pub const HERENNIUS_ETRUSCUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -655,9 +654,9 @@ pub const HERENNIUS_ETRUSCUS: &Daemon<Source> = &Daemon {
 };
 
 // Gaius Vibius Trebonianus Gallus, "Trebonianus Gallus"; June 251 - August 253
-pub const TREBONIANUS_GALLUS: &Daemon<Source> = &Daemon {
+pub const TREBONIANUS_GALLUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -669,9 +668,9 @@ pub const TREBONIANUS_GALLUS: &Daemon<Source> = &Daemon {
 };
 
 // Gaius Valens Hostilianus Messius Quintus, "Hostilian"; June - July 251
-pub const HOSTILIAN: &Daemon<Source> = &Daemon {
+pub const HOSTILIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -683,9 +682,9 @@ pub const HOSTILIAN: &Daemon<Source> = &Daemon {
 };
 
 // Gaius Vibius Afinius Gallus Veldumnianus Volusianus, "Volusianus"; August 251 - August 253
-pub const VOLUSIANUS: &Daemon<Source> = &Daemon {
+pub const VOLUSIANUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -697,9 +696,9 @@ pub const VOLUSIANUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aemilius Aemilianus, "Aemilianus"; July - September 253
-pub const AEMILIANUS: &Daemon<Source> = &Daemon {
+pub const AEMILIANUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -711,9 +710,9 @@ pub const AEMILIANUS: &Daemon<Source> = &Daemon {
 };
 
 // Mar. Silbannacus, "Silbannacus"; September/October 253
-pub const SILBANNACUS: &Daemon<Source> = &Daemon {
+pub const SILBANNACUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -725,9 +724,9 @@ pub const SILBANNACUS: &Daemon<Source> = &Daemon {
 };
 
 // Publius Licinius Valerianus, "Valerian"; September 253 - June 260
-pub const VALERIAN: &Daemon<Source> = &Daemon {
+pub const VALERIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -739,9 +738,9 @@ pub const VALERIAN: &Daemon<Source> = &Daemon {
 };
 
 // Publius Licinius Egnatius Gallienus, "Gallienus"; September 253 - September 268
-pub const GALLIENUS: &Daemon<Source> = &Daemon {
+pub const GALLIENUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -753,9 +752,9 @@ pub const GALLIENUS: &Daemon<Source> = &Daemon {
 };
 
 // Publius Licinius Cornelius Saloninus Valerianus, "Saloninus", Autumn 260
-pub const SALONINUS: &Daemon<Source> = &Daemon {
+pub const SALONINUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -767,9 +766,9 @@ pub const SALONINUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Claudius, "Claudius II (Gothicus)"; September 268 - August 270
-pub const CLAUDIUS_II_GOTHICUS: &Daemon<Source> = &Daemon {
+pub const CLAUDIUS_II_GOTHICUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -781,9 +780,9 @@ pub const CLAUDIUS_II_GOTHICUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Claudius Quintillus, "Quintillus"; August - September 270
-pub const QUINTILLUS: &Daemon<Source> = &Daemon {
+pub const QUINTILLUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -795,9 +794,9 @@ pub const QUINTILLUS: &Daemon<Source> = &Daemon {
 };
 
 // Lucius Domitius Aurelianus, "Aurelian"; August 270 - November 275
-pub const AURELIAN: &Daemon<Source> = &Daemon {
+pub const AURELIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -809,9 +808,9 @@ pub const AURELIAN: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Claudius Tacitus, "Tacitus"; December 275 - June 276
-pub const TACITUS: &Daemon<Source> = &Daemon {
+pub const TACITUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -823,9 +822,9 @@ pub const TACITUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Annius Florianus, "Florianus"; June - September 276
-pub const FLORIANUS: &Daemon<Source> = &Daemon {
+pub const FLORIANUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -837,9 +836,9 @@ pub const FLORIANUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Probus, "Probus"; June 276 - September 282
-pub const PROBUS: &Daemon<Source> = &Daemon {
+pub const PROBUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -851,9 +850,9 @@ pub const PROBUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Carus, "Carus"; September 282 - July/August 283
-pub const CARUS: &Daemon<Source> = &Daemon {
+pub const CARUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -865,9 +864,9 @@ pub const CARUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Carinus, "Carinus"; Spring 283 - August/September 285
-pub const CARINUS: &Daemon<Source> = &Daemon {
+pub const CARINUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -879,9 +878,9 @@ pub const CARINUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Numerianus, "Numerian"; July/August 283 - November 284
-pub const NUMERIAN: &Daemon<Source> = &Daemon {
+pub const NUMERIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -895,9 +894,9 @@ pub const NUMERIAN: &Daemon<Source> = &Daemon {
 // // // Dominate
 // // Tetrarchy
 // Gaius Aurelius Valerius Diocletianus, "Diocletian (Jovius)"; 20 November 284 - 1 May 305
-pub const DIOCLETIAN: &Daemon<Source> = &Daemon {
+pub const DIOCLETIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -909,9 +908,9 @@ pub const DIOCLETIAN: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Valerius Maximianus, "Maximian"; 1 April 286 - 1 May 305
-pub const MAXIMIAN: &Daemon<Source> = &Daemon {
+pub const MAXIMIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -923,9 +922,9 @@ pub const MAXIMIAN: &Daemon<Source> = &Daemon {
 };
 
 // Gaius Galerius Valerius Maximianus, "Galerius"; 1 May 305 - May 311
-pub const GALERIUS: &Daemon<Source> = &Daemon {
+pub const GALERIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -937,9 +936,9 @@ pub const GALERIUS: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Flavius Valerius Constantius, "Constantius I (Chlorus)"; 1 May 305 - 25 July 306
-pub const CONSTANTIUS_I: &Daemon<Source> = &Daemon {
+pub const CONSTANTIUS_I: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -951,9 +950,9 @@ pub const CONSTANTIUS_I: &Daemon<Source> = &Daemon {
 };
 
 // Flavius Valerius Severus, "Severus II"; August 306 - March/April 307
-pub const SEVERUS_II: &Daemon<Source> = &Daemon {
+pub const SEVERUS_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -965,9 +964,9 @@ pub const SEVERUS_II: &Daemon<Source> = &Daemon {
 };
 
 // Lucius Domitius Alexander, "Alexander"; 308 - 310
-pub const ALEXANDER: &Daemon<Source> = &Daemon {
+pub const ALEXANDER: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -979,9 +978,9 @@ pub const ALEXANDER: &Daemon<Source> = &Daemon {
 };
 
 // Marcus Aurelius Valerius Maxentius, "Maxentius"; 28 October 306 - 28 October 312
-pub const MAXENTIUS: &Daemon<Source> = &Daemon {
+pub const MAXENTIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -993,9 +992,9 @@ pub const MAXENTIUS: &Daemon<Source> = &Daemon {
 };
 
 // Valerius Licinianus Licinius, "Licinius"; 11 November 308 - 19 September 324
-pub const LICINIUS: &Daemon<Source> = &Daemon {
+pub const LICINIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1007,9 +1006,9 @@ pub const LICINIUS: &Daemon<Source> = &Daemon {
 };
 
 // Galerius Valerius Maximinus, "Maximinus II (Daza)"; 310 - July 313
-pub const MAXIMUS_II: &Daemon<Source> = &Daemon {
+pub const MAXIMUS_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1021,9 +1020,9 @@ pub const MAXIMUS_II: &Daemon<Source> = &Daemon {
 };
 
 // Aurelius Valerius Valens, "Valerius Valens"; October 316 - January 317
-pub const VALERIUS_VALENS: &Daemon<Source> = &Daemon {
+pub const VALERIUS_VALENS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1035,9 +1034,9 @@ pub const VALERIUS_VALENS: &Daemon<Source> = &Daemon {
 };
 
 // Mar. Martinianus, "Martinian"; July - 19 September 324 ;
-pub const MARTINIAN: &Daemon<Source> = &Daemon {
+pub const MARTINIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1050,9 +1049,9 @@ pub const MARTINIAN: &Daemon<Source> = &Daemon {
 
 // // Constantinian dynasty
 // Flavius Valerius Constantinus, "Constantine I (the Great)"; 25 July 306 - 22 May 337
-pub const CONSTANTINE_I: &Daemon<Source> = &Daemon {
+pub const CONSTANTINE_I: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1064,9 +1063,9 @@ pub const CONSTANTINE_I: &Daemon<Source> = &Daemon {
 };
 
 // Falvius Claudius Constantinus, "Constantine II"; 9 September 337 - April 340
-pub const CONSTANTINE_II: &Daemon<Source> = &Daemon {
+pub const CONSTANTINE_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1078,9 +1077,9 @@ pub const CONSTANTINE_II: &Daemon<Source> = &Daemon {
 };
 
 // Flavius Julius Constans, "Constans I"; 9 September 337 - January 350
-pub const CONSTANS_I: &Daemon<Source> = &Daemon {
+pub const CONSTANS_I: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1092,9 +1091,9 @@ pub const CONSTANS_I: &Daemon<Source> = &Daemon {
 };
 
 // Flavius Julius Constantius, "Constantius II"; 9 September 337 - 3 November 361
-pub const CONSTANTIUS_II: &Daemon<Source> = &Daemon {
+pub const CONSTANTIUS_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1106,9 +1105,9 @@ pub const CONSTANTIUS_II: &Daemon<Source> = &Daemon {
 };
 
 // Magnus Magnentius, "Magnentius"; 18 January 350 - 10 August 353
-pub const MAGNENTIUS: &Daemon<Source> = &Daemon {
+pub const MAGNENTIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1120,9 +1119,9 @@ pub const MAGNENTIUS: &Daemon<Source> = &Daemon {
 };
 
 // "Vetranio"; 1 March - 25 December 350
-pub const VETRANIO: &Daemon<Source> = &Daemon {
+pub const VETRANIO: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1134,9 +1133,9 @@ pub const VETRANIO: &Daemon<Source> = &Daemon {
 };
 
 // Julius Nepotianus, "Nepotianus"; 3 June - 30 June 350
-pub const NEPOTIANUS: &Daemon<Source> = &Daemon {
+pub const NEPOTIANUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1148,9 +1147,9 @@ pub const NEPOTIANUS: &Daemon<Source> = &Daemon {
 };
 
 // Flavius Claudius Julianus, "Julian (the Apostate)"; 3 November 361 - 26 June 363
-pub const JULIAN_THE_APOSTATE: &Daemon<Source> = &Daemon {
+pub const JULIAN_THE_APOSTATE: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1162,9 +1161,9 @@ pub const JULIAN_THE_APOSTATE: &Daemon<Source> = &Daemon {
 };
 
 // Jovianus, "Jovian"; 27 June 363 - 17 February 364
-pub const JOVIAN: &Daemon<Source> = &Daemon {
+pub const JOVIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1176,9 +1175,9 @@ pub const JOVIAN: &Daemon<Source> = &Daemon {
 };
 
 // Valentinianus, "Valentinian I (the Great)"; 25/26 February 364 - 17 November 375
-pub const VALENTINIAN_I_THE_GREAT: &Daemon<Source> = &Daemon {
+pub const VALENTINIAN_I_THE_GREAT: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1190,9 +1189,9 @@ pub const VALENTINIAN_I_THE_GREAT: &Daemon<Source> = &Daemon {
 };
 
 // "Valens"; 28 March 364 - 9 August 378
-pub const VALENS: &Daemon<Source> = &Daemon {
+pub const VALENS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1204,9 +1203,9 @@ pub const VALENS: &Daemon<Source> = &Daemon {
 };
 
 // "Procopius"; 28 September 365 - 27 May 366
-pub const PROCOPIUS: &Daemon<Source> = &Daemon {
+pub const PROCOPIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1218,9 +1217,9 @@ pub const PROCOPIUS: &Daemon<Source> = &Daemon {
 };
 
 // Gratianus, "Gratian"; 17 November 375 - 25 August 383
-pub const GRATIAN: &Daemon<Source> = &Daemon {
+pub const GRATIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1232,9 +1231,9 @@ pub const GRATIAN: &Daemon<Source> = &Daemon {
 };
 
 // "Magnus Maximus"; 25 August 383 - 28 August 388
-pub const MAGNUS_MAXIMUS: &Daemon<Source> = &Daemon {
+pub const MAGNUS_MAXIMUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1246,9 +1245,9 @@ pub const MAGNUS_MAXIMUS: &Daemon<Source> = &Daemon {
 };
 
 // "Victor"; 383/387 - 388
-pub const VICTOR: &Daemon<Source> = &Daemon {
+pub const VICTOR: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1260,9 +1259,9 @@ pub const VICTOR: &Daemon<Source> = &Daemon {
 };
 
 // Valentinianus, "Valentinian II"; 28 August 388 - 15 May 392
-pub const VALENTINIAN_II: &Daemon<Source> = &Daemon {
+pub const VALENTINIAN_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1274,9 +1273,9 @@ pub const VALENTINIAN_II: &Daemon<Source> = &Daemon {
 };
 
 // "Eugenius"; 22 August 392 - 6 September 394
-pub const EUGENIUS: &Daemon<Source> = &Daemon {
+pub const EUGENIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1289,9 +1288,9 @@ pub const EUGENIUS: &Daemon<Source> = &Daemon {
 
 // Theodosian dynasty
 // "Theodosius I (the Great)"; 19 January 379 - 17 January 395
-pub const THEODOSIUS_I: &Daemon<Source> = &Daemon {
+pub const THEODOSIUS_I: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1303,9 +1302,9 @@ pub const THEODOSIUS_I: &Daemon<Source> = &Daemon {
 };
 
 // "Arcadius"; 17 January 395 - 1 May 408
-pub const ARCADIUS: &Daemon<Source> = &Daemon {
+pub const ARCADIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1317,9 +1316,9 @@ pub const ARCADIUS: &Daemon<Source> = &Daemon {
 };
 
 // "Honorius"; 17 January 395 - 15 August 423
-pub const HONORIUS: &Daemon<Source> = &Daemon {
+pub const HONORIUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1331,9 +1330,9 @@ pub const HONORIUS: &Daemon<Source> = &Daemon {
 };
 
 // Flavius Claudius Constantinus, "Constantine III"; 407 - 411
-pub const CONSTANTINE_III: &Daemon<Source> = &Daemon {
+pub const CONSTANTINE_III: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1345,9 +1344,9 @@ pub const CONSTANTINE_III: &Daemon<Source> = &Daemon {
 };
 
 // "Theodosius II (the Calligrapher)"; 1 May 408 - 28 July 450
-pub const THEODOSIUS_II: &Daemon<Source> = &Daemon {
+pub const THEODOSIUS_II: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1359,9 +1358,9 @@ pub const THEODOSIUS_II: &Daemon<Source> = &Daemon {
 };
 
 // "Priscus Attalus"; late 409 - summer 410
-pub const PRISCUS_ATTALUS: &Daemon<Source> = &Daemon {
+pub const PRISCUS_ATTALUS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1373,9 +1372,9 @@ pub const PRISCUS_ATTALUS: &Daemon<Source> = &Daemon {
 };
 
 // "Constantius III"; 8 February - 2 September 421
-pub const CONSTANTIUS_III: &Daemon<Source> = &Daemon {
+pub const CONSTANTIUS_III: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1387,9 +1386,9 @@ pub const CONSTANTIUS_III: &Daemon<Source> = &Daemon {
 };
 
 // "Joannes"; 20 November 423 - May 425
-pub const JOANNES: &Daemon<Source> = &Daemon {
+pub const JOANNES: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1401,9 +1400,9 @@ pub const JOANNES: &Daemon<Source> = &Daemon {
 };
 
 // Placidus Valentinianus, "Valentinian III"; 20 November 423 - May 425
-pub const VALENTINIAN_III: &Daemon<Source> = &Daemon {
+pub const VALENTINIAN_III: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1415,9 +1414,9 @@ pub const VALENTINIAN_III: &Daemon<Source> = &Daemon {
 };
 
 // Marcianus, "Marcian"; 25 August 450 - 27 January 457
-pub const MARCIAN: &Daemon<Source> = &Daemon {
+pub const MARCIAN: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1430,9 +1429,9 @@ pub const MARCIAN: &Daemon<Source> = &Daemon {
 
 
 // St. Peter, PETRVS; 30 - 64
-pub const PETRVS: &Daemon<Source> = &Daemon {
+pub const PETRVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1443,9 +1442,9 @@ pub const PETRVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Linus, LINVS; 64 - 76
-pub const LINVS: &Daemon<Source> = &Daemon {
+pub const LINVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1456,9 +1455,9 @@ pub const LINVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Cletus, CLETVS; 76 - 88
-pub const CLETVS: &Daemon<Source> = &Daemon {
+pub const CLETVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1469,9 +1468,9 @@ pub const CLETVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Clement I, CLEMENS; 88 - 97
-pub const CLEMENS: &Daemon<Source> = &Daemon {
+pub const CLEMENS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1482,9 +1481,9 @@ pub const CLEMENS: &Daemon<Source> = &Daemon {
 };
 
 // St. Evaristus, EVARISTVS; 97 - 105
-pub const EVARISTVS: &Daemon<Source> = &Daemon {
+pub const EVARISTVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1495,9 +1494,9 @@ pub const EVARISTVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Alexander I, ALEXANDER; 105 - 115
-pub const ST_ALEXANDER: &Daemon<Source> = &Daemon {
+pub const ST_ALEXANDER: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1508,9 +1507,9 @@ pub const ST_ALEXANDER: &Daemon<Source> = &Daemon {
 };
 
 // St. Sixtus I, XYSTVS; 115 - 125
-pub const XYSTVS: &Daemon<Source> = &Daemon {
+pub const XYSTVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1521,9 +1520,9 @@ pub const XYSTVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Telesphorus, TELESPHORVS; 125 - 136
-pub const TELESPHORVS: &Daemon<Source> = &Daemon {
+pub const TELESPHORVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1534,9 +1533,9 @@ pub const TELESPHORVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Hyginus, HYGINVS; 136 - 140
-pub const HYGINVS: &Daemon<Source> = &Daemon {
+pub const HYGINVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1547,9 +1546,9 @@ pub const HYGINVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Pius I, PIVS; 140 - 155
-pub const PIVS: &Daemon<Source> = &Daemon {
+pub const PIVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1560,9 +1559,9 @@ pub const PIVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Anicetus, ANICETVS; 155 - 166/7
-pub const ANICETVS: &Daemon<Source> = &Daemon {
+pub const ANICETVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1573,9 +1572,9 @@ pub const ANICETVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Soter, SOTER; 166/7 - 174/175
-pub const SOTER: &Daemon<Source> = &Daemon {
+pub const SOTER: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1586,9 +1585,9 @@ pub const SOTER: &Daemon<Source> = &Daemon {
 };
 
 // St. Eleutherius, ELEVTHERIVS; 174/175 - 189
-pub const ELEVTHERIVS: &Daemon<Source> = &Daemon {
+pub const ELEVTHERIVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1599,9 +1598,9 @@ pub const ELEVTHERIVS: &Daemon<Source> = &Daemon {
 };
 
 // St. Victor I, VICTOR; 189 - 198/199
-pub const ST_VICTOR: &Daemon<Source> = &Daemon {
+pub const ST_VICTOR: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1612,9 +1611,9 @@ pub const ST_VICTOR: &Daemon<Source> = &Daemon {
 };
 
 // St. Zephyrinus, ZEPHYRINVS; 198/199 - 20 December 217
-pub const ZEPHYRINVS: &Daemon<Source> = &Daemon {
+pub const ZEPHYRINVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -1625,9 +1624,9 @@ pub const ZEPHYRINVS: &Daemon<Source> = &Daemon {
 };
 
 // Natalius, NATALIVS; 198/199 - 199/200
-pub const NATALIVS: &Daemon<Source> = &Daemon {
+pub const NATALIVS: &Daemon = &Daemon {
     names: &[],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,

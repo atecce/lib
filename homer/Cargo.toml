@@ -1,0 +1,7 @@
+[package]
+name = "homer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+citation = { path = "../citation" }

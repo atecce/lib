@@ -1,6 +1,13 @@
 uniffi::setup_scaffolding!();
 
-pub mod kjv;
+/// The King James Version, its own crate (a translation stands apart).
+pub use kjv;
+
+/// The KJV by book, for Swift's Dictionary.
+#[uniffi::export]
+pub fn get_word() -> std::collections::HashMap<Name, Vec<Vec<String>>> {
+    kjv::get_word()
+}
 pub mod genealogy;
 
 use name::Name;
@@ -63,6 +70,16 @@ impl std::str::FromStr for Source {
         }
 
         Ok(Source { book, chapter, start, end })
+    }
+}
+
+/// Chapter and verse: Matthew 5:13-16 is [5, 13].
+impl daemon::Citation for Source {
+    fn work(&self) -> String {
+        self.book.to_string()
+    }
+    fn place(&self) -> Vec<u32> {
+        vec![self.chapter as u32, self.start as u32]
     }
 }
 

@@ -2,9 +2,8 @@ use std::sync::Arc;
 
 use crate::Source;
 
-use daemon::ArcDaemon;
-use daemon::BoxDaemon;
 use daemon::Daemon;
+use daemon::DaemonRef;
 use daemon::Deed;
 
 // Luke 3:23-38
@@ -84,7 +83,7 @@ use name::Name::Simeon;
 use name::Name::Terrah;
 use name::Name::Zerubbabel;
 
-const ALMIGHTY: &Daemon<Source> = &Daemon {
+const ALMIGHTY: &Daemon = &Daemon {
     names: &[God],
     words: &[Source {
         book: name::Name::Leviticus,
@@ -110,9 +109,9 @@ const ALMIGHTY: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MARY: &Daemon<Source> = &Daemon {
+const MARY: &Daemon = &Daemon {
     names: &[Mary],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -122,9 +121,9 @@ const MARY: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ADAM: &Daemon<Source> = &Daemon {
+const ADAM: &Daemon = &Daemon {
     names: &[Adam],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ALMIGHTY),
@@ -134,9 +133,9 @@ const ADAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const EVE: &Daemon<Source> = &Daemon {
+const EVE: &Daemon = &Daemon {
     names: &[Eve],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ALMIGHTY),
@@ -146,9 +145,9 @@ const EVE: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const CAIN: &Daemon<Source> = &Daemon {
+pub const CAIN: &Daemon = &Daemon {
     names: &[Cain],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ADAM),
@@ -158,9 +157,9 @@ pub const CAIN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ABEL: &Daemon<Source> = &Daemon {
+pub const ABEL: &Daemon = &Daemon {
     names: &[Abel],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ADAM),
@@ -170,9 +169,9 @@ pub const ABEL: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SETH: &Daemon<Source> = &Daemon {
+const SETH: &Daemon = &Daemon {
     names: &[Seth],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ADAM),
@@ -182,9 +181,9 @@ const SETH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ENOSH: &Daemon<Source> = &Daemon {
+const ENOSH: &Daemon = &Daemon {
     names: &[Enosh],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SETH),
@@ -194,9 +193,9 @@ const ENOSH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const KENAN: &Daemon<Source> = &Daemon {
+const KENAN: &Daemon = &Daemon {
     names: &[Kenan],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ENOSH),
@@ -206,9 +205,9 @@ const KENAN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MAHALALEL: &Daemon<Source> = &Daemon {
+const MAHALALEL: &Daemon = &Daemon {
     names: &[Mahalalel],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(KENAN),
@@ -218,9 +217,9 @@ const MAHALALEL: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JARED: &Daemon<Source> = &Daemon {
+const JARED: &Daemon = &Daemon {
     names: &[Jared],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MAHALALEL),
@@ -230,9 +229,9 @@ const JARED: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ENOCH: &Daemon<Source> = &Daemon {
+const ENOCH: &Daemon = &Daemon {
     names: &[Enoch],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JARED),
@@ -242,9 +241,9 @@ const ENOCH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const METHUSELAH: &Daemon<Source> = &Daemon {
+const METHUSELAH: &Daemon = &Daemon {
     names: &[Methuselah],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ENOCH),
@@ -254,9 +253,9 @@ const METHUSELAH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const LAMECH: &Daemon<Source> = &Daemon {
+const LAMECH: &Daemon = &Daemon {
     names: &[Lamech],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(METHUSELAH),
@@ -266,9 +265,9 @@ const LAMECH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NOAH: &Daemon<Source> = &Daemon {
+const NOAH: &Daemon = &Daemon {
     names: &[Noah],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(LAMECH),
@@ -278,9 +277,9 @@ const NOAH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SHEM: &Daemon<Source> = &Daemon {
+const SHEM: &Daemon = &Daemon {
     names: &[Shem],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NOAH),
@@ -290,9 +289,9 @@ const SHEM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ARPHAXAD: &Daemon<Source> = &Daemon {
+const ARPHAXAD: &Daemon = &Daemon {
     names: &[Arphaxad],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SHEM),
@@ -302,9 +301,9 @@ const ARPHAXAD: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const CAINAN: &Daemon<Source> = &Daemon {
+const CAINAN: &Daemon = &Daemon {
     names: &[Cainan],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ARPHAXAD),
@@ -314,9 +313,9 @@ const CAINAN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SHELAH: &Daemon<Source> = &Daemon {
+const SHELAH: &Daemon = &Daemon {
     names: &[Shelah],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(CAINAN),
@@ -326,9 +325,9 @@ const SHELAH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const EBER: &Daemon<Source> = &Daemon {
+const EBER: &Daemon = &Daemon {
     names: &[Eber],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SHELAH),
@@ -338,9 +337,9 @@ const EBER: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const PELEG: &Daemon<Source> = &Daemon {
+const PELEG: &Daemon = &Daemon {
     names: &[Peleg],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(EBER),
@@ -350,9 +349,9 @@ const PELEG: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const REU: &Daemon<Source> = &Daemon {
+const REU: &Daemon = &Daemon {
     names: &[Reu],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(PELEG),
@@ -362,9 +361,9 @@ const REU: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SERUG: &Daemon<Source> = &Daemon {
+const SERUG: &Daemon = &Daemon {
     names: &[Serug],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(REU),
@@ -374,9 +373,9 @@ const SERUG: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NAHOR: &Daemon<Source> = &Daemon {
+const NAHOR: &Daemon = &Daemon {
     names: &[Nahor],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SERUG),
@@ -386,9 +385,9 @@ const NAHOR: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const TERRAH: &Daemon<Source> = &Daemon {
+const TERRAH: &Daemon = &Daemon {
     names: &[Terrah],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NAHOR),
@@ -398,9 +397,9 @@ const TERRAH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ABRAHAM: &Daemon<Source> = &Daemon {
+const ABRAHAM: &Daemon = &Daemon {
     names: &[Abraham],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(TERRAH),
@@ -410,9 +409,9 @@ const ABRAHAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ISAAC: &Daemon<Source> = &Daemon {
+const ISAAC: &Daemon = &Daemon {
     names: &[Isaac],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ABRAHAM),
@@ -422,9 +421,9 @@ const ISAAC: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JACOB: &Daemon<Source> = &Daemon {
+const JACOB: &Daemon = &Daemon {
     names: &[Jacob, Israel],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ISAAC),
@@ -434,9 +433,9 @@ const JACOB: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-// const REUBEN: &Daemon<Source> = &Daemon {
+// const REUBEN: &Daemon = &Daemon {
 //     names: &[Reuben],
-//     words: &[],
+//     words: daemon::NONE,
 //     deeds: &[],
 //
 //     father: Some(JACOB),
@@ -446,9 +445,9 @@ const JACOB: &Daemon<Source> = &Daemon {
 //     predecessor: None,
 // };
 
-const AMRAM: &Daemon<Source> = &Daemon {
+const AMRAM: &Daemon = &Daemon {
     names: &[Amram],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -458,9 +457,9 @@ const AMRAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOCHEBED: &Daemon<Source> = &Daemon {
+const JOCHEBED: &Daemon = &Daemon {
     names: &[Jochebed],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -470,9 +469,9 @@ const JOCHEBED: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const מֹשֶׁה: &Daemon<Source> = &Daemon {
+const מֹשֶׁה: &Daemon = &Daemon {
     names: &[name::Name::מֹשֶׁה],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(AMRAM),
@@ -482,9 +481,9 @@ const מֹשֶׁה: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const AARON: &Daemon<Source> = &Daemon {
+pub const AARON: &Daemon = &Daemon {
     names: &[Aaron],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(AMRAM),
@@ -494,9 +493,9 @@ pub const AARON: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JUDAH_SON_OF_JACOB: &Daemon<Source> = &Daemon {
+const JUDAH_SON_OF_JACOB: &Daemon = &Daemon {
     names: &[Judah],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JACOB),
@@ -506,9 +505,9 @@ const JUDAH_SON_OF_JACOB: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const PEREZ: &Daemon<Source> = &Daemon {
+const PEREZ: &Daemon = &Daemon {
     names: &[Perez],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JUDAH_SON_OF_JACOB),
@@ -518,9 +517,9 @@ const PEREZ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const HEZRON: &Daemon<Source> = &Daemon {
+const HEZRON: &Daemon = &Daemon {
     names: &[Hezron],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(PEREZ),
@@ -530,9 +529,9 @@ const HEZRON: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const RAM: &Daemon<Source> = &Daemon {
+const RAM: &Daemon = &Daemon {
     names: &[Ram],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(HEZRON),
@@ -542,9 +541,9 @@ const RAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const AMMINADAB: &Daemon<Source> = &Daemon {
+const AMMINADAB: &Daemon = &Daemon {
     names: &[Amminadab],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(RAM),
@@ -554,9 +553,9 @@ const AMMINADAB: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NASHON: &Daemon<Source> = &Daemon {
+const NASHON: &Daemon = &Daemon {
     names: &[Nashon],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(AMMINADAB),
@@ -566,9 +565,9 @@ const NASHON: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SALMON: &Daemon<Source> = &Daemon {
+const SALMON: &Daemon = &Daemon {
     names: &[Salmon],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NASHON),
@@ -578,9 +577,9 @@ const SALMON: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const BOAZ: &Daemon<Source> = &Daemon {
+const BOAZ: &Daemon = &Daemon {
     names: &[Boaz],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SALMON),
@@ -590,9 +589,9 @@ const BOAZ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const OBED: &Daemon<Source> = &Daemon {
+const OBED: &Daemon = &Daemon {
     names: &[Obed],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(BOAZ),
@@ -602,9 +601,9 @@ const OBED: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JESSE: &Daemon<Source> = &Daemon {
+const JESSE: &Daemon = &Daemon {
     names: &[Jesse],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(OBED),
@@ -614,9 +613,9 @@ const JESSE: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const DAVID: &Daemon<Source> = &Daemon {
+const DAVID: &Daemon = &Daemon {
     names: &[David],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JESSE),
@@ -626,9 +625,9 @@ const DAVID: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NATHAN: &Daemon<Source> = &Daemon {
+const NATHAN: &Daemon = &Daemon {
     names: &[Nathan],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(DAVID),
@@ -638,9 +637,9 @@ const NATHAN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MATTATHA: &Daemon<Source> = &Daemon {
+const MATTATHA: &Daemon = &Daemon {
     names: &[Mattatha],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NATHAN),
@@ -650,9 +649,9 @@ const MATTATHA: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MENNA: &Daemon<Source> = &Daemon {
+const MENNA: &Daemon = &Daemon {
     names: &[Menna],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MATTATHA),
@@ -662,9 +661,9 @@ const MENNA: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MELEA: &Daemon<Source> = &Daemon {
+const MELEA: &Daemon = &Daemon {
     names: &[Melea],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MENNA),
@@ -674,9 +673,9 @@ const MELEA: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ELIAKIM: &Daemon<Source> = &Daemon {
+const ELIAKIM: &Daemon = &Daemon {
     names: &[Eliakim],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MELEA),
@@ -686,9 +685,9 @@ const ELIAKIM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JONAM: &Daemon<Source> = &Daemon {
+const JONAM: &Daemon = &Daemon {
     names: &[Jonam],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ELIAKIM),
@@ -698,9 +697,9 @@ const JONAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOSEPH_SON_OF_JONAM: &Daemon<Source> = &Daemon {
+const JOSEPH_SON_OF_JONAM: &Daemon = &Daemon {
     names: &[Joseph],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JONAM),
@@ -710,9 +709,9 @@ const JOSEPH_SON_OF_JONAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JUDAH: &Daemon<Source> = &Daemon {
+const JUDAH: &Daemon = &Daemon {
     names: &[Judah],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JOSEPH_SON_OF_JONAM),
@@ -722,9 +721,9 @@ const JUDAH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SIMEON: &Daemon<Source> = &Daemon {
+const SIMEON: &Daemon = &Daemon {
     names: &[Simeon],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JUDAH),
@@ -734,9 +733,9 @@ const SIMEON: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const LEVI_SON_OF_SIMEON: &Daemon<Source> = &Daemon {
+const LEVI_SON_OF_SIMEON: &Daemon = &Daemon {
     names: &[Levi],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SIMEON),
@@ -746,9 +745,9 @@ const LEVI_SON_OF_SIMEON: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MATTHAT_SON_OF_LEVI: &Daemon<Source> = &Daemon {
+const MATTHAT_SON_OF_LEVI: &Daemon = &Daemon {
     names: &[Matthat],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(LEVI_SON_OF_SIMEON),
@@ -758,9 +757,9 @@ const MATTHAT_SON_OF_LEVI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JORIM: &Daemon<Source> = &Daemon {
+const JORIM: &Daemon = &Daemon {
     names: &[Jorim],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MATTHAT_SON_OF_LEVI),
@@ -770,9 +769,9 @@ const JORIM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ELIEZER: &Daemon<Source> = &Daemon {
+const ELIEZER: &Daemon = &Daemon {
     names: &[Eliezer],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JORIM),
@@ -782,9 +781,9 @@ const ELIEZER: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOSHUA: &Daemon<Source> = &Daemon {
+const JOSHUA: &Daemon = &Daemon {
     names: &[name::Name::Joshua],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ELIEZER),
@@ -794,9 +793,9 @@ const JOSHUA: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ER: &Daemon<Source> = &Daemon {
+const ER: &Daemon = &Daemon {
     names: &[Er],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JOSHUA),
@@ -806,9 +805,9 @@ const ER: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ELMADAM: &Daemon<Source> = &Daemon {
+const ELMADAM: &Daemon = &Daemon {
     names: &[Elmadam],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ER),
@@ -818,9 +817,9 @@ const ELMADAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const COSAM: &Daemon<Source> = &Daemon {
+const COSAM: &Daemon = &Daemon {
     names: &[Cosam],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ELMADAM),
@@ -830,9 +829,9 @@ const COSAM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ADDI: &Daemon<Source> = &Daemon {
+const ADDI: &Daemon = &Daemon {
     names: &[Addi],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(COSAM),
@@ -842,9 +841,9 @@ const ADDI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MELKI_SON_OF_ADDI: &Daemon<Source> = &Daemon {
+const MELKI_SON_OF_ADDI: &Daemon = &Daemon {
     names: &[Melki],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ADDI),
@@ -854,9 +853,9 @@ const MELKI_SON_OF_ADDI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NERI: &Daemon<Source> = &Daemon {
+const NERI: &Daemon = &Daemon {
     names: &[Neri],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MELKI_SON_OF_ADDI),
@@ -866,9 +865,9 @@ const NERI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SHEALTIEL: &Daemon<Source> = &Daemon {
+const SHEALTIEL: &Daemon = &Daemon {
     names: &[Shealtiel],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NERI),
@@ -878,9 +877,9 @@ const SHEALTIEL: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ZERUBBABEL: &Daemon<Source> = &Daemon {
+const ZERUBBABEL: &Daemon = &Daemon {
     names: &[Zerubbabel],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SHEALTIEL),
@@ -890,9 +889,9 @@ const ZERUBBABEL: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const RHESA: &Daemon<Source> = &Daemon {
+const RHESA: &Daemon = &Daemon {
     names: &[Rhesa],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ZERUBBABEL),
@@ -902,9 +901,9 @@ const RHESA: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOANAN: &Daemon<Source> = &Daemon {
+const JOANAN: &Daemon = &Daemon {
     names: &[Joanan],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(RHESA),
@@ -914,9 +913,9 @@ const JOANAN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JODA: &Daemon<Source> = &Daemon {
+const JODA: &Daemon = &Daemon {
     names: &[Joda],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JOANAN),
@@ -926,9 +925,9 @@ const JODA: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOSEK: &Daemon<Source> = &Daemon {
+const JOSEK: &Daemon = &Daemon {
     names: &[Josek],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JODA),
@@ -938,9 +937,9 @@ const JOSEK: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const SEMEIN: &Daemon<Source> = &Daemon {
+const SEMEIN: &Daemon = &Daemon {
     names: &[Semein],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JOSEK),
@@ -950,9 +949,9 @@ const SEMEIN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MATTATHIAS_SON_OF_SEMEIN: &Daemon<Source> = &Daemon {
+const MATTATHIAS_SON_OF_SEMEIN: &Daemon = &Daemon {
     names: &[Mattathias],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(SEMEIN),
@@ -962,9 +961,9 @@ const MATTATHIAS_SON_OF_SEMEIN: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MAATH: &Daemon<Source> = &Daemon {
+const MAATH: &Daemon = &Daemon {
     names: &[Maath],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MATTATHIAS_SON_OF_SEMEIN),
@@ -974,9 +973,9 @@ const MAATH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NAGGAI: &Daemon<Source> = &Daemon {
+const NAGGAI: &Daemon = &Daemon {
     names: &[Naggai],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MAATH),
@@ -986,9 +985,9 @@ const NAGGAI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ESLI: &Daemon<Source> = &Daemon {
+const ESLI: &Daemon = &Daemon {
     names: &[Esli],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NAGGAI),
@@ -998,9 +997,9 @@ const ESLI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const NAHUM: &Daemon<Source> = &Daemon {
+const NAHUM: &Daemon = &Daemon {
     names: &[name::Name::Nahum],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ESLI),
@@ -1010,9 +1009,9 @@ const NAHUM: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const AMOS: &Daemon<Source> = &Daemon {
+const AMOS: &Daemon = &Daemon {
     names: &[name::Name::Amos],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(NAHUM),
@@ -1022,9 +1021,9 @@ const AMOS: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MATTATHIAS: &Daemon<Source> = &Daemon {
+const MATTATHIAS: &Daemon = &Daemon {
     names: &[Mattathias],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(AMOS),
@@ -1034,9 +1033,9 @@ const MATTATHIAS: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOSEPH_SON_OF_MATTATHIAS: &Daemon<Source> = &Daemon {
+const JOSEPH_SON_OF_MATTATHIAS: &Daemon = &Daemon {
     names: &[Joseph],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MATTATHIAS),
@@ -1046,9 +1045,9 @@ const JOSEPH_SON_OF_MATTATHIAS: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JANNAI: &Daemon<Source> = &Daemon {
+const JANNAI: &Daemon = &Daemon {
     names: &[Jannai],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JOSEPH_SON_OF_MATTATHIAS),
@@ -1058,9 +1057,9 @@ const JANNAI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MELKI: &Daemon<Source> = &Daemon {
+const MELKI: &Daemon = &Daemon {
     names: &[Melki],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(JANNAI),
@@ -1070,9 +1069,9 @@ const MELKI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const LEVI: &Daemon<Source> = &Daemon {
+const LEVI: &Daemon = &Daemon {
     names: &[Levi],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MELKI),
@@ -1082,9 +1081,9 @@ const LEVI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const MATTHAT: &Daemon<Source> = &Daemon {
+const MATTHAT: &Daemon = &Daemon {
     names: &[Matthat],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(LEVI),
@@ -1094,9 +1093,9 @@ const MATTHAT: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const HELI: &Daemon<Source> = &Daemon {
+const HELI: &Daemon = &Daemon {
     names: &[Heli],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(MATTHAT),
@@ -1106,9 +1105,9 @@ const HELI: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const JOSEPH: &Daemon<Source> = &Daemon {
+const JOSEPH: &Daemon = &Daemon {
     names: &[Joseph],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[Deed {
         desc: "decided to divorce Mary secretely to avoid her disgrace",
         srcs: &[Source {
@@ -1127,7 +1126,7 @@ const JOSEPH: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const יֵשׁוּ: &Daemon<Source> = &Daemon {
+pub const יֵשׁוּ: &Daemon = &Daemon {
     names: &[
         name::Name::יֵשׁוּ,
     ],
@@ -1179,11 +1178,6 @@ pub const יֵשׁוּ: &Daemon<Source> = &Daemon {
 // Ἐγὼ Ἰησοῦς ἔπεμψα τὸν ἄγγελόν μου μαρτυρῆσαι ὑμῖν ταῦτα ἐπὶ ταῖς ἐκκλησίαις.
 // ἐγώ εἰμι ἡ ῥίζα καὶ τὸ γένος Δαυείδ, ὁ ἀστὴρ ὁ λαμπρός, ὁ πρωϊνός.
 #[uniffi::export]
-pub fn arc_morning_star() -> ArcDaemon {
-    Arc::unwrap_or_clone(יֵשׁוּ.new_arc().unwrap())
-}
-
-#[uniffi::export]
-pub fn box_morning_star() -> BoxDaemon {
-    *יֵשׁוּ.new_box().unwrap()
+pub fn morning_star() -> Arc<DaemonRef> {
+    יֵשׁוּ.handle()
 }

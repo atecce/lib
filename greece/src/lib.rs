@@ -67,9 +67,23 @@ impl std::fmt::Display for Source {
     }
 }
 
-pub const ΚΡΌΝΟΣ: &Daemon<Source> = &Daemon {
+/// A passage of an ancient author is cited by book and chapter: Arrian,
+/// Anabasis 1.11 is [1, 11]; a Life, by chapter alone.
+impl daemon::Citation for Source {
+    fn work(&self) -> String {
+        self.work.to_string()
+    }
+    fn place(&self) -> Vec<u32> {
+        if self.book == 0 { vec![self.chapter as u32] } else { vec![self.book as u32, self.chapter as u32] }
+    }
+    fn said(&self) -> Option<&str> {
+        self.said
+    }
+}
+
+pub const ΚΡΌΝΟΣ: &Daemon = &Daemon {
     names: &[name::Name::Κρόνος],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -79,9 +93,9 @@ pub const ΚΡΌΝΟΣ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΖΕΥΣ: &Daemon<Source> = &Daemon {
+pub const ΖΕΥΣ: &Daemon = &Daemon {
     names: &[name::Name::Ζεύς],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ΚΡΌΝΟΣ),
@@ -91,9 +105,9 @@ pub const ΖΕΥΣ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΗΡΑ: &Daemon<Source> = &Daemon {
+pub const ΗΡΑ: &Daemon = &Daemon {
     names: &[name::Name::Ἥρα],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -103,9 +117,9 @@ pub const ΗΡΑ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-const ΛΑΤΩ: &Daemon<Source> = &Daemon {
+const ΛΑΤΩ: &Daemon = &Daemon {
     names: &[name::Name::Λατώ],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -115,9 +129,9 @@ const ΛΑΤΩ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΕΡΜΗΣ: &Daemon<Source> = &Daemon {
+pub const ΕΡΜΗΣ: &Daemon = &Daemon {
     names: &[name::Name::Ἑρμῆς],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -127,9 +141,9 @@ pub const ΕΡΜΗΣ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΑΠΟΛΛΩΝ: &Daemon<Source> = &Daemon {
+pub const ΑΠΟΛΛΩΝ: &Daemon = &Daemon {
     names: &[name::Name::Ἀπόλλων],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ΖΕΥΣ),
@@ -139,9 +153,9 @@ pub const ΑΠΟΛΛΩΝ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΑΡΤΕΜΙΣS: &Daemon<Source> = &Daemon {
+pub const ΑΡΤΕΜΙΣS: &Daemon = &Daemon {
     names: &[name::Name::Ἄρτεμις],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: Some(ΖΕΥΣ),
@@ -153,23 +167,23 @@ pub const ΑΡΤΕΜΙΣS: &Daemon<Source> = &Daemon {
 
 /// A god with only a name and a father, as the gods Alexander sacrificed
 /// to stand in his deeds (greece::macedon).
-const fn god(names: &'static [name::Name], father: Option<&'static Daemon<'static, Source>>) -> Daemon<'static, Source> {
-    Daemon { names, words: &[], deeds: &[], father, mother: None, teacher: None, predecessor: None }
+const fn god(names: &'static [name::Name], father: Option<&'static Daemon<'static>>) -> Daemon<'static> {
+    Daemon { names, words: daemon::NONE, deeds: &[], father, mother: None, teacher: None, predecessor: None }
 }
 
-pub const ΠΟΣΕΙΔΩΝ: &Daemon<Source> = &god(&[name::Name::Ποσειδῶν], Some(ΚΡΌΝΟΣ));
+pub const ΠΟΣΕΙΔΩΝ: &Daemon = &god(&[name::Name::Ποσειδῶν], Some(ΚΡΌΝΟΣ));
 /// The sea-nymphs, daughters of Nereus, sacrificed to with Poseidon.
-pub const ΝΗΡΗΙΔΕΣ: &Daemon<Source> = &god(&[name::Name::Νηρηΐδες], None);
-pub const ΑΘΗΝΑ: &Daemon<Source> = &god(&[name::Name::Ἀθηνᾶ], Some(ΖΕΥΣ));
+pub const ΝΗΡΗΙΔΕΣ: &Daemon = &god(&[name::Name::Νηρηΐδες], None);
+pub const ΑΘΗΝΑ: &Daemon = &god(&[name::Name::Ἀθηνᾶ], Some(ΖΕΥΣ));
 /// From whom the Argead kings, Alexander among them, claimed descent
 /// (Arrian 3.3).
-pub const ΗΡΑΚΛΗΣ: &Daemon<Source> = &god(&[name::Name::Ἡρακλῆς], Some(ΖΕΥΣ));
+pub const ΗΡΑΚΛΗΣ: &Daemon = &god(&[name::Name::Ἡρακλῆς], Some(ΖΕΥΣ));
 /// The god of the oracle at Siwa, whom the Greeks took for Zeus.
-pub const ΑΜΜΩΝ: &Daemon<Source> = &god(&[name::Name::Ἄμμων], None);
+pub const ΑΜΜΩΝ: &Daemon = &god(&[name::Name::Ἄμμων], None);
 
-pub const ΑΧΙΛΛΕΥΣ: &Daemon<Source> = &Daemon {
+pub const ΑΧΙΛΛΕΥΣ: &Daemon = &Daemon {
     names: &[name::Name::Ἀχιλλεύς],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -180,11 +194,11 @@ pub const ΑΧΙΛΛΕΥΣ: &Daemon<Source> = &Daemon {
 };
 
 /// The first Greek ashore at Troy, and the first to fall (Iliad 2.701).
-pub const ΠΡΩΤΕΣΙΛΑΟΣ: &Daemon<Source> = &god(&[name::Name::Πρωτεσίλαος], None);
+pub const ΠΡΩΤΕΣΙΛΑΟΣ: &Daemon = &god(&[name::Name::Πρωτεσίλαος], None);
 
-pub const ΣΩΚΡΑΤΗΣ: &Daemon<Source> = &Daemon {
+pub const ΣΩΚΡΑΤΗΣ: &Daemon = &Daemon {
     names: &[name::Name::Σωκράτης],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -194,9 +208,9 @@ pub const ΣΩΚΡΑΤΗΣ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΠΛΑΤΩΝ: &Daemon<Source> = &Daemon {
+pub const ΠΛΑΤΩΝ: &Daemon = &Daemon {
     names: &[name::Name::Πλάτων],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,
@@ -206,9 +220,9 @@ pub const ΠΛΑΤΩΝ: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
-pub const ΑΡΙΣΤΟΤΕΛΗΣ: &Daemon<Source> = &Daemon {
+pub const ΑΡΙΣΤΟΤΕΛΗΣ: &Daemon = &Daemon {
     names: &[name::Name::Ἀριστοτέλης],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[],
 
     father: None,

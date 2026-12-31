@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 daemon = { path = "../daemon" }
+kjv = { path = "../kjv" }
 name = { path = "../name" }
 serde = "1.0.228"
 uniffi = "0.33"

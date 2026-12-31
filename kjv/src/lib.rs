@@ -1,3 +1,8 @@
+//! The King James Version (1611), as Project Gutenberg's text (pg10)
+//! gives it: one translation of the books `bible` cites. It stands apart
+//! from `bible` and `daemon`, needing only `name`, so a change to them
+//! doesn't recompile its 4.8 MB of verses.
+
 use std::collections::HashMap;
 
 use name::Name;
@@ -33621,8 +33626,6 @@ pub const fn word(book: Name) -> &'static [&'static [&'static str]] {
     }
 }
 
-#[uniffi::export]
-// this basically exists for the Swift type Dictionary
 // Ἐν ἀρχῇ ἦν ὁ Λόγος, καὶ ὁ Λόγος ἦν πρὸς τὸν Θεόν, καὶ Θεὸς ἦν ὁ Λόγος.
 pub fn get_word() -> HashMap::<Name, Vec<Vec<String>>> {
     name::bible::BOOKS.into_iter().map(|book| {

@@ -8,5 +8,6 @@ crate-type = ["staticlib", "lib"]
 name = "daemon"
 
 [dependencies]
+citation = { path = "../citation" }
 name = { path = "../name" }
 uniffi = "0.33"

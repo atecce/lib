@@ -3,9 +3,9 @@ use daemon::Deed;
 use name::Name::Cyrus;
 use name::Name::Ezra;
 
-pub const CYRUS: &Daemon<bible::Source> = &Daemon {
+pub const CYRUS: &Daemon = &Daemon {
     names: &[Cyrus],
-    words: &[],
+    words: daemon::NONE,
     deeds: &[Deed {
         desc: "allowed the Israelites to return to the Promised Land",
         srcs: &[bible::Source {

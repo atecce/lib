@@ -151,6 +151,7 @@ version = "0.1.0"
 dependencies = [
  "daemon",
  "gutenberg",
+ "kjv",
  "name",
  "serde",
  "uniffi",
@@ -269,6 +270,10 @@ dependencies = [
  "wasm-bindgen",
  "windows-link",
 ]
+
+[[package]]
+name = "citation"
+version = "0.1.0"
 
 [[package]]
 name = "clap"
@@ -398,6 +403,7 @@ dependencies = [
 name = "daemon"
 version = "0.1.0"
 dependencies = [
+ "citation",
  "name",
  "uniffi",
 ]
@@ -947,6 +953,7 @@ name = "greece"
 version = "0.1.0"
 dependencies = [
  "daemon",
+ "homer",
  "name",
  "uniffi",
 ]
@@ -1017,6 +1024,13 @@ name = "hermit-abi"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
+
+[[package]]
+name = "homer"
+version = "0.1.0"
+dependencies = [
+ "citation",
+]
 
 [[package]]
 name = "html5ever"
@@ -1365,6 +1379,13 @@ dependencies = [
  "futures-util",
  "once_cell",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "kjv"
+version = "0.1.0"
+dependencies = [
+ "name",
 ]
 
 [[package]]
