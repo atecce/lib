@@ -180,7 +180,9 @@ pub const THE_ARMY_DIVIDED: Deed = deed("He splits the army; Hephaestion takes t
 pub const MASSAGA: Deed = deed("The Assacenians' stronghold at Massaga; he is wounded in the ankle", &[Source::arrian(4, 26), Source::arrian(4, 27)]);
 pub const BAZIRA: Deed = deed("Bazira, in the Swat valley", &[Source::arrian(4, 27), Source::arrian(4, 28)]);
 pub const ORA: Deed = deed("Ora, in the Swat valley", &[Source::arrian(4, 27)]);
-pub const AORNOS: Deed = deed("He takes Aornos, the rock Heracles failed to take", &[Source::arrian(4, 28), Source::arrian(4, 30)]);
+// The rock "impregnable even by Heracles, the son of Zeus" (4.28), though
+// Arrian doubts any Heracles came so far; he sacrificed on it (4.30).
+pub const AORNOS: Deed = rite("He takes Aornos, the rock Heracles failed to take", &[Source::arrian(4, 28), Source::arrian(4, 30)], &[ΗΡΑΚΛΗΣ]);
 pub const THE_INDUS: Deed = deed("He crosses the Indus on Hephaestion's bridge of boats", &[Source::arrian(5, 3)]);
 pub const TAXILA: Deed = deed("At Taxila King Omphis welcomes him with elephants", &[Source::arrian(5, 3), Source::arrian(5, 8)]);
 pub const THE_HYDASPES: Deed = deed("He crosses the Hydaspes in a storm and defeats Porus and his elephants; Bucephalus dies", &[Source::arrian(5, 12), Source::arrian(5, 18), Source::arrian(5, 19)]);
@@ -190,7 +192,9 @@ pub const THE_HYPHASIS: Deed = deed("At the Hyphasis the army will go no further
 
 // The return, 326–323 BC.
 pub const THE_FLEET: Deed = deed("On the Hydaspes he builds a fleet and sails downriver", &[Source::arrian(6, 1), Source::arrian(6, 2)]);
-pub const THE_MALLI: Deed = deed("First over the Mallian wall, he is shot through the lung", &[Source::arrian(6, 9), Source::arrian(6, 10), Source::plutarch(63)]);
+// Peucestas held over him the shield from Athena's temple at Troy (6.10;
+// taken at Ilion, 1.11).
+pub const THE_MALLI: Deed = rite("First over the Mallian wall, he is shot through the lung", &[Source::arrian(6, 9), Source::arrian(6, 10), Source::plutarch(63)], &[ΑΘΗΝΑ]);
 pub const THE_OCEAN: Deed = deed("From Patala in the Indus delta he sails out onto the Ocean", &[Source::arrian(6, 18), Source::arrian(6, 19)]);
 pub const GEDROSIA: Deed = deed("Across the Gedrosian desert to Pura: much of the army dies of thirst. Offered a helmet of water, he pours it out", &[Source::arrian(6, 24), Source::arrian(6, 26)]);
 pub const CARMANIA: Deed = deed("In Carmania Nearchus' fleet comes in safe; a week of revels", &[Source::arrian(6, 28), Source::plutarch(67)]);
