@@ -2,6 +2,7 @@
 //! (pg100), and [`Line`], his citations (act.scene.line, sonnet.line) as
 //! a [`citation::Citation`].
 
+pub mod daemons;
 pub mod plays;
 mod line;
 

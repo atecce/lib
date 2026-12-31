@@ -2449,6 +2449,9 @@ name = "shakespeare"
 version = "0.1.0"
 dependencies = [
  "citation",
+ "daemon",
+ "greece",
+ "name",
 ]
 
 [[package]]

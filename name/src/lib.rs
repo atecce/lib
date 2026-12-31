@@ -305,6 +305,42 @@ names! {
         ThePhoenixAndTheTurtle => ["THE PHOENIX AND THE TURTLE"],
         TheRapeOfLucrece => ["THE RAPE OF LUCRECE"],
         VenusAndAdonis => ["VENUS AND ADONIS"],
+
+        // shakespeare's characters (the shakespeare crate's daemons): the
+        // history plays' kings, by the plays' names for them
+        RichardTheSecond => ["Richard II", "King Richard the Second"],
+        JohnOfGaunt => ["John of Gaunt", "Gaunt"],
+        Bolingbroke => ["Henry IV", "King Henry the Fourth", "Henry Bolingbroke"],
+        Hal => ["Henry V", "King Henry the Fifth", "Prince Hal", "Harry Monmouth"],
+        Falstaff => ["Sir John Falstaff", "Jack Falstaff"],
+        HenryTheSixth => ["Henry VI", "King Henry the Sixth"],
+        EdwardTheFourth => ["Edward IV", "King Edward the Fourth"],
+        EdwardTheFifth => ["Edward V", "Prince Edward"],
+        RichardTheThird => ["Richard III", "King Richard the Third"],
+        Richmond => ["Henry VII", "Henry Tudor", "Earl of Richmond"],
+        // Hamlet's household
+        Hamlet => ["Prince Hamlet"],
+        OldHamlet => ["King Hamlet", "the Ghost"],
+        Gertrude,
+        Claudius,
+        Polonius,
+        Ophelia,
+        Laertes,
+        // the great personalities
+        Lear => ["King Lear"],
+        Goneril,
+        Regan,
+        Cordelia,
+        Macbeth,
+        LadyMacbeth => ["Lady Macbeth"],
+        Othello,
+        Iago,
+        Desdemona,
+        Prospero,
+        Miranda,
+        // Time of the Sonnets: Χρόνος, which the Greeks themselves ran
+        // together with Κρόνος
+        Χρόνος => ["Time", "Chronos", "Father Time"],
     }
 }
 

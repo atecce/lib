@@ -59,7 +59,9 @@ pub const PLAYS: [Play; 38] = [
     play("MUCH ADO ABOUT NOTHING", "Much Ado About Nothing", "Ado"),
     play("THE TRAGEDY OF OTHELLO, THE MOOR OF VENICE", "Othello", "Oth."),
     play("PERICLES, PRINCE OF TYRE", "Pericles", "Per."),
-    play("KING RICHARD THE SECOND", "Richard II", "R2"),
+    // Its heading is the long title; "KING RICHARD THE SECOND" alone is
+    // the first line of its cast list.
+    play("THE LIFE AND DEATH OF KING RICHARD THE SECOND", "Richard II", "R2"),
     play("KING RICHARD THE THIRD", "Richard III", "R3"),
     play("THE TRAGEDY OF ROMEO AND JULIET", "Romeo and Juliet", "Rom."),
     play("THE TAMING OF THE SHREW", "The Taming of the Shrew", "Shr."),

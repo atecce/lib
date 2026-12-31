@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 citation = { path = "../citation" }
+daemon = { path = "../daemon" }
+# Κρόνος, whom Time of the Sonnets inherits (src/daemons.rs).
+greece = { path = "../greece" }
+name = { path = "../name" }
