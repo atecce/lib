@@ -14,6 +14,7 @@ pub const CYRUS: &Daemon<bible::Source> = &Daemon {
             start: 1,
             end: None,
         }],
+        daemons: &[],
     }],
 
     father: None,

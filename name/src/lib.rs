@@ -63,7 +63,14 @@ names! {
 
         Ἄρτεμις => ["Artemis"],
 
+        Ποσειδῶν => ["Poseidon"],
+        Νηρηΐδες => ["Nereids"],
+        Ἀθηνᾶ => ["Athena"],
+        Ἡρακλῆς => ["Heracles", "Hercules"],
+        Ἄμμων => ["Ammon"],
+
         Ἀχιλλεύς => ["Achilles"],
+        Πρωτεσίλαος => ["Protesilaus"],
 
         Σωκράτης => ["Socrates"],
         Πλάτων => ["Plato"],

@@ -100,6 +100,7 @@ const ALMIGHTY: &Daemon<Source> = &Daemon {
             start: 1,
             end: None,
         }],
+        daemons: &[],
     }],
 
     father: None,
@@ -1116,6 +1117,7 @@ const JOSEPH: &Daemon<Source> = &Daemon {
             start: 19,
             end: None,
         }],
+        daemons: &[],
     }],
 
     father: Some(HELI),
@@ -1164,6 +1166,7 @@ pub const יֵשׁוּ: &Daemon<Source> = &Daemon {
             start: 25,
             end: None,
         }],
+        daemons: &[],
     }],
 
     father: Some(JOSEPH),

@@ -151,6 +151,22 @@ pub const ΑΡΤΕΜΙΣS: &Daemon<Source> = &Daemon {
     predecessor: None,
 };
 
+/// A god with only a name and a father, as the gods Alexander sacrificed
+/// to stand in his deeds (greece::macedon).
+const fn god(names: &'static [name::Name], father: Option<&'static Daemon<'static, Source>>) -> Daemon<'static, Source> {
+    Daemon { names, words: &[], deeds: &[], father, mother: None, teacher: None, predecessor: None }
+}
+
+pub const ΠΟΣΕΙΔΩΝ: &Daemon<Source> = &god(&[name::Name::Ποσειδῶν], Some(ΚΡΌΝΟΣ));
+/// The sea-nymphs, daughters of Nereus, sacrificed to with Poseidon.
+pub const ΝΗΡΗΙΔΕΣ: &Daemon<Source> = &god(&[name::Name::Νηρηΐδες], None);
+pub const ΑΘΗΝΑ: &Daemon<Source> = &god(&[name::Name::Ἀθηνᾶ], Some(ΖΕΥΣ));
+/// From whom the Argead kings, Alexander among them, claimed descent
+/// (Arrian 3.3).
+pub const ΗΡΑΚΛΗΣ: &Daemon<Source> = &god(&[name::Name::Ἡρακλῆς], Some(ΖΕΥΣ));
+/// The god of the oracle at Siwa, whom the Greeks took for Zeus.
+pub const ΑΜΜΩΝ: &Daemon<Source> = &god(&[name::Name::Ἄμμων], None);
+
 pub const ΑΧΙΛΛΕΥΣ: &Daemon<Source> = &Daemon {
     names: &[name::Name::Ἀχιλλεύς],
     words: &[],
@@ -162,6 +178,9 @@ pub const ΑΧΙΛΛΕΥΣ: &Daemon<Source> = &Daemon {
 
     predecessor: None,
 };
+
+/// The first Greek ashore at Troy, and the first to fall (Iliad 2.701).
+pub const ΠΡΩΤΕΣΙΛΑΟΣ: &Daemon<Source> = &god(&[name::Name::Πρωτεσίλαος], None);
 
 pub const ΣΩΚΡΑΤΗΣ: &Daemon<Source> = &Daemon {
     names: &[name::Name::Σωκράτης],

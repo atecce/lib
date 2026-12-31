@@ -5,8 +5,8 @@
 //! and Curtius where Arrian is silent. What was said is in our own
 //! rendering, not a modern translator's.
 
-use crate::ΑΡΙΣΤΟΤΕΛΗΣ;
 use crate::Source;
+use crate::{ΑΘΗΝΑ, ΑΜΜΩΝ, ΑΡΙΣΤΟΤΕΛΗΣ, ΑΧΙΛΛΕΥΣ, ΖΕΥΣ, ΗΡΑΚΛΗΣ, ΝΗΡΗΙΔΕΣ, ΠΟΣΕΙΔΩΝ, ΠΡΩΤΕΣΙΛΑΟΣ};
 
 use std::sync::Arc;
 
@@ -41,7 +41,13 @@ pub const ΑΛΕΞΑΝΔΡΟΣ: &Daemon<Source> = &Daemon {
 };
 
 const fn deed(desc: &'static str, srcs: &'static [Source]) -> Deed<'static, Source> {
-    Deed { desc, srcs }
+    Deed { desc, srcs, daemons: &[] }
+}
+
+/// A deed that touched the gods or heroes: those he sacrificed to or
+/// honoured in the passages cited.
+const fn rite(desc: &'static str, srcs: &'static [Source], daemons: &'static [&'static Daemon<'static, Source>]) -> Deed<'static, Source> {
+    Deed { desc, srcs, daemons }
 }
 
 // Macedonia and Greece, 336–335 BC.
@@ -55,9 +61,13 @@ pub const PELIUM: Deed<Source> = deed("He breaks the Illyrians at a mountain for
 pub const THEBES: Deed<Source> = deed("Thebes revolts on a rumour of his death; he razes it, sparing Pindar's house", &[Source::arrian(1, 9), Source::plutarch(11)]);
 
 // Asia Minor, 334–333 BC.
-pub const THE_HELLESPONT: Deed<Source> = deed("The army crosses the Hellespont to Asia", &[Source::arrian(1, 11)]);
-pub const ACHILLES_TOMB: Deed<Source> = deed("At Ilion he honours Achilles' tomb and takes a shield from Athena's temple", &[Source::arrian(1, 11), Source::arrian(1, 12)]);
-pub const THE_GRANICUS: Deed<Source> = deed("His first battle with the Persians: he leads the Companions across the river", &[Source::arrian(1, 14), Source::arrian(1, 15), Source::plutarch(16)]);
+// Before setting out, the sacrifice to Olympian Zeus; at Elaeus to
+// Protesilaus; mid-strait a bull to Poseidon and the Nereids; ashore,
+// altars to Zeus of safe landings, Athena and Heracles.
+pub const THE_HELLESPONT: Deed<Source> = rite("The army crosses the Hellespont to Asia", &[Source::arrian(1, 11)], &[ΖΕΥΣ, ΠΡΩΤΕΣΙΛΑΟΣ, ΠΟΣΕΙΔΩΝ, ΝΗΡΗΙΔΕΣ, ΑΘΗΝΑ, ΗΡΑΚΛΗΣ]);
+pub const ACHILLES_TOMB: Deed<Source> = rite("At Ilion he honours Achilles' tomb and takes a shield from Athena's temple", &[Source::arrian(1, 11), Source::arrian(1, 12)], &[ΑΧΙΛΛΕΥΣ, ΑΘΗΝΑ]);
+// Three hundred Persian panoplies sent to Athena on the Acropolis (1.16).
+pub const THE_GRANICUS: Deed<Source> = rite("His first battle with the Persians: he leads the Companions across the river", &[Source::arrian(1, 14), Source::arrian(1, 15), Source::arrian(1, 16), Source::plutarch(16)], &[ΑΘΗΝΑ]);
 pub const SARDIS: Deed<Source> = deed("The Lydian capital surrenders", &[Source::arrian(1, 17)]);
 pub const EPHESUS: Deed<Source> = deed("He restores Ephesus' democracy", &[Source::arrian(1, 17)]);
 pub const MILETUS: Deed<Source> = deed("Miletus is taken by storm while his fleet holds the harbour", &[Source::arrian(1, 19)]);
@@ -69,7 +79,8 @@ pub const ASPENDOS: Deed<Source> = deed("Aspendos reneges on its terms and pays 
 pub const SIDE: Deed<Source> = deed("A garrison left at Side", &[Source::arrian(1, 26)]);
 pub const SAGALASSOS: Deed<Source> = deed("He storms the Pisidians' hill", &[Source::arrian(1, 28)]);
 pub const CELAENAE: Deed<Source> = deed("The citadel of Celaenae surrenders; Antigonus is made satrap of Phrygia", &[Source::arrian(1, 29)]);
-pub const THE_KNOT: Deed<Source> = deed("At Gordium he cuts, or unties, the Gordian knot", &[Source::arrian(2, 3), Source::plutarch(18), Source::curtius(3, 1)]);
+// Thunder and lightning that night; he sacrificed to Zeus the King (2.3).
+pub const THE_KNOT: Deed<Source> = rite("At Gordium he cuts, or unties, the Gordian knot", &[Source::arrian(2, 3), Source::plutarch(18), Source::curtius(3, 1)], &[ΖΕΥΣ]);
 pub const ANCYRA: Deed<Source> = deed("Paphlagonia submits at Ancyra", &[Source::arrian(2, 4)]);
 pub const THE_CILICIAN_GATES: Deed<Source> = deed("The Cilician Gates are abandoned to him", &[Source::arrian(2, 4)]);
 pub const THE_CYDNUS: Deed<Source> = deed("At Tarsus a swim in the Cydnus nearly kills him with fever", &[Source::arrian(2, 4), Source::plutarch(19)]);
@@ -80,15 +91,19 @@ pub const ISSUS: Deed<Source> = deed("He routs Darius III himself, and takes his
 pub const TERMS_REFUSED: Deed<Source> = deed("At Marathus Darius writes offering terms; he refuses", &[Source::arrian(2, 14)]);
 pub const BYBLOS: Deed<Source> = deed("The Phoenician cities open their gates", &[Source::arrian(2, 15)]);
 pub const THE_GARDENER: Deed<Source> = deed("At Sidon he sets a gardener of the royal line on its throne", &[Source::curtius(4, 1), Source::diodorus(17, 47)]);
-pub const TYRE: Deed<Source> = deed("Seven months' siege of Tyre; he builds a mole half a mile into the sea", &[Source::arrian(2, 18), Source::arrian(2, 24)]);
+// The siege began when Tyre refused him the temple of Heracles (2.16);
+// it ended with his sacrifice and procession to Heracles (2.24).
+pub const TYRE: Deed<Source> = rite("Seven months' siege of Tyre; he builds a mole half a mile into the sea", &[Source::arrian(2, 16), Source::arrian(2, 18), Source::arrian(2, 24)], &[ΗΡΑΚΛΗΣ]);
 pub const GAZA: Deed<Source> = deed("Two months' siege of Gaza; he is wounded in the shoulder", &[Source::arrian(2, 26), Source::arrian(2, 27)]);
 pub const PELUSIUM: Deed<Source> = deed("Egypt welcomes him from Persian rule", &[Source::arrian(3, 1)]);
 pub const PHARAOH: Deed<Source> = deed("At Memphis he sacrifices to Apis, and is held to be pharaoh", &[Source::arrian(3, 1)]);
 pub const ALEXANDRIA: Deed<Source> = deed("He lays out Alexandria, marking its walls in barley meal", &[Source::arrian(3, 1), Source::arrian(3, 2)]);
 pub const INTO_THE_DESERT: Deed<Source> = deed("West along the coast to Paraetonium, then south into the desert", &[Source::arrian(3, 3)]);
-pub const AMMON: Deed<Source> = deed("At Siwa the oracle of Ammon greets him as the god's son", &[Source::arrian(3, 4), Source::plutarch(27)]);
+// He went "partly to emulate Perseus and Heracles", who had consulted the
+// oracle, being descended from both (3.3).
+pub const AMMON: Deed<Source> = rite("At Siwa the oracle of Ammon greets him as the god's son", &[Source::arrian(3, 3), Source::arrian(3, 4), Source::plutarch(27)], &[ΑΜΜΩΝ, ΗΡΑΚΛΗΣ]);
 pub const EGYPT_SETTLED: Deed<Source> = deed("Back at Memphis he settles Egypt's government", &[Source::arrian(3, 5)]);
-pub const TYRE_GAMES: Deed<Source> = deed("Games and sacrifices at Tyre before the march east", &[Source::arrian(3, 6)]);
+pub const TYRE_GAMES: Deed<Source> = rite("Games and sacrifices at Tyre before the march east", &[Source::arrian(3, 6)], &[ΗΡΑΚΛΗΣ]);
 
 // Mesopotamia and Persis, 331–330 BC.
 pub const THE_EUPHRATES: Deed<Source> = deed("At Thapsacus he crosses the Euphrates on bridges", &[Source::arrian(3, 7)]);

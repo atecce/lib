@@ -131,8 +131,12 @@ impl BoxDaemon {
 //    }
 }
 
+/// Something done, as the sources tell it, and the other daemons it
+/// touched: the gods sacrificed to, the heroes honoured (Alexander's bull
+/// to Poseidon mid-Hellespont, his garland on Achilles' tomb).
 #[derive(Clone, Copy, Debug)]
 pub struct Deed<'a, C> {
     pub desc: &'a str,
     pub srcs: &'a [C],
+    pub daemons: &'a [&'a Daemon<'a, C>],
 }
