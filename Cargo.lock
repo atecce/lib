@@ -2447,6 +2447,9 @@ dependencies = [
 [[package]]
 name = "shakespeare"
 version = "0.1.0"
+dependencies = [
+ "citation",
+]
 
 [[package]]
 name = "shlex"

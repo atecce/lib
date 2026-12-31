@@ -1,3 +1,13 @@
+//! Shakespeare: the Sonnets as constants, the plays from Gutenberg's text
+//! (pg100), and [`Line`], his citations (act.scene.line, sonnet.line) as
+//! a [`citation::Citation`].
+
+pub mod plays;
+mod line;
+
+pub use line::{Error, Line};
+pub use plays::{Play, PLAYS};
+
 pub const SONNETS: &'static [&'static [&'static str]] = &[
     &[
         "From fairest creatures we desire increase,",
